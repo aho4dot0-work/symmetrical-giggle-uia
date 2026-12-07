@@ -1,28 +1,19 @@
-# Global ownership
-
-* @AIO
+# Repository-wide code ownership and review routing.
+* @rango-udi
 
 # Documentation
+/docs/ @rango-udi
+README.md @rango-udi
+CONTRIBUTING.md @rango-udi
+COPYRIGHT @rango-udi
+DEDICATED_OWNER @rango-udi
 
-/docs/ @AIO
-README.md @AIO
+# Applications
+/backend/ @rango-udi
+/android/ @rango-udi
+/flutter/ @rango-udi
 
-# Backend
-
-/backend/ @AIO
-
-# Android
-
-/android/ @AIO
-
-
-# Deployment
-
-/deployment/ @AIO
-
-# CI/CD
-
-/.github/ @AIO
-
-# Future Flutter client
-/flutter/ @AIO
+# Operations and automation
+/deployment/ @rango-udi
+/scripts/ @rango-udi
+/.github/ @rango-udi

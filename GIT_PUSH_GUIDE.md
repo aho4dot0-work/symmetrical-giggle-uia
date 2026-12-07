@@ -1,24 +1,16 @@
-# Push this repository to GitHub
+# Repository synchronization
 
-The source tree is prepared with an initial commit on branch `main`. The GitHub repository `rango-udi/symmetrical-giggle` is currently empty.
+Canonical repository: https://github.com/rango-udi/symmetrical-giggle
 
-Because the preparation environment cannot resolve `github.com`, push the prepared Git bundle from a machine with GitHub access:
+The repository is administered by the GitHub account `rango-udi`. Use the authenticated GitHub integration or a local Git client with write access to synchronize changes.
 
-```bash
-git clone symmetrical-giggle.bundle symmetrical-giggle
-cd symmetrical-giggle
-git remote add origin https://github.com/rango-udi/symmetrical-giggle.git
-git push -u origin main
-```
-
-If you already extracted the source ZIP instead, initialize and push it directly:
+For a local checkout, verify the remote before pushing:
 
 ```bash
-git init -b main
-git add .
-git commit -m "chore: initialize standardized chat application repository"
-git remote add origin https://github.com/rango-udi/symmetrical-giggle.git
-git push -u origin main
+git remote set-url origin https://github.com/rango-udi/symmetrical-giggle.git
+git fetch origin
+git status
+git push origin main
 ```
 
-Git LFS is not configured. Review any future large media/assets before committing them. Do not commit local `.env` files, credentials, runtime uploads, build outputs, or signing keys.
+Do not force-push or rewrite shared history unless the repository owner explicitly requests it. Never commit `.env` files, credentials, runtime uploads, build outputs, signing keys, or other secrets.

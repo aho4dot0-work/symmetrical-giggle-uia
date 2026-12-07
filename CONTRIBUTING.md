@@ -2,17 +2,15 @@
 
 Thank you for your interest in contributing to this project.
 
-This repository is maintained as a personal software project owned and directed by the Author (AIO). Contributions are welcome, but all contributors must follow the guidelines below.
+This repository is maintained by Rango Udi (@rango-udi). Contributions are welcome and are reviewed according to the guidelines below.
 
 ---
 
 # Project Ownership
 
-This repository, its architecture, source code, documentation, specifications, implementation plans, database designs, API contracts, and all related intellectual property remain the exclusive property of the Author (AIO).
+The GitHub repository is administered by Rango Udi (@rango-udi), who directs its architecture, roadmap, releases, and acceptance of changes. Rango Udi claims copyright only in original project materials that Rango Udi created or lawfully owns, as described in `COPYRIGHT`.
 
-Contributions do not grant ownership, co-ownership, licensing authority, trademark rights, or project governance rights unless explicitly agreed upon in writing.
-
-Repository access should not be interpreted as a transfer of intellectual property rights.
+Repository administration and access do not, by themselves, transfer copyright. Contributors retain any rights they hold in their contributions unless a separate written assignment says otherwise. Contributions accepted into this project are distributed under the applicable project license, currently GNU GPL v3, subject to the contributor's rights and any applicable third-party terms. See `LICENSE` and `COPYRIGHT`.
 
 ---
 
@@ -35,7 +33,7 @@ Submission of a contribution does not guarantee inclusion in the project.
 
 # Architectural Authority
 
-The Author (AIO) retains final decision-making authority regarding:
+The repository owner, Rango Udi (@rango-udi), retains final project decision-making authority regarding:
 
 * System architecture
 * Domain modeling
@@ -134,10 +132,10 @@ By submitting code, documentation, designs, specifications, diagrams, or any oth
 
 * They have the legal right to submit the contribution.
 * The contribution does not infringe third-party rights.
-* The contribution may be modified, redistributed, relicensed, or removed by the Author (AIO).
-* Ownership of the repository remains exclusively with the Author (AIO).
+* The contribution may be modified and redistributed under the applicable license terms.
+* Any copyright assignment must be made separately in writing by the relevant rights holder.
 
-Contributors retain authorship of their individual contributions but do not acquire ownership of the repository itself.
+Contributors retain authorship and any copyright they hold in their individual contributions. Repository administration does not automatically transfer those rights.
 
 ---
 
@@ -145,7 +143,7 @@ Contributors retain authorship of their individual contributions but do not acqu
 
 All changes are subject to review.
 
-The Author (AIO) may:
+Rango Udi (@rango-udi), as repository owner, may:
 
 * Request modifications
 * Reject contributions
@@ -167,6 +165,6 @@ Report security-related concerns privately to the repository owner.
 
 # Acknowledgements
 
-Contributors who provide meaningful improvements may be acknowledged in project documentation, release notes, or contributor lists at the discretion of the Author (AIO).
+Contributors who provide meaningful improvements may be acknowledged in project documentation, release notes, or contributor lists at the discretion of Rango Udi (@rango-udi).
 
 Thank you for helping improve the project.
