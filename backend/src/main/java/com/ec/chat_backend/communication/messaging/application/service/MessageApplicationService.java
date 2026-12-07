@@ -87,6 +87,9 @@ public class MessageApplicationService {
         // Check idempotency: if the same sender-scoped key exists, return its message.
         Optional<Message> existing = messageRepository.findByClientMessageId(senderId, clientMessageId);
         if (existing.isPresent()) {
+            if (!conversationId.equals(existing.get().getConversationId())) {
+                throw new IllegalStateException("Client message identifier is already used in another conversation");
+            }
             return existing.get();
         }
 
@@ -139,7 +142,17 @@ public class MessageApplicationService {
         var senderAccount = userAccountRepository.findById(senderId).orElse(null);
         String senderName = (senderAccount != null) ? senderAccount.getDisplayName() : "Someone";
         
-        Message originalMessage = (replyToId != null) ? messageRepository.findById(replyToId).orElse(null) : null;
+        Message originalMessage = null;
+        if (replyToId != null) {
+            originalMessage = messageRepository.findById(replyToId)
+                    .orElseThrow(() -> new IllegalArgumentException("Reply target message not found"));
+            if (!conversationId.equals(originalMessage.getConversationId())) {
+                throw new IllegalArgumentException("Reply target must belong to the same conversation");
+            }
+            if (originalMessage.isDeleted()) {
+                throw new IllegalArgumentException("Cannot reply to a deleted message");
+            }
+        }
 
         var activeParticipants = participantRepository.findActiveByConversationId(conversationId);
         for (var participant : activeParticipants) {
