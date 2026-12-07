@@ -10,6 +10,9 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Declares OpenAPI metadata and the HTTP bearer-JWT security scheme for API documentation.
+ */
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
