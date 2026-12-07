@@ -132,7 +132,7 @@ public class AttachmentController {
      */
     private Path resolveStoragePath(String fileName) {
         if (fileName == null || fileName.length() <= 37 || fileName.charAt(36) != '_'
-                || fileName.contains("/") || fileName.contains("\\\\")) {
+                || fileName.contains("/") || fileName.indexOf((char) 92) >= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid attachment identifier");
         }
 
