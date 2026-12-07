@@ -7,11 +7,6 @@ import org.springframework.http.HttpStatus;
  *
  * <p>The exception is serialized with HTTP status {@code CONFLICT}.
  */
-/**
- * Represents a request that conflicts with the current resource or application state.
- *
- * <p>The exception is serialized with HTTP status {@code CONFLICT}.
- */
 public class ConflictException extends ApiException {
     /**
      * Creates the exception with an application error code and message.

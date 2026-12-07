@@ -7,11 +7,6 @@ import org.springframework.http.HttpStatus;
  *
  * <p>The exception is serialized with HTTP status {@code FORBIDDEN}.
  */
-/**
- * Represents an authenticated request that is not permitted.
- *
- * <p>The exception is serialized with HTTP status {@code FORBIDDEN}.
- */
 public class ForbiddenException extends ApiException {
     /**
      * Creates the exception with an application error code and message.

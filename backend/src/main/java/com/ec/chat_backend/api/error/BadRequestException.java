@@ -3,11 +3,6 @@ package com.ec.chat_backend.api.error;
 import org.springframework.http.HttpStatus;
 
 /**
- * Represents a client request that is syntactically valid but fails application validation.
- *
- * <p>The exception is serialized with HTTP status {@code BAD_REQUEST}.
- */
-/**
  * Represents a client request that fails request or application validation.
  *
  * <p>The exception is serialized with HTTP status {@code BAD_REQUEST}.
