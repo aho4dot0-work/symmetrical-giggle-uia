@@ -8,8 +8,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Request payload containing the email-verification token.
+ */
 public class VerifyEmailRequest {
 
+    /** Raw verification token supplied by the recipient of the email. */
     @NotBlank
     private String verificationToken;
 }

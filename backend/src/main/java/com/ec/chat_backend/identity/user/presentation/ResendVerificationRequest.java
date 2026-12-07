@@ -9,8 +9,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Request payload identifying the account email for a verification-message resend.
+ */
 public class ResendVerificationRequest {
 
+    /** Valid account email address to which a new verification message is sent. */
     @Email
     @NotBlank
     private String email;
