@@ -24,8 +24,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Exposes conversation creation, membership, retrieval, and wallpaper endpoints.
@@ -167,7 +173,7 @@ public class ConversationController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("conversationId") String conversationId) {
         String userId = jwt.getSubject();
-        Conversation conversation = conversationService.getConversation(conversationId);
+        Conversation conversation = requireActiveParticipant(conversationId, userId);
         ConversationDto dto = mapToDto(conversation, userId);
         return ResponseEntity.ok(dto);
     }
@@ -184,6 +190,14 @@ public class ConversationController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("conversationId") String conversationId,
             @PathVariable("userId") String userId) {
+        Conversation conversation = requireActiveParticipant(conversationId, jwt.getSubject());
+        if (conversation.getType() != com.ec.chat_backend.communication.conversation.domain.model.ConversationType.GROUP) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Members can only be added to group conversations");
+        }
+        var actor = conversation.findParticipant(jwt.getSubject());
+        if (actor == null || actor.getRole() != com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only group administrators can add members");
+        }
         conversationService.addParticipant(conversationId, userId, com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole.MEMBER);
         return ResponseEntity.ok().build();
     }
@@ -216,15 +230,18 @@ public class ConversationController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("conversationId") String conversationId,
             @RequestParam("file") org.springframework.web.multipart.MultipartFile file) throws java.io.IOException {
-        
-        String fileName = java.util.UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-        java.nio.file.Path uploadPath = java.nio.file.Paths.get("uploads/wallpapers");
-        if (!java.nio.file.Files.exists(uploadPath)) {
-            java.nio.file.Files.createDirectories(uploadPath);
+
+        requireActiveParticipant(conversationId, jwt.getSubject());
+        if (file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Wallpaper must not be empty");
         }
-        
+
+        String fileName = UUID.randomUUID() + ".img";
+        Path uploadPath = Paths.get("uploads/wallpapers").toAbsolutePath().normalize();
+        Files.createDirectories(uploadPath);
+
         try (var inputStream = file.getInputStream()) {
-            java.nio.file.Files.copy(inputStream, uploadPath.resolve(fileName));
+            Files.copy(inputStream, uploadPath.resolve(fileName));
         }
 
         String wallpaperUrl = "/api/v1/communication/conversations/wallpapers/" + fileName;
@@ -242,15 +259,35 @@ public class ConversationController {
      */
     @GetMapping("/wallpapers/{fileName}")
     public ResponseEntity<byte[]> getWallpaper(@PathVariable String fileName) throws java.io.IOException {
-        java.nio.file.Path path = java.nio.file.Paths.get("uploads/wallpapers").resolve(fileName);
-        if (!java.nio.file.Files.exists(path)) {
+        if (fileName == null || !fileName.matches("[0-9a-fA-F-]{36}\\.img")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid wallpaper identifier");
+        }
+        Path uploadDirectory = Paths.get("uploads/wallpapers").toAbsolutePath().normalize();
+        Path path = uploadDirectory.resolve(fileName).normalize();
+        if (!path.startsWith(uploadDirectory) || !Files.isRegularFile(path)) {
             return ResponseEntity.notFound().build();
         }
-        byte[] image = java.nio.file.Files.readAllBytes(path);
-        String contentType = java.nio.file.Files.probeContentType(path);
+        byte[] image = Files.readAllBytes(path);
+        String contentType = Files.probeContentType(path);
         return ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.parseMediaType(contentType != null ? contentType : "image/jpeg"))
                 .body(image);
+    }
+
+    /**
+     * Loads a conversation and verifies that the requesting account is an active participant.
+     *
+     * @param conversationId conversation identifier
+     * @param userId authenticated account identifier
+     * @return conversation visible to the active participant
+     * @throws ResponseStatusException when the account is not an active participant
+     */
+    private Conversation requireActiveParticipant(String conversationId, String userId) {
+        Conversation conversation = conversationService.getConversation(conversationId);
+        if (!conversation.isCurrentlyParticipant(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Active conversation membership is required");
+        }
+        return conversation;
     }
 
     /**
