@@ -65,6 +65,7 @@ class IdentityIntegrationTest {
                 restTemplate.postForEntity(registerUrl, regEntity, com.ec.chat_backend.identity.user.presentation.RegisterLocalResponse.class);
 
         assertThat(regResp.getStatusCode().value()).isEqualTo(201);
+        assertThat(regResp.getBody()).isNotNull();
         String verificationToken = userAccountApplicationService.sendEmailVerification(
                 regResp.getBody().getUserAccountId());
         ResponseEntity<Void> verificationResponse = restTemplate.postForEntity(
@@ -72,8 +73,6 @@ class IdentityIntegrationTest {
                 new HttpEntity<>(Map.of("verificationToken", verificationToken), headers),
                 Void.class);
         assertThat(verificationResponse.getStatusCode().value()).isEqualTo(204);
-        assertThat(regResp.getBody()).isNotNull();
-
         // login
         String loginUrl = "http://localhost:" + port + "/api/v1/auth/login";
         LoginLocalRequest loginReq = new LoginLocalRequest("int-test@example.com", "IntTestPass123!", "test-device", null, "127.0.0.1");
