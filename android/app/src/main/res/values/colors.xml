@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+
+    <!-- Basic Palette -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="dark_gray">#1f1f1f</color>
+    <color name="medium_gray">#757575</color>
+    <color name="light_gray">#D3D3D3</color>
+    <color name="very_light_gray">#F5F5F5</color>
+
+    <!-- M3 Semantic Tokens - Monochrome (SSOT §14 Refined) -->
+    <color name="m3_primary">#FF000000</color> <!-- Black -->
+    <color name="m3_on_primary">#FFFFFFFF</color> <!-- White -->
+    <color name="m3_primary_container">#FF000000</color> <!-- Black -->
+    <color name="m3_on_primary_container">#FFFFFFFF</color> <!-- White -->
+
+    <color name="m3_secondary">#FF757575</color> <!-- Medium Gray -->
+    <color name="m3_on_secondary">#FFFFFFFF</color>
+    <color name="m3_secondary_container">#FFE0E0E0</color> <!-- Light Gray -->
+    <color name="m3_on_secondary_container">#FF000000</color>
+
+    <color name="m3_surface_light">#FFFFFFFF</color> <!-- Pure White -->
+    <color name="m3_on_surface_light">#FF000000</color> <!-- Black -->
+    <color name="m3_surface_variant_light">#FFF5F5F5</color> <!-- Very Light Gray -->
+    <color name="m3_on_surface_variant_light">#FF757575</color> <!-- Gray -->
+
+    <color name="m3_surface_night">#FF121212</color> <!-- Near Black -->
+    <color name="m3_on_surface_night">#FFFFFFFF</color> <!-- White -->
+    <color name="m3_surface_variant_night">#FF1F1F1F</color> <!-- Dark Gray -->
+    <color name="m3_on_surface_variant_night">#FFCAC4D0</color>
+
+    <color name="m3_outline">#FF79747E</color>
+    <color name="m3_outline_variant">#FFC4C7C5</color>
+    <color name="m3_outline_night">#FF938F99</color>
+    <color name="m3_outline_variant_night">#FF444746</color>
+    <color name="m3_error_light">#FFB3261E</color>
+    <color name="m3_error_night">#FFF2B8B5</color>
+
+    <color name="m3_online">#FF4CAF50</color>
+    <color name="m3_offline">#FFD32F2F</color>
+
+    <color name="destructive">#FFD32F2F</color>
+    <color name="on_destructive">#FFFFFFFF</color>
+    <color name="destructive_container">#FFFEEAEA</color>
+    <color name="on_destructive_container">#FFD32F2F</color>
+
+    <!-- Semantic Aliases for code references -->
+    <color name="outline">@color/m3_outline</color>
+    <color name="error">@color/m3_error_light</color>
+    <color name="onSurface">@color/m3_on_surface_light</color>
+    <color name="onSurfaceVariant">@color/m3_on_surface_variant_light</color>
+</resources>

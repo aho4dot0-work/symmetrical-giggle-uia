@@ -1,0 +1,28 @@
+# Global ownership
+
+* @AIO
+
+# Documentation
+
+/docs/ @AIO
+README.md @AIO
+
+# Backend
+
+/backend/ @AIO
+
+# Android
+
+/android/ @AIO
+
+
+# Deployment
+
+/deployment/ @AIO
+
+# CI/CD
+
+/.github/ @AIO
+
+# Future Flutter client
+/flutter/ @AIO

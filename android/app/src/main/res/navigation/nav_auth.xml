@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_auth"
+    app:startDestination="@id/loginFragment">
+    <fragment
+        android:id="@+id/onboardingFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.OnboardingFragment"
+        android:label="Onboarding">
+        <action
+            android:id="@+id/action_onboarding_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/onboardingFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.LoginFragment"
+        android:label="Login">
+        <action
+            android:id="@+id/action_login_to_register"
+            app:destination="@id/registerFragment" />
+        <action
+            android:id="@+id/action_login_to_forgot"
+            app:destination="@id/forgotPasswordFragment" />
+        <action
+            android:id="@+id/action_login_to_googleOnboarding"
+            app:destination="@id/googleOnboardingFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.RegisterFragment"
+        android:label="Register">
+        <action
+            android:id="@+id/action_register_to_login"
+            app:destination="@id/loginFragment" />
+        <action
+            android:id="@+id/action_register_to_verify"
+            app:destination="@id/verifyEmailFragment" />
+        <action
+            android:id="@+id/action_register_to_googleOnboarding"
+            app:destination="@id/googleOnboardingFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/googleOnboardingFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.GoogleOnboardingFragment"
+        android:label="Complete Profile">
+        <argument
+            android:name="email"
+            app:argType="string" />
+        <argument
+            android:name="displayName"
+            app:argType="string" />
+        <argument
+            android:name="firebaseIdToken"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/forgotPasswordFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.ForgotPasswordFragment"
+        android:label="Forgot Password">
+        <action
+            android:id="@+id/action_forgot_to_verifyOtp"
+            app:destination="@id/verifyResetOtpFragment"
+            app:popUpTo="@id/loginFragment" />
+        <action
+            android:id="@+id/action_forgot_to_login"
+            app:destination="@id/loginFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/verifyResetOtpFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.VerifyResetOtpFragment"
+        android:label="Verify Reset Code">
+        <argument
+            android:name="requestId"
+            app:argType="string" />
+        <argument
+            android:name="email"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_verifyOtp_to_reset"
+            app:destination="@id/resetPasswordFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/resetPasswordFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.ResetPasswordFragment"
+        android:label="Reset Password">
+        <argument
+            android:name="token"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <argument
+            android:name="requestId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <action
+            android:id="@+id/action_reset_to_login"
+            app:destination="@id/loginFragment" />
+        <deepLink
+            android:autoVerify="true"
+            app:uri="vdspace://reset-password?token={token}" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/verifyEmailFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.VerifyEmailFragment"
+        android:label="Verify Email">
+        <argument
+            android:name="token"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <argument
+            android:name="email"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+        <action
+            android:id="@+id/action_verify_to_login"
+            app:destination="@id/loginFragment" />
+        <deepLink
+            android:autoVerify="true"
+            app:uri="vdspace://verify-email?token={token}" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/successFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.SuccessFragment"
+        android:label="Success" />
+
+    <fragment
+        android:id="@+id/sessionExpiredFragment"
+        android:name="com.app.chatapp.authentication.presentation.ui.SessionExpiredFragment"
+        android:label="Session Expired" />
+
+</navigation>

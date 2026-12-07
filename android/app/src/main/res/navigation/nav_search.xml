@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_search"
+    app:startDestination="@id/searchUsersFragment">
+
+    <fragment
+        android:id="@+id/searchUsersFragment"
+        android:name="com.app.chatapp.relationship.presentation.ui.SearchUsersFragment"
+        android:label="Search Users" />
+
+    <fragment
+        android:id="@+id/userProfileFragment"
+        android:name="com.app.chatapp.relationship.presentation.ui.UserProfileFragment"
+        android:label="User Profile">
+        <argument
+            android:name="userId"
+            app:argType="string" />
+    </fragment>
+</navigation>

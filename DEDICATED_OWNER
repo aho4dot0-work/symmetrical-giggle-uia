@@ -1,0 +1,35 @@
+PROJECT OWNERSHIP NOTICE
+
+This repository, including but not limited to its source code, architecture, 
+design documents, technical specifications, implementation plans, database schemas, 
+API definitions, development workflows, and all related intellectual assets, 
+is the original work and property of the Author (AIO).
+
+Collaborators, contributors, reviewers, testers, or individuals granted access 
+to this repository may participate in discussions, issue reporting, code reviews, 
+testing activities, or limited development tasks. Such participation does not transfer, 
+grant, imply, or establish ownership rights over the repository or its intellectual 
+property unless explicitly stated in a separate written agreement.
+
+All core architectural decisions, system designs, implementation strategies, 
+documentation structures, development roadmaps, and project direction are maintained 
+under the authority of the Author (AIO).
+
+Unauthorized copying, redistribution, relicensing, commercialization, republication, 
+misrepresentation of authorship, or claiming ownership of any portion of this repository 
+is strictly prohibited.
+
+Access to this repository should be interpreted solely as permission to view, review, 
+test, or contribute under the conditions defined by the repository owner. Repository 
+access does not constitute assignment, transfer, or sharing of intellectual property 
+ownership.
+
+The Author (AIO) reserves all rights regarding the future development, licensing, 
+distribution, modification, publication, and commercialization of this project.
+
+By contributing to, accessing, or interacting with this repository, all parties a
+cknowledge and agree that repository ownership remains exclusively with the Author (AIO), 
+except where otherwise established through a separate written legal agreement.
+
+Last Updated: 2026-06-23
+Version: 1.0

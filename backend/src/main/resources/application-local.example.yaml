@@ -1,0 +1,21 @@
+# Example local configuration. Copy this to application-local.yaml and add your credentials.
+# To activate the local profile, run with -Dspring.profiles.active=local or set SPRING_PROFILES_ACTIVE=local
+
+spring:
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: YOUR_EMAIL_HERE
+    password: YOUR_APP_PASSWORD_HERE
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8081} # Set to your Ngrok URL (e.g., https://abc.ngrok-free.app) for external testing
+  mail:
+    from: noreply@example.com

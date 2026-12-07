@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Attribute for the app logo that adapts to the theme -->
+    <attr name="logoDrawable" format="reference" />
+</resources>

@@ -1,0 +1,38 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.VDSpace" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Maintain monochrome colors in dark mode or standard dark palette -->
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorPrimaryContainer">@color/white</item>
+        <item name="colorOnPrimaryContainer">@color/black</item>
+
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorSecondaryContainer">@color/m3_surface_variant_night</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="colorTertiary">@color/m3_secondary</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">@color/m3_surface_variant_night</item>
+        <item name="colorOnTertiaryContainer">@color/white</item>
+
+        <item name="android:colorBackground">@color/m3_surface_night</item>
+        <item name="colorSurface">@color/m3_surface_night</item>
+        <item name="colorSurfaceVariant">@color/m3_surface_variant_night</item>
+        <item name="colorOnSurface">@color/m3_on_surface_night</item>
+        <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant_night</item>
+        <item name="colorOutline">@color/m3_outline_night</item>
+        <item name="colorOutlineVariant">@color/m3_outline_variant_night</item>
+        <item name="colorError">@color/m3_error_night</item>
+
+        <item name="logoDrawable">@drawable/logo_white</item>
+
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VDSpace.MaterialAlertDialog</item>
+
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:colorControlHighlight">?attr/colorSurfaceVariant</item>
+
+        <item name="colorErrorContainer">@color/destructive</item>
+        <item name="colorOnErrorContainer">@color/white</item>
+    </style>
+</resources>

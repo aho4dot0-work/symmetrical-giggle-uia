@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardBanner"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="12dp"
+    app:cardBackgroundColor="#FFF9C4"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    app:strokeColor="#FBC02D"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/ivWarning"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_warning"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="#F57F17" />
+
+        <TextView
+            android:id="@+id/tvWarningTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp"
+            android:text="Account Scheduled for Deletion"
+            android:textColor="#F57F17"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-black"
+            app:layout_constraintEnd_toStartOf="@id/btnDismiss"
+            app:layout_constraintStart_toEndOf="@id/ivWarning"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvWarningDescription"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#424242"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="@id/tvWarningTitle"
+            app:layout_constraintStart_toStartOf="@id/tvWarningTitle"
+            app:layout_constraintTop_toBottomOf="@id/tvWarningTitle"
+            tools:text="Your account will be deleted on June 28, 2026. (29 days remaining)" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelDeletion"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Cancel Auto-delete"
+            android:textColor="#2563EB"
+            android:textSize="12sp"
+            android:minHeight="0dp"
+            android:padding="4dp"
+            app:layout_constraintStart_toStartOf="@id/tvWarningTitle"
+            app:layout_constraintTop_toBottomOf="@id/tvWarningDescription" />
+
+        <ImageButton
+            android:id="@+id/btnDismiss"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_cancel"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="#F57F17" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

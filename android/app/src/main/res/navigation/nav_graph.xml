@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_conversation">
+
+    <include app:graph="@navigation/nav_conversation" />
+    <include app:graph="@navigation/nav_messaging" />
+    <include app:graph="@navigation/nav_friends" />
+    <include app:graph="@navigation/nav_notifications" />
+    <include app:graph="@navigation/nav_profile" />
+
+    <action
+        android:id="@+id/action_global_chatFragment"
+        app:destination="@id/nav_messaging" />
+
+    <action
+        android:id="@+id/action_global_userProfileFragment"
+        app:destination="@id/userProfileFragment" />
+
+    <fragment
+        android:id="@+id/userProfileFragment"
+        android:name="com.app.chatapp.relationship.presentation.ui.UserProfileFragment"
+        android:label="User Profile">
+        <argument
+            android:name="userId"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/forwardFragment"
+        android:name="com.app.chatapp.conversation.presentation.ui.ForwardFragment"
+        android:label="Forward Message">
+        <argument
+            android:name="messageId"
+            app:argType="string" />
+        <argument
+            android:name="content"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+</navigation>

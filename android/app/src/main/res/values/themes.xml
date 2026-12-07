@@ -1,0 +1,78 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.VDSpace" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Main colors -->
+        <item name="colorPrimary">@color/m3_primary</item>
+        <item name="colorOnPrimary">@color/m3_on_primary</item>
+        <item name="colorPrimaryContainer">@color/m3_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+
+        <item name="colorSecondary">@color/m3_secondary</item>
+        <item name="colorOnSecondary">@color/m3_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/m3_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/m3_on_secondary_container</item>
+
+        <item name="android:colorBackground">@color/m3_surface_light</item>
+        <item name="colorSurface">@color/m3_surface_light</item>
+        <item name="colorSurfaceVariant">@color/m3_surface_variant_light</item>
+        <item name="colorOnSurface">@color/m3_on_surface_light</item>
+        <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant_light</item>
+        <item name="colorOutline">@color/m3_outline</item>
+        <item name="colorOutlineVariant">@color/m3_outline_variant</item>
+        <item name="colorError">@color/m3_error_light</item>
+
+        <item name="logoDrawable">@drawable/logo_black</item>
+
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:colorControlHighlight">?attr/colorSurfaceVariant</item>
+
+        <!-- Custom destructive tokens if needed -->
+        <item name="colorErrorContainer">@color/destructive_container</item>
+        <item name="colorOnErrorContainer">@color/on_destructive_container</item>
+
+        <!-- System UI -->
+        <item name="windowActionModeOverlay">true</item>
+
+        <!-- Component Styles -->
+        <item name="materialButtonStyle">@style/Widget.VDSpace.Button</item>
+        <item name="floatingActionButtonStyle">@style/Widget.VDSpace.FAB</item>
+        <item name="textInputStyle">@style/Widget.VDSpace.TextInputLayout</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.VDSpace.MaterialAlertDialog</item>
+    </style>
+
+    <style name="Theme.VDSpace" parent="Base.Theme.VDSpace" />
+
+    <!-- Button Styles -->
+    <style name="Widget.VDSpace.Button" parent="Widget.Material3.Button">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- FAB Style - Circular monochrome -->
+    <style name="Widget.VDSpace.FAB" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="backgroundTint">?attr/colorOnSurface</item>
+        <item name="tint">?attr/colorSurface</item>
+    </style>
+
+    <!-- TextInputLayout Style -->
+    <style name="Widget.VDSpace.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">?attr/colorOutline</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.VDSpace.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.VDSpace.MediumComponent</item>
+    </style>
+
+    <style name="ShapeAppearance.VDSpace.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ThemeOverlay.VDSpace.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <!-- Let parent handle colors to avoid resolution issues -->
+    </style>
+</resources>

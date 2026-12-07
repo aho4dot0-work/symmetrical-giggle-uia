@@ -1,0 +1,68 @@
+package com.ec.chat_backend.communication.messaging;
+
+import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
+import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
+import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
+import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class MessageApplicationServiceTest {
+
+    private MessageRepository messageRepository;
+    private MessageDeliveryStatusRepository deliveryStatusRepository;
+    private ConversationRepository conversationRepository;
+    private ConversationParticipantRepository participantRepository;
+    private UserAccountRepository userAccountRepository;
+    private MessageApplicationService service;
+
+    @BeforeEach
+    void setUp() {
+        messageRepository = mock(MessageRepository.class);
+        deliveryStatusRepository = mock(MessageDeliveryStatusRepository.class);
+        conversationRepository = mock(ConversationRepository.class);
+        participantRepository = mock(ConversationParticipantRepository.class);
+        userAccountRepository = mock(UserAccountRepository.class);
+        service = new MessageApplicationService(messageRepository, deliveryStatusRepository, conversationRepository, participantRepository, userAccountRepository);
+    }
+
+    @Test
+    void sendMessageCreatesDeliveryStatusForOtherParticipants() {
+        when(messageRepository.findByClientMessageId("sender-id", "client-msg-1")).thenReturn(Optional.empty());
+        Conversation conversation = createConversation();
+        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
+        when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(deliveryStatusRepository.save(any(MessageDeliveryStatus.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(participantRepository.findActiveByConversationId("conv-1")).thenReturn(conversation.getParticipants());
+
+        Message sent = service.sendMessage("conv-1", "sender-id", "Hello", "client-msg-1", null);
+
+        assertNotNull(sent);
+        assertEquals("conv-1", sent.getConversationId());
+        assertEquals("sender-id", sent.getSenderId());
+        verify(messageRepository).save(any(Message.class));
+        verify(deliveryStatusRepository, times(1)).save(any(MessageDeliveryStatus.class));
+    }
+
+    private Conversation createConversation() {
+        Conversation conversation = new Conversation(ConversationType.GROUP, "Group", "Desc", null, "sender-id");
+        conversation.setId("conv-1");
+        conversation.addParticipant(new ConversationParticipant("conv-1", "sender-id", ParticipantRole.MEMBER));
+        conversation.addParticipant(new ConversationParticipant("conv-1", "other-user", ParticipantRole.MEMBER));
+        return conversation;
+    }
+}

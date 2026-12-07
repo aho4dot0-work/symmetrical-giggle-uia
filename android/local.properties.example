@@ -1,0 +1,9 @@
+# Google Web Client ID for Google Sign-In
+# Obtain this from the Firebase Console or Google Cloud Console
+google.web_client_id=YOUR_WEB_CLIENT_ID_HERE
+
+# GIPHY API Key (Primary provider)
+giphy.api_key=YOUR_GIPHY_API_KEY
+
+# Klipy API Key (Fallback provider)
+klipy.api_key=YOUR_KLIPY_API_KEY

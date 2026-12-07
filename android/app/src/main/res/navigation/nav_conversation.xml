@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_conversation"
+    app:startDestination="@id/conversationListFragment">
+    <fragment
+        android:id="@+id/conversationListFragment"
+        android:name="com.app.chatapp.conversation.presentation.ui.ConversationListFragment"
+        android:label="Conversations">
+        <action
+            android:id="@+id/action_conversationList_to_chat"
+            app:destination="@id/nav_messaging" />
+        <action
+            android:id="@+id/action_conversationList_to_detail"
+            app:destination="@id/conversationDetailFragment" />
+        <action
+            android:id="@+id/action_conversationList_to_create_direct"
+            app:destination="@id/createDirectConversationFragment" />
+        <action
+            android:id="@+id/action_conversationList_to_create_group"
+            app:destination="@id/createGroupConversationFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/conversationDetailFragment"
+        android:name="androidx.fragment.app.Fragment"
+        android:label="Conversation Detail" />
+
+    <fragment
+        android:id="@+id/createDirectConversationFragment"
+        android:name="com.app.chatapp.conversation.presentation.ui.NewConversationFragment"
+        android:label="New Conversation" />
+
+    <fragment
+        android:id="@+id/createGroupConversationFragment"
+        android:name="androidx.fragment.app.Fragment"
+        android:label="New Group Chat" />
+
+</navigation>
