@@ -13,6 +13,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * JPA entity mapped to the {@code conversation_participants} membership table.
+ */
 @Entity
 @Table(name = "conversation_participants")
 @Getter
@@ -20,22 +23,28 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ConversationParticipantEntity {
+    /** Primary key of the membership row. */
     @Id
     private String id;
 
+    /** Identifier of the conversation containing the participant. */
     @Column(name = "conversation_id", nullable = false, length = 32)
     private String conversationId;
 
+    /** Identifier of the participating account. */
     @Column(name = "user_id", nullable = false, length = 32)
     private String userId;
 
+    /** Participant role persisted by enum name. */
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false)
     private ParticipantRole role;
 
+    /** Timestamp at which the participant joined the conversation. */
     @Column(name = "joined_at", nullable = false, columnDefinition = "TIMESTAMPTZ")
     private Instant joinedAt;
 
+    /** Timestamp at which the participant left, or null while active. */
     @Column(name = "left_at", columnDefinition = "TIMESTAMPTZ")
     private Instant leftAt;
 }

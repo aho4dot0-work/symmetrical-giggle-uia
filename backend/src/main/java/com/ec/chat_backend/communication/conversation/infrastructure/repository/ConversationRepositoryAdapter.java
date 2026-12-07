@@ -14,19 +14,38 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import java.util.Optional;
 
+/**
+ * Adapts conversation domain queries and aggregates to Spring Data JPA entities.
+ *
+ * <p>The adapter also hydrates participant membership records and reconciles duplicate
+ * direct-conversation rows when a lookup returns more than one match.
+ */
 @Component
 public class ConversationRepositoryAdapter implements ConversationRepository {
 
+    /** Logger used when duplicate direct-conversation records are reconciled. */
     private static final Logger log = LoggerFactory.getLogger(ConversationRepositoryAdapter.class);
 
+    /** Spring Data repository for conversation rows. */
     private final ConversationJpaRepository jpa;
+    /** Spring Data repository for conversation membership rows. */
     private final ConversationParticipantJpaRepository participantJpa;
 
+    /**
+     * Creates the adapter with repositories for conversations and participants.
+     * @param jpa repository for conversation entities
+     * @param participantJpa repository for participant entities
+     */
     public ConversationRepositoryAdapter(ConversationJpaRepository jpa, ConversationParticipantJpaRepository participantJpa) {
         this.jpa = jpa;
         this.participantJpa = participantJpa;
     }
 
+    /**
+     * Persists the conversation metadata and copies the saved identifier to the aggregate.
+     * @param conversation conversation aggregate to persist
+     * @return supplied aggregate with its persisted identifier
+     */
     @Override
     public Conversation save(Conversation conversation) {
         ConversationEntity entity = mapToEntity(conversation);
@@ -35,11 +54,23 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
         return conversation;
     }
 
+    /**
+     * Retrieves a conversation and hydrates its participant records.
+     * @param id conversation identifier
+     * @return hydrated conversation when present
+     */
     @Override
     public Optional<Conversation> findById(String id) {
         return jpa.findById(id).map(this::mapToDomain);
     }
 
+    /**
+     * Retrieves a page of active conversations visible to the specified account.
+     * @param userId account identifier
+     * @param page zero-based page index
+     * @param size requested page size
+     * @return conversation page with total-result metadata
+     */
     @Override
     public ConversationPage findByUserId(String userId, int page, int size) {
         PageRequest pageRequest = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by("updatedAt").descending());
@@ -48,6 +79,14 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
         return new ConversationPage(items, result.getTotalElements(), page, size);
     }
 
+    /**
+     * Retrieves a page of active conversations filtered by the supplied type name.
+     * @param userId account identifier
+     * @param type conversation type name
+     * @param page zero-based page index
+     * @param size requested page size
+     * @return conversation page with total-result metadata
+     */
     @Override
     public ConversationPage findByUserIdAndType(String userId, String type, int page, int size) {
         PageRequest pageRequest = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by("updatedAt").descending());
@@ -57,6 +96,12 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
         return new ConversationPage(items, result.getTotalElements(), page, size);
     }
 
+    /**
+     * Finds the direct conversation shared by two users and removes duplicate rows when found.
+     * @param userId1 identifier of the first account
+     * @param userId2 identifier of the second account
+     * @return newest matching direct conversation, or empty when none exists
+     */
     @Override
     public Optional<Conversation> findDirectConversation(String userId1, String userId2) {
         java.util.List<ConversationEntity> matches = jpa.findDirectConversations(userId1, userId2);
@@ -74,16 +119,26 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
         return Optional.of(mapToDomain(matches.get(0)));
     }
 
+    /** @param id conversation identifier to delete */
     @Override
     public void delete(String id) {
         jpa.deleteById(id);
     }
 
+    /**
+     * Deletes participant rows before deleting their parent conversation row.
+     * @param conversationId conversation identifier to remove
+     */
     private void deleteConversationAndParticipants(String conversationId) {
         participantJpa.deleteByConversationId(conversationId);
         jpa.deleteById(conversationId);
     }
 
+    /**
+     * Maps a conversation entity to the domain aggregate and loads its participants.
+     * @param entity conversation persistence entity
+     * @return hydrated conversation aggregate
+     */
     private Conversation mapToDomain(ConversationEntity entity) {
         Conversation conv = new Conversation();
         conv.setId(entity.getId());
@@ -105,6 +160,11 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
         return conv;
     }
 
+    /**
+     * Maps a participant persistence entity to its domain representation.
+     * @param entity participant persistence entity
+     * @return participant domain object
+     */
     private com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant mapParticipantToDomain(ConversationParticipantEntity entity) {
         return com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant.builder()
                 .id(entity.getId())
@@ -116,6 +176,11 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
                 .build();
     }
 
+    /**
+     * Maps conversation aggregate metadata to its persistence entity.
+     * @param conversation domain aggregate to map
+     * @return conversation persistence entity
+     */
     private ConversationEntity mapToEntity(Conversation conversation) {
         ConversationEntity entity = new ConversationEntity();
         entity.setId(conversation.getId());
