@@ -10,13 +10,26 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Exposes authenticated endpoints for listing, counting, reading, and deleting notifications.
+ *
+ * <p>The authenticated JWT subject determines the recipient for user-scoped operations.
+ */
 @RestController
 @RequestMapping("/api/v1/notifications")
 @RequiredArgsConstructor
 public class NotificationController {
 
+    /** Application service that owns notification lifecycle operations. */
     private final NotificationApplicationService notificationApplicationService;
 
+    /**
+     * Returns a page of notifications for the authenticated user.
+     * @param jwt authenticated principal whose subject identifies the recipient
+     * @param page zero-based page index, defaulting to zero
+     * @param size maximum number of results, defaulting to twenty
+     * @return notification DTOs for the requested page
+     */
     @GetMapping
     public ResponseEntity<List<NotificationDto>> getNotifications(
             @AuthenticationPrincipal Jwt jwt,
@@ -30,18 +43,33 @@ public class NotificationController {
         return ResponseEntity.ok(dtos);
     }
 
+    /**
+     * Returns the number of unread notifications for the authenticated user.
+     * @param jwt authenticated principal whose subject identifies the recipient
+     * @return unread notification count
+     */
     @GetMapping("/unread-count")
     public ResponseEntity<Long> getUnreadCount(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
         return ResponseEntity.ok(notificationApplicationService.getUnreadCount(userId));
     }
 
+    /**
+     * Marks the identified notification as read.
+     * @param id identifier of the notification to mark as read
+     * @return HTTP 204 when the update request has been processed
+     */
     @PostMapping("/{id}/read")
     public ResponseEntity<Void> markAsRead(@PathVariable String id) {
         notificationApplicationService.markAsRead(id);
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Marks every notification belonging to the authenticated user as read.
+     * @param jwt authenticated principal whose subject identifies the recipient
+     * @return HTTP 204 when the update request has been processed
+     */
     @PostMapping("/read-all")
     public ResponseEntity<Void> markAllAsRead(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -49,12 +77,22 @@ public class NotificationController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Deletes the notification with the supplied identifier.
+     * @param id identifier of the notification to delete
+     * @return HTTP 204 when the delete request has been processed
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNotification(@PathVariable String id) {
         notificationApplicationService.deleteNotification(id);
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Maps a domain notification to the API representation.
+     * @param domain notification domain object
+     * @return notification DTO returned by the controller
+     */
     private NotificationDto toDto(Notification domain) {
         return NotificationDto.builder()
                 .id(domain.getId())
