@@ -46,6 +46,8 @@ spring:
             required: ${SPRING_MAIL_STARTTLS_REQUIRED:true}
 
 app:
+  storage:
+    attachment-directory: ${APP_ATTACHMENT_DIRECTORY:uploads/attachments}
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8081}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}
