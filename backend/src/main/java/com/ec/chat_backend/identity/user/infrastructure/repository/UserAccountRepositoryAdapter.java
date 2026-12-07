@@ -15,13 +15,27 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Adapts the user-account domain repository to account, provider, and credential JPA repositories.
+ *
+ * <p>The adapter synchronizes provider links and their credential rows when an account is saved.
+ */
 @Component
 public class UserAccountRepositoryAdapter implements UserAccountRepository {
 
+    /** Spring Data repository for user-account rows. */
     private final UserAccountJpaRepository userAccountJpaRepository;
+    /** Spring Data repository for linked authentication-provider rows. */
     private final AuthenticationProviderJpaRepository authenticationProviderJpaRepository;
+    /** Spring Data repository for derived credential rows. */
     private final CredentialJpaRepository credentialJpaRepository;
 
+    /**
+     * Creates the adapter with repositories for accounts, provider links, and credentials.
+     * @param userAccountJpaRepository account-row repository
+     * @param authenticationProviderJpaRepository provider-link repository
+     * @param credentialJpaRepository credential-row repository
+     */
     public UserAccountRepositoryAdapter(
             UserAccountJpaRepository userAccountJpaRepository,
             AuthenticationProviderJpaRepository authenticationProviderJpaRepository,
@@ -31,30 +45,56 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         this.credentialJpaRepository = credentialJpaRepository;
     }
 
+    /**
+     * Retrieves an account by its case-insensitive primary email and hydrates provider links.
+     * @param primaryEmail canonical email address
+     * @return mapped account when present
+     */
     @Override
     public Optional<UserAccount> findByPrimaryEmail(String primaryEmail) {
         return userAccountJpaRepository.findByPrimaryEmailIgnoreCase(primaryEmail)
                 .map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Retrieves an account by its VDSpace email and hydrates provider links.
+     * @param vdspaceEmail VDSpace email address
+     * @return mapped account when present
+     */
     @Override
     public Optional<UserAccount> findByVdspaceEmail(String vdspaceEmail) {
         return userAccountJpaRepository.findByVdspaceEmailIgnoreCase(vdspaceEmail)
                 .map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Retrieves an account by its Google email and hydrates provider links.
+     * @param googleEmail Google identity email address
+     * @return mapped account when present
+     */
     @Override
     public Optional<UserAccount> findByGoogleEmail(String googleEmail) {
         return userAccountJpaRepository.findByGoogleEmailIgnoreCase(googleEmail)
                 .map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Retrieves an account by username and hydrates provider links.
+     * @param username public account username
+     * @return mapped account when present
+     */
     @Override
     public Optional<UserAccount> findByUsername(String username) {
         return userAccountJpaRepository.findByUsernameIgnoreCase(username)
                 .map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Resolves an account through a linked authentication-provider type and key.
+     * @param providerType authentication provider category
+     * @param providerKey provider-specific identity key
+     * @return mapped account when the provider link exists
+     */
     @Override
     public Optional<UserAccount> findByProvider(ProviderType providerType, String providerKey) {
         return authenticationProviderJpaRepository.findByProviderTypeAndProviderKeyIgnoreCase(providerType.name(), providerKey)
@@ -62,11 +102,23 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
                 .map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Retrieves an account by identifier and hydrates provider and credential data.
+     * @param id account identifier
+     * @return mapped account when present
+     */
     @Override
     public Optional<UserAccount> findById(String id) {
         return userAccountJpaRepository.findById(id).map(this::mapToDomainWithProviders);
     }
 
+    /**
+     * Persists account fields and synchronizes linked providers and credential records.
+     *
+     * <p>Provider links removed from the aggregate are deleted together with their credentials.
+     * @param userAccount account aggregate to persist
+     * @return saved account aggregate with linked provider data hydrated
+     */
     @Override
     @Transactional
     public UserAccount save(UserAccount userAccount) {
@@ -105,6 +157,10 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return mapToDomainWithProviders(savedAccount);
     }
 
+    /**
+     * Deletes an account after removing its provider links and credential rows.
+     * @param id account identifier
+     */
     @Override
     @Transactional
     public void deleteById(String id) {
@@ -117,6 +173,12 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         userAccountJpaRepository.deleteById(id);
     }
 
+    /**
+     * Retrieves accounts matching a lifecycle status and scheduled-deletion cutoff.
+     * @param status account lifecycle status
+     * @param dateTime scheduled-deletion upper bound
+     * @return mapped account aggregates
+     */
     @Override
     public java.util.List<UserAccount> findByStatusAndScheduledDeletionAtBefore(com.ec.chat_backend.identity.user.domain.model.UserStatus status, java.time.Instant dateTime) {
         return userAccountJpaRepository.findByStatusAndScheduledDeletionAtBefore(status, dateTime)
@@ -125,6 +187,11 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Maps an account entity and hydrates all linked authentication providers.
+     * @param entity account persistence entity
+     * @return domain account with provider links loaded
+     */
     private UserAccount mapToDomainWithProviders(UserAccountEntity entity) {
         UserAccount account = mapToDomain(entity);
         List<AuthenticationProvider> providers = authenticationProviderJpaRepository.findByUserAccountId(entity.getId())
@@ -135,6 +202,11 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return account;
     }
 
+    /**
+     * Maps the persisted account columns to the account domain model.
+     * @param entity account persistence entity
+     * @return account domain object
+     */
     private UserAccount mapToDomain(UserAccountEntity entity) {
         UserAccount account = new UserAccount();
         account.setId(entity.getId());
@@ -159,6 +231,11 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return account;
     }
 
+    /**
+     * Maps a provider entity and its optional credential row to the domain model.
+     * @param entity authentication-provider persistence entity
+     * @return provider domain object
+     */
     private AuthenticationProvider mapProviderEntityToDomain(AuthenticationProviderEntity entity) {
         java.util.List<CredentialEntity> creds = credentialJpaRepository.findByAuthenticationProviderId(entity.getId());
         Credential credential = creds.stream().findFirst().map(this::mapCredentialEntityToDomain).orElse(null);
@@ -174,6 +251,11 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
                 .build();
     }
 
+    /**
+     * Maps a credential entity to the credential domain value.
+     * @param entity credential persistence entity
+     * @return credential domain value
+     */
     private Credential mapCredentialEntityToDomain(CredentialEntity entity) {
         return Credential.builder()
                 .passwordHash(entity.getPasswordHash())
@@ -182,6 +264,11 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
                 .build();
     }
 
+    /**
+     * Maps account domain fields to the account persistence entity.
+     * @param account account aggregate to map
+     * @return user-account JPA entity
+     */
     private UserAccountEntity mapToEntity(UserAccount account) {
         UserAccountEntity entity = new UserAccountEntity();
         entity.setId(account.getId());
@@ -206,6 +293,12 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return entity;
     }
 
+    /**
+     * Maps a linked provider to its persistence entity.
+     * @param provider provider domain object
+     * @param userAccountId owning account identifier
+     * @return provider JPA entity
+     */
     private AuthenticationProviderEntity mapProviderToEntity(AuthenticationProvider provider, String userAccountId) {
         AuthenticationProviderEntity entity = new AuthenticationProviderEntity();
         entity.setId(provider.getId());
@@ -218,6 +311,12 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return entity;
     }
 
+    /**
+     * Maps derived credential material to its persistence entity.
+     * @param credential credential domain value
+     * @param providerId owning provider identifier
+     * @return credential JPA entity with a generated identifier
+     */
     private CredentialEntity mapCredentialToEntity(Credential credential, String providerId) {
         CredentialEntity entity = new CredentialEntity();
         entity.setId(java.util.UUID.randomUUID().toString().replace("-", ""));
@@ -228,6 +327,13 @@ public class UserAccountRepositoryAdapter implements UserAccountRepository {
         return entity;
     }
 
+    /**
+     * Executes a paginated search by display name or username and maps the result to domain accounts.
+     * @param query search text
+     * @param page zero-based page index
+     * @param size maximum number of results
+     * @return page of mapped account results and total-result metadata
+     */
     @Override
     public com.ec.chat_backend.identity.user.domain.model.UserSearchPage searchByDisplayNameOrUsername(String query, int page, int size) {
         org.springframework.data.domain.PageRequest pageRequest = org.springframework.data.domain.PageRequest.of(Math.max(0, page), Math.max(1, size));
