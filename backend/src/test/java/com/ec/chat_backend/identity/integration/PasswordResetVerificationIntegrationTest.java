@@ -79,6 +79,18 @@ class PasswordResetVerificationIntegrationTest {
         var cmd = RegisterLocalCommand.builder().email("reset-int@example.com").password("OldPass123!").displayName("ResetTest").build();
         var user = userAccountApplicationService.registerLocal(cmd);
 
+        // Verify the account email before exercising the authenticated login flow.
+        String emailVerificationToken = userAccountApplicationService.sendEmailVerification(user.getId());
+        HttpHeaders verificationHeaders = new HttpHeaders();
+        verificationHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<VerifyEmailRequest> verificationEntity = new HttpEntity<>(
+                new VerifyEmailRequest(emailVerificationToken), verificationHeaders);
+        ResponseEntity<Void> verificationResponse = restTemplate.postForEntity(
+                "http://localhost:" + port + "/api/v1/auth/verify-email",
+                verificationEntity,
+                Void.class);
+        assertThat(verificationResponse.getStatusCode().is2xxSuccessful()).isTrue();
+
         // Request a reset OTP and verify it through the public API before changing the password.
         String requestId = userAccountApplicationService.requestPasswordReset(user.getPrimaryEmail());
         String otp = testEmailSender.getLastPasswordResetOtp();

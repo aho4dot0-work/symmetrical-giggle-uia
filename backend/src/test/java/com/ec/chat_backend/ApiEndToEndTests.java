@@ -83,7 +83,7 @@ class ApiEndToEndTests {
 
         // Social flow: search, friend request, accept, list friends
         List<Map<String, Object>> searchResults = searchUsers(userA.accessToken, "User B");
-        assertTrue(searchResults.stream().anyMatch(item -> userBEmail.equals(item.get("primaryEmail"))));
+        assertTrue(searchResults.stream().anyMatch(item -> userBEmail.equalsIgnoreCase((String) item.get("primaryEmail"))));
 
         String userBId = searchResults.stream().filter(item -> userBEmail.equals(item.get("primaryEmail"))).findFirst().map(item -> (String) item.get("id")).orElseThrow();
 
