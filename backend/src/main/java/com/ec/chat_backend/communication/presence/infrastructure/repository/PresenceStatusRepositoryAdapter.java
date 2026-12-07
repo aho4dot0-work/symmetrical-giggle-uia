@@ -29,7 +29,7 @@ public class PresenceStatusRepositoryAdapter implements PresenceStatusRepository
      * @return the supplied domain object with its persisted identifier
      */
     @Override
-    public $3PresenceStatus save(PresenceStatus presenceStatus) {
+    public PresenceStatus save(PresenceStatus presenceStatus) {
         PresenceStatusEntity entity = mapToEntity(presenceStatus);
         PresenceStatusEntity saved = jpa.save(entity);
         presenceStatus.setId(saved.getId());
@@ -42,7 +42,7 @@ public class PresenceStatusRepositoryAdapter implements PresenceStatusRepository
      * @return mapped domain record when present
      */
     @Override
-    public $3Optional<PresenceStatus> findById(String id) {
+    public Optional<PresenceStatus> findById(String id) {
         return jpa.findById(id).map(this::mapToDomain);
     }
 
@@ -52,7 +52,7 @@ public class PresenceStatusRepositoryAdapter implements PresenceStatusRepository
      * @return mapped domain record when present
      */
     @Override
-    public $3Optional<PresenceStatus> findByUserId(String userId) {
+    public Optional<PresenceStatus> findByUserId(String userId) {
         return jpa.findByUserId(userId).map(this::mapToDomain);
     }
 
@@ -61,7 +61,7 @@ public class PresenceStatusRepositoryAdapter implements PresenceStatusRepository
      * @param id presence record identifier
      */
     @Override
-    public $3void delete(String id) {
+    public void delete(String id) {
         jpa.deleteById(id);
     }
 
