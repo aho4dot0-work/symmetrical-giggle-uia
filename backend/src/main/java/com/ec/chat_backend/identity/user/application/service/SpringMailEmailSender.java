@@ -17,16 +17,31 @@ import java.io.UnsupportedEncodingException;
 
 import com.ec.chat_backend.identity.user.domain.exception.MailDeliveryException;
 
+/**
+ * Sends account-verification, recovery, and lifecycle notifications through Spring's mail client.
+ *
+ * <p>This SMTP-backed implementation is excluded from the {@code test} profile.
+ */
 @Profile("!test")
 @Component
 @Primary
 public class SpringMailEmailSender implements EmailSender {
 
+    /** Logger for mail-delivery outcomes; token values are not logged. */
     private static final Logger log = LoggerFactory.getLogger(SpringMailEmailSender.class);
+    /** Spring mail client used to submit MIME messages. */
     private final JavaMailSender mailSender;
+    /** Configured sender address used in outbound messages. */
     private final String fromEmail;
+    /** Public application base URL used to construct account-action links. */
     private final String baseUrl;
 
+    /**
+     * Creates the SMTP sender with mail transport and public-link configuration.
+     * @param mailSender Spring mail transport client
+     * @param fromEmail configured sender address
+     * @param publicBaseUrl public application URL used in email links
+     */
     public SpringMailEmailSender(JavaMailSender mailSender, 
                                 @Value("${app.mail.from}") String fromEmail,
                                 @Value("${app.public-base-url}") String publicBaseUrl) {
@@ -40,6 +55,12 @@ public class SpringMailEmailSender implements EmailSender {
                 fromEmail, publicBaseUrl, this.baseUrl);
     }
 
+    /**
+     * Sends a verification email containing a link to the email-verification endpoint.
+     * @param toEmail recipient email address
+     * @param verificationToken verification token embedded in the link
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendVerificationEmail(String toEmail, String verificationToken) {
         log.info("Preparing verification email for {}. Using base URL: {}", toEmail, baseUrl);
@@ -81,6 +102,12 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Sends an account-reactivation link to the account owner.
+     * @param toEmail recipient email address
+     * @param verificationToken reactivation token embedded in the link
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendReactivationEmail(String toEmail, String verificationToken) {
         log.info("Preparing reactivation email for {}. Using base URL: {}", toEmail, baseUrl);
@@ -125,6 +152,12 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Sends the one-time code required to verify a password-reset request.
+     * @param toEmail recipient email address
+     * @param resetToken one-time password-reset code
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendPasswordResetEmail(String toEmail, String resetToken) {
         log.info("Preparing password reset email for {}. Using base URL: {}", toEmail, baseUrl);
@@ -162,6 +195,12 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Sends the account owner the scheduled permanent-deletion date.
+     * @param toEmail recipient email address
+     * @param scheduledAt scheduled deletion timestamp
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendDeletionScheduledEmail(String toEmail, java.time.Instant scheduledAt) {
         log.info("Preparing deletion scheduled email for {}. Scheduled at: {}", toEmail, scheduledAt);
@@ -207,6 +246,11 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Notifies the account owner that scheduled deletion was cancelled.
+     * @param toEmail recipient email address
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendDeletionCancelledEmail(String toEmail) {
         log.info("Preparing deletion cancelled email for {}", toEmail);
@@ -231,6 +275,11 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Notifies the account owner that the account was inactivated.
+     * @param toEmail recipient email address
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendAccountInactivatedEmail(String toEmail) {
         log.info("Preparing account inactivated email for {}", toEmail);
@@ -261,6 +310,11 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Notifies the account owner that the account was reactivated.
+     * @param toEmail recipient email address
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendAccountReactivatedEmail(String toEmail) {
         log.info("Preparing account reactivated email for {}", toEmail);
@@ -292,6 +346,11 @@ public class SpringMailEmailSender implements EmailSender {
         }
     }
 
+    /**
+     * Notifies the account owner that permanent deletion has completed.
+     * @param toEmail recipient email address
+     * @throws MailDeliveryException when message construction or SMTP delivery fails
+     */
     @Override
     public void sendPermanentDeletionEmail(String toEmail) {
         log.info("Preparing permanent deletion email for {}", toEmail);

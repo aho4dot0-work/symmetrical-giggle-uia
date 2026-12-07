@@ -37,23 +37,57 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Coordinates account registration, authentication, identity-provider linking,
+ * email verification, password recovery, session management, and account lifecycle changes.
+ *
+ * <p>This application service is the primary use-case boundary for identity operations.
+ * It coordinates domain repositories, credential hashing, JWT issuance, external identity
+ * verification, notifications, and email delivery.
+ */
 @Service
 public class UserAccountApplicationService {
 
+    /** Logger for account lifecycle and authentication diagnostics. */
     private static final Logger log = LoggerFactory.getLogger(UserAccountApplicationService.class);
 
+    /** Persistence port for account aggregates and linked identities. */
     private final UserAccountRepository userAccountRepository;
+    /** Persistence port for authenticated device sessions. */
     private final UserSessionRepository userSessionRepository;
+    /** Persistence port for hashed refresh-token records. */
     private final RefreshTokenRepository refreshTokenRepository;
+    /** Persistence port for authentication event history. */
     private final LoginHistoryRepository loginHistoryRepository;
+    /** Persistence port for email-verification tokens. */
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    /** Persistence port for password-reset OTP records. */
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    /** Component used to derive and verify password and token hashes. */
     private final PasswordHasher passwordHasher;
+    /** Component used to issue access JWTs. */
     private final JwtTokenProvider jwtTokenProvider;
+    /** Verifies Firebase identity tokens used by Google sign-in. */
     private final FirebaseTokenVerifier firebaseTokenVerifier;
+    /** Outbound email port for verification, recovery, and lifecycle messages. */
     private final EmailSender emailSender;
+    /** Application service used to create account lifecycle notifications. */
     private final NotificationApplicationService notificationApplicationService;
 
+    /**
+     * Creates the identity application service with persistence and external-service dependencies.
+     * @param userAccountRepository account repository
+     * @param userSessionRepository session repository
+     * @param refreshTokenRepository refresh-token repository
+     * @param loginHistoryRepository authentication-history repository
+     * @param passwordHasher password and secret hashing component
+     * @param jwtTokenProvider access-token issuer
+     * @param firebaseTokenVerifier Firebase identity-token verifier
+     * @param emailVerificationTokenRepository email-verification token repository
+     * @param passwordResetTokenRepository password-reset token repository
+     * @param emailSender outbound email port
+     * @param notificationApplicationService notification application service
+     */
     public UserAccountApplicationService(
             UserAccountRepository userAccountRepository,
             UserSessionRepository userSessionRepository,
@@ -79,6 +113,12 @@ public class UserAccountApplicationService {
         this.notificationApplicationService = notificationApplicationService;
     }
 
+    /**
+     * Registers a local account, creates its local credential, and initiates email verification.
+     * @param command validated local-registration details
+     * @return newly persisted account aggregate
+     * @throws UserAlreadyExistsException when the primary email is already registered
+     */
     @Transactional
     public UserAccount registerLocal(RegisterLocalCommand command) {
         String email = command.getEmail().toLowerCase();
@@ -129,6 +169,13 @@ public class UserAccountApplicationService {
         return saved;
     }
 
+    /**
+     * Authenticates a local account, creates a device session, and issues access and refresh tokens.
+     * @param command email, password, and client-device details
+     * @return authentication response containing the new session and tokens
+     * @throws AuthenticationFailedException when the credentials are invalid
+     * @throws AccountStatusException when the account cannot sign in in its current state
+     */
     @Transactional(noRollbackFor = AccountStatusException.class)
     public AuthResponse loginLocal(LoginLocalCommand command) {
         String identifier = command.getEmail().toLowerCase();
@@ -214,6 +261,11 @@ public class UserAccountApplicationService {
                 .build();
     }
 
+    /**
+     * Validates and rotates a refresh token before issuing a new access token.
+     * @param refreshTokenValue raw refresh-token value supplied by the client
+     * @return authentication response containing rotated tokens
+     */
     @Transactional
     public AuthResponse refreshAccessToken(String refreshTokenValue) {
         String[] parts = refreshTokenValue.split("\\.");
@@ -282,6 +334,11 @@ public class UserAccountApplicationService {
                 .build();
     }
 
+    /**
+     * Issues an email-verification token and sends it to the account's canonical address.
+     * @param userAccountId account identifier
+     * @return generated verification token value
+     */
     @Transactional
     public String sendEmailVerification(String userAccountId) {
         UserAccount userAccount = userAccountRepository.findById(userAccountId)
@@ -294,6 +351,11 @@ public class UserAccountApplicationService {
         return tokenValue;
     }
 
+    /**
+     * Issues a new verification token for the account associated with the supplied email.
+     * @param email account email address
+     * @return generated verification token value
+     */
     @Transactional
     public String resendEmailVerification(String email) {
         UserAccount userAccount = userAccountRepository.findByAnyEmail(email)
@@ -306,6 +368,11 @@ public class UserAccountApplicationService {
         return tokenValue;
     }
 
+    /**
+     * Creates a password-reset request and sends a one-time verification code.
+     * @param email account email address
+     * @return reset-request identifier used by subsequent OTP verification and reset calls
+     */
     @Transactional
     public String requestPasswordReset(String email) {
         UserAccount userAccount = userAccountRepository.findByAnyEmail(email)
@@ -336,6 +403,11 @@ public class UserAccountApplicationService {
         return requestId;
     }
 
+    /**
+     * Verifies the one-time code associated with a password-reset request.
+     * @param requestId reset-request identifier
+     * @param otp one-time code received by email
+     */
     @Transactional
     public void verifyPasswordResetOtp(String requestId, String otp) {
         PasswordResetToken storedToken = passwordResetTokenRepository.findById(requestId)
@@ -362,6 +434,11 @@ public class UserAccountApplicationService {
         passwordResetTokenRepository.save(storedToken);
     }
 
+    /**
+     * Changes the account password after the reset request's OTP has been verified.
+     * @param requestId verified reset-request identifier
+     * @param newPassword replacement plaintext password, hashed before persistence
+     */
     @Transactional
     public void resetPassword(String requestId, String newPassword) {
         validatePasswordStrength(newPassword);
@@ -390,6 +467,10 @@ public class UserAccountApplicationService {
         userAccountRepository.save(userAccount);
     }
 
+    /**
+     * Verifies an account email using the supplied time-limited token.
+     * @param verificationTokenValue raw verification token value
+     */
     @Transactional
     public void verifyEmail(String verificationTokenValue) {
         String[] parts = verificationTokenValue.split("\\.");
@@ -454,6 +535,11 @@ public class UserAccountApplicationService {
         }
     }
 
+    /**
+     * Creates and persists a new email-verification token for an account.
+     * @param userAccountId account identifier
+     * @return serialized verification token
+     */
     private String createEmailVerificationToken(String userAccountId) {
         String tokenId = generateId();
         String tokenSecret = generateSecureToken();
@@ -473,19 +559,33 @@ public class UserAccountApplicationService {
         return tokenId + "." + tokenSecret;
     }
 
+    /** @return a newly generated identifier */
     private String generateId() {
         return UUID.randomUUID().toString().replace("-", "");
     }
 
+    /** @return a cryptographically random token value */
     private String generateSecureToken() {
         return UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", "");
     }
 
+    /**
+     * Lists an account's sessions in descending creation-time order.
+     * @param userAccountId account identifier
+     * @param page zero-based page index
+     * @param size requested page size
+     * @return session page with total-result metadata
+     */
     @Transactional(readOnly = true)
     public com.ec.chat_backend.identity.user.domain.model.UserSessionPage listSessions(String userAccountId, int page, int size) {
         return userSessionRepository.findByUserAccountId(userAccountId, page, size);
     }
 
+    /**
+     * Revokes one session after confirming that it belongs to the account.
+     * @param sessionId session identifier to revoke
+     * @param userAccountId account identifier that owns the session
+     */
     @Transactional
     public void revokeSession(String sessionId, String userAccountId) {
         UserSession session = userSessionRepository.findById(sessionId)
@@ -507,6 +607,9 @@ public class UserAccountApplicationService {
         refreshTokenRepository.deleteBySessionId(session.getId());
     }
 
+    /** Revokes all sessions and refresh tokens belonging to an account.
+     * @param userAccountId account identifier
+     */
     @Transactional
     public void revokeAllSessions(String userAccountId) {
         java.util.List<UserSession> sessions = userSessionRepository.findByUserAccountId(userAccountId);
@@ -529,6 +632,11 @@ public class UserAccountApplicationService {
         }
     }
 
+    /**
+     * Authenticates a Google identity token and creates or resolves its linked account.
+     * @param request Google/Firebase sign-in request
+     * @return authentication response for the resolved account
+     */
     @Transactional(noRollbackFor = AccountStatusException.class)
     public AuthResponse googleSignIn(com.ec.chat_backend.identity.user.presentation.GoogleSignInRequest request) {
         if ("DEBUG_PING".equals(request.getFirebaseIdToken())) {
@@ -638,6 +746,11 @@ public class UserAccountApplicationService {
                 .build();
     }
 
+    /**
+     * Registers an account using a verified Google identity and creates its first session.
+     * @param request Google registration details
+     * @return authentication response for the newly registered account
+     */
     @Transactional
     public AuthResponse registerGoogle(com.ec.chat_backend.identity.user.presentation.RegisterGoogleRequest request) {
         log.info("Starting Google registration for display name: {}", request.getDisplayName());
@@ -733,6 +846,11 @@ public class UserAccountApplicationService {
                 .build();
     }
 
+    /**
+     * Links a verified Google identity to an existing account.
+     * @param userAccountId account identifier receiving the provider link
+     * @param firebaseIdToken Firebase identity token to verify
+     */
     @Transactional
     public void linkGoogleProvider(String userAccountId, String firebaseIdToken) {
         FirebaseToken decoded = firebaseTokenVerifier.verify(firebaseIdToken);
@@ -818,6 +936,9 @@ public class UserAccountApplicationService {
         }
     }
 
+    /** Removes the linked Google provider from an account when local authentication remains available.
+     * @param userAccountId account identifier
+     */
     @Transactional
     public void unlinkGoogleProvider(String userAccountId) {
         UserAccount userAccount = userAccountRepository.findById(userAccountId)
@@ -873,12 +994,22 @@ public class UserAccountApplicationService {
         }
     }
 
+    /**
+     * Retrieves an account by identifier.
+     * @param userAccountId account identifier
+     * @return matching account aggregate
+     */
     @Transactional(readOnly = true)
     public UserAccount getUserAccountById(String userAccountId) {
         return userAccountRepository.findById(userAccountId)
                 .orElseThrow(() -> new AuthenticationFailedException("User not found"));
     }
 
+    /**
+     * Checks whether the account associated with an email has verified its address.
+     * @param email account email address
+     * @return {@code true} when the account exists and its email is verified
+     */
     @Transactional(readOnly = true)
     public boolean isEmailVerified(String email) {
         return userAccountRepository.findByPrimaryEmail(email.toLowerCase())
@@ -886,12 +1017,23 @@ public class UserAccountApplicationService {
                 .orElse(false);
     }
 
+    /**
+     * Retrieves an account by its canonical email address.
+     * @param email account email address
+     * @return matching account aggregate
+     */
     @Transactional(readOnly = true)
     public UserAccount getUserAccountByEmail(String email) {
         return userAccountRepository.findByAnyEmail(email.toLowerCase())
                 .orElseThrow(() -> new IllegalArgumentException("User account not found"));
     }
 
+    /**
+     * Applies the supported profile fields from a user update request.
+     * @param userId account identifier being updated
+     * @param request requested profile changes
+     * @return updated account aggregate
+     */
     @Transactional
     public UserAccount updateProfile(String userId, com.ec.chat_backend.identity.user.presentation.UpdateUserProfileRequest request) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -928,6 +1070,12 @@ public class UserAccountApplicationService {
         return userAccountRepository.save(userAccount);
     }
 
+    /**
+     * Updates the profile avatar URL for an account.
+     * @param userId account identifier
+     * @param avatarUrl new avatar URL
+     * @return updated account aggregate
+     */
     @Transactional
     public UserAccount updateAvatar(String userId, String avatarUrl) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -935,6 +1083,10 @@ public class UserAccountApplicationService {
         return userAccountRepository.save(userAccount);
     }
 
+    /**
+     * Enforces the local password complexity policy.
+     * @param password candidate plaintext password
+     */
     private void validatePasswordStrength(String password) {
         if (password == null || password.length() < 8) {
             throw new IllegalArgumentException("Password must be at least 8 characters long");
@@ -944,6 +1096,9 @@ public class UserAccountApplicationService {
         }
     }
 
+    /** Inactivates an account and applies the associated session and notification effects.
+     * @param userId account identifier
+     */
     @Transactional
     public void deactivateAccount(String userId) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -964,6 +1119,9 @@ public class UserAccountApplicationService {
         revokeAllSessions(userId);
     }
 
+    /** Schedules permanent account deletion and notifies the account owner.
+     * @param userId account identifier
+     */
     @Transactional
     public void scheduleAccountDeletion(String userId) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -989,6 +1147,9 @@ public class UserAccountApplicationService {
         emailSender.sendDeletionScheduledEmail(getCanonicalRecipientEmail(userAccount), scheduledAt);
     }
 
+    /** Cancels a scheduled account deletion for the specified account.
+     * @param userId account identifier
+     */
     @Transactional
     public void cancelAccountDeletion(String userId) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -1011,6 +1172,10 @@ public class UserAccountApplicationService {
         emailSender.sendDeletionCancelledEmail(getCanonicalRecipientEmail(userAccount));
     }
 
+    /**
+     * Rejects operations that are not allowed for the account's lifecycle state.
+     * @param userAccount account whose state is being checked
+     */
     private void checkAccountStatus(UserAccount userAccount) {
         if (userAccount.getStatus() == UserStatus.ACTIVE || userAccount.getStatus() == UserStatus.DELETION_SCHEDULED) {
             return;
@@ -1032,6 +1197,9 @@ public class UserAccountApplicationService {
         }
     }
 
+    /** Cancels a scheduled account deletion using the account's canonical email.
+     * @param email account email address
+     */
     @Transactional
     public void cancelAccountDeletionByEmail(String email) {
         UserAccount userAccount = userAccountRepository.findByAnyEmail(email)
@@ -1039,6 +1207,9 @@ public class UserAccountApplicationService {
         cancelAccountDeletion(userAccount.getId());
     }
 
+    /** Permanently removes account data and associated identity/session records.
+     * @param userId account identifier
+     */
     @Transactional
     public void permanentlyDeleteAccount(String userId) {
         UserAccount userAccount = getUserAccountById(userId);
@@ -1067,6 +1238,7 @@ public class UserAccountApplicationService {
         emailSender.sendPermanentDeletionEmail(email);
     }
 
+    /** Processes accounts whose scheduled permanent-deletion time has elapsed. */
     @Scheduled(cron = "0 0 0 * * *") // Every day at midnight
     @Transactional
     public void processScheduledDeletions() {
@@ -1078,6 +1250,9 @@ public class UserAccountApplicationService {
         }
     }
 
+    /** Starts the account-reactivation verification flow for an inactive account.
+     * @param email account email address
+     */
     @Transactional
     public void requestReactivation(String email) {
         if (email == null) throw new IllegalArgumentException("Email is required");
@@ -1111,6 +1286,11 @@ public class UserAccountApplicationService {
         );
     }
 
+    /**
+     * Resolves the preferred email address used for account lifecycle messages.
+     * @param userAccount account whose contact address is required
+     * @return canonical recipient email address
+     */
     private String getCanonicalRecipientEmail(UserAccount userAccount) {
         // SSOT: Unified Lifecycle Email Policy
         // 1. If a VDSpace identity exists, send to VDSpace email.
@@ -1131,6 +1311,11 @@ public class UserAccountApplicationService {
         throw new IllegalStateException("No valid email address found for account " + userAccount.getId());
     }
 
+    /**
+     * Adds local email/password authentication to an account that already has another provider.
+     * @param userAccountId account identifier
+     * @param request local credential details to bind
+     */
     @Transactional
     public void bindLocalProvider(String userAccountId, com.ec.chat_backend.identity.user.presentation.BindLocalRequest request) {
         UserAccount userAccount = userAccountRepository.findById(userAccountId)
