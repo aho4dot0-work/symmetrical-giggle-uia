@@ -85,7 +85,7 @@ class ApiEndToEndTests {
         List<Map<String, Object>> searchResults = searchUsers(userA.accessToken, "User B");
         assertTrue(searchResults.stream().anyMatch(item -> userBEmail.equalsIgnoreCase((String) item.get("primaryEmail"))));
 
-        String userBId = searchResults.stream().filter(item -> userBEmail.equals(item.get("primaryEmail"))).findFirst().map(item -> (String) item.get("id")).orElseThrow();
+        String userBId = searchResults.stream().filter(item -> userBEmail.equalsIgnoreCase((String) item.get("primaryEmail"))).findFirst().map(item -> (String) item.get("id")).orElseThrow();
 
         String requestId = sendFriendRequest(userA.accessToken, userBId, "Hello, please connect.");
         assertNotNull(requestId);
