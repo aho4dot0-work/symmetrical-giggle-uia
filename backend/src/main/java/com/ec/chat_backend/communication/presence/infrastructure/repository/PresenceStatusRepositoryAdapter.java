@@ -23,45 +23,45 @@ public class PresenceStatusRepositoryAdapter implements PresenceStatusRepository
         this.jpa = jpa;
     }
 
-    @Override
     /**
      * Persists a domain presence record and copies the generated identifier back to it.
      * @param presenceStatus domain presence state to persist
      * @return the supplied domain object with its persisted identifier
      */
-    public PresenceStatus save(PresenceStatus presenceStatus) {
+    @Override
+    public $3PresenceStatus save(PresenceStatus presenceStatus) {
         PresenceStatusEntity entity = mapToEntity(presenceStatus);
         PresenceStatusEntity saved = jpa.save(entity);
         presenceStatus.setId(saved.getId());
         return presenceStatus;
     }
 
-    @Override
     /**
      * Retrieves a presence record by its identifier.
      * @param id presence record identifier
      * @return mapped domain record when present
      */
-    public Optional<PresenceStatus> findById(String id) {
+    @Override
+    public $3Optional<PresenceStatus> findById(String id) {
         return jpa.findById(id).map(this::mapToDomain);
     }
 
-    @Override
     /**
      * Retrieves the presence record belonging to an account.
      * @param userId account identifier
      * @return mapped domain record when present
      */
-    public Optional<PresenceStatus> findByUserId(String userId) {
+    @Override
+    public $3Optional<PresenceStatus> findByUserId(String userId) {
         return jpa.findByUserId(userId).map(this::mapToDomain);
     }
 
-    @Override
     /**
      * Deletes a presence record by identifier.
      * @param id presence record identifier
      */
-    public void delete(String id) {
+    @Override
+    public $3void delete(String id) {
         jpa.deleteById(id);
     }
 

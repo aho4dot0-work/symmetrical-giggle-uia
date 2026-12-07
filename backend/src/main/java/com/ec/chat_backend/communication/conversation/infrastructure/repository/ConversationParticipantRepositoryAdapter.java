@@ -24,83 +24,83 @@ public class ConversationParticipantRepositoryAdapter implements ConversationPar
         this.jpa = jpa;
     }
 
-    @Override
     /**
      * Persists a participant and copies the generated identifier to the domain object.
      * @param participant membership record to save
      * @return supplied domain object with its persisted identifier
      */
-    public ConversationParticipant save(ConversationParticipant participant) {
+    @Override
+    public $3ConversationParticipant save(ConversationParticipant participant) {
         ConversationParticipantEntity entity = mapToEntity(participant);
         ConversationParticipantEntity saved = jpa.save(entity);
         participant.setId(saved.getId());
         return participant;
     }
 
-    @Override
     /**
      * Retrieves a membership record by its identifier.
      * @param id membership identifier
      * @return mapped membership when present
      */
-    public Optional<ConversationParticipant> findById(String id) {
+    @Override
+    public $3Optional<ConversationParticipant> findById(String id) {
         return jpa.findById(id).map(this::mapToDomain);
     }
 
-    @Override
     /**
      * Retrieves all membership records for a conversation.
      * @param conversationId conversation identifier
      * @return mapped participant records
      */
-    public List<ConversationParticipant> findByConversationId(String conversationId) {
+    @Override
+    public $3List<ConversationParticipant> findByConversationId(String conversationId) {
         return jpa.findByConversationId(conversationId).stream().map(this::mapToDomain).toList();
     }
 
-    @Override
     /**
      * Retrieves active membership records for a conversation.
      * @param conversationId conversation identifier
      * @return mapped active participant records
      */
-    public List<ConversationParticipant> findActiveByConversationId(String conversationId) {
+    @Override
+    public $3List<ConversationParticipant> findActiveByConversationId(String conversationId) {
         return jpa.findActiveByConversationId(conversationId).stream().map(this::mapToDomain).toList();
     }
 
-    @Override
     /**
      * Finds a participant record by conversation and account identifiers.
      * @param conversationId conversation identifier
      * @param userId account identifier
      * @return mapped participant when present
      */
-    public Optional<ConversationParticipant> findByConversationIdAndUserId(String conversationId, String userId) {
+    @Override
+    public $3Optional<ConversationParticipant> findByConversationIdAndUserId(String conversationId, String userId) {
         return jpa.findByConversationIdAndUserId(conversationId, userId).map(this::mapToDomain);
     }
 
-    @Override
     /** @param id membership record identifier to delete */
-    public void delete(String id) {
+    @Override
+    public $3void delete(String id) {
         jpa.deleteById(id);
     }
 
-    @Override
     /**
      * Deletes the membership record for a conversation and account pair.
      * @param conversationId conversation identifier
      * @param userId account identifier
      */
-    public void deleteByConversationIdAndUserId(String conversationId, String userId) {
+    @Override
+    public $3void deleteByConversationIdAndUserId(String conversationId, String userId) {
         jpa.deleteByConversationIdAndUserId(conversationId, userId);
     }
 
-    @Override
     /**
      * Counts active participants in the specified conversation.
      * @param conversationId conversation identifier
      * @return number of active participant records
      */
-    public int countActiveByConversationId(String conversationId) {
+    @Override
+    public $3int countActiveByConversationId(String conversationId) {
         return jpa.countActiveByConversationId(conversationId);
     }
 
