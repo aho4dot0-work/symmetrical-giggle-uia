@@ -11,6 +11,8 @@ import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
+import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class MessageApplicationServiceTest {
@@ -28,6 +30,7 @@ class MessageApplicationServiceTest {
     private ConversationRepository conversationRepository;
     private ConversationParticipantRepository participantRepository;
     private UserAccountRepository userAccountRepository;
+    private NotificationApplicationService notificationApplicationService;
     private MessageApplicationService service;
 
     @BeforeEach
@@ -37,32 +40,53 @@ class MessageApplicationServiceTest {
         conversationRepository = mock(ConversationRepository.class);
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
-        service = new MessageApplicationService(messageRepository, deliveryStatusRepository, conversationRepository, participantRepository, userAccountRepository);
+        notificationApplicationService = mock(NotificationApplicationService.class);
+        service = new MessageApplicationService(
+                messageRepository,
+                deliveryStatusRepository,
+                conversationRepository,
+                participantRepository,
+                userAccountRepository,
+                notificationApplicationService);
     }
 
     @Test
-    void sendMessageCreatesDeliveryStatusForOtherParticipants() {
-        when(messageRepository.findByClientMessageId("sender-id", "client-msg-1")).thenReturn(Optional.empty());
+    void sendMessageCreatesDeliveryStatusAndNotificationForOtherParticipants() {
+        when(messageRepository.findByClientMessageId("sender-id", "client-msg-1"))
+                .thenReturn(Optional.empty());
         Conversation conversation = createConversation();
         when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
         when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(deliveryStatusRepository.save(any(MessageDeliveryStatus.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(participantRepository.findActiveByConversationId("conv-1")).thenReturn(conversation.getParticipants());
+        when(deliveryStatusRepository.save(any(MessageDeliveryStatus.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(participantRepository.findActiveByConversationId("conv-1"))
+                .thenReturn(conversation.getParticipants());
 
-        Message sent = service.sendMessage("conv-1", "sender-id", "Hello", "client-msg-1", null);
+        Message sent = service.sendMessage(
+                "conv-1", "sender-id", "Hello", "client-msg-1", null, null);
 
         assertNotNull(sent);
         assertEquals("conv-1", sent.getConversationId());
         assertEquals("sender-id", sent.getSenderId());
         verify(messageRepository).save(any(Message.class));
         verify(deliveryStatusRepository, times(1)).save(any(MessageDeliveryStatus.class));
+        verify(notificationApplicationService).createNotification(
+                eq("other-user"),
+                eq(NotificationType.NEW_MESSAGE),
+                eq("New message from Someone"),
+                eq("Hello"),
+                isNull(),
+                anyMap());
     }
 
     private Conversation createConversation() {
-        Conversation conversation = new Conversation(ConversationType.GROUP, "Group", "Desc", null, "sender-id");
+        Conversation conversation = new Conversation(
+                ConversationType.GROUP, "Group", "Desc", null, "sender-id");
         conversation.setId("conv-1");
-        conversation.addParticipant(new ConversationParticipant("conv-1", "sender-id", ParticipantRole.MEMBER));
-        conversation.addParticipant(new ConversationParticipant("conv-1", "other-user", ParticipantRole.MEMBER));
+        conversation.addParticipant(
+                new ConversationParticipant("conv-1", "sender-id", ParticipantRole.MEMBER));
+        conversation.addParticipant(
+                new ConversationParticipant("conv-1", "other-user", ParticipantRole.MEMBER));
         return conversation;
     }
 }
