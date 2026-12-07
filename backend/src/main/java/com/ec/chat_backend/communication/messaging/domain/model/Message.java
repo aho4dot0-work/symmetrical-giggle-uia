@@ -51,11 +51,7 @@ public class Message {
     /** Attachments associated with the message. */
     @Builder.Default
     private List<Attachment> attachments = new ArrayList<>();
-    @Builder.Default
-    private List<Attachment> attachments = new ArrayList<>();
     /** Reactions associated with the message. */
-    @Builder.Default
-    private List<MessageReaction> reactions = new ArrayList<>();
     @Builder.Default
     private List<MessageReaction> reactions = new ArrayList<>();
 
