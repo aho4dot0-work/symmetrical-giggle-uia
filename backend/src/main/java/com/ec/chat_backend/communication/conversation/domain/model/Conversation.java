@@ -26,7 +26,6 @@ public class Conversation {
     private String id;
     /** Conversation category, such as direct, group, or workspace. */
     private ConversationType type;
-    private ConversationType type; // DIRECT or GROUP
     /** Optional display name, primarily used for named group conversations. */
     private String name;
     /** Optional conversation description. */
