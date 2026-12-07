@@ -17,20 +17,42 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.stream.Collectors;
 
+/**
+ * Exposes authenticated account search and enriches matches with connection metadata.
+ * The current account is excluded from the returned result items.
+ */
 @RestController
 @RequestMapping("/api/v1/social/users")
 public class UserSearchController {
 
+    /** Application service that searches account names and usernames. */
     private final UserSearchService userSearchService;
+    /** Friendship lookup port used to mark existing connections and count mutual friends. */
     private final FriendshipRepository friendshipRepository;
+    /** Pending-request lookup port used to expose relationship request metadata. */
     private final FriendRequestRepository friendRequestRepository;
 
+    /**
+     * Creates the controller with account search and relationship lookup dependencies.
+     * @param userSearchService account search use-case service
+     * @param friendshipRepository friendship lookup port
+     * @param friendRequestRepository pending-request lookup port
+     */
     public UserSearchController(UserSearchService userSearchService, FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository) {
         this.userSearchService = userSearchService;
         this.friendshipRepository = friendshipRepository;
         this.friendRequestRepository = friendRequestRepository;
     }
 
+    /**
+     * Searches accounts and adds friendship, pending-request, and mutual-friend metadata to each match.
+     * The authenticated account is filtered from the result items.
+     * @param jwt authenticated principal identifying the requester
+     * @param query required display-name or username search text
+     * @param page zero-based page index
+     * @param size requested page size
+     * @return HTTP 200 with enriched search results and pagination metadata
+     */
     @GetMapping("/search")
     public ResponseEntity<UserSearchPageResponse> search(@AuthenticationPrincipal Jwt jwt,
                                                          @RequestParam("q") String query,
