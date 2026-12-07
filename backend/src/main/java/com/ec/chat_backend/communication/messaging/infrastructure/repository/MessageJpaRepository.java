@@ -8,13 +8,34 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
+/**
+ * Spring Data repository for message rows and conversation-history queries.
+ */
 public interface MessageJpaRepository extends JpaRepository<MessageEntity, String> {
+    /**
+     * Retrieves non-deleted messages in a conversation, newest first.
+     * @param conversationId conversation identifier
+     * @param pageable pagination and sorting configuration
+     * @return page of active message entities
+     */
     @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.deletedAt IS NULL ORDER BY m.createdAt DESC")
     Page<MessageEntity> findByConversationIdActive(@Param("conversationId") String conversationId, Pageable pageable);
 
+    /**
+     * Finds a message by the sender-scoped client idempotency key.
+     * @param senderId sending account identifier
+     * @param clientMessageId client-generated message identifier
+     * @return matching message entity when present
+     */
     @Query("SELECT m FROM MessageEntity m WHERE m.senderId = :senderId AND m.clientMessageId = :clientMessageId")
     Optional<MessageEntity> findByClientMessageId(@Param("senderId") String senderId, @Param("clientMessageId") String clientMessageId);
 
+    /**
+     * Retrieves non-deleted messages created after the supplied timestamp.
+     * @param conversationId conversation identifier
+     * @param after exclusive lower-bound timestamp
+     * @return newer message entities in ascending creation order
+     */
     @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.createdAt > :after AND m.deletedAt IS NULL ORDER BY m.createdAt ASC")
     java.util.List<MessageEntity> findByConversationIdAndCreatedAtAfter(@Param("conversationId") String conversationId, @Param("after") java.time.Instant after);
 }

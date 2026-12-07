@@ -10,12 +10,24 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 import java.util.Optional;
 
+/**
+ * Adapts message aggregates to JPA entities and coordinates message-reaction persistence.
+ *
+ * <p>Attachment and reaction child rows are mapped as part of the message aggregate.
+ */
 @Component
 public class MessageRepositoryAdapter implements MessageRepository {
 
+    /** Spring Data repository for message rows and history queries. */
     private final MessageJpaRepository jpa;
+    /** Spring Data repository for message reaction rows. */
     private final com.ec.chat_backend.communication.messaging.infrastructure.persistence.MessageReactionRepository reactionJpa;
 
+    /**
+     * Creates the adapter with message and reaction repositories.
+     * @param jpa repository for message entities
+     * @param reactionJpa repository for message reaction entities
+     */
     public MessageRepositoryAdapter(
             MessageJpaRepository jpa, 
             com.ec.chat_backend.communication.messaging.infrastructure.persistence.MessageReactionRepository reactionJpa) {
@@ -23,6 +35,11 @@ public class MessageRepositoryAdapter implements MessageRepository {
         this.reactionJpa = reactionJpa;
     }
 
+    /**
+     * Persists a message aggregate and copies the saved identifier to the domain object.
+     * @param message message aggregate to save
+     * @return supplied message with its persisted identifier
+     */
     @Override
     public Message save(Message message) {
         MessageEntity entity = mapToEntity(message);
@@ -31,16 +48,34 @@ public class MessageRepositoryAdapter implements MessageRepository {
         return message;
     }
 
+    /**
+     * Retrieves a message and maps its attachments and reactions.
+     * @param id message identifier
+     * @return mapped message when present
+     */
     @Override
     public Optional<Message> findById(String id) {
         return jpa.findById(id).map(this::mapToDomain);
     }
 
+    /**
+     * Retrieves an existing message using the sender-scoped idempotency key.
+     * @param senderId sending account identifier
+     * @param clientMessageId client-generated message identifier
+     * @return mapped message when the key has already been used
+     */
     @Override
     public Optional<Message> findByClientMessageId(String senderId, String clientMessageId) {
         return jpa.findByClientMessageId(senderId, clientMessageId).map(this::mapToDomain);
     }
 
+    /**
+     * Retrieves a descending-creation-time page of active messages for a conversation.
+     * @param conversationId conversation identifier
+     * @param page zero-based page index
+     * @param size maximum number of results
+     * @return message page with total-result and has-more metadata
+     */
     @Override
     public MessagePage findByConversationId(String conversationId, int page, int size) {
         PageRequest pageRequest = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by("createdAt").descending());
@@ -50,6 +85,12 @@ public class MessageRepositoryAdapter implements MessageRepository {
         return new MessagePage(items, result.getTotalElements(), page, size, hasMore);
     }
 
+    /**
+     * Retrieves active messages created after a supplied timestamp.
+     * @param conversationId conversation identifier
+     * @param after exclusive lower-bound timestamp
+     * @return newer messages in ascending creation order
+     */
     @Override
     public java.util.List<Message> findNewerThan(String conversationId, java.time.Instant after) {
         return jpa.findByConversationIdAndCreatedAtAfter(conversationId, after).stream()
@@ -57,11 +98,21 @@ public class MessageRepositoryAdapter implements MessageRepository {
                 .toList();
     }
 
+    /**
+     * Deletes the message row by identifier.
+     * @param id message identifier
+     */
     @Override
     public void delete(String id) {
         jpa.deleteById(id);
     }
 
+    /**
+     * Creates or updates the reaction associated with a message and user pair.
+     * @param messageId message identifier
+     * @param userId reacting account identifier
+     * @param reaction reaction token or emoji value
+     */
     @Override
     public void saveReaction(String messageId, String userId, String reaction) {
         var entity = reactionJpa.findByMessageIdAndUserId(messageId, userId)
@@ -75,11 +126,21 @@ public class MessageRepositoryAdapter implements MessageRepository {
         reactionJpa.save(entity);
     }
 
+    /**
+     * Removes the reaction associated with a message and user pair.
+     * @param messageId message identifier
+     * @param userId reacting account identifier
+     */
     @Override
     public void deleteReaction(String messageId, String userId) {
         reactionJpa.deleteByMessageIdAndUserId(messageId, userId);
     }
 
+    /**
+     * Maps a message entity and its child rows to the domain aggregate.
+     * @param entity message persistence entity
+     * @return domain message including attachment and reaction values
+     */
     private Message mapToDomain(MessageEntity entity) {
         java.util.List<com.ec.chat_backend.communication.messaging.domain.model.Attachment> attachments = null;
         if (entity.getAttachments() != null) {
@@ -128,6 +189,11 @@ public class MessageRepositoryAdapter implements MessageRepository {
                 .build();
     }
 
+    /**
+     * Maps a message aggregate and its child collections to persistence entities.
+     * @param message domain aggregate to map
+     * @return JPA message entity with attachment and reaction children
+     */
     private MessageEntity mapToEntity(Message message) {
         MessageEntity entity = new MessageEntity();
         entity.setId(message.getId());
