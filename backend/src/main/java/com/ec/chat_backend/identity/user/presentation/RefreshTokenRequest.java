@@ -8,8 +8,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Request payload containing the refresh token to rotate.
+ */
 public class RefreshTokenRequest {
 
+    /** Raw refresh-token value issued during authentication. */
     @NotBlank
     private String refreshToken;
 }

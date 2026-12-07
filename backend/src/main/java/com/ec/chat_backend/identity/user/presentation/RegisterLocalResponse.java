@@ -11,7 +11,12 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * API response containing the new account identifier and canonical email address.
+ */
 public class RegisterLocalResponse {
+    /** Identifier of the newly created account. */
     private String userAccountId;
+    /** Canonical primary email address stored for the account. */
     private String primaryEmail;
 }

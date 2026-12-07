@@ -14,16 +14,29 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
+/**
+ * Exposes current-user profile retrieval and updates, public profile lookup, and avatar upload.
+ */
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {
 
+    /** Application service used to retrieve and update account profiles. */
     private final UserAccountApplicationService userAccountService;
 
+    /**
+     * Creates the user controller with its account application service.
+     * @param userAccountService service used for account profile operations
+     */
     public UserController(UserAccountApplicationService userAccountService) {
         this.userAccountService = userAccountService;
     }
 
+    /**
+     * Retrieves the authenticated user's full profile representation.
+     * @param jwt authenticated principal whose subject identifies the account
+     * @return current user's profile DTO
+     */
     @GetMapping("/me")
     public ResponseEntity<UserProfileDto> getCurrentUserProfile(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -31,12 +44,23 @@ public class UserController {
         return ResponseEntity.ok(mapToDto(userAccount, true));
     }
 
+    /**
+     * Retrieves the public profile representation for the requested account.
+     * @param userId account identifier
+     * @return public profile DTO
+     */
     @GetMapping("/{userId}")
     public ResponseEntity<UserProfileDto> getUserProfile(@PathVariable String userId) {
         UserAccount userAccount = userAccountService.getUserAccountById(userId);
         return ResponseEntity.ok(mapToDto(userAccount, false));
     }
 
+    /**
+     * Applies profile changes to the authenticated account.
+     * @param jwt authenticated principal whose subject identifies the account
+     * @param request requested profile changes
+     * @return updated profile DTO
+     */
     @PutMapping("/me")
     public ResponseEntity<UserProfileDto> updateUserProfile(@AuthenticationPrincipal Jwt jwt,
                                                             @RequestBody UpdateUserProfileRequest request) {
@@ -45,6 +69,13 @@ public class UserController {
         return ResponseEntity.ok(mapToDto(updated, true));
     }
 
+    /**
+     * Stores an avatar image and updates the authenticated user's avatar URL.
+     * @param jwt authenticated principal whose subject identifies the account
+     * @param file uploaded image file
+     * @return updated profile DTO
+     * @throws IOException if the upload directory or file cannot be written
+     */
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<UserProfileDto> uploadAvatar(@AuthenticationPrincipal Jwt jwt,
                                                        @RequestParam("file") MultipartFile file) throws IOException {
@@ -68,6 +99,12 @@ public class UserController {
         return ResponseEntity.ok(mapToDto(updated, true));
     }
 
+    /**
+     * Reads an avatar file by its generated storage name.
+     * @param fileName generated avatar file name
+     * @return avatar bytes with the detected media type
+     * @throws IOException if the file cannot be read or its media type cannot be inspected
+     */
     @GetMapping("/avatars/{fileName}")
     public ResponseEntity<byte[]> getAvatar(@PathVariable String fileName) throws IOException {
         Path path = Paths.get("uploads/avatars").resolve(fileName);
@@ -81,6 +118,12 @@ public class UserController {
                 .body(image);
     }
 
+    /**
+     * Maps an account aggregate to a profile response, applying current-user visibility rules.
+     * @param user account aggregate to map
+     * @param isMe whether the requester is viewing their own profile
+     * @return profile DTO with fields appropriate to the viewing context
+     */
     private UserProfileDto mapToDto(UserAccount user, boolean isMe) {
         return UserProfileDto.builder()
                 .userId(user.getId())
