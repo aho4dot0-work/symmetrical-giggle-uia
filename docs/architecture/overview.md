@@ -1,340 +1,156 @@
 # Architecture Overview
 
-High-level system architecture and design principles for the Chat App.
+**Architecture style:** Modular monolith  
+**Current implementation facts:** [Current Implementation Baseline](current-state.md)  
+**Approved decisions:** [Architecture Decision Records](decisions/)
 
----
+This document describes the repository's current backend and Android organization. Target capabilities are explicitly labelled and must not be interpreted as implemented features.
 
-## System Architecture
+## 1. System shape
 
-The Chat App follows a **microservice-inspired monolith architecture** with clear domain boundaries. The system is designed to scale and evolve independently within each bounded context.
+The repository contains one Spring Boot backend and a native Android application. A Flutter client is reserved as a separate top-level application. The former Web frontend is out of scope and is not present.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    PRESENTATION LAYER                           │
-│                                                                 │
-│  Android Client            Backend API (Spring Boot)            │
-│  - Native Android UI       - REST controllers                   │
-│  - ViewModels / state      - Request validation                 │
-│  - Navigation              - Response formatting                 │
-│  - WebSocket client        - Authenticated WebSocket endpoint   │
-└─────────────────────────────────────────────────────────────────┘
-         │                            │
-         └────────────┬───────────────┘
-                      │
-┌─────────────────────────────────────────────────────────────────┐
-│              APPLICATION & DOMAIN LAYER                         │
-│                                                                 │
-│  ┌──────────────┐ ┌──────────────┐ ┌────────────────┐         │
-│  │   Identity   │ │    Social    │ │ Communication  │         │
-│  │   Context    │ │   Context    │ │   Context      │         │
-│  └──────────────┘ └──────────────┘ └────────────────┘         │
-│                                                                 │
-│  - Domain models      - Domain models      - Domain models     │
-│  - Business logic     - Business logic     - Business logic    │
-│  - Repositories       - Repositories       - Repositories      │
-└─────────────────────────────────────────────────────────────────┘
-         │                    │                     │
-         └────────┬───────────┴──────────┬──────────┘
-                  │                      │
-┌─────────────────────────────────────────────────────────────────┐
-│              PERSISTENCE LAYER                                  │
-│                                                                 │
-│  PostgreSQL (Primary)      Redis (Cache)    Elasticsearch      │
-│  - User entities           - Sessions       - Message search   │
-│  - Relationships           - Cache data     - User profiles    │
-│  - Messages                                                     │
-│  - Conversations                                               │
-└─────────────────────────────────────────────────────────────────┘
+The backend is deployed as one application. Its source is organized by business capability and layer rather than by independently deployed microservices.
 
-┌─────────────────────────────────────────────────────────────────┐
-│              MESSAGING & INFRASTRUCTURE                         │
-│                                                                 │
-│  RabbitMQ (Messaging)      Docker Compose (Local Dev)         │
-│  - Async notifications     - Orchestration                     │
-│  - Event publishing        - Service startup                   │
-│  - Work queues                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
+### Current communication paths
 
----
+| Flow | Current mechanism |
+|---|---|
+| Android to backend commands and queries | Authenticated REST API |
+| Message history and pagination | REST API |
+| New-message synchronization | REST sync endpoint called by Android polling |
+| Server-pushed message events | Target WebSocket design; not implemented |
+| Local infrastructure | Docker Compose |
 
-## Bounded Contexts
+The WebSocket dependency in the backend build is not evidence of a working WebSocket endpoint. See [Real-time Messaging](realtime-messaging.md).
 
-The system is organized into three independent bounded contexts:
+## 2. Backend bounded contexts
 
-### 1. Identity Context
+The backend has three primary business contexts and a supporting notification capability.
 
-**Responsibility:** User lifecycle, authentication, and profile management
+### Identity
 
-- User registration and login
-- JWT token generation and validation
-- Email verification
-- Password management
-- Session tracking
-- Profile management
+**Responsibility:** User account lifecycle, authentication, credentials, verification, sessions, and profile management.
 
-**Key Entities:**
-- `User` — Core user account
-- `UserSession` — Active user session
-- `VerificationToken` — Email verification token
-- `PasswordResetToken` — Password reset token
+Key implementation areas:
+- \`identity/auth\`
+- \`identity/user/application\`
+- \`identity/user/domain\`
+- \`identity/user/infrastructure\`
+- \`identity/user/presentation\`
 
-**Key Services:**
-- `UserAccountApplicationService` — User lifecycle
-- `JwtTokenProvider` — Token generation
-- `PasswordHasher` — Password security
-- `EmailSender` — Notifications
+### Social
 
-**Storage:**
-- PostgreSQL (users, sessions, tokens)
-- Redis (token blacklist, session cache)
+**Responsibility:** User discovery and relationships, including friend requests, friendships, blocking, and muting.
 
----
+Key implementation area: \`social/friend\`.
 
-### 2. Social Context
+### Communication
 
-**Responsibility:** User discovery, relationships, and social controls
+**Responsibility:** Conversations, messages, attachments, delivery status, reactions, and presence.
 
-- User search with pagination
-- Friend request workflow
-- Friend relationship management
-- Blocking and muting
+Key implementation areas:
+- \`communication/conversation\`
+- \`communication/messaging\`
+- \`communication/presence\`
 
-**Key Entities:**
-- `FriendRequest` — Outgoing/incoming friend requests
-- `Friendship` — Accepted friend relationship
-- `BlockRelationship` — User blocking
-- `MuteRelationship` — User muting
+### Engagement
 
-**Key Services:**
-- `UserSearchService` — User discovery
-- `FriendRequestApplicationService` — Request lifecycle
-- `FriendshipService` — Friendship management
-- `BlockingService` — Blocking logic
-- `MutingService` — Muting logic
+Notification functionality is organized under \`engagement/notification\`. It is a supporting capability that integrates with identity, social, and communication workflows.
 
-**Storage:**
-- PostgreSQL (relationships)
-- Elasticsearch (user search index)
+## 3. Layer responsibilities
 
----
+Within each business context, preserve these responsibilities:
 
-### 3. Communication Context
+| Layer | Responsibility | Must not own |
+|---|---|---|
+| Presentation | HTTP binding, validation, authentication context extraction, response mapping | Core business policy or persistence logic |
+| Application | Use-case orchestration, transaction boundary, coordination of domain abstractions | HTTP-specific details or JPA mapping |
+| Domain | Business rules, invariants, domain models and repository contracts | Spring, JPA, Redis, broker or HTTP dependencies |
+| Infrastructure | Persistence adapters, external integrations and framework-specific implementations | Business decisions that belong in domain policy |
 
-**Responsibility:** Conversations, messaging, and presence
+The current repository has areas that do not yet fully meet this direction. Treat this table as the target dependency rule, not as proof that every dependency has been audited.
 
-**Three Sub-domains:**
+## 4. Repository and platform boundaries
 
-#### 3a. Conversation Management
-- One-on-one conversations
-- Group conversations
-- Conversation member management
+- \`backend/\` contains the Spring Boot application, migrations, and backend tests.
+- \`android/\` contains the native Android application.
+- \`flutter/\` is reserved for a future independent Flutter client.
+- \`docs/\` contains architecture, API, development, standards, and project records.
+- \`scripts/\` contains local development helpers.
 
-**Key Entities:**
-- `Conversation` — Chat conversation
-- `ConversationMember` — Participant in conversation
+See [Repository Structure](project-structure.md).
 
-**Key Services:**
-- `ConversationApplicationService` — Conversation lifecycle
-
-#### 3b. Messaging
-- Message sending and retrieval
-- Message editing and deletion
-- Delivery status tracking
-
-**Key Entities:**
-- `Message` — Individual message
-- `MessageDeliveryStatus` — Per-recipient status (sent/delivered/read)
-
-**Key Services:**
-- `MessageApplicationService` — Message operations
-
-#### 3c. Presence
-- User online/away/offline status
-- Last seen tracking
-
-**Key Entities:**
-- `PresenceStatus` — User presence record
-
-**Key Services:**
-- `PresenceService` — Presence management
-
-**Storage:**
-- PostgreSQL (conversations, messages, presence)
-- Redis (cache, real-time presence)
-- RabbitMQ (message notifications)
-
----
-
-## Technology Stack
+## 5. Technology baseline
 
 ### Backend
-- **Framework:** Spring Boot 4.0.6
-- **Language:** Java 21
-- **Build:** Gradle 8.x
-- **API Documentation:** SpringDoc OpenAPI
-- **Testing:** JUnit 5, RestAssured, Testcontainers
 
-### Android client
-- **Framework:** Android SDK
-- **Language:** Java
-- **Architecture:** ViewModel-based presentation with repository abstractions
-- **Networking:** Retrofit/OkHttp
-- **IDE:** Android Studio
+- Spring Boot plugin: 4.0.6
+- Java toolchain: 21
+- Gradle wrapper: 9.5.1
+- Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz, and WebSocket dependencies are declared in the Gradle build.
+- Database migration scripts are under \`backend/src/main/resources/db/migration/\`.
 
-### Future Flutter client
-- `flutter/` is reserved as a separate top-level application directory.
-- No Flutter application or Flutter-specific dependency is included yet.
+A declared dependency does not prove that its integration is configured, used, or tested. Consult the source and tests before relying on a capability.
 
-### Persistence
-- **Primary Database:** PostgreSQL 15
-- **Cache:** Redis 7
-- **Search Engine:** Elasticsearch 8
-- **Database Migration:** Flyway
+### Android
 
-### Infrastructure
-- **Containerization:** Docker
-- **Orchestration:** Docker Compose
-- **Message Broker:** RabbitMQ 4
+- Android Gradle Plugin: 9.2.1
+- Compile SDK: 36
+- Minimum SDK: 24
+- Java source/target compatibility: 11
+- Retrofit and OkHttp are used for HTTP networking.
 
----
+### Local infrastructure declarations
 
-## Cross-Cutting Concerns
+The checked-in Compose file declares PostgreSQL 16, RabbitMQ 3.12-management, Redis 8.2, and Elasticsearch 9.2.8. These are local development image declarations, not guaranteed production service versions.
 
-### Security
-- **JWT tokens** for API authentication
-- **Password hashing** (bcrypt or similar)
-- **Email verification** for account security
-- **Blocking mechanism** for user safety
+## 6. Cross-context interactions
 
-### Data Consistency
-- **Optimistic locking** for concurrent updates
-- **Database transactions** for multi-step operations
-- **Idempotent endpoints** where applicable
+- Social and Communication workflows require an authenticated identity.
+- Communication operations must respect relevant relationship and account restrictions.
+- Notification workflows are invoked by application services where appropriate.
 
-### Performance
-- **Redis caching** for session and token data
-- **Elasticsearch indexing** for user search
-- **Pagination** for large result sets
-- **Connection pooling** for database access
+Cross-context dependencies should be narrow and explicit. Avoid direct access to another context's persistence implementation.
 
-### Monitoring
-- **Health check endpoint** at `/actuator/health`
-- **Structured logging** with slf4j
-- **Request/response logging**
+## 7. Message flow
 
----
+### Current behavior
 
-## Integration Points
+1. Android sends a message through the conversation message REST resource.
+2. The backend application service validates the conversation and sender, applies idempotency checks, and persists the message.
+3. Android updates its local message list from the REST response.
+4. Android's current chat ViewModel polls the REST sync resource every three seconds to discover messages created elsewhere.
 
-### Between Contexts
+This is the checked-in behavior at the current baseline. The exact business rules and response shape are defined by the controller, DTOs, application service, and tests.
 
-**Identity → Social:**
-- Social context requires authenticated user from Identity
+### Approved target behavior
 
-**Identity → Communication:**
-- Communication context requires authenticated user from Identity
+1. REST remains responsible for sending messages and loading history.
+2. The backend publishes a versioned message event only after the persistence transaction commits.
+3. The authenticated WebSocket channel delivers events only to authorized conversation participants.
+4. Android merges incoming events idempotently and reconciles history through REST after reconnect.
 
-**Social → Communication:**
-- Communication honors blocking decisions from Social
-- Communication honors muting decisions from Social
+The target flow is not implemented end-to-end. See [ADR-0002](decisions/ADR-0002-realtime-messaging.md).
 
-### External Services
+## 8. Quality attributes
 
-- **Email Service:** Notification delivery (currently no-op in local dev)
-- **Search Engine:** Elasticsearch for user discovery
+The design direction prioritizes:
 
----
+- **Security:** validated JWT configuration, least-privilege authorization, and no secret logging.
+- **Consistency:** transaction boundaries, idempotency, and database migrations.
+- **Maintainability:** bounded contexts, clear responsibilities, and documented contracts.
+- **Testability:** isolated domain rules, adapter tests, integration tests, and end-to-end tests.
+- **Operational clarity:** reproducible local setup, health checks, and automated CI validation.
 
-## Data Flow Examples
+These are engineering goals; their implementation status is tracked in the [current baseline](current-state.md) and validation reports.
 
-### User Registration Flow
-```
-1. Android → POST /api/v1/auth/register
-2. Identity validates email and password
-3. Identity creates user and sends verification email
-4. Android receives tokens for immediate login
-5. User verifies email separately
-```
+## 9. Related documentation
 
-### Friend Request Flow
-```
-1. Android → Search for user via /api/v1/social/search
-2. Social searches Elasticsearch index
-3. Android → POST /api/v1/social/friend-requests
-4. Social validates users are not already friends
-5. Social creates request and notifies recipient
-6. Recipient → Accept via /api/v1/social/friend-requests/{id}/accept
-7. Social creates friendship
-```
-
-### Message Send Flow
-```
-1. Android → POST /api/v1/communication/conversations/{id}/messages
-2. Communication validates user permission and blocking
-3. Communication stores message in PostgreSQL
-4. Communication updates delivery status to SENT
-5. Communication publishes message event to RabbitMQ
-6. RabbitMQ notifies relevant services
-7. Android receives new-message events through the authenticated WebSocket channel; REST history reconciliation recovers missed events after reconnect
-```
-
-> The sequence above describes the target real-time flow. The current Android implementation still polls the REST sync endpoint every three seconds; the WebSocket migration is not yet implemented end-to-end.
-
----
-
-## Design Principles
-
-### 1. Domain Isolation
-- Each bounded context manages its own data
-- No direct database access between contexts
-- Communication via APIs only
-
-### 2. Scalability
-- Stateless API servers
-- Horizontal scaling possible
-- Caching for read-heavy operations
-
-### 3. Reliability
-- Database transactions for consistency
-- Graceful error handling
-- Comprehensive logging
-
-### 4. Maintainability
-- Clear separation of concerns
-- Layered architecture (presentation, application, domain, persistence)
-- Consistent naming conventions
-
-### 5. Testability
-- Dependency injection for unit testing
-- Integration tests with Testcontainers
-- E2E tests for critical flows
-
----
-
-## Deployment Architecture
-
-For production, the system can be:
-1. **Containerized** — Each service in a Docker container
-2. **Orchestrated** — Using Kubernetes or similar
-3. **Scaled** — Backend replicas behind a load balancer
-4. **Managed** — Databases and caches as managed services
-
----
-
-## Future Enhancements
-
-Potential architectural improvements:
-- **Real-time Updates** — Complete authenticated WebSocket delivery for live messages and presence; the three-second Android polling loop is still present until this migration is implemented and verified
-- **Event-driven Architecture** — Decouple contexts with event streams
-- **Microservices** — Split contexts into independent services
-- **Caching Strategy** — Implement cache-aside pattern more broadly
-- **API Versioning** — Support multiple API versions for backward compatibility
-
----
-
-## See Also
-
-- [Bounded Contexts Detail](bounded-contexts.md) — Deep dive into each context
-- [Project Structure](project-structure.md) — Code organization
-- [API Documentation](../api/) — REST endpoint details
+- [Current Implementation Baseline](current-state.md)
+- [Bounded Contexts](bounded-contexts.md)
+- [Repository Structure](project-structure.md)
+- [Real-time Messaging](realtime-messaging.md)
+- [Architecture Decision Records](decisions/)
+- [API Documentation](../api/)
+- [Clean Code Standards](../standards/clean-code.md)

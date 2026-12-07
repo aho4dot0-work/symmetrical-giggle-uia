@@ -1,27 +1,49 @@
 # JavaDoc Standard
 
-## Scope
+**Status:** Required for production Java source  
+**Language:** English  
+**Scope:** Backend and Android production Java
 
-JavaDoc is required for every source-level Java type, field, constructor, and method in both `backend/src/main/java/` and `android/app/src/main/java/`. This includes public, protected, package-private, and private declarations. Lombok-generated members are not source declarations and are not documented separately.
+## 1. Scope
 
-## Required content
+JavaDoc is required for every source-level Java type, field, constructor, and method in:
 
-- **Type:** responsibility, invariants, lifecycle or ownership constraints, and relevant architectural role.
-- **Field:** meaning, units or format where applicable, nullability, mutability, and ownership/threading constraints where relevant.
-- **Constructor:** initialization behavior and required dependencies; document each parameter.
-- **Method:** behavior and side effects, preconditions, postconditions, parameter meaning, return value, and exceptions that callers are expected to handle.
-- **Generic types:** document type parameters with `@param <T>`.
+- \`backend/src/main/java/\`
+- \`android/app/src/main/java/\`
 
-Use `@param`, `@return`, `@throws`, `@see`, and `@since` where they add useful contract information. Do not add tags that merely repeat the signature. Avoid comments such as “Gets the name” when the contract can explain what the name represents and when it is available.
+This includes public, protected, package-private, and private declarations. Document record components and enum constants. Lombok-generated members are not source declarations and are not documented separately. Test code should document non-obvious fixtures, helpers, and test contracts, but the production coverage requirement is the release criterion.
 
-## Style
+## 2. Required content
 
-```java
+- **Type:** Responsibility, invariants, lifecycle/ownership constraints, and architectural role.
+- **Field:** Meaning, units or format, nullability, mutability, and ownership/threading constraints where relevant.
+- **Constructor:** Initialization behavior and required dependencies; document every parameter.
+- **Method:** Behavior and side effects, preconditions, postconditions, parameter meaning, return value, and exceptions callers are expected to handle.
+- **Generic type:** Document type parameters with \`@param <T>\`.
+- **Enum constant:** Explain the business meaning and any persistence or wire-contract significance.
+
+Use \`@param\`, \`@return\`, \`@throws\`, \`@see\`, and \`@since\` where they add useful contract information. Do not add tags that merely repeat the signature. Do not document implementation details that are likely to change unless they affect the caller's contract.
+
+## 3. Quality rules
+
+- Explain why a declaration exists and what callers or maintainers may rely on.
+- State nullability and units when they are not obvious from the type system.
+- Describe thread-safety and lifecycle assumptions for mutable state and callbacks.
+- Identify externally observable side effects.
+- Document expected exceptions, not every unchecked exception that could theoretically occur.
+- Keep JavaDoc synchronized with behavior and API changes.
+- Do not use placeholder text such as "This is a class" or "Gets the name".
+- Do not copy the method signature into prose.
+
+## 4. Example
+
+\`\`\`java
 /**
  * Loads a page of messages visible to an active conversation participant.
  *
- * <p>The returned page is ordered according to the repository's message
- * ordering contract. This method does not establish a real-time subscription.
+ * <p>The returned page follows the repository's stable message ordering
+ * contract. This method reads persisted history and does not establish a
+ * real-time subscription.
  *
  * @param conversationId identifier of the conversation to query
  * @param page zero-based page index
@@ -29,18 +51,27 @@ Use `@param`, `@return`, `@throws`, `@see`, and `@since` where they add useful c
  * @return the requested page and pagination metadata
  * @throws IllegalArgumentException if the page index or page size is invalid
  */
-```
+\`\`\`
 
-For fields and constructors, explain the field's role or constructor's initialization contract rather than paraphrasing the identifier. Keep documentation synchronized with behavior changes.
+## 5. Completion criteria
 
-## Completion criteria
+1. Every production Java type has a type-level JavaDoc block.
+2. Every declared field has JavaDoc immediately above its declaration, or above a declaration group only when the group has one shared meaning.
+3. Every declared constructor and method has JavaDoc with parameter, return, and exception contracts where applicable.
+4. Record components and enum constants are documented.
+5. No placeholder, copied-signature, or stale documentation is counted as complete.
+6. Backend and Android compile/tests are run after the documentation change; unavailable checks are explicitly reported as not verified.
 
-1. Every Java type has a type-level JavaDoc block.
-2. Every declared field has a JavaDoc block immediately above its declaration (or above its declaration group when the group has one shared meaning).
-3. Every declared constructor and method has JavaDoc with complete parameter, return, and exception contracts where applicable.
-4. No placeholder comments, copied signatures, or undocumented `TODO` statements are counted as completion.
-5. Run backend and Android compilation/tests after documentation-only changes; run API/documentation generation where configured.
+## 6. Current baseline
 
-## Current baseline
+The Git tree at \`main\` commit \`748ae06bf14982db075cf86caa94650acad461db\` contains:
 
-The source tree contains 208 backend Java files and 137 Android Java files. A simple source scan found seven `/**` comment blocks across both main-source trees and approximately 2,175 public/protected declarations. These are baseline indicators only: the declaration count is heuristic and does not count private/package-private members, while the comment count does not prove that any declaration is adequately documented. Full JavaDoc coverage is therefore not yet achieved.
+| Production source set | Java files |
+|---|---:|
+| Backend | 208 |
+| Android | 137 |
+| Total | 345 |
+
+The existing source scan recorded seven \`/**\` blocks across the two production source trees and approximately 2,175 public/protected declarations. These are heuristic indicators, not a complete coverage measurement: the declaration count excludes private/package-private members, and a comment block does not prove adequate documentation.
+
+**Full JavaDoc coverage is not achieved.** Establish a declaration-level baseline with a parser or documentation checker before reporting a percentage. Track coverage by module and review quality manually for domain contracts.

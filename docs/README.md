@@ -1,43 +1,56 @@
 # Documentation Index
 
-This repository contains a Spring Boot backend and a native Android client. The Web frontend has been removed. A root-level `flutter/` directory is reserved for a future independent Flutter client.
+This directory contains the maintained technical documentation for the Chat Application. It is organized by purpose: architecture, API contracts, development procedures, platform guidance, standards, and historical project records.
 
 ## Start here
 
-- [Newcomer guide](./getting-started/newcomer-guide.md)
-- [Requirements](./getting-started/requirements.md)
-- [Environment setup](./getting-started/setup.md)
-- [Repository README](../README.md)
-- [Quick start](../GETTING_STARTED.md)
+- [Repository README](../README.md) — project scope and top-level navigation
+- [Getting Started](../GETTING_STARTED.md) — local environment and startup
+- [Newcomer Guide](getting-started/newcomer-guide.md) — project orientation
+- [Requirements](getting-started/requirements.md) — documented requirements
+- [Environment Setup](getting-started/setup.md) — development environment setup
 
 ## Architecture
 
-- [Architecture overview](./architecture/overview.md)
-- [Bounded contexts](./architecture/bounded-contexts.md)
-- [Repository structure](./architecture/project-structure.md)
-- [Repository restructuring notes](./architecture/REPOSITORY_STRUCTURE.md)
+- [Architecture Overview](architecture/overview.md) — system shape and domain boundaries
+- [Current Implementation Baseline](architecture/current-state.md) — verified state of the checked-in source
+- [Bounded Contexts](architecture/bounded-contexts.md) — domain responsibilities and vocabulary
+- [Repository Structure](architecture/project-structure.md) — directory and platform boundaries
+- [Real-time Messaging](architecture/realtime-messaging.md) — accepted WebSocket target and migration contract
+- [Architecture Decision Records](architecture/decisions/) — durable design decisions
 
-## Platform development
+## API
 
-- [Android design and implementation guide](./android/DESIGN.md)
-- [Android environment setup](./development/android-setup.md)
-- [Development scripts](../scripts/README.md)
-- [Testing guide](./development/testing.md)
-- [JavaDoc standard and coverage baseline](./development/java-documentation.md)
-- [Windows guides](./platform-guides/windows/)
+- [API Index](api/README.md)
+- [Identity API](api/identity-api.md)
+- [Social API](api/social-api.md)
+- [Communication API](api/communication-api.md)
 
-## API references
+API documents are maintained references. Before relying on an endpoint, authentication rule, payload, or status code, verify it against the current controller, DTO, security configuration, tests, and generated OpenAPI document.
 
-- [API overview](./api/README.md)
-- [Identity API](./api/identity-api.md)
-- [Social API](./api/social-api.md)
-- [Communication API](./api/communication-api.md)
+## Development and quality
 
-## Reports and archive
+- [JavaDoc Standard](development/java-documentation.md) — documentation requirements for Java declarations
+- [Testing Guide](development/testing.md) — backend and Android test locations and commands
+- [Android Setup](development/android-setup.md)
+- [Development Scripts](../scripts/README.md)
+- [Documentation Governance](standards/documentation-governance.md)
+- [Clean Code Standards](standards/clean-code.md)
 
-- [Audits](./reports/audits/)
-- [Implementation reports](./reports/implementation/)
-- [Validation reports](./reports/validation/)
-- [Historical documents](./archive/)
+## Platform guidance
 
-Reports created before the Web frontend was removed are retained as historical records. Their references to the former `web/` application describe the repository at the time those reports were written and are not current setup instructions.
+- [Android Design Guide](android/DESIGN.md)
+- [Windows Development Guides](platform-guides/windows/)
+
+The root-level \`flutter/\` directory is reserved for a future independent Flutter client. Flutter-specific setup instructions will be added when that application is scaffolded.
+
+## Reports and historical records
+
+- [Reports and Audits](reports/)
+- [Archive](archive/)
+
+Reports are point-in-time records, not automatically current implementation specifications. Where a report conflicts with the checked-in code or a current architecture decision, the current source and accepted decision record take precedence.
+
+## Documentation contribution rules
+
+All maintained documentation must follow [Documentation Governance](standards/documentation-governance.md). In particular, distinguish implemented behavior from proposed design, keep relative links valid, and update the relevant index when adding or moving a document.
