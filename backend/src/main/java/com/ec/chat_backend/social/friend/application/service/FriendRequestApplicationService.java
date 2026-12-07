@@ -10,14 +10,29 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Coordinates friend-request creation and response use cases, including friendship persistence
+ * and recipient notifications. Write operations execute within a transaction.
+ */
 @Service
 public class FriendRequestApplicationService {
 
+    /** Persistence port for friend-request aggregates and pending-request queries. */
     private final FriendRequestRepository repository;
+    /** Persistence port used to prevent duplicate friendships and create accepted connections. */
     private final FriendshipRepository friendshipRepository;
+    /** Account lookup port used to resolve display names for notification content. */
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
+    /** Application service that creates notifications for friend-request events. */
     private final com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService;
 
+    /**
+     * Creates the use-case coordinator with its persistence and notification dependencies.
+     * @param repository friend-request persistence port
+     * @param friendshipRepository friendship persistence port
+     * @param userAccountRepository account lookup port
+     * @param notificationApplicationService notification creation service
+     */
     public FriendRequestApplicationService(
             FriendRequestRepository repository, 
             FriendshipRepository friendshipRepository,
@@ -29,6 +44,15 @@ public class FriendRequestApplicationService {
         this.notificationApplicationService = notificationApplicationService;
     }
 
+    /**
+     * Creates a pending request and notifies its intended receiver.
+     * @param senderId account identifier of the requester
+     * @param receiverId account identifier of the intended receiver
+     * @param message optional message accompanying the request
+     * @return the persisted pending request
+     * @throws IllegalStateException if the participants are identical, already friends, or have
+     *         a pending request in either direction
+     */
     @Transactional
     public FriendRequest sendRequest(String senderId, String receiverId, String message) {
         if (senderId.equals(receiverId)) {
@@ -65,6 +89,14 @@ public class FriendRequestApplicationService {
         return saved;
     }
 
+    /**
+     * Accepts a request addressed to the acting account, creates the friendship if absent,
+     * and notifies the original sender.
+     * @param requestId identifier of the request to accept
+     * @param actorId account identifier of the acting receiver
+     * @return the persisted accepted request
+     * @throws IllegalStateException if the request does not exist or the actor is not its receiver
+     */
     @Transactional
     public FriendRequest accept(String requestId, String actorId) {
         FriendRequest req = repository.findById(requestId).orElseThrow(() -> new IllegalStateException("Request not found"));
@@ -102,6 +134,13 @@ public class FriendRequestApplicationService {
         return saved;
     }
 
+    /**
+     * Rejects a request addressed to the acting account.
+     * @param requestId identifier of the request to reject
+     * @param actorId account identifier of the acting receiver
+     * @return the persisted rejected request
+     * @throws IllegalStateException if the request does not exist or the actor is not its receiver
+     */
     @Transactional
     public FriendRequest reject(String requestId, String actorId) {
         FriendRequest req = repository.findById(requestId).orElseThrow(() -> new IllegalStateException("Request not found"));
@@ -113,6 +152,12 @@ public class FriendRequestApplicationService {
         return repository.save(req);
     }
 
+    /**
+     * Cancels a request created by the acting account.
+     * @param requestId identifier of the request to cancel
+     * @param actorId account identifier of the acting sender
+     * @throws IllegalStateException if the request does not exist or the actor is not its sender
+     */
     @Transactional
     public void cancel(String requestId, String actorId) {
         FriendRequest req = repository.findById(requestId).orElseThrow(() -> new IllegalStateException("Request not found"));
@@ -124,6 +169,7 @@ public class FriendRequestApplicationService {
         repository.save(req);
     }
 
+    /** @return a compact UUID string suitable for a new relationship identifier */
     private String generateId() {
         return UUID.randomUUID().toString().replace("-", "");
     }
