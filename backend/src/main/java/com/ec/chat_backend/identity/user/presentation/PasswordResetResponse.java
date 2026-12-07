@@ -9,6 +9,10 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * API response containing the identifier of a newly created password-reset request.
+ */
 public class PasswordResetResponse {
+    /** Reset-request identifier required for OTP verification and password replacement. */
     private String requestId;
 }
