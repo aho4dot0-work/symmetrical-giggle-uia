@@ -28,17 +28,32 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Exposes public authentication, verification, password-recovery, and account-lifecycle
+ * endpoints, together with authenticated session and provider-management operations.
+ */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
+    /** Logger for authentication and account-lifecycle requests. */
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
+    /** Application service that coordinates identity and authentication use cases. */
     private final UserAccountApplicationService userAccountApplicationService;
 
+    /**
+     * Creates the controller with its identity application service.
+     * @param userAccountApplicationService service used by the authentication endpoints
+     */
     public AuthController(UserAccountApplicationService userAccountApplicationService) {
         this.userAccountApplicationService = userAccountApplicationService;
     }
 
+    /**
+     * Registers a local account and returns its identifier and canonical email.
+     * @param request validated local registration details
+     * @return HTTP 201 with the created account summary
+     */
     @PostMapping("/register")
     public ResponseEntity<RegisterLocalResponse> registerLocal(@Valid @RequestBody RegisterLocalRequest request) {
         UserAccount userAccount = userAccountApplicationService.registerLocal(
@@ -57,6 +72,11 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    /**
+     * Authenticates a local account and returns access and refresh tokens.
+     * @param request validated email, password, and device details
+     * @return authentication response
+     */
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> loginLocal(@Valid @RequestBody LoginLocalRequest request) {
         AuthResponse authResponse = userAccountApplicationService.loginLocal(
@@ -71,18 +91,33 @@ public class AuthController {
         return ResponseEntity.ok(authResponse);
     }
 
+    /**
+     * Rotates a refresh token and returns a new access-token response.
+     * @param request refresh token supplied by the client
+     * @return refreshed authentication response
+     */
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
         AuthResponse authResponse = userAccountApplicationService.refreshAccessToken(request.getRefreshToken());
         return ResponseEntity.ok(authResponse);
     }
 
+    /**
+     * Verifies an account email using a token in the request body.
+     * @param request verification token request
+     * @return HTTP 204 when verification succeeds
+     */
     @PostMapping("/verify-email")
     public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
         userAccountApplicationService.verifyEmail(request.getVerificationToken());
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Verifies an email using a token supplied in the verification link.
+     * @param token verification token query parameter
+     * @return verification result message
+     */
     @GetMapping("/verify-email")
     public ResponseEntity<String> verifyEmailLink(@RequestParam("token") String token) {
         try {
@@ -99,42 +134,79 @@ public class AuthController {
         }
     }
 
+    /**
+     * Requests a new email-verification message.
+     * @param request account email request
+     * @return HTTP 204 when the request is accepted
+     */
     @PostMapping("/resend-verification")
     public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
         userAccountApplicationService.resendEmailVerification(request.getEmail());
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Requests reactivation of an inactive account.
+     * @param request account email request
+     * @return HTTP 204 when the request is accepted
+     */
     @PostMapping("/request-reactivation")
     public ResponseEntity<Void> requestReactivation(@Valid @RequestBody ResendVerificationRequest request) {
         userAccountApplicationService.requestReactivation(request.getEmail());
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Starts the password-reset flow and returns the reset-request identifier.
+     * @param request account email request
+     * @return reset-request response
+     */
     @PostMapping("/password-reset")
     public ResponseEntity<PasswordResetResponse> requestPasswordReset(@Valid @RequestBody PasswordResetRequest request) {
         String requestId = userAccountApplicationService.requestPasswordReset(request.getEmail());
         return ResponseEntity.ok(PasswordResetResponse.builder().requestId(requestId).build());
     }
 
+    /**
+     * Verifies the one-time password-reset code.
+     * @param request reset-request identifier and OTP
+     * @return HTTP 204 when the OTP is valid
+     */
     @PostMapping("/verify-reset-otp")
     public ResponseEntity<Void> verifyPasswordResetOtp(@Valid @RequestBody VerifyPasswordResetOtpRequest request) {
         userAccountApplicationService.verifyPasswordResetOtp(request.getRequestId(), request.getOtp());
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Sets a new password for an OTP-verified reset request.
+     * @param request verified reset-request identifier and new password
+     * @return HTTP 204 when the password is changed
+     */
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
         userAccountApplicationService.resetPassword(request.getResetToken(), request.getNewPassword());
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Returns the email-verification status for an account email.
+     * @param email account email address
+     * @return verification status response
+     */
     @GetMapping("/status")
     public ResponseEntity<VerificationStatusResponse> getVerificationStatus(@RequestParam("email") String email) {
         UserAccount userAccount = userAccountApplicationService.getUserAccountByEmail(email);
         return ResponseEntity.ok(new VerificationStatusResponse(userAccount.isEmailVerified(), userAccount.getStatus().name()));
     }
 
+    /**
+     * Lists the authenticated account's sessions with pagination.
+     * @param jwt authenticated principal
+     * @param page zero-based page index
+     * @param size maximum number of sessions in the page
+     * @return session page response
+     */
     @GetMapping("/sessions")
         public ResponseEntity<SessionPageResponse> listSessions(@AuthenticationPrincipal Jwt jwt,
                                     @RequestParam(name = "page", defaultValue = "0") int page,
@@ -148,6 +220,12 @@ public class AuthController {
         return ResponseEntity.ok(resp);
         }
 
+    /**
+     * Revokes one session belonging to the authenticated account.
+     * @param jwt authenticated principal
+     * @param sessionId session identifier to revoke
+     * @return HTTP 204 when the session is revoked
+     */
     @DeleteMapping("/sessions/{id}")
     public ResponseEntity<Void> revokeSession(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") String sessionId) {
         String userId = jwt.getSubject();
@@ -155,6 +233,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Revokes all sessions belonging to the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when sessions are revoked
+     */
     @PostMapping("/sessions/revoke-all")
     public ResponseEntity<Void> revokeAllSessions(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -162,6 +245,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Authenticates a user through the Google/Firebase identity flow.
+     * @param request Google identity token and client information
+     * @return authentication response
+     */
     @PostMapping("/google")
     public ResponseEntity<AuthResponse> googleSignIn(@Valid @RequestBody GoogleSignInRequest request) {
         log.info("Received Google Sign-In request");
@@ -170,6 +258,11 @@ public class AuthController {
         return ResponseEntity.ok(authResponse);
     }
 
+    /**
+     * Registers a new account through Google/Firebase identity.
+     * @param request Google registration details
+     * @return authentication response
+     */
     @PostMapping("/register-google")
     public ResponseEntity<AuthResponse> registerGoogle(@Valid @RequestBody RegisterGoogleRequest request) {
         log.info("Received Register Google request for email: {}", request.getDisplayName()); // Should probably log email if we had it in request but we have it in token
@@ -178,6 +271,12 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
+    /**
+     * Links a Google identity to the authenticated account.
+     * @param jwt authenticated principal
+     * @param request Firebase identity token request
+     * @return HTTP 204 when the provider is linked
+     */
     @PostMapping("/link/google")
     public ResponseEntity<Void> linkGoogle(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody LinkProviderRequest request) {
         String userId = jwt.getSubject();
@@ -185,6 +284,12 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Adds local credentials to the authenticated account.
+     * @param jwt authenticated principal
+     * @param request local email and password details
+     * @return HTTP 204 when local authentication is linked
+     */
     @PostMapping("/bind/local")
     public ResponseEntity<Void> bindLocal(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BindLocalRequest request) {
         String userId = jwt.getSubject();
@@ -192,6 +297,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Removes the Google provider from the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when the provider is unlinked
+     */
     @PostMapping("/unlink/google")
     public ResponseEntity<Void> unlinkGoogle(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -199,6 +309,11 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Deactivates the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when deactivation is processed
+     */
     @PostMapping("/deactivate")
     public ResponseEntity<Void> deactivateAccount(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -206,6 +321,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Schedules permanent deletion of the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when deletion is scheduled
+     */
     @PostMapping("/schedule-deletion")
     public ResponseEntity<Void> scheduleAccountDeletion(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -213,6 +333,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Cancels scheduled deletion for the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when deletion is cancelled
+     */
     @PostMapping("/cancel-deletion")
     public ResponseEntity<Void> cancelDeletion(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -220,6 +345,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Cancels scheduled deletion using an email-based cancellation link.
+     * @param email account email address
+     * @return cancellation result message
+     */
     @GetMapping("/cancel-deletion-link")
     public ResponseEntity<String> cancelDeletionLink(@RequestParam("email") String email) {
         try {
@@ -237,6 +367,11 @@ public class AuthController {
         }
     }
 
+    /**
+     * Permanently deletes the authenticated account.
+     * @param jwt authenticated principal
+     * @return HTTP 204 when deletion is processed
+     */
     @PostMapping("/delete")
     public ResponseEntity<Void> permanentlyDeleteAccount(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
@@ -244,6 +379,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Lists authentication providers linked to the authenticated account.
+     * @param jwt authenticated principal
+     * @return provider list response
+     */
     @GetMapping("/providers")
     public ResponseEntity<com.ec.chat_backend.identity.auth.presentation.ProvidersListResponse> listProviders(@AuthenticationPrincipal Jwt jwt) {
         String userId = jwt.getSubject();
