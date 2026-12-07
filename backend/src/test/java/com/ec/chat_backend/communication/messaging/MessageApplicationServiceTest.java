@@ -79,6 +79,29 @@ class MessageApplicationServiceTest {
                 anyMap());
     }
 
+
+    @Test
+    void getMessagesRejectsAccountsThatAreNotActiveParticipants() {
+        Conversation conversation = createConversation();
+        conversation.getParticipants().get(0).leave();
+        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.getMessages("conv-1", "sender-id", 0, 20));
+
+        verify(messageRepository, never()).findByConversationId(anyString(), anyInt(), anyInt());
+    }
+
+    @Test
+    void getMessagesRequiresAnExistingConversation() {
+        when(conversationRepository.findById("missing")).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.getMessages("missing", "sender-id", 0, 20));
+
+        verify(messageRepository, never()).findByConversationId(anyString(), anyInt(), anyInt());
+    }
+
     private Conversation createConversation() {
         Conversation conversation = new Conversation(
                 ConversationType.GROUP, "Group", "Desc", null, "sender-id");
