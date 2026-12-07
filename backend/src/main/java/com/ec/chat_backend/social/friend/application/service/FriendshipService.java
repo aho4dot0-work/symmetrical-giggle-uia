@@ -9,13 +9,26 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Coordinates friend-list queries, connection suggestions, removals, and mutual-friend counts.
+ * Removal also emits a connection-removed notification to the other account.
+ */
 @Service
 public class FriendshipService {
 
+    /** Persistence port for friendship relationships and mutual-connection queries. */
     private final FriendshipRepository repository;
+    /** Account lookup port used to retrieve candidate users and notification display names. */
     private final UserAccountRepository userAccountRepository;
+    /** Application service used to notify an account when a connection is removed. */
     private final com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService;
 
+    /**
+     * Creates the service with friendship, account, and notification dependencies.
+     * @param repository friendship persistence port
+     * @param userAccountRepository account lookup port
+     * @param notificationApplicationService notification creation service
+     */
     public FriendshipService(
             FriendshipRepository repository, 
             UserAccountRepository userAccountRepository,
@@ -25,6 +38,14 @@ public class FriendshipService {
         this.notificationApplicationService = notificationApplicationService;
     }
 
+    /**
+     * Returns a limited set of accounts that are not the requester and are not already friends.
+     * The current implementation searches the first 100 account records before filtering; it does
+     * not rank candidates by mutual friends or interests.
+     * @param userId account identifier requesting suggestions
+     * @param limit maximum number of suggestions to return
+     * @return candidate accounts excluding the requester and existing friends
+     */
     @Transactional(readOnly = true)
     public List<UserAccount> listSuggestions(String userId, int limit) {
         // Simple suggestion: users who are not friends, excluding self
@@ -37,11 +58,23 @@ public class FriendshipService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieves a page of the specified account's friendships.
+     * @param userId account identifier whose connections are requested
+     * @param page zero-based page index
+     * @param size requested page size
+     * @return friendship page and pagination metadata
+     */
     @Transactional(readOnly = true)
     public FriendshipPage listFriends(String userId, int page, int size) {
         return repository.findByUserId(userId, page, size);
     }
 
+    /**
+     * Removes the friendship between two accounts and notifies {@code userBId}.
+     * @param userAId identifier of the account initiating removal
+     * @param userBId identifier of the other account in the friendship
+     */
     @Transactional
     public void removeFriend(String userAId, String userBId) {
         repository.deleteByUserPair(userAId, userBId);
@@ -60,6 +93,12 @@ public class FriendshipService {
         );
     }
 
+    /**
+     * Counts accounts that are friends with both supplied accounts.
+     * @param userAId first account identifier
+     * @param userBId second account identifier
+     * @return number of mutual friends
+     */
     @Transactional(readOnly = true)
     public long getMutualFriendsCount(String userAId, String userBId) {
         return repository.countMutualFriends(userAId, userBId);
