@@ -27,18 +27,38 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Exposes conversation creation, membership, retrieval, and wallpaper endpoints.
+ *
+ * <p>Conversation visibility and membership authorization are delegated to the
+ * application service; response mapping enriches aggregates with message and user data.
+ */
 @RestController
 @RequestMapping("/api/v1/communication/conversations")
 public class ConversationController {
 
+    /** Logger for conversation operations. */
     private static final Logger log = LoggerFactory.getLogger(ConversationController.class);
 
+    /** Application service that enforces conversation use cases and membership rules. */
     private final ConversationApplicationService conversationService;
+    /** Repository used to retrieve the latest message for response summaries. */
     private final MessageRepository messageRepository;
+    /** Repository used to calculate per-user unread counts. */
     private final MessageDeliveryStatusRepository deliveryStatusRepository;
+    /** Repository used to resolve participant display information. */
     private final UserAccountRepository userAccountRepository;
+    /** Repository used to determine whether participants are connected. */
     private final FriendshipRepository friendshipRepository;
 
+    /**
+     * Creates the controller with conversation and response-enrichment dependencies.
+     * @param conversationService application service for conversation use cases
+     * @param messageRepository repository for latest-message lookups
+     * @param deliveryStatusRepository repository for unread-count queries
+     * @param userAccountRepository repository for participant profile lookups
+     * @param friendshipRepository repository for connection checks
+     */
     public ConversationController(ConversationApplicationService conversationService,
                                   MessageRepository messageRepository,
                                   MessageDeliveryStatusRepository deliveryStatusRepository,
@@ -51,6 +71,12 @@ public class ConversationController {
         this.friendshipRepository = friendshipRepository;
     }
 
+    /**
+     * Creates or retrieves a direct conversation with the requested account.
+     * @param jwt authenticated principal creating the conversation
+     * @param otherUserId identifier of the other participant
+     * @return direct conversation representation
+     */
     @PostMapping("/direct")
     public ResponseEntity<ConversationDto> createDirectConversation(
             @AuthenticationPrincipal Jwt jwt,
@@ -62,6 +88,12 @@ public class ConversationController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Checks whether a direct conversation exists between the authenticated user and another account.
+     * @param jwt authenticated principal making the lookup
+     * @param otherUserId identifier of the other participant
+     * @return matching conversation, or HTTP 404 when none exists
+     */
     @GetMapping("/direct/exists")
     public ResponseEntity<ConversationDto> checkDirectConversation(
             @AuthenticationPrincipal Jwt jwt,
@@ -72,6 +104,12 @@ public class ConversationController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Creates a group conversation using the supplied metadata and initial member list.
+     * @param jwt authenticated principal creating the group
+     * @param request group name, description, avatar, and initial member identifiers
+     * @return newly created group conversation
+     */
     @PostMapping("/group")
     public ResponseEntity<ConversationDto> createGroupConversation(
             @AuthenticationPrincipal Jwt jwt,
@@ -88,6 +126,14 @@ public class ConversationController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Lists conversations visible to the authenticated user, optionally filtered by type.
+     * @param jwt authenticated principal whose subject scopes the query
+     * @param page zero-based page index
+     * @param size maximum number of conversations in the page
+     * @param type optional conversation type filter
+     * @return page of conversation summaries and pagination metadata
+     */
     @GetMapping
     public ResponseEntity<ConversationPageResponse> listConversations(
             @AuthenticationPrincipal Jwt jwt,
@@ -110,6 +156,12 @@ public class ConversationController {
         return ResponseEntity.ok(resp);
     }
 
+    /**
+     * Retrieves a conversation and enriches its response with message and participant summaries.
+     * @param jwt authenticated principal requesting the conversation
+     * @param conversationId conversation identifier
+     * @return conversation representation
+     */
     @GetMapping("/{conversationId}")
     public ResponseEntity<ConversationDto> getConversation(
             @AuthenticationPrincipal Jwt jwt,
@@ -120,6 +172,13 @@ public class ConversationController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Adds the specified account to a conversation as a standard member.
+     * @param jwt authenticated principal initiating the operation
+     * @param conversationId conversation identifier
+     * @param userId account identifier to add
+     * @return empty HTTP response after the membership operation
+     */
     @PostMapping("/{conversationId}/members/{userId}")
     public ResponseEntity<Void> addMember(
             @AuthenticationPrincipal Jwt jwt,
@@ -129,6 +188,12 @@ public class ConversationController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Records that the authenticated account has left the conversation.
+     * @param jwt authenticated principal whose subject identifies the departing member
+     * @param conversationId conversation identifier
+     * @return empty HTTP response after the leave operation
+     */
     @PostMapping("/{conversationId}/leave")
     public ResponseEntity<Void> leaveConversation(
             @AuthenticationPrincipal Jwt jwt,
@@ -138,6 +203,14 @@ public class ConversationController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Stores a wallpaper upload and updates the conversation's wallpaper URL.
+     * @param jwt authenticated principal uploading the wallpaper
+     * @param conversationId conversation identifier
+     * @param file uploaded wallpaper file
+     * @return updated conversation representation
+     * @throws java.io.IOException if the upload cannot be read or stored
+     */
     @PostMapping(value = "/{conversationId}/wallpaper", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ConversationDto> uploadWallpaper(
             @AuthenticationPrincipal Jwt jwt,
@@ -161,6 +234,12 @@ public class ConversationController {
         return ResponseEntity.ok(mapToDto(conversation, jwt.getSubject()));
     }
 
+    /**
+     * Reads a previously stored wallpaper file by its generated file name.
+     * @param fileName stored wallpaper file name
+     * @return file bytes with the detected image media type, or HTTP 404 when absent
+     * @throws java.io.IOException if the file cannot be read or its media type cannot be inspected
+     */
     @GetMapping("/wallpapers/{fileName}")
     public ResponseEntity<byte[]> getWallpaper(@PathVariable String fileName) throws java.io.IOException {
         java.nio.file.Path path = java.nio.file.Paths.get("uploads/wallpapers").resolve(fileName);
@@ -174,6 +253,13 @@ public class ConversationController {
                 .body(image);
     }
 
+    /**
+     * Builds a conversation response and enriches it with latest-message, unread-count,
+     * and participant-profile data.
+     * @param conversation conversation aggregate to map
+     * @param currentUserId account identifier of the requesting user
+     * @return enriched conversation DTO
+     */
     private ConversationDto mapToDto(Conversation conversation, String currentUserId) {
         ConversationDto dto = new ConversationDto(
                 conversation.getId(),
