@@ -20,6 +20,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
+import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
 
 import java.time.Instant;
 import java.net.URLEncoder;
@@ -35,12 +37,15 @@ import static org.junit.jupiter.api.Assertions.*;
     "spring.flyway.validate-on-migrate=false",
     "spring.testcontainers.enabled=true",
     "spring.datasource.url=jdbc:tc:postgresql:16.14:///testdb",
-    "spring.flyway.target=17",
     "api.error.include-details=true",
     "security.jwt.secret=0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
 })
+@ActiveProfiles("test")
+@Import(com.ec.chat_backend.identity.integration.TestEmailConfiguration.class)
 class ApiEndToEndTests {
 
+    @Autowired
+    private UserAccountApplicationService userAccountApplicationService;
     @LocalServerPort
     private int port;
 
@@ -150,6 +155,13 @@ class ApiEndToEndTests {
         );
         ResponseEntity<Map> registerResponse = restTemplate.postForEntity("/api/v1/auth/register", register, Map.class);
         assertEquals(201, registerResponse.getStatusCode().value());
+        String userId = (String) registerResponse.getBody().get("userAccountId");
+        String verificationToken = userAccountApplicationService.sendEmailVerification(userId);
+        ResponseEntity<Void> verificationResponse = restTemplate.postForEntity(
+                "/api/v1/auth/verify-email",
+                Map.of("verificationToken", verificationToken),
+                Void.class);
+        assertEquals(204, verificationResponse.getStatusCode().value());
         assertNotNull(registerResponse.getBody().get("userAccountId"));
 
         Map<String, Object> login = new HashMap<>();

@@ -5,6 +5,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
 import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ import java.io.UnsupportedEncodingException;
 
 import com.ec.chat_backend.identity.user.domain.exception.MailDeliveryException;
 
+@Profile("!test")
 @Component
 @Primary
 public class SpringMailEmailSender implements EmailSender {

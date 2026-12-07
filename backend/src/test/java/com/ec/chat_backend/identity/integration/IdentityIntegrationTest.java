@@ -1,10 +1,14 @@
 package com.ec.chat_backend.identity.integration;
 
 import com.ec.chat_backend.identity.user.presentation.RegisterLocalRequest;
+import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
 import com.ec.chat_backend.identity.user.presentation.LoginLocalRequest;
 import com.ec.chat_backend.identity.user.presentation.RefreshTokenRequest;
 import com.ec.chat_backend.identity.user.application.dto.AuthResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
                 "spring.datasource.url=jdbc:tc:postgresql:16.14:///testdb",
                 "security.jwt.secret=0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
         })
+@ActiveProfiles("test")
+@Import(TestEmailConfiguration.class)
 class IdentityIntegrationTest {
 
     @LocalServerPort
@@ -35,6 +41,8 @@ class IdentityIntegrationTest {
 
     private org.springframework.web.client.RestTemplate restTemplate = new org.springframework.web.client.RestTemplate();
 
+    @Autowired
+    private UserAccountApplicationService userAccountApplicationService;
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
@@ -57,6 +65,13 @@ class IdentityIntegrationTest {
                 restTemplate.postForEntity(registerUrl, regEntity, com.ec.chat_backend.identity.user.presentation.RegisterLocalResponse.class);
 
         assertThat(regResp.getStatusCode().value()).isEqualTo(201);
+        String verificationToken = userAccountApplicationService.sendEmailVerification(
+                regResp.getBody().getUserAccountId());
+        ResponseEntity<Void> verificationResponse = restTemplate.postForEntity(
+                "http://localhost:" + port + "/api/v1/auth/verify-email",
+                new HttpEntity<>(Map.of("verificationToken", verificationToken), headers),
+                Void.class);
+        assertThat(verificationResponse.getStatusCode().value()).isEqualTo(204);
         assertThat(regResp.getBody()).isNotNull();
 
         // login
