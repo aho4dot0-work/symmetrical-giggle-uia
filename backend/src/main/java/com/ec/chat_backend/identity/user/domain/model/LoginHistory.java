@@ -18,7 +18,6 @@ public class LoginHistory {
     private String userAccountId;
     /** Event category, such as login, logout, or token refresh. */
     private String eventType;
-    private String eventType; // LOGIN, LOGOUT, REFRESH
     /** Session identifier associated with the event, when available. */
     private String sessionId;
     /** Client IP address recorded for the event. */
