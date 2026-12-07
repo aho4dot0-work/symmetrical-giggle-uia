@@ -1,5 +1,6 @@
 package com.ec.chat_backend.identity.user.application.service;
 
+import com.ec.chat_backend.config.JwtProperties;
 import com.ec.chat_backend.identity.user.domain.model.UserAccount;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JOSEObjectType;
@@ -12,26 +13,45 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/**
+ * Issues signed JWT access tokens for authenticated user accounts.
+ *
+ * <p>Cryptographic material and token lifetimes are supplied through the
+ * validated {@link JwtProperties} configuration object.
+ */
 @Component
 public class JwtTokenProvider {
 
-    private final String secret;
-    private final long accessTokenTtlSeconds;
+    /** Validated JWT signing configuration shared with the resource-server decoder. */
+    private final JwtProperties jwtProperties;
 
-    public JwtTokenProvider(
-            @Value("${app.security.jwt.secret:this_is_a_very_secret_key_that_is_at_least_32_characters_long_0123456789}") String secret,
-            @Value("${app.security.jwt.access-token-ttl-seconds:900}") long accessTokenTtlSeconds) {
-        this.secret = secret;
-        this.accessTokenTtlSeconds = accessTokenTtlSeconds;
+    /**
+     * Creates the token provider with the application's validated JWT settings.
+     *
+     * @param jwtProperties signing secret and token lifetime configuration
+     */
+    public JwtTokenProvider(JwtProperties jwtProperties) {
+        this.jwtProperties = jwtProperties;
     }
 
+    /**
+     * Returns the configured access-token lifetime.
+     *
+     * @return access-token lifetime in seconds
+     */
     public long getAccessTokenTtlSeconds() {
-        return accessTokenTtlSeconds;
+        return jwtProperties.accessTokenTtlSeconds();
     }
 
+    /**
+     * Creates an HS256-signed access token for the supplied account.
+     *
+     * @param userAccount account whose identifier and profile claims are embedded
+     * @return compact serialized JWT access token
+     * @throws IllegalStateException if the token cannot be signed
+     */
     public String createAccessToken(UserAccount userAccount) {
         try {
             Instant now = Instant.now();
@@ -39,7 +59,7 @@ public class JwtTokenProvider {
                     .subject(userAccount.getId())
                     .jwtID(UUID.randomUUID().toString())
                     .issueTime(Date.from(now))
-                    .expirationTime(Date.from(now.plusSeconds(accessTokenTtlSeconds)))
+                    .expirationTime(Date.from(now.plusSeconds(jwtProperties.accessTokenTtlSeconds())))
                     .claim("email", userAccount.getPrimaryEmail())
                     .claim("name", userAccount.getDisplayName())
                     .build();
@@ -47,7 +67,7 @@ public class JwtTokenProvider {
             SignedJWT signedJWT = new SignedJWT(
                     new JWSHeader.Builder(JWSAlgorithm.HS256).type(JOSEObjectType.JWT).build(),
                     claimsSet);
-            signedJWT.sign(new MACSigner(secret.getBytes(StandardCharsets.UTF_8)));
+            signedJWT.sign(new MACSigner(jwtProperties.secretKey().getBytes(StandardCharsets.UTF_8)));
             return signedJWT.serialize();
         } catch (JOSEException e) {
             throw new IllegalStateException("Failed to create JWT access token", e);

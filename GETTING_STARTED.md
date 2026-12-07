@@ -3,47 +3,36 @@
 This repository contains a Spring Boot backend and a native Android client. A Flutter client is reserved as a separate top-level platform and has not yet been scaffolded. There is no Web frontend.
 
 ## Prerequisites
-
 - Java 21+
-- Docker Engine/Desktop with the Docker Compose plugin
-- Android Studio and Android SDK (for Android development)
+- Docker Engine/Desktop with Docker Compose
+- Android Studio and Android SDK
 - Git
+- OpenSSL
 
-Verify the backend prerequisites:
-
-```bash
-java --version
-docker --version
-docker compose version
-```
-
-## Start the backend
+## Configure local environment
 
 ```bash
 cp backend/.env.template backend/.env
-# Edit backend/.env with local credentials and service configuration.
+```
+
+Set POSTGRES_PASSWORD and SPRING_DATASOURCE_PASSWORD to the same strong local password. Set JWT_SECRET to the output of `openssl rand -hex 32`. The startup scripts load backend/.env and reject unconfigured template values. Never commit backend/.env.
+
+## Start backend
+
+Linux/macOS:
+```bash
 ./scripts/start-dev.sh
 ```
 
-The backend API is available at `http://localhost:8081`; Swagger UI is at `http://localhost:8081/swagger-ui/index.html` and health is at `http://localhost:8081/actuator/health`.
-
-On Windows PowerShell:
-
+Windows PowerShell:
 ```powershell
-Copy-Item backend/.env.template backend/.env
-# Edit backend/.env, then:
 .\scripts\start-dev.ps1
 ```
 
+The API is available at http://localhost:8081, Swagger UI at http://localhost:8081/swagger-ui/index.html, and health at http://localhost:8081/actuator/health.
+
 ## Run Android
 
-Open `android/` in Android Studio. Configure `chatappApiBaseUrl`, `google.web_client_id`, and optional third-party API keys through Gradle properties, environment variables, or the untracked `android/local.properties` file. For the Android emulator, the host machine is normally reached through `10.0.2.2` rather than `localhost`.
+Open android/ in Android Studio. Configure chatappApiBaseUrl, google.web_client_id, and optional third-party keys through Gradle properties, environment variables, or the untracked android/local.properties. For the Android emulator, use 10.0.2.2 to reach services on the host machine.
 
-## Stop and verify
-
-```bash
-./scripts/health-check.sh
-./scripts/stop-dev.sh
-```
-
-See [scripts/README.md](scripts/README.md), [Android setup](docs/development/android-setup.md), and [architecture overview](docs/architecture/overview.md) for details.
+See scripts/README.md, docs/development/android-setup.md, and docs/architecture/overview.md.
