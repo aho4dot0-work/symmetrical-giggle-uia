@@ -13,16 +13,38 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
+/**
+ * Coordinates message creation, history retrieval, editing, deletion, delivery state,
+ * and reactions.
+ *
+ * <p>The service validates conversation membership and applies sender/admin permissions
+ * before delegating persistence operations.
+ */
 @Service
 public class MessageApplicationService {
 
+    /** Domain port for message aggregates and history queries. */
     private final MessageRepository messageRepository;
+    /** Domain port for recipient-specific delivery and read states. */
     private final MessageDeliveryStatusRepository deliveryStatusRepository;
+    /** Domain port used to validate and update the containing conversation. */
     private final ConversationRepository conversationRepository;
+    /** Domain port used to validate active membership and participant roles. */
     private final ConversationParticipantRepository participantRepository;
+    /** Repository used to resolve sender and recipient account details. */
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
+    /** Application service used to notify active recipients about new messages. */
     private final com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService;
 
+    /**
+     * Creates the service with message, conversation, identity, and notification dependencies.
+     * @param messageRepository message persistence port
+     * @param deliveryStatusRepository recipient delivery-state persistence port
+     * @param conversationRepository conversation persistence port
+     * @param participantRepository conversation membership persistence port
+     * @param userAccountRepository account lookup port
+     * @param notificationApplicationService notification creation service
+     */
     public MessageApplicationService(
             MessageRepository messageRepository,
             MessageDeliveryStatusRepository deliveryStatusRepository,
@@ -39,6 +61,21 @@ public class MessageApplicationService {
     }
 
     @Transactional
+    /**
+     * Sends a message after checking idempotency, conversation membership, and recipient availability.
+     *
+     * <p>The operation persists attachments, creates per-recipient delivery states, updates
+     * conversation activity, and emits notifications for active recipients.
+     * @param conversationId target conversation identifier
+     * @param senderId sending account identifier
+     * @param content message text; may be empty when attachments are supplied
+     * @param clientMessageId client-generated idempotency key
+     * @param replyToId optional identifier of the message being replied to
+     * @param attachmentRequests optional attachment metadata supplied by the client
+     * @return persisted message aggregate, or the existing aggregate for a repeated idempotency key
+     * @throws IllegalArgumentException when content and attachments are both absent or the conversation is missing
+     * @throws IllegalStateException when the sender is not an active participant or a direct recipient is unavailable
+     */
     public Message sendMessage(String conversationId, String senderId, String content, String clientMessageId, String replyToId, java.util.List<com.ec.chat_backend.communication.messaging.presentation.AttachmentRequest> attachmentRequests) {
         if ((content == null || content.trim().isEmpty()) && (attachmentRequests == null || attachmentRequests.isEmpty())) {
             throw new IllegalArgumentException("Message must have content or at least one attachment. Provided content: [" + content + "], attachments count: " + (attachmentRequests != null ? attachmentRequests.size() : "null"));
@@ -149,22 +186,49 @@ public class MessageApplicationService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Retrieves a message by identifier.
+     * @param messageId message identifier
+     * @return matching message aggregate
+     * @throws IllegalArgumentException when the message does not exist
+     */
     public Message getMessage(String messageId) {
         return messageRepository.findById(messageId)
                 .orElseThrow(() -> new IllegalArgumentException("Message not found"));
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Retrieves a page of messages for a conversation.
+     * @param conversationId conversation identifier
+     * @param page zero-based page index
+     * @param size maximum number of messages in the page
+     * @return page of messages and pagination metadata
+     */
     public MessagePage getMessages(String conversationId, int page, int size) {
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Retrieves messages created after the supplied timestamp.
+     * @param conversationId conversation identifier
+     * @param after exclusive lower-bound timestamp
+     * @return messages newer than the supplied timestamp
+     */
     public java.util.List<Message> getMessagesAfter(String conversationId, java.time.Instant after) {
         return messageRepository.findNewerThan(conversationId, after);
     }
 
     @Transactional
+    /**
+     * Edits a message when the actor is its sender or an active conversation administrator.
+     * @param messageId message identifier
+     * @param newContent replacement content
+     * @param editorId account identifier of the actor
+     * @return persisted message after the edit
+     * @throws IllegalStateException when the actor lacks edit permission
+     */
     public Message editMessage(String messageId, String newContent, String editorId) {
         Message message = getMessage(messageId);
         
@@ -186,6 +250,13 @@ public class MessageApplicationService {
     }
 
     @Transactional
+    /**
+     * Soft-deletes a message when the actor is its sender or an active conversation administrator.
+     * @param messageId message identifier
+     * @param deleterId account identifier of the actor
+     * @param reason optional deletion reason supplied by the caller
+     * @throws IllegalStateException when the actor lacks delete permission
+     */
     public void deleteMessage(String messageId, String deleterId, String reason) {
         Message message = getMessage(messageId);
         
@@ -207,6 +278,11 @@ public class MessageApplicationService {
     }
 
     @Transactional
+    /**
+     * Advances the recipient-specific delivery state when a record exists.
+     * @param messageId message identifier
+     * @param userId recipient account identifier
+     */
     public void markAsDelivered(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
@@ -216,6 +292,11 @@ public class MessageApplicationService {
     }
 
     @Transactional
+    /**
+     * Marks the recipient-specific delivery state as read when a record exists.
+     * @param messageId message identifier
+     * @param userId recipient account identifier
+     */
     public void markAsRead(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
@@ -225,12 +306,25 @@ public class MessageApplicationService {
     }
 
     @Transactional(readOnly = true)
+    /**
+     * Retrieves a recipient's delivery state, defaulting to {@link MessageStatus#SENT} when absent.
+     * @param messageId message identifier
+     * @param userId recipient account identifier
+     * @return recipient-specific status or the initial sent state
+     */
     public MessageStatus getMessageStatus(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         return status.map(MessageDeliveryStatus::getStatus).orElse(MessageStatus.SENT);
     }
 
     @Transactional
+    /**
+     * Adds or updates a reaction after confirming that the message exists.
+     * @param messageId message identifier
+     * @param userId reacting account identifier
+     * @param reaction reaction token or emoji value
+     * @throws IllegalArgumentException when the message does not exist
+     */
     public void addReaction(String messageId, String userId, String reaction) {
         // Validate message exists
         if (!messageRepository.findById(messageId).isPresent()) {
@@ -240,6 +334,11 @@ public class MessageApplicationService {
     }
 
     @Transactional
+    /**
+     * Removes the reaction associated with a message and account pair.
+     * @param messageId message identifier
+     * @param userId reacting account identifier
+     */
     public void removeReaction(String messageId, String userId) {
         messageRepository.deleteReaction(messageId, userId);
     }

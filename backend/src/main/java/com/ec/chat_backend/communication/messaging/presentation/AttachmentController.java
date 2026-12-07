@@ -10,18 +10,35 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
+/**
+ * Exposes multipart attachment upload and file retrieval endpoints.
+ *
+ * <p>Uploaded files are stored beneath the application's local attachment directory;
+ * the response contains a generated retrieval URL and attachment metadata.
+ */
 @RestController
 @RequestMapping("/api/v1/communication/attachments")
 public class AttachmentController {
 
+    /** Local directory used to store uploaded attachment bytes. */
     private final Path uploadPath = Paths.get("uploads/attachments");
 
+    /**
+     * Creates the upload directory when it does not already exist.
+     * @throws IOException if the directory cannot be created
+     */
     public AttachmentController() throws IOException {
         if (!Files.exists(uploadPath)) {
             Files.createDirectories(uploadPath);
         }
     }
 
+    /**
+     * Stores an uploaded file and returns its generated attachment metadata.
+     * @param file multipart file supplied by the client
+     * @return attachment metadata and retrieval URL
+     * @throws IOException if the upload stream cannot be read or the file cannot be stored
+     */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AttachmentDto> uploadAttachment(@RequestParam("file") MultipartFile file) throws IOException {
         String originalFileName = file.getOriginalFilename();
@@ -46,6 +63,12 @@ public class AttachmentController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Returns the stored attachment bytes for a generated file name.
+     * @param fileName generated storage file name
+     * @return attachment bytes and detected media type, or HTTP 404 when absent
+     * @throws IOException if the file cannot be read or its media type cannot be inspected
+     */
     @GetMapping("/files/{fileName}")
     public ResponseEntity<byte[]> getAttachment(@PathVariable String fileName) throws IOException {
         Path path = uploadPath.resolve(fileName);

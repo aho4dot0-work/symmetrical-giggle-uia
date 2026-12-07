@@ -19,16 +19,32 @@ import jakarta.validation.Valid;
 
 import java.util.stream.Collectors;
 
+/**
+ * Exposes authenticated message sending, history, synchronization, edit, delete,
+ * delivery, read, and reaction endpoints for a conversation.
+ */
 @RestController
 @RequestMapping("/api/v1/communication/conversations/{conversationId}/messages")
 public class MessageController {
 
+    /** Application service that enforces message use cases and permissions. */
     private final MessageApplicationService messageService;
 
+    /**
+     * Creates the controller with its message application service.
+     * @param messageService service used to execute message operations
+     */
     public MessageController(MessageApplicationService messageService) {
         this.messageService = messageService;
     }
 
+    /**
+     * Sends a message on behalf of the authenticated account.
+     * @param jwt authenticated principal whose subject identifies the sender
+     * @param conversationId target conversation identifier
+     * @param request message content, idempotency key, reply target, and optional attachments
+     * @return created or previously accepted message representation
+     */
     @PostMapping
         public ResponseEntity<MessageDto> sendMessage(
             @AuthenticationPrincipal Jwt jwt,
@@ -40,6 +56,14 @@ public class MessageController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Retrieves a page of conversation messages and marks incoming messages as read for the requester.
+     * @param jwt authenticated principal requesting the history
+     * @param conversationId conversation identifier
+     * @param page zero-based page index
+     * @param size maximum number of messages in the page
+     * @return page of message DTOs and pagination metadata
+     */
     @GetMapping
     public ResponseEntity<MessagePageResponse> getMessages(
             @AuthenticationPrincipal Jwt jwt,
@@ -63,6 +87,13 @@ public class MessageController {
         return ResponseEntity.ok(resp);
     }
 
+    /**
+     * Retrieves messages created after the supplied timestamp for incremental synchronization.
+     * @param jwt authenticated principal requesting the updates
+     * @param conversationId conversation identifier
+     * @param after ISO-8601 timestamp used as the exclusive lower bound
+     * @return newer message DTOs
+     */
     @GetMapping("/sync")
     public ResponseEntity<java.util.List<MessageDto>> syncMessages(
             @AuthenticationPrincipal Jwt jwt,
@@ -85,6 +116,14 @@ public class MessageController {
         return ResponseEntity.ok(dtos);
     }
 
+    /**
+     * Edits a message when the authenticated user is its sender or an active conversation administrator.
+     * @param jwt authenticated principal performing the edit
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @param request replacement message content
+     * @return updated message DTO
+     */
     @PutMapping("/{messageId}")
         public ResponseEntity<MessageDto> editMessage(
             @AuthenticationPrincipal Jwt jwt,
@@ -97,6 +136,14 @@ public class MessageController {
         return ResponseEntity.ok(dto);
     }
 
+    /**
+     * Soft-deletes a message when the authenticated user has permission.
+     * @param jwt authenticated principal performing the deletion
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @param reason optional deletion reason
+     * @return HTTP 204 when deletion is processed
+     */
     @DeleteMapping("/{messageId}")
     public ResponseEntity<Void> deleteMessage(
             @AuthenticationPrincipal Jwt jwt,
@@ -108,6 +155,13 @@ public class MessageController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Records delivery acknowledgement for the authenticated recipient.
+     * @param jwt authenticated principal acknowledging delivery
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @return HTTP 200 when the acknowledgement is processed
+     */
     @PostMapping("/{messageId}/delivered")
     public ResponseEntity<Void> markAsDelivered(
             @AuthenticationPrincipal Jwt jwt,
@@ -118,6 +172,13 @@ public class MessageController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Records read acknowledgement for the authenticated recipient.
+     * @param jwt authenticated principal acknowledging the message
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @return HTTP 200 when the acknowledgement is processed
+     */
     @PostMapping("/{messageId}/read")
     public ResponseEntity<Void> markAsRead(
             @AuthenticationPrincipal Jwt jwt,
@@ -128,6 +189,14 @@ public class MessageController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Adds or updates the authenticated user's reaction to a message.
+     * @param jwt authenticated principal adding the reaction
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @param request reaction token or emoji value
+     * @return HTTP 200 when the reaction is saved
+     */
     @PostMapping("/{messageId}/reactions")
     public ResponseEntity<Void> addReaction(
             @AuthenticationPrincipal Jwt jwt,
@@ -139,6 +208,13 @@ public class MessageController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Removes the authenticated user's reaction from a message.
+     * @param jwt authenticated principal removing the reaction
+     * @param conversationId conversation identifier in the route
+     * @param messageId message identifier
+     * @return HTTP 204 when the reaction is removed
+     */
     @DeleteMapping("/{messageId}/reactions")
     public ResponseEntity<Void> removeReaction(
             @AuthenticationPrincipal Jwt jwt,
@@ -149,10 +225,21 @@ public class MessageController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Maps a message aggregate to its API representation, including a reply summary when available.
+     * @param message message aggregate to map
+     * @return message DTO
+     */
     private MessageDto mapToDto(Message message) {
         return mapToDto(message, true);
     }
 
+    /**
+     * Maps a message aggregate and its nested content to a response DTO.
+     * @param message message aggregate to map
+     * @param includeReply whether to include a nested reply target
+     * @return message DTO with attachments and reactions
+     */
     private MessageDto mapToDto(Message message, boolean includeReply) {
         String content = message.getContent();
         if (message.isDeleted()) {
