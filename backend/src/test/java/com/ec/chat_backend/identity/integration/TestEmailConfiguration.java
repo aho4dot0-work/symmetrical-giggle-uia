@@ -12,53 +12,70 @@ import org.springframework.context.annotation.Primary;
 public class TestEmailConfiguration {
 
     /**
-     * Supplies a sender that deliberately discards email messages in test contexts.
+     * Supplies a sender that discards delivery while retaining reset OTPs for assertions.
      *
-     * @return no-op email sender used by integration tests
+     * @return test email sender used by integration tests
      */
     @Bean
     @Primary
-    EmailSender testEmailSender() {
-        return new EmailSender() {
-            @Override
-            public void sendVerificationEmail(String toEmail, String verificationToken) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+    TestEmailSender testEmailSender() {
+        return new TestEmailSender();
+    }
 
-            @Override
-            public void sendReactivationEmail(String toEmail, String verificationToken) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+    /**
+     * Test-only email sender that captures the password-reset OTP without writing secrets to logs.
+     */
+    public static class TestEmailSender implements EmailSender {
 
-            @Override
-            public void sendPasswordResetEmail(String toEmail, String resetToken) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+        private volatile String lastPasswordResetOtp;
 
-            @Override
-            public void sendDeletionScheduledEmail(String toEmail, java.time.Instant scheduledAt) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+        /**
+         * Returns the OTP from the most recent password-reset email request.
+         *
+         * @return most recently generated OTP, or null before one has been sent
+         */
+        public String getLastPasswordResetOtp() {
+            return lastPasswordResetOtp;
+        }
 
-            @Override
-            public void sendDeletionCancelledEmail(String toEmail) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+        @Override
+        public void sendVerificationEmail(String toEmail, String verificationToken) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
 
-            @Override
-            public void sendAccountInactivatedEmail(String toEmail) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+        @Override
+        public void sendReactivationEmail(String toEmail, String verificationToken) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
 
-            @Override
-            public void sendAccountReactivatedEmail(String toEmail) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
+        @Override
+        public void sendPasswordResetEmail(String toEmail, String resetToken) {
+            lastPasswordResetOtp = resetToken;
+        }
 
-            @Override
-            public void sendPermanentDeletionEmail(String toEmail) {
-                // Email delivery is not part of these HTTP and persistence integration tests.
-            }
-        };
+        @Override
+        public void sendDeletionScheduledEmail(String toEmail, java.time.Instant scheduledAt) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
+
+        @Override
+        public void sendDeletionCancelledEmail(String toEmail) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
+
+        @Override
+        public void sendAccountInactivatedEmail(String toEmail) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
+
+        @Override
+        public void sendAccountReactivatedEmail(String toEmail) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
+
+        @Override
+        public void sendPermanentDeletionEmail(String toEmail) {
+            // Email delivery is not part of these HTTP and persistence integration tests.
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.ec.chat_backend.identity.user.application.service.UserAccountApplicat
 import com.ec.chat_backend.identity.user.presentation.LoginLocalRequest;
 import com.ec.chat_backend.identity.user.presentation.ResetPasswordRequest;
 import com.ec.chat_backend.identity.user.presentation.VerifyEmailRequest;
+import com.ec.chat_backend.identity.user.presentation.VerifyPasswordResetOtpRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,9 @@ class PasswordResetVerificationIntegrationTest {
     @Autowired
     private UserAccountApplicationService userAccountApplicationService;
 
+    @Autowired
+    private TestEmailConfiguration.TestEmailSender testEmailSender;
+
     @BeforeEach
     void cleanDb() {
         jdbcTemplate.execute("TRUNCATE TABLE password_reset_tokens, email_verification_tokens, refresh_tokens, user_sessions, authentication_providers, credentials, user_accounts CASCADE");
@@ -75,15 +79,22 @@ class PasswordResetVerificationIntegrationTest {
         var cmd = RegisterLocalCommand.builder().email("reset-int@example.com").password("OldPass123!").displayName("ResetTest").build();
         var user = userAccountApplicationService.registerLocal(cmd);
 
-        // request password reset via service to obtain token
-        String resetToken = userAccountApplicationService.requestPasswordReset(user.getPrimaryEmail());
+        // Request a reset OTP and verify it through the public API before changing the password.
+        String requestId = userAccountApplicationService.requestPasswordReset(user.getPrimaryEmail());
+        String otp = testEmailSender.getLastPasswordResetOtp();
 
-        // reset password via HTTP endpoint
-        String url = "http://localhost:" + port + "/api/v1/auth/reset-password";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<ResetPasswordRequest> entity = new HttpEntity<>(new ResetPasswordRequest(resetToken, "NewPass456!"), headers);
+        String verifyUrl = "http://localhost:" + port + "/api/v1/auth/verify-reset-otp";
+        HttpEntity<VerifyPasswordResetOtpRequest> verifyEntity = new HttpEntity<>(
+                new VerifyPasswordResetOtpRequest(requestId, otp), headers);
+        ResponseEntity<Void> verifyResponse = restTemplate.postForEntity(verifyUrl, verifyEntity, Void.class);
+        assertThat(verifyResponse.getStatusCode().is2xxSuccessful()).isTrue();
 
+        // Reset the password using the verified request identifier.
+        String url = "http://localhost:" + port + "/api/v1/auth/reset-password";
+        HttpEntity<ResetPasswordRequest> entity = new HttpEntity<>(
+                new ResetPasswordRequest(requestId, "NewPass456!"), headers);
         ResponseEntity<Void> resp = restTemplate.postForEntity(url, entity, Void.class);
         assertThat(resp.getStatusCode().is2xxSuccessful()).isTrue();
 
