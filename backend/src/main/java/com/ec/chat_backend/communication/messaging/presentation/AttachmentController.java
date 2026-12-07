@@ -30,10 +30,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/communication/attachments")
 public class AttachmentController {
 
-    /** Prefix identifying a server-generated attachment storage name. */
-    private static final String STORAGE_NAME_PATTERN =
-            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}_[^/\\\\]+$";
-
     /** Absolute normalized directory in which attachment files are stored. */
     private final Path uploadDirectory;
 
@@ -135,7 +131,14 @@ public class AttachmentController {
      * @throws ResponseStatusException if the name is invalid or escapes the storage directory
      */
     private Path resolveStoragePath(String fileName) {
-        if (fileName == null || !fileName.matches(STORAGE_NAME_PATTERN)) {
+        if (fileName == null || fileName.length() <= 37 || fileName.charAt(36) != '_'
+                || fileName.contains("/") || fileName.contains("\\\\")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid attachment identifier");
+        }
+
+        try {
+            UUID.fromString(fileName.substring(0, 36));
+        } catch (IllegalArgumentException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid attachment identifier");
         }
 
@@ -157,9 +160,16 @@ public class AttachmentController {
             return "";
         }
 
-        String normalizedName = originalFileName.replace('\\\\', '/');
+        String normalizedName = originalFileName.replace((char) 92, '/');
         int lastSeparator = normalizedName.lastIndexOf('/');
         String displayName = normalizedName.substring(lastSeparator + 1);
-        return displayName.replaceAll("[\\\\p{Cntrl}]", "").trim();
+        StringBuilder safeName = new StringBuilder(displayName.length());
+        for (int index = 0; index < displayName.length(); index++) {
+            char character = displayName.charAt(index);
+            if (!Character.isISOControl(character)) {
+                safeName.append(character);
+            }
+        }
+        return safeName.toString().trim();
     }
 }
