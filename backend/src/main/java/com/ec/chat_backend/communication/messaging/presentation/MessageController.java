@@ -106,7 +106,7 @@ public class MessageController {
         // Auto-mark as read for the requester
         for (Message msg : messages) {
             if (!msg.getSenderId().equals(userId)) {
-                messageService.markAsRead(msg.getId(), userId);
+                messageService.markAsRead(conversationId, msg.getId(), userId);
             }
         }
 
