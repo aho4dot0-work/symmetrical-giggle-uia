@@ -71,12 +71,12 @@ public class MessageController {
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "50") int size) {
         String userId = jwt.getSubject();
-        MessagePage pageResult = messageService.getMessages(conversationId, page, size);
+        MessagePage pageResult = messageService.getMessages(conversationId, userId, page, size);
         
         // Auto-mark as read for the requester
         for (Message msg : pageResult.getItems()) {
             if (!msg.getSenderId().equals(userId)) {
-                messageService.markAsRead(msg.getId(), userId);
+                messageService.markAsRead(conversationId, msg.getId(), userId);
             }
         }
 
@@ -101,7 +101,7 @@ public class MessageController {
             @RequestParam("after") String after) {
         String userId = jwt.getSubject();
         java.time.Instant afterInstant = java.time.Instant.parse(after);
-        java.util.List<Message> messages = messageService.getMessagesAfter(conversationId, afterInstant);
+        java.util.List<Message> messages = messageService.getMessagesAfter(conversationId, userId, afterInstant);
         
         // Auto-mark as read for the requester
         for (Message msg : messages) {
@@ -131,7 +131,7 @@ public class MessageController {
             @PathVariable("messageId") String messageId,
             @Valid @RequestBody EditMessageRequest request) {
         String userId = jwt.getSubject();
-        Message message = messageService.editMessage(messageId, request.getContent(), userId);
+        Message message = messageService.editMessage(conversationId, messageId, request.getContent(), userId);
         MessageDto dto = mapToDto(message);
         return ResponseEntity.ok(dto);
     }
@@ -151,7 +151,7 @@ public class MessageController {
             @PathVariable("messageId") String messageId,
             @RequestParam(name = "reason", required = false) String reason) {
         String userId = jwt.getSubject();
-        messageService.deleteMessage(messageId, userId, reason);
+        messageService.deleteMessage(conversationId, messageId, userId, reason);
         return ResponseEntity.noContent().build();
     }
 
@@ -168,7 +168,7 @@ public class MessageController {
             @PathVariable("conversationId") String conversationId,
             @PathVariable("messageId") String messageId) {
         String userId = jwt.getSubject();
-        messageService.markAsDelivered(messageId, userId);
+        messageService.markAsDelivered(conversationId, messageId, userId);
         return ResponseEntity.ok().build();
     }
 
@@ -185,7 +185,7 @@ public class MessageController {
             @PathVariable("conversationId") String conversationId,
             @PathVariable("messageId") String messageId) {
         String userId = jwt.getSubject();
-        messageService.markAsRead(messageId, userId);
+        messageService.markAsRead(conversationId, messageId, userId);
         return ResponseEntity.ok().build();
     }
 
@@ -204,7 +204,7 @@ public class MessageController {
             @PathVariable("messageId") String messageId,
             @Valid @RequestBody ReactionRequest request) {
         String userId = jwt.getSubject();
-        messageService.addReaction(messageId, userId, request.getReaction());
+        messageService.addReaction(conversationId, messageId, userId, request.getReaction());
         return ResponseEntity.ok().build();
     }
 
@@ -221,7 +221,7 @@ public class MessageController {
             @PathVariable("conversationId") String conversationId,
             @PathVariable("messageId") String messageId) {
         String userId = jwt.getSubject();
-        messageService.removeReaction(messageId, userId);
+        messageService.removeReaction(conversationId, messageId, userId);
         return ResponseEntity.noContent().build();
     }
 
