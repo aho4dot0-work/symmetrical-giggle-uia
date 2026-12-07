@@ -2,6 +2,7 @@
 
 **Historical source inventory:** main at commit c13fa77685cede8696a814f37f1b517f677e36f2  
 **Configuration remediation:** main at commit b1012326dfc9458da563a70215003d75c1461001  
+**JWT configuration tests:** main at commit a1008919f9daf399f8556e59cfacb179bb67ec4c  
 **Assessment date:** 2026-12-08
 
 ## Repository scope and inventory
@@ -14,7 +15,7 @@ The repository contains a Spring Boot backend and native Android application. Th
 | Android | 137 |
 | Total | 345 |
 
-The historical source tree contained 710 tracked files, including 54 files under docs/. Counts are Git-tree inventories, not build or test results.
+The historical Git tree contained 710 tracked files, including 54 files under docs/. Counts are Git-tree inventories, not build or test results.
 
 ## Technology declarations
 
@@ -35,9 +36,9 @@ Dependency declarations do not prove that integrations are active or tested.
 
 See realtime-messaging.md and decisions/ADR-0002-realtime-messaging.md.
 
-## Configuration remediation in b101232
+## Configuration remediation
 
-The following source changes are now present on main:
+The following source changes are present on main:
 - JWT settings are centralized in JwtProperties and require an environment-supplied secret of at least 32 UTF-8 bytes.
 - SecurityConfig and JwtTokenProvider use the same validated JWT properties; the predictable built-in JWT fallback was removed.
 - application.yaml no longer supplies a default datasource password.
@@ -45,6 +46,7 @@ The following source changes are now present on main:
 - CORS origins are configurable and empty by default for the Android-only repository.
 - Flyway Gradle credentials are sourced from environment variables rather than a checked-in password.
 - Bash and PowerShell startup scripts load backend/.env and validate local PostgreSQL/JWT settings.
+- Unit tests cover valid and invalid JWT configuration values.
 
 The local .env template contains placeholders, not usable credentials. Developers must set matching PostgreSQL passwords and generate a unique JWT secret before startup.
 
@@ -52,9 +54,10 @@ The local .env template contains placeholders, not usable credentials. Developer
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
 - High-responsibility application services still require characterization tests and incremental decomposition.
-- WebSocket delivery and CI automation are not yet implemented/verified.
+- WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
+- CI currently validates the backend test task; Android CI and architecture/JavaDoc coverage gates remain future work.
 
 ## Verification limitations
 
-The configuration change has been statically reviewed through GitHub source reads. Backend compilation, unit tests, E2E tests, Android compilation, Docker startup, and runtime security behavior have not been executed in this environment. Do not interpret source inspection as a passing build.
+Changes were made through the GitHub API and statically reviewed through source reads. Backend compilation and test execution, Android compilation, Docker startup, and runtime security behavior have not been executed in this environment. The presence of a test class or CI workflow is not evidence that the test has passed.
