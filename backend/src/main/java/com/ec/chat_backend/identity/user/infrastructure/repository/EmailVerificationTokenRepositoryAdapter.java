@@ -6,15 +6,28 @@ import com.ec.chat_backend.identity.user.infrastructure.persistence.EmailVerific
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
+/**
+ * Adapts the email-verification token domain port to Spring Data JPA.
+ */
 @Component
 public class EmailVerificationTokenRepositoryAdapter implements EmailVerificationTokenRepository {
 
+    /** Spring Data repository for email-verification token rows. */
     private final EmailVerificationTokenJpaRepository emailVerificationTokenJpaRepository;
 
+    /**
+     * Creates the adapter with its token repository dependency.
+     * @param emailVerificationTokenJpaRepository Spring Data token repository
+     */
     public EmailVerificationTokenRepositoryAdapter(EmailVerificationTokenJpaRepository emailVerificationTokenJpaRepository) {
         this.emailVerificationTokenJpaRepository = emailVerificationTokenJpaRepository;
     }
 
+    /**
+     * Persists a verification token and copies the saved identifier to the domain object.
+     * @param token verification token to save
+     * @return supplied token with its persisted identifier
+     */
     @Override
     public EmailVerificationToken save(EmailVerificationToken token) {
         EmailVerificationTokenEntity entity = new EmailVerificationTokenEntity();
@@ -32,6 +45,11 @@ public class EmailVerificationTokenRepositoryAdapter implements EmailVerificatio
         return token;
     }
 
+    /**
+     * Retrieves a verification token and maps it to the domain representation.
+     * @param id token identifier
+     * @return mapped token when present
+     */
     @Override
     public Optional<EmailVerificationToken> findById(String id) {
         return emailVerificationTokenJpaRepository.findById(id)
@@ -48,6 +66,10 @@ public class EmailVerificationTokenRepositoryAdapter implements EmailVerificatio
                         .build());
     }
 
+    /**
+     * Deletes all verification tokens belonging to an account.
+     * @param userAccountId account identifier
+     */
     @Override
     public void deleteByUserAccountId(String userAccountId) {
         emailVerificationTokenJpaRepository.deleteByUserAccountId(userAccountId);
