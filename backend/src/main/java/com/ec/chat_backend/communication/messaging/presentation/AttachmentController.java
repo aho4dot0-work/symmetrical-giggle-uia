@@ -1,86 +1,165 @@
 package com.ec.chat_backend.communication.messaging.presentation;
 
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Exposes multipart attachment upload and file retrieval endpoints.
+ * Exposes endpoints for uploading and retrieving message attachments.
  *
- * <p>Uploaded files are stored beneath the application's local attachment directory;
- * the response contains a generated retrieval URL and attachment metadata.
+ * <p>Files are stored under a configured directory using server-generated names.
+ * Client-provided file names are retained only as display metadata and are never
+ * used to construct storage paths.
  */
 @RestController
 @RequestMapping("/api/v1/communication/attachments")
 public class AttachmentController {
 
-    /** Local directory used to store uploaded attachment bytes. */
-    private final Path uploadPath = Paths.get("uploads/attachments");
+    /** Prefix identifying a server-generated attachment storage name. */
+    private static final String STORAGE_NAME_PATTERN =
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}_[^/\\\\]+$";
+
+    /** Absolute normalized directory in which attachment files are stored. */
+    private final Path uploadDirectory;
 
     /**
-     * Creates the upload directory when it does not already exist.
-     * @throws IOException if the directory cannot be created
+     * Creates the attachment controller and ensures that its storage directory exists.
+     *
+     * @param uploadDirectory configured attachment storage directory
+     * @throws IOException if the storage directory cannot be created
      */
-    public AttachmentController() throws IOException {
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
-        }
+    public AttachmentController(
+            @Value("${app.storage.attachment-directory:uploads/attachments}") Path uploadDirectory)
+            throws IOException {
+        this.uploadDirectory = uploadDirectory.toAbsolutePath().normalize();
+        Files.createDirectories(this.uploadDirectory);
     }
 
     /**
-     * Stores an uploaded file and returns its generated attachment metadata.
+     * Stores an uploaded attachment under a server-generated storage name.
+     *
      * @param file multipart file supplied by the client
      * @return attachment metadata and retrieval URL
      * @throws IOException if the upload stream cannot be read or the file cannot be stored
+     * @throws ResponseStatusException if the uploaded file is empty or has no usable file name
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AttachmentDto> uploadAttachment(@RequestParam("file") MultipartFile file) throws IOException {
-        String originalFileName = file.getOriginalFilename();
-        String fileName = UUID.randomUUID().toString() + "_" + originalFileName;
-        
-        try (var inputStream = file.getInputStream()) {
-            Files.copy(inputStream, uploadPath.resolve(fileName));
+    public ResponseEntity<AttachmentDto> uploadAttachment(
+            @RequestParam("file") MultipartFile file) throws IOException {
+        if (file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Attachment must not be empty");
         }
 
-        String mediaType = file.getContentType();
-        String url = "/api/v1/communication/attachments/files/" + fileName;
-        
-        AttachmentDto dto = AttachmentDto.builder()
+        String displayFileName = sanitizeDisplayFileName(file.getOriginalFilename());
+        if (displayFileName.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Attachment file name is required");
+        }
+
+        String storageName = UUID.randomUUID() + "_" + displayFileName;
+        Path destination = resolveStoragePath(storageName);
+
+        try (var inputStream = file.getInputStream()) {
+            Files.copy(inputStream, destination);
+        }
+
+        String detectedMediaType = Files.probeContentType(destination);
+        String mediaType = detectedMediaType != null
+                ? detectedMediaType
+                : MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        String url = "/api/v1/communication/attachments/files/" + storageName;
+
+        AttachmentDto response = AttachmentDto.builder()
                 .id(UUID.randomUUID().toString().replace("-", ""))
-                .type("FILE") // Default to FILE, frontend can specify if it's MEDIA
+                .type("FILE")
                 .mediaType(mediaType)
                 .url(url)
-                .fileName(originalFileName)
+                .fileName(displayFileName)
                 .fileSize(file.getSize())
                 .build();
-                
-        return ResponseEntity.ok(dto);
+
+        return ResponseEntity.ok(response);
     }
 
     /**
-     * Returns the stored attachment bytes for a generated file name.
-     * @param fileName generated storage file name
-     * @return attachment bytes and detected media type, or HTTP 404 when absent
-     * @throws IOException if the file cannot be read or its media type cannot be inspected
+     * Retrieves an attachment using its server-generated storage name.
+     *
+     * <p>The storage name is validated and resolved against the normalized storage
+     * directory before any file operation is performed.
+     *
+     * @param fileName server-generated attachment storage name
+     * @return attachment bytes, or HTTP 404 when the file does not exist
+     * @throws IOException if the file cannot be read or inspected
+     * @throws ResponseStatusException if the supplied name is not a valid storage name
      */
     @GetMapping("/files/{fileName}")
     public ResponseEntity<byte[]> getAttachment(@PathVariable String fileName) throws IOException {
-        Path path = uploadPath.resolve(fileName);
-        if (!Files.exists(path)) {
+        Path attachmentPath = resolveStoragePath(fileName);
+        if (!Files.isRegularFile(attachmentPath)) {
             return ResponseEntity.notFound().build();
         }
-        byte[] content = Files.readAllBytes(path);
-        String contentType = Files.probeContentType(path);
-        
+
+        String mediaType = Files.probeContentType(attachmentPath);
+        MediaType contentType = MediaType.parseMediaType(
+                mediaType != null ? mediaType : MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        String displayFileName = fileName.substring(fileName.indexOf('_') + 1);
+        ContentDisposition contentDisposition = ContentDisposition.attachment()
+                .filename(displayFileName)
+                .build();
+
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType != null ? contentType : "application/octet-stream"))
-                .header("Content-Disposition", "attachment; filename=\"" + fileName.substring(fileName.indexOf("_") + 1) + "\"")
-                .body(content);
+                .contentType(contentType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString())
+                .body(Files.readAllBytes(attachmentPath));
+    }
+
+    /**
+     * Resolves a storage name and verifies that it remains inside the attachment directory.
+     *
+     * @param fileName server-generated storage name
+     * @return normalized path to the attachment
+     * @throws ResponseStatusException if the name is invalid or escapes the storage directory
+     */
+    private Path resolveStoragePath(String fileName) {
+        if (fileName == null || !fileName.matches(STORAGE_NAME_PATTERN)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid attachment identifier");
+        }
+
+        Path resolvedPath = uploadDirectory.resolve(fileName).normalize();
+        if (!resolvedPath.startsWith(uploadDirectory)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid attachment path");
+        }
+        return resolvedPath;
+    }
+
+    /**
+     * Removes client-supplied directory components and control characters from a display name.
+     *
+     * @param originalFileName client-supplied file name
+     * @return safe display name without directory components or control characters
+     */
+    private String sanitizeDisplayFileName(String originalFileName) {
+        if (originalFileName == null) {
+            return "";
+        }
+
+        String normalizedName = originalFileName.replace('\\\\', '/');
+        int lastSeparator = normalizedName.lastIndexOf('/');
+        String displayName = normalizedName.substring(lastSeparator + 1);
+        return displayName.replaceAll("[\\\\p{Cntrl}]", "").trim();
     }
 }
