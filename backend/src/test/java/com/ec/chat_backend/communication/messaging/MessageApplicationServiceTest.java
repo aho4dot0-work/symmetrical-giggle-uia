@@ -80,6 +80,21 @@ class MessageApplicationServiceTest {
     }
 
 
+
+    @Test
+    void sendMessageRejectsReusingClientMessageIdAcrossConversations() {
+        Conversation conversation = createConversation();
+        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
+        Message existing = new Message("other-conversation", "sender-id", "Existing", "client-msg-1");
+        when(messageRepository.findByClientMessageId("sender-id", "client-msg-1"))
+                .thenReturn(Optional.of(existing));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.sendMessage("conv-1", "sender-id", "Hello", "client-msg-1", null, null));
+
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
     @Test
     void getMessagesRejectsAccountsThatAreNotActiveParticipants() {
         Conversation conversation = createConversation();
