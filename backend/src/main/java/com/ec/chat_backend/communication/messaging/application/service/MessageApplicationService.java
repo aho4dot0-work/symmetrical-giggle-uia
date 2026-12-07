@@ -60,7 +60,6 @@ public class MessageApplicationService {
         this.notificationApplicationService = notificationApplicationService;
     }
 
-    @Transactional
     /**
      * Sends a message after checking idempotency, conversation membership, and recipient availability.
      *
@@ -76,6 +75,7 @@ public class MessageApplicationService {
      * @throws IllegalArgumentException when content and attachments are both absent or the conversation is missing
      * @throws IllegalStateException when the sender is not an active participant or a direct recipient is unavailable
      */
+    @Transactional
     public Message sendMessage(String conversationId, String senderId, String content, String clientMessageId, String replyToId, java.util.List<com.ec.chat_backend.communication.messaging.presentation.AttachmentRequest> attachmentRequests) {
         if ((content == null || content.trim().isEmpty()) && (attachmentRequests == null || attachmentRequests.isEmpty())) {
             throw new IllegalArgumentException("Message must have content or at least one attachment. Provided content: [" + content + "], attachments count: " + (attachmentRequests != null ? attachmentRequests.size() : "null"));
@@ -185,19 +185,18 @@ public class MessageApplicationService {
         return saved;
     }
 
-    @Transactional(readOnly = true)
     /**
      * Retrieves a message by identifier.
      * @param messageId message identifier
      * @return matching message aggregate
      * @throws IllegalArgumentException when the message does not exist
      */
+    @Transactional(readOnly = true)
     public Message getMessage(String messageId) {
         return messageRepository.findById(messageId)
                 .orElseThrow(() -> new IllegalArgumentException("Message not found"));
     }
 
-    @Transactional(readOnly = true)
     /**
      * Retrieves a page of messages for a conversation.
      * @param conversationId conversation identifier
@@ -205,22 +204,22 @@ public class MessageApplicationService {
      * @param size maximum number of messages in the page
      * @return page of messages and pagination metadata
      */
+    @Transactional(readOnly = true)
     public MessagePage getMessages(String conversationId, int page, int size) {
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
-    @Transactional(readOnly = true)
     /**
      * Retrieves messages created after the supplied timestamp.
      * @param conversationId conversation identifier
      * @param after exclusive lower-bound timestamp
      * @return messages newer than the supplied timestamp
      */
+    @Transactional(readOnly = true)
     public java.util.List<Message> getMessagesAfter(String conversationId, java.time.Instant after) {
         return messageRepository.findNewerThan(conversationId, after);
     }
 
-    @Transactional
     /**
      * Edits a message when the actor is its sender or an active conversation administrator.
      * @param messageId message identifier
@@ -229,6 +228,7 @@ public class MessageApplicationService {
      * @return persisted message after the edit
      * @throws IllegalStateException when the actor lacks edit permission
      */
+    @Transactional
     public Message editMessage(String messageId, String newContent, String editorId) {
         Message message = getMessage(messageId);
         
@@ -249,7 +249,6 @@ public class MessageApplicationService {
         return messageRepository.save(message);
     }
 
-    @Transactional
     /**
      * Soft-deletes a message when the actor is its sender or an active conversation administrator.
      * @param messageId message identifier
@@ -257,6 +256,7 @@ public class MessageApplicationService {
      * @param reason optional deletion reason supplied by the caller
      * @throws IllegalStateException when the actor lacks delete permission
      */
+    @Transactional
     public void deleteMessage(String messageId, String deleterId, String reason) {
         Message message = getMessage(messageId);
         
@@ -277,12 +277,12 @@ public class MessageApplicationService {
         messageRepository.save(message);
     }
 
-    @Transactional
     /**
      * Advances the recipient-specific delivery state when a record exists.
      * @param messageId message identifier
      * @param userId recipient account identifier
      */
+    @Transactional
     public void markAsDelivered(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
@@ -291,12 +291,12 @@ public class MessageApplicationService {
         }
     }
 
-    @Transactional
     /**
      * Marks the recipient-specific delivery state as read when a record exists.
      * @param messageId message identifier
      * @param userId recipient account identifier
      */
+    @Transactional
     public void markAsRead(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
@@ -305,19 +305,18 @@ public class MessageApplicationService {
         }
     }
 
-    @Transactional(readOnly = true)
     /**
      * Retrieves a recipient's delivery state, defaulting to {@link MessageStatus#SENT} when absent.
      * @param messageId message identifier
      * @param userId recipient account identifier
      * @return recipient-specific status or the initial sent state
      */
+    @Transactional(readOnly = true)
     public MessageStatus getMessageStatus(String messageId, String userId) {
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         return status.map(MessageDeliveryStatus::getStatus).orElse(MessageStatus.SENT);
     }
 
-    @Transactional
     /**
      * Adds or updates a reaction after confirming that the message exists.
      * @param messageId message identifier
@@ -325,6 +324,7 @@ public class MessageApplicationService {
      * @param reaction reaction token or emoji value
      * @throws IllegalArgumentException when the message does not exist
      */
+    @Transactional
     public void addReaction(String messageId, String userId, String reaction) {
         // Validate message exists
         if (!messageRepository.findById(messageId).isPresent()) {
@@ -333,12 +333,12 @@ public class MessageApplicationService {
         messageRepository.saveReaction(messageId, userId, reaction);
     }
 
-    @Transactional
     /**
      * Removes the reaction associated with a message and account pair.
      * @param messageId message identifier
      * @param userId reacting account identifier
      */
+    @Transactional
     public void removeReaction(String messageId, String userId) {
         messageRepository.deleteReaction(messageId, userId);
     }
