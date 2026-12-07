@@ -81,18 +81,13 @@ public class MessageApplicationService {
             throw new IllegalArgumentException("Message must have content or at least one attachment. Provided content: [" + content + "], attachments count: " + (attachmentRequests != null ? attachmentRequests.size() : "null"));
         }
 
-        // Check idempotency: if same (senderId, clientMessageId) exists, return existing
+        // Validate membership before returning an idempotent result.
+        Conversation conversation = requireActiveParticipant(conversationId, senderId);
+
+        // Check idempotency: if the same sender-scoped key exists, return its message.
         Optional<Message> existing = messageRepository.findByClientMessageId(senderId, clientMessageId);
         if (existing.isPresent()) {
             return existing.get();
-        }
-
-        // Validate conversation exists and sender is participant
-        Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new IllegalArgumentException("Conversation not found for ID: " + conversationId));
-        
-        if (!conversation.isCurrentlyParticipant(senderId)) {
-            throw new IllegalStateException("Sender is not a participant in this conversation");
         }
 
         // Check if other participant is unavailable in DIRECT conversation
@@ -205,7 +200,8 @@ public class MessageApplicationService {
      * @return page of messages and pagination metadata
      */
     @Transactional(readOnly = true)
-    public MessagePage getMessages(String conversationId, int page, int size) {
+    public MessagePage getMessages(String conversationId, String userId, int page, int size) {
+        requireActiveParticipant(conversationId, userId);
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
@@ -216,7 +212,8 @@ public class MessageApplicationService {
      * @return messages newer than the supplied timestamp
      */
     @Transactional(readOnly = true)
-    public java.util.List<Message> getMessagesAfter(String conversationId, java.time.Instant after) {
+    public java.util.List<Message> getMessagesAfter(String conversationId, String userId, java.time.Instant after) {
+        requireActiveParticipant(conversationId, userId);
         return messageRepository.findNewerThan(conversationId, after);
     }
 
@@ -229,8 +226,8 @@ public class MessageApplicationService {
      * @throws IllegalStateException when the actor lacks edit permission
      */
     @Transactional
-    public Message editMessage(String messageId, String newContent, String editorId) {
-        Message message = getMessage(messageId);
+    public Message editMessage(String conversationId, String messageId, String newContent, String editorId) {
+        Message message = requireMessageAccess(conversationId, messageId, editorId);
         
         // Allow edit by sender or conversation ADMIN
         boolean allowed = message.getSenderId().equals(editorId);
@@ -257,8 +254,8 @@ public class MessageApplicationService {
      * @throws IllegalStateException when the actor lacks delete permission
      */
     @Transactional
-    public void deleteMessage(String messageId, String deleterId, String reason) {
-        Message message = getMessage(messageId);
+    public void deleteMessage(String conversationId, String messageId, String deleterId, String reason) {
+        Message message = requireMessageAccess(conversationId, messageId, deleterId);
         
         // Allow delete by sender or conversation ADMIN
         boolean allowed = message.getSenderId().equals(deleterId);
@@ -283,7 +280,8 @@ public class MessageApplicationService {
      * @param userId recipient account identifier
      */
     @Transactional
-    public void markAsDelivered(String messageId, String userId) {
+    public void markAsDelivered(String conversationId, String messageId, String userId) {
+        requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsDelivered();
@@ -297,7 +295,8 @@ public class MessageApplicationService {
      * @param userId recipient account identifier
      */
     @Transactional
-    public void markAsRead(String messageId, String userId) {
+    public void markAsRead(String conversationId, String messageId, String userId) {
+        requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsRead();
@@ -325,11 +324,8 @@ public class MessageApplicationService {
      * @throws IllegalArgumentException when the message does not exist
      */
     @Transactional
-    public void addReaction(String messageId, String userId, String reaction) {
-        // Validate message exists
-        if (!messageRepository.findById(messageId).isPresent()) {
-            throw new IllegalArgumentException("Message not found");
-        }
+    public void addReaction(String conversationId, String messageId, String userId, String reaction) {
+        requireMessageAccess(conversationId, messageId, userId);
         messageRepository.saveReaction(messageId, userId, reaction);
     }
 
@@ -339,7 +335,45 @@ public class MessageApplicationService {
      * @param userId reacting account identifier
      */
     @Transactional
-    public void removeReaction(String messageId, String userId) {
+    public void removeReaction(String conversationId, String messageId, String userId) {
+        requireMessageAccess(conversationId, messageId, userId);
         messageRepository.deleteReaction(messageId, userId);
+    }
+
+    /**
+     * Loads a conversation and verifies that the account is an active participant.
+     *
+     * @param conversationId conversation identifier
+     * @param userId authenticated account identifier
+     * @return the conversation visible to the account
+     * @throws IllegalArgumentException when the conversation does not exist
+     * @throws IllegalStateException when the account is not an active participant
+     */
+    private Conversation requireActiveParticipant(String conversationId, String userId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        if (!conversation.isCurrentlyParticipant(userId)) {
+            throw new IllegalStateException("Active conversation membership is required");
+        }
+        return conversation;
+    }
+
+    /**
+     * Loads a message only when it belongs to the route conversation and the actor is active.
+     *
+     * @param conversationId conversation identifier from the request route
+     * @param messageId message identifier
+     * @param userId authenticated account identifier
+     * @return authorized message aggregate
+     * @throws IllegalArgumentException when the message does not exist or belongs elsewhere
+     * @throws IllegalStateException when the account is not an active participant
+     */
+    private Message requireMessageAccess(String conversationId, String messageId, String userId) {
+        Message message = getMessage(messageId);
+        if (!conversationId.equals(message.getConversationId())) {
+            throw new IllegalArgumentException("Message does not belong to the requested conversation");
+        }
+        requireActiveParticipant(conversationId, userId);
+        return message;
     }
 }
