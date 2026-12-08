@@ -41,6 +41,14 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
     List<String> findConversationIdsByAttachmentUrl(@Param("attachmentUrl") String attachmentUrl);
 
     /**
+     * Retrieves every persisted attachment URL, including attachments of soft-deleted messages.
+     *
+     * @return distinct attachment URLs that must be retained by local storage cleanup
+     */
+    @Query("SELECT DISTINCT a.url FROM MessageEntity m JOIN m.attachments a")
+    List<String> findAllAttachmentUrls();
+
+    /**
      * Retrieves non-deleted messages created after the supplied timestamp.
      * @param conversationId conversation identifier
      * @param after exclusive lower-bound timestamp
