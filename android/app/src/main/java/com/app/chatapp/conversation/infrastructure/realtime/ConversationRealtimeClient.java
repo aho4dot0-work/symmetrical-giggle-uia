@@ -44,7 +44,7 @@ public final class ConversationRealtimeClient {
             Executors.newSingleThreadScheduledExecutor();
 
     /** Listener receiving connection and event callbacks. */
-    private Listener listener;
+    private volatile Listener listener;
 
     /** Active WebSocket transport, if connected or connecting. */
     private WebSocket webSocket;
