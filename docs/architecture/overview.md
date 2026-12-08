@@ -2,7 +2,7 @@
 
 **Kiểu kiến trúc Backend:** Ứng dụng nguyên khối mô-đun  
 **Hiện trạng triển khai:** [Hiện trạng hệ thống](current-state.md)  
-**Quyết định đã thống nhất:** [Hồ sơ quyết định kiến trúc](decisions/)
+**Quyết định đã thống nhất:** [Hồ sơ quyết định kiến trúc](decisions/README.md)
 
 ## Hình dạng hệ thống
 
