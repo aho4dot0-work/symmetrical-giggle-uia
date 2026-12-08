@@ -51,11 +51,13 @@ Mỗi Backend instance tạo một exclusive auto-delete queue riêng và bind v
 
 Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Android hiện merge theo message ID và client message ID để tránh tạo bản tin trùng; việc lưu dấu `eventId` ở tầng client chưa được triển khai. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
 
-Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá trị mặc định là `false` để môi trường kiểm thử không phụ thuộc RabbitMQ. Khi bật, Backend cần kết nối RabbitMQ bằng các biến `SPRING_RABBITMQ_*`. Poll interval và routing key có thể cấu hình qua `APP_REALTIME_OUTBOX_POLL_INTERVAL` và `APP_REALTIME_OUTBOX_ROUTING_KEY`.
+Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá trị mặc định của ứng dụng là `true`; test profile đặt `false` để không phụ thuộc RabbitMQ. Khi bật, Backend cần kết nối RabbitMQ bằng các biến `SPRING_RABBITMQ_*`. Poll interval và routing key có thể cấu hình qua `APP_REALTIME_OUTBOX_POLL_INTERVAL` và `APP_REALTIME_OUTBOX_ROUTING_KEY`.
 
 Queue của mỗi instance là tạm thời. Instance khởi động lại hoặc offline không nhận lại các thông điệp fan-out đã phát trong thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
 
 ## Vòng đời kết nối trên Android
+
+Android tách riêng mã hội thoại đang hiển thị và mã hội thoại đang được WebSocket đăng ký. Việc tải dữ liệu REST hoặc chuyển trang không được làm thay đổi danh tính subscription đang hoạt động; khi chuyển hội thoại, client phải đóng kết nối cũ và mở subscription mới. Callback từ subscription cũ bị bỏ qua để tránh ghi dữ liệu vào hội thoại mới.
 
 Android tạo kết nối khi màn hình hội thoại cần nhận sự kiện và đăng ký mã hội thoại đang mở. Khi màn hình rời khỏi phạm vi sử dụng hoặc phiên đăng nhập thay đổi, ứng dụng cần hủy đăng ký và giải phóng tài nguyên kết nối phù hợp với vòng đời thành phần giao diện.
 
