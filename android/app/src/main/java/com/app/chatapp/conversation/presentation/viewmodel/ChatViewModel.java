@@ -136,7 +136,7 @@ public class ChatViewModel extends ViewModel {
      * @param conversationId active conversation identifier
      */
     public void startRealtime(String conversationId) {
-        if (conversationId == null || conversationId.isBlank()) return;
+        if (conversationId == null || conversationId.trim().isEmpty()) return;
         if (isRealtimeActive && conversationId.equals(activeConversationId)) return;
         realtimeClient.disconnect();
         activeConversationId = conversationId;
