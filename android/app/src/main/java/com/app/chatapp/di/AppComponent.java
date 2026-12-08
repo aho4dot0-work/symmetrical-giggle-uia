@@ -6,6 +6,7 @@ import com.app.chatapp.authentication.infrastructure.persistence.AuthPreferences
 import com.app.chatapp.authentication.domain.repository.AuthRepository;
 import com.app.chatapp.conversation.domain.repository.ConversationRepository;
 import com.app.chatapp.conversation.domain.repository.MessageRepository;
+import com.app.chatapp.conversation.infrastructure.realtime.ConversationRealtimeClient;
 import com.app.chatapp.engagement.domain.repository.NotificationRepository;
 import com.app.chatapp.core.network.PresenceService;
 import com.app.chatapp.relationship.domain.repository.SocialRepository;
@@ -24,6 +25,7 @@ public interface AppComponent {
     AuthRepository authRepository();
     ConversationRepository conversationRepository();
     MessageRepository messageRepository();
+    ConversationRealtimeClient conversationRealtimeClient();
     SocialRepository socialRepository();
     NotificationRepository notificationRepository();
     PresenceService presenceService();
