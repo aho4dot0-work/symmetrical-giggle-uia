@@ -7,18 +7,33 @@
 
 ## Latest verified implementation update
 
-**Reviewed main revision:** `e1b522162a14a9b974c61a4ebbe838268128f0f6`  
-**Backend CI verification:** [Run 48011568666](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48011568666) passed for backend revision `90c2ee8843209d8a582daadc41cdd4f6067652e1`. Later commits in this update contain documentation and the Android attachment-ID compatibility correction; the Android source is not covered by the current CI workflow.
+**Current main revision at review:** `da29884c1adb6ac48860a00d27a1a69cb7e364ff`
 
-### Attachment lifecycle
+### CI status
+
+- **Android CI baseline:** [Run 48014107333](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48014107333) passed for revision `7c4ff3c861fdf930ad4953d3615dec2afbf9bb58`. It executed `testDebugUnitTest assembleDebug`.
+- **Backend CI baseline:** [Run 48011568666](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48011568666) passed for revision `90c2ee8843209d8a582daadc41cdd4f6067652e1`.
+- Expanded Android attachment serialization tests are running in [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) for revision `43c7c69ec973fca618679484c09f7fc7336a1280`.
+- Expanded backend pending-upload registration tests are running in [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
+
+The latest two runs were in progress at the time this document was updated; their final results must be checked in GitHub Actions before treating the new tests as passing.
+
+### Attachment lifecycle and client contract
 
 - Authenticated uploads create owner-bound records in `pending_attachments`.
 - Message submission accepts server-issued attachment identifiers, locks and validates ownership/expiration, and consumes pending records in the message transaction.
-- Attachment metadata is taken from persistence rather than client-supplied URL, type, MIME type, file name, or size.
-- Orphan cleanup now preserves unexpired pending uploads as well as attachments referenced by persisted messages, then removes expired pending records.
-- Android message submission preserves the upload identifier returned by the backend. Existing-message attachment forwarding still requires an explicit authorized copy/re-upload flow.
+- Attachment metadata is read from persistence rather than trusted from client-supplied URL, type, MIME type, file name, or size.
+- Orphan cleanup preserves unexpired pending uploads as well as attachments referenced by persisted messages, then removes expired pending records.
+- Android message submission preserves the upload identifier returned by the backend.
+- Android now has a dedicated DTO serialization test for the server-issued attachment ID and nested message request payload.
+- Backend pending-upload tests cover registration ownership, retention timestamps, metadata provenance, invalid owners, duplicate identifiers, and cross-account claims.
 
-The backend CI passed after the pending-attachment implementation and related test updates. The repository workflow currently runs backend tests only; it does not compile or test the Android application.
+### CI configuration
+
+- `.github/workflows/backend-ci.yml` runs the backend Gradle test task for backend changes.
+- `.github/workflows/android-ci.yml` runs Android JVM unit tests and assembles a debug APK for Android changes.
+- Android CI supplies non-production placeholder values and does not require the private Firebase `google-services.json`; the Google Services plugin is applied locally only when that file exists.
+- Android CI does not currently run emulator-based instrumentation tests or release signing.
 
 ## Repository scope and inventory
 
@@ -71,8 +86,9 @@ The local .env template contains placeholders, not usable credentials. Developer
 - High-responsibility application services still require characterization tests and incremental decomposition.
 - WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
-- CI currently validates the backend test task; Android CI and architecture/JavaDoc coverage gates remain future work.
+- Backend and Android CI workflows are now present; expanded attachment tests still require their latest runs to finish successfully.
+- Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
 
-Changes were made through the GitHub API and statically reviewed through source reads. Backend compilation and test execution, Android compilation, Docker startup, and runtime security behavior have not been executed in this environment. The presence of a test class or CI workflow is not evidence that the test has passed.
+Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. Pending runs are explicitly identified and must not be treated as passed. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
