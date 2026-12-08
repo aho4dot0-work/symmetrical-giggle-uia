@@ -1,65 +1,50 @@
-# Testing Guide
+# Hướng dẫn kiểm thử
 
-This repository currently contains backend and Android test suites. The removed Web frontend has no test project in the current scope.
+Repository có bộ kiểm thử cho Backend và Android. Mỗi thay đổi cần được kiểm tra ở phạm vi phù hợp với phần mã nguồn bị tác động. Kết quả cần gắn với revision cụ thể để người đọc biết phiên bản nào đã được xác nhận.
 
-## Backend tests
+## Kiểm thử Backend
 
-- Unit and slice/integration tests: `backend/src/test/java/`
-- End-to-end tests: `backend/src/e2eTest/java/`
-- Test resources: `backend/src/test/resources/`
+Kiểm thử đơn vị và kiểm thử tích hợp theo lát cắt nằm trong `backend/src/test/java/`. Kiểm thử đầu cuối nằm trong `backend/src/e2eTest/java/`, còn tài nguyên kiểm thử nằm trong `backend/src/test/resources/`.
 
-Run the backend unit/integration suite:
+Chạy bộ kiểm thử Backend từ thư mục `backend/`:
 
 ```bash
-cd backend
 ./gradlew test
 ```
 
-Run the configured end-to-end test task:
+Chạy bộ kiểm thử đầu cuối:
 
 ```bash
-cd backend
 ./gradlew e2eTest
 ```
 
-The E2E suite uses Testcontainers and requires a working Docker environment. Review the Gradle task definitions in `backend/build.gradle.kts` if task names change.
+Bộ kiểm thử đầu cuối sử dụng Testcontainers và cần Docker hoạt động. Khi tên tác vụ thay đổi, kiểm tra phần khai báo tác vụ trong `backend/build.gradle.kts`.
 
-## Android tests
+## Kiểm thử Android
 
-- Local JVM tests: `android/app/src/test/`
-- Instrumentation tests: `android/app/src/androidTest/`
+Kiểm thử JVM cục bộ nằm trong `android/app/src/test/`. Kiểm thử chạy trên thiết bị hoặc trình giả lập nằm trong `android/app/src/androidTest/`.
 
-Run tests from Android Studio or use the Android Gradle wrapper from the `android/` directory:
+Chạy các tác vụ từ thư mục `android/`:
 
 ```bash
-cd android
 ./gradlew test
 ./gradlew connectedAndroidTest
 ```
 
-Instrumentation tests require a configured emulator or physical device.
+Kiểm thử instrumentation cần có thiết bị thật hoặc trình giả lập đã được cấu hình.
 
-The repository GitHub Actions workflow `.github/workflows/android-ci.yml` runs the host-side unit tests and assembles a debug APK on pushes and pull requests that change `android/**`:
+GitHub Actions chạy kiểm thử JVM và tạo debug APK khi có thay đổi trong `android/**`:
 
 ```bash
-cd android
 ./gradlew --no-daemon testDebugUnitTest assembleDebug
 ```
 
-The CI job supplies non-production placeholder values for the API base URL, Google web client ID, GIPHY key, and KLIPY key. It deliberately does not require or generate a Firebase project configuration. The Google Services Gradle plugin is applied only when `android/app/google-services.json` exists. Local developers who need Firebase/Google sign-in must provide their own project configuration and valid web client ID; CI placeholders are not usable credentials and must never be used in a release build.
+Môi trường CI sử dụng các giá trị thay thế dành cho API base URL, Google Web Client ID và khóa dịch vụ hình ảnh. Những giá trị này phục vụ quá trình build và kiểm thử, không phải thông tin xác thực dùng cho bản phát hành. Khi phát triển chức năng Firebase hoặc Google Sign-In trên máy cá nhân, lập trình viên cần cấu hình dự án Firebase của riêng mình và cung cấp Web Client ID hợp lệ.
 
-The Android CI workflow currently verifies JVM unit tests and debug APK assembly. It does not run emulator-based instrumentation tests, release signing, Play integrity checks, or live authentication against Firebase.
+Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug APK. Kiểm thử trên trình giả lập, ký bản phát hành, kiểm tra Play Integrity và xác thực trực tiếp với Firebase cần được thực hiện trong quy trình riêng.
 
-## Test expectations for messaging changes
+## Kiểm thử chức năng nhắn tin thời gian thực
 
-The WebSocket migration must include tests for:
+Các thay đổi liên quan đến WebSocket cần được kiểm tra từ nhiều góc độ. Backend cần xác minh JWT tại handshake, quyền đăng ký hội thoại, việc phát sự kiện sau commit, hành vi khi giao dịch rollback và việc ngừng gửi sự kiện khi thành viên mất quyền. Android cần kiểm tra kết nối theo vòng đời màn hình, kết nối lại, đăng ký lại hội thoại, xử lý sự kiện trùng lặp và đối chiếu lịch sử qua REST.
 
-1. JWT-authenticated connection establishment and rejection of invalid/expired tokens.
-2. Subscription authorization based on active conversation membership.
-3. Message event publication only after the message transaction commits.
-4. Delivery to all authorized online participants, excluding unauthorized sessions.
-5. Duplicate/idempotent message handling.
-6. Reconnection and REST reconciliation so events missed while offline are recovered.
-7. Android lifecycle behavior: connect on active conversation, unsubscribe/disconnect when appropriate, and avoid leaking sockets across ViewModel or Activity lifecycles.
-
-Until these tests and the Android client migration are complete, the three-second polling loop remains active and the WebSocket migration must be marked incomplete.
+Bộ kiểm thử cần phân biệt rõ kiểm thử đơn vị với kiểm thử tích hợp. Kiểm thử đơn vị xác nhận logic của từng thành phần; kiểm thử tích hợp xác nhận cách các thành phần phối hợp qua cấu hình và giao tiếp thực tế. Kết quả CI chỉ xác nhận những tác vụ được workflow thực sự chạy.
