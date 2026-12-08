@@ -1,49 +1,52 @@
-# Development Environment Setup
+# Thiết lập môi trường phát triển
 
-## 1. Clone the repository
+## Lấy mã nguồn
+
+Sao chép repository về máy và chuyển vào thư mục dự án:
 
 ```bash
 git clone <repository-url>
 cd symmetrical-giggle
 ```
 
-## 2. Configure backend environment
+## Cấu hình Backend
+
+Tạo tệp cấu hình cục bộ:
 
 ```bash
 cp backend/.env.template backend/.env
 ```
 
-Edit `backend/.env` with local database, cache, broker, email and JWT settings as required by the template. Keep this file untracked.
+Điền thông tin cơ sở dữ liệu, bộ nhớ đệm, message broker, email và JWT theo các trường trong tệp mẫu. Tệp `backend/.env` chứa cấu hình riêng của máy phát triển.
 
-## 3. Start infrastructure and backend
+## Khởi chạy hạ tầng và Backend
 
-Linux/macOS:
+Trên Linux hoặc macOS:
 
 ```bash
 ./scripts/start-dev.sh
 ```
 
-Windows PowerShell:
+Trên Windows PowerShell:
 
 ```powershell
 .\scripts\start-dev.ps1
 ```
 
-The scripts start Docker Compose infrastructure and the Spring Boot backend. Verify with `./scripts/health-check.sh` or `./scripts/health-check.ps1`.
+Các tập lệnh khởi chạy dịch vụ Docker Compose và ứng dụng Spring Boot. Có thể kiểm tra trạng thái bằng `./scripts/health-check.sh` hoặc `./scripts/health-check.ps1`.
 
-## 4. Configure Android
+## Cấu hình Android
 
-Open `android/` in Android Studio. Set `chatappApiBaseUrl` and `google.web_client_id` in Gradle properties, environment variables, or `android/local.properties`. For the Android emulator, the host machine is usually reachable at `10.0.2.2`; for a physical device, use a reachable LAN address or configured HTTPS endpoint.
+Mở thư mục `android/` trong Android Studio. Đặt `chatappApiBaseUrl` và `google.web_client_id` trong Gradle properties, biến môi trường hoặc `android/local.properties`. Android Emulator thường truy cập máy chủ trên máy tính qua `10.0.2.2`. Với thiết bị thật, sử dụng địa chỉ mạng nội bộ có thể truy cập hoặc endpoint HTTPS đã cấu hình.
 
-## 5. Useful endpoints
+## Các địa chỉ hữu ích
 
-- Backend health: `http://localhost:8081/actuator/health`
-- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
+Backend health nằm tại `http://localhost:8081/actuator/health`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`.
 
-## 6. Stop and reset
+## Dừng và đặt lại môi trường
 
-Use `scripts/stop-dev.*` to stop the backend and infrastructure without deleting database volumes. Use `scripts/reset-dev.*` only when you intentionally want to reset local data; pass `--keep-database` or `-KeepDatabase` to preserve database volumes.
+Dùng các tập lệnh `scripts/stop-dev.*` để dừng Backend và hạ tầng trong khi vẫn giữ Docker volume chứa dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `scripts/reset-dev.*` sau khi đọc các tùy chọn của tập lệnh. Tham số `--keep-database` hoặc `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.
 
-## Scope note
+## Phạm vi nền tảng
 
-The Web frontend has been removed. `flutter/` is a reserved root directory for a future Flutter client, not a submodule of Android.
+Repository hiện tập trung vào Backend và Android. Thư mục `flutter/` được dành cho ứng dụng Flutter độc lập trong tương lai.
