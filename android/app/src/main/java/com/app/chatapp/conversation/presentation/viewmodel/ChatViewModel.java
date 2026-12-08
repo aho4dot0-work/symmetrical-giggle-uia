@@ -16,22 +16,67 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ChatViewModel extends ViewModel {
+    /**
+     * Message API boundary used to load, mutate, and reconcile conversation messages.
+     */
     private final MessageRepository messageRepository;
+    /**
+     * Conversation metadata and wallpaper API boundary.
+     */
     private final ConversationRepository conversationRepository;
+    /**
+     * Current-account identity and access-token lifecycle boundary.
+     */
     private final AuthRepository authRepository;
+    /**
+     * Authenticated WebSocket transport for the active conversation.
+     */
     private final ConversationRealtimeClient realtimeClient;
+    /**
+     * Background executor for access-token refresh work triggered by socket failures.
+     */
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    /**
+     * Observable, newest-first list of messages currently displayed.
+     */
     private final MutableLiveData<List<Message>> messages = new MutableLiveData<>(new java.util.ArrayList<>());
+    /**
+     * Observable indicator for foreground conversation operations.
+     */
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
+    /**
+     * Observable user-facing error message for the latest failed operation.
+     */
     private final MutableLiveData<String> error = new MutableLiveData<>();
+    /**
+     * Observable identifier of the authenticated account.
+     */
     private final MutableLiveData<String> currentUserId = new MutableLiveData<>();
+    /**
+     * Observable result of the most recently sent message.
+     */
     private final MutableLiveData<Message> sentMessage = new MutableLiveData<>();
+    /**
+     * Observable metadata for the active conversation.
+     */
     private final MutableLiveData<Conversation> conversationData = new MutableLiveData<>();
+    /**
+     * Observable wallpaper URL for the active conversation.
+     */
     private final MutableLiveData<String> wallpaperUrl = new MutableLiveData<>();
+    /**
+     * Observable message selected as the reply target.
+     */
     private final MutableLiveData<Message> replyToMessage = new MutableLiveData<>();
 
+    /** Conversation currently displayed by the chat screen. */
     private String activeConversationId;
+
+    /** Conversation currently subscribed through the WebSocket transport. */
+    private String realtimeConversationId;
+
+    /** Whether the current WebSocket subscription is active. */
     private boolean isRealtimeActive;
 
     /**
@@ -49,33 +94,75 @@ public class ChatViewModel extends ViewModel {
         loadCurrentUserId();
     }
 
+    /**
+     * Returns the observable message list.
+     */
     public LiveData<List<Message>> getMessages() { return messages; }
+    /**
+     * Returns the observable foreground loading state.
+     */
     public LiveData<Boolean> getLoading() { return loading; }
+    /**
+     * Returns the observable latest error.
+     */
     public LiveData<String> getError() { return error; }
+    /**
+     * Returns the observable authenticated account identifier.
+     */
     public LiveData<String> getCurrentUserId() { return currentUserId; }
+    /**
+     * Returns the observable most recently sent message.
+     */
     public LiveData<Message> getSentMessage() { return sentMessage; }
+    /**
+     * Returns the observable conversation metadata.
+     */
     public MutableLiveData<Conversation> getConversation() { return conversationData; }
+    /**
+     * Returns the observable conversation wallpaper URL.
+     */
     public LiveData<String> getWallpaperUrl() { return wallpaperUrl; }
+    /**
+     * Returns the observable reply target.
+     */
     public LiveData<Message> getReplyToMessage() { return replyToMessage; }
 
+    /**
+     * Sets the message that the next send operation should quote.
+     */
     public void setReplyToMessage(Message message) {
         replyToMessage.postValue(message);
     }
 
+    /**
+     * Clears the current reply target.
+     */
     public void cancelReply() {
         replyToMessage.postValue(null);
     }
 
+    /**
+     * Loads the current account identifier from the authentication repository.
+     */
     private void loadCurrentUserId() {
         String userId = authRepository.getCurrentUserId();
         currentUserId.postValue(userId);
     }
 
+    /**
+     * Loads conversation metadata and updates the foreground loading state.
+     */
     public void loadConversation(String conversationId) {
         loading.setValue(true);
         loadConversationMetadata(conversationId, false);
     }
 
+    /**
+     * Refreshes conversation metadata, optionally without changing loading or error indicators.
+     *
+     * @param conversationId conversation to load
+     * @param silent whether foreground loading and error state should remain unchanged
+     */
     private void loadConversationMetadata(String conversationId, boolean silent) {
         conversationRepository.getConversation(conversationId, new ConversationRepository.Callback<Conversation>() {
             @Override
@@ -86,7 +173,7 @@ public class ChatViewModel extends ViewModel {
                     loading.postValue(false);
                 }
                 
-                if (shouldStopRealtime(result)) {
+                if (conversationId.equals(realtimeConversationId) && shouldStopRealtime(result)) {
                     stopRealtime();
                 }
             }
@@ -101,10 +188,21 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Loads a page of messages from REST; the silent overload avoids foreground loading changes.
+     *
+     * @param conversationId conversation whose messages are requested
+     */
     public void loadMessages(String conversationId) {
         loadMessages(conversationId, false);
     }
 
+    /**
+     * Loads a page of messages from REST; the silent overload avoids foreground loading changes.
+     *
+     * @param conversationId conversation whose messages are requested
+     * @param silent whether foreground loading and error state should remain unchanged
+     */
     private void loadMessages(String conversationId, boolean silent) {
         this.activeConversationId = conversationId;
         if (!silent) {
@@ -137,9 +235,10 @@ public class ChatViewModel extends ViewModel {
      */
     public void startRealtime(String conversationId) {
         if (conversationId == null || conversationId.trim().isEmpty()) return;
-        if (isRealtimeActive && conversationId.equals(activeConversationId)) return;
+        if (isRealtimeActive && conversationId.equals(realtimeConversationId)) return;
         realtimeClient.disconnect();
         activeConversationId = conversationId;
+        realtimeConversationId = conversationId;
         isRealtimeActive = true;
         realtimeClient.connect(conversationId, new ConversationRealtimeClient.Listener() {
             @Override
@@ -187,6 +286,7 @@ public class ChatViewModel extends ViewModel {
     /** Closes the active conversation transport when the chat screen is no longer visible. */
     public void stopRealtime() {
         isRealtimeActive = false;
+        realtimeConversationId = null;
         realtimeClient.disconnect();
     }
 
@@ -205,6 +305,12 @@ public class ChatViewModel extends ViewModel {
             }
         });
     }
+    /**
+     * Determines whether the current account has lost access to a direct conversation.
+     *
+     * @param conversation latest conversation metadata
+     * @return true when the current user's direct-conversation participant is deleted
+     */
     private boolean shouldStopRealtime(Conversation conversation) {
         if (conversation == null) return false;
         if ("DIRECT".equals(conversation.getType())) {
@@ -220,10 +326,23 @@ public class ChatViewModel extends ViewModel {
         return false;
     }
 
+    /**
+     * Creates and sends a text message, including an optimistic local representation.
+     *
+     * @param conversationId destination conversation
+     * @param content message text
+     */
     public void sendMessage(String conversationId, String content) {
         sendMessage(conversationId, content, null);
     }
 
+    /**
+     * Creates and sends a text message, including an optimistic local representation.
+     *
+     * @param conversationId destination conversation
+     * @param content message text
+     * @param attachments optional attachments to send
+     */
     public void sendMessage(String conversationId, String content, java.util.List<com.app.chatapp.conversation.domain.model.Attachment> attachments) {
         String clientMessageId = java.util.UUID.randomUUID().toString();
         String currentUserId = authRepository.getCurrentUserId();
@@ -271,6 +390,14 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Uploads an attachment and updates the optimistic message with progress and final state.
+     *
+     * @param conversationId destination conversation
+     * @param file local attachment file
+     * @param originalFileName display name of the attachment
+     * @param type attachment media category
+     */
     public void uploadAttachment(String conversationId, java.io.File file, String originalFileName, com.app.chatapp.conversation.domain.model.Attachment.Type type) {
         String clientMessageId = java.util.UUID.randomUUID().toString();
         String currentUserId = authRepository.getCurrentUserId();
@@ -345,6 +472,9 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Updates the local optimistic message's upload progress or failure state.
+     */
     private void updateTempMessageProgress(String clientMessageId, int progress, boolean isUploading, Throwable error) {
         java.util.List<Message> currentList = messages.getValue();
         if (currentList == null) return;
@@ -364,6 +494,12 @@ public class ChatViewModel extends ViewModel {
         messages.postValue(newList);
     }
 
+    /**
+     * Retries uploading an attachment for a previously failed optimistic message.
+     *
+     * @param conversationId destination conversation
+     * @param message failed optimistic message
+     */
     public void retryUpload(String conversationId, Message message) {
         if (message.getAttachments() == null || message.getAttachments().isEmpty()) return;
         com.app.chatapp.conversation.domain.model.Attachment att = message.getAttachments().get(0);
@@ -381,6 +517,11 @@ public class ChatViewModel extends ViewModel {
         }
     }
 
+    /**
+     * Removes an optimistic or locally displayed message by identifier.
+     *
+     * @param messageId local message identifier
+     */
     public void deleteLocalMessage(String messageId) {
         java.util.List<Message> currentList = messages.getValue();
         if (currentList != null) {
@@ -394,6 +535,13 @@ public class ChatViewModel extends ViewModel {
         }
     }
 
+    /**
+     * Edits a persisted message and merges the server representation into the displayed list.
+     *
+     * @param conversationId destination conversation
+     * @param messageId message to edit
+     * @param newContent replacement message text
+     */
     public void editMessage(String conversationId, String messageId, String newContent) {
         messageRepository.editMessage(conversationId, messageId, newContent, new MessageRepository.Callback<Message>() {
             @Override
@@ -410,6 +558,12 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Deletes a persisted message and updates its local tombstone representation.
+     *
+     * @param conversationId destination conversation
+     * @param messageId message to delete
+     */
     public void deleteMessage(String conversationId, String messageId) {
         messageRepository.deleteMessage(conversationId, messageId, new MessageRepository.Callback<Void>() {
             @Override
@@ -448,6 +602,12 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Uploads and applies a conversation wallpaper.
+     *
+     * @param conversationId destination conversation
+     * @param file local wallpaper image
+     */
     public void uploadWallpaper(String conversationId, java.io.File file) {
         loading.setValue(true);
         conversationRepository.uploadWallpaper(conversationId, file, new ConversationRepository.Callback<Conversation>() {
@@ -466,6 +626,13 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Adds or replaces the current user's reaction using an optimistic local update.
+     *
+     * @param conversationId destination conversation
+     * @param messageId target message
+     * @param reaction reaction value
+     */
     public void addReaction(String conversationId, String messageId, String reaction) {
         String myId = authRepository.getCurrentUserId();
         if (myId == null) return;
@@ -484,6 +651,12 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Removes the current user's reaction using an optimistic local update.
+     *
+     * @param conversationId destination conversation
+     * @param messageId target message
+     */
     public void removeReaction(String conversationId, String messageId) {
         String myId = authRepository.getCurrentUserId();
         if (myId == null) return;
@@ -502,6 +675,14 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
+    /**
+     * Applies a reaction change to the local message snapshot.
+     *
+     * @param messageId target message
+     * @param reaction reaction value, or null when removing
+     * @param userId account whose reaction changes
+     * @param isAdd whether the reaction should be added
+     */
     private void updateLocalMessageReaction(String messageId, String reaction, String userId, boolean isAdd) {
         java.util.List<Message> currentList = messages.getValue();
         if (currentList == null) return;
@@ -532,6 +713,9 @@ public class ChatViewModel extends ViewModel {
     }
 
     @Override
+    /**
+     * Stops transport and background work when the ViewModel is permanently destroyed.
+     */
     protected void onCleared() {
         super.onCleared();
         stopRealtime();
@@ -539,6 +723,13 @@ public class ChatViewModel extends ViewModel {
         executor.shutdownNow();
     }
 
+    /**
+     * Merges REST, realtime, and optimistic messages while deduplicating server and client identifiers.
+     *
+     * @param existing currently displayed messages
+     * @param newOnes incoming REST or realtime messages
+     * @return merged newest-first list without duplicate message identities
+     */
     private List<Message> mergeMessages(List<Message> existing, List<Message> newOnes) {
         java.util.Map<String, Message> idMap = new java.util.LinkedHashMap<>();
         java.util.Map<String, Message> clientMsgIdMap = new java.util.HashMap<>();
@@ -570,10 +761,25 @@ public class ChatViewModel extends ViewModel {
         return merged;
     }
 
+    /**
+     * Creates ChatViewModel instances with the application's conversation dependencies.
+     */
     public static class Factory implements ViewModelProvider.Factory {
+        /**
+         * Message API boundary used to load, mutate, and reconcile conversation messages.
+         */
         private final MessageRepository messageRepository;
+        /**
+         * Conversation metadata and wallpaper API boundary.
+         */
         private final ConversationRepository conversationRepository;
+        /**
+         * Current-account identity and access-token lifecycle boundary.
+         */
         private final AuthRepository authRepository;
+        /**
+         * Authenticated WebSocket transport for the active conversation.
+         */
         private final ConversationRealtimeClient realtimeClient;
 
         public Factory(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository, ConversationRealtimeClient realtimeClient) {
@@ -586,6 +792,13 @@ public class ChatViewModel extends ViewModel {
         @NonNull
         @Override
         @SuppressWarnings("unchecked")
+        /**
+         * Creates a ChatViewModel for the requested ViewModel class.
+         *
+         * @param modelClass requested ViewModel class
+         * @param <T> ViewModel subtype
+         * @return initialized ViewModel instance
+         */
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
             return (T) new ChatViewModel(messageRepository, conversationRepository, authRepository, realtimeClient);
         }
