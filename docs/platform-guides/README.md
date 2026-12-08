@@ -1,75 +1,17 @@
-# Platform-Specific Guides
+# Hướng dẫn theo hệ điều hành
 
-Guides and documentation specific to supported development environments.
+Thư mục này tập hợp hướng dẫn dành cho từng môi trường phát triển. Những nội dung dùng chung cho nhiều hệ điều hành được duy trì trong [Hướng dẫn phát triển](../development/) và [Yêu cầu môi trường](../getting-started/requirements.md).
 
-## 🪟 Windows
+## Windows
 
-Comprehensive guides for Windows developers using PowerShell, WSL, and Git Bash.
+Nhóm [Hướng dẫn Windows](windows/) dành cho người sử dụng PowerShell, WSL hoặc Git Bash. Nội dung hiện có gồm [Tra cứu lệnh nhanh](windows/quick-reference.md), [Tích hợp PowerShell](windows/integration-guide.md) và [Cấu trúc tệp trên Windows](windows/file-structure.md).
 
-### [Windows Platform Guides](./windows/)
+Người mới sử dụng Windows có thể bắt đầu từ trang tra cứu lệnh, sau đó xem hướng dẫn tích hợp PowerShell để hiểu cách chạy các tập lệnh của repository.
 
-- **[Quick Reference](./windows/quick-reference.md)** - 30-second reference for common tasks
-- **[PowerShell Integration Guide](./windows/integration-guide.md)** - Setup and usage of PowerShell wrappers
-- **[File Structure Guide](./windows/file-structure.md)** - Navigating repository on Windows
+## macOS và Linux
 
-**Quick Start for Windows Developers:**
-1. Read [Quick Reference](./windows/quick-reference.md)
-2. Follow [PowerShell Integration Guide](./windows/integration-guide.md)
-3. Explore [File Structure Guide](./windows/file-structure.md)
+Hướng dẫn riêng cho macOS và Linux sẽ được bổ sung khi dự án có các quy trình hoặc vấn đề cần mô tả riêng cho từng hệ điều hành. Các lệnh dùng chung hiện được trình bày trong tài liệu phát triển và hướng dẫn scripts.
 
----
+## Bổ sung hướng dẫn nền tảng
 
-## 🍎 macOS
-
-*Coming soon - macOS-specific setup and development guides*
-
----
-
-## 🐧 Linux
-
-*Coming soon - Linux-specific setup and development guides*
-
----
-
-## 🔧 Platform-Agnostic
-
-For guides that apply to all platforms:
-- [Development Setup](../development/)
-- [Requirements](../getting-started/requirements.md)
-- [Architecture](../architecture/)
-
----
-
-## 📝 Adding Platform Guides
-
-**Directory Structure:**
-```
-docs/platform-guides/
-├── windows/        ← Windows-specific guides
-├── macos/          ← macOS-specific guides (future)
-└── linux/          ← Linux-specific guides (future)
-```
-
-**When to create platform-specific guides:**
-- Platform requires special setup or configuration
-- Common issues are platform-specific
-- Different tooling or processes per platform
-- Platform-specific performance considerations
-
-**Naming Convention:** Clear, descriptive names
-- `quick-reference.md` - Quick 30-second lookup
-- `setup-guide.md` - Installation and configuration
-- `troubleshooting.md` - Common issues and solutions
-- `faq.md` - Frequently asked questions
-
----
-
-## 🔗 Related
-
-- [All Documentation Index](../README.md)
-- [Development Guides](../development/)
-- [Getting Started](../getting-started/)
-
----
-
-*Last Updated: June 16, 2026*
+Tài liệu theo hệ điều hành nên tập trung vào khác biệt về cài đặt, đường dẫn, quyền thực thi, công cụ và cách xử lý lỗi. Khi có lệnh tương đương giữa PowerShell và shell Unix, nên trình bày cạnh nhau để người đọc chọn đúng môi trường đang sử dụng.
