@@ -1,6 +1,6 @@
 # Nhắn tin thời gian thực
 
-**Trạng thái:** Backend đã bổ sung transactional outbox và RabbitMQ fan-out; cần hoàn tất kiểm thử tích hợp broker, đa phiên bản và Android trước khi bật trong môi trường phát hành.  
+**Trạng thái:** Transactional outbox và RabbitMQ fan-out đã được tích hợp; kiểm thử PostgreSQL E2E và RabbitMQ fan-out tự động đã thành công. Kiểm thử vận hành nhiều Backend instance và xác nhận triển khai production vẫn đang chờ.  
 **Phạm vi:** Phân phối sự kiện tin nhắn từ Backend và đồng bộ hội thoại trên Android.  
 **Hiện trạng:** [Hiện trạng hệ thống](current-state.md)
 
@@ -49,7 +49,7 @@ Backend tạo một sự kiện phiên bản 1 trong cùng giao dịch với tha
 
 Mỗi Backend instance tạo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Nhờ vậy mọi instance đang hoạt động đều nhận được sự kiện, sau đó chỉ gửi đến các WebSocket session đã đăng ký hội thoại và đã vượt qua kiểm tra quyền thành viên. Không dùng một shared work queue vì cách đó chỉ chuyển một sự kiện đến một instance.
 
-Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Client cần dùng `eventId` hoặc mã tin nhắn để loại trùng. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
+Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Android hiện merge theo message ID và client message ID để tránh tạo bản tin trùng; việc lưu dấu `eventId` ở tầng client chưa được triển khai. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
 
 Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá trị mặc định là `false` để môi trường kiểm thử không phụ thuộc RabbitMQ. Khi bật, Backend cần kết nối RabbitMQ bằng các biến `SPRING_RABBITMQ_*`. Poll interval và routing key có thể cấu hình qua `APP_REALTIME_OUTBOX_POLL_INTERVAL` và `APP_REALTIME_OUTBOX_ROUTING_KEY`.
 
@@ -63,6 +63,8 @@ Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoả
 
 ## Giới hạn và công việc hoàn thiện
 
-Session registry vẫn lưu trong bộ nhớ từng tiến trình; RabbitMQ fan-out chuyển sự kiện đến các tiến trình nhưng không chia sẻ WebSocket session. Cần kiểm thử tích hợp thực tế với RabbitMQ, PostgreSQL, nhiều Backend instance, publisher confirm, retry khi broker ngừng hoạt động, rollback, reconnect và khôi phục lịch sử Android. Cần kiểm tra hành vi deduplication ở tầng ứng dụng Android trước khi xác nhận bảo đảm xử lý sự kiện đầu-cuối.
+Session registry vẫn lưu trong bộ nhớ từng tiến trình; RabbitMQ fan-out chuyển sự kiện đến các tiến trình nhưng không chia sẻ WebSocket session. Backend CI đã chạy thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3`, bao gồm kiểm thử PostgreSQL E2E cho outbox và RabbitMQ Testcontainers xác nhận một sự kiện được chuyển đến hai queue instance độc lập. Kết quả tại [Backend CI Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773).
 
-Backend CI đã xác nhận các kiểm thử xử lý payload sai định dạng, Principal bị thiếu và thành viên bị thu hồi quyền trên revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf`. Kết quả được ghi trong [Backend CI](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Kết quả này xác nhận bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao vẫn là công việc riêng.
+Các nội dung chưa có bằng chứng hoàn tất gồm: transaction rollback không để lại outbox record; broker outage, nack/timeout và retry; hai Backend process thực tế cùng nhận sự kiện; publisher backlog/latency monitoring; JWT và membership validation trong triển khai nhiều instance; reconnect và khôi phục lịch sử trên Android; eventId-level deduplication; và tác vụ retention trong môi trường vận hành. Queue của mỗi instance là tạm thời nên REST reconciliation vẫn bắt buộc sau thời gian offline.
+
+Kết quả CI trên merge commit `746fcf806f5e894db569d536b0a0591e95ea0447` được theo dõi riêng tại [Backend CI Run 48079120233](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079120233).
