@@ -35,7 +35,7 @@ The \`flutter/\` directory is reserved for a future independent client. It is no
 
 The backend is organized as a single Spring Boot application with feature-oriented domain packages. See the [architecture overview](docs/architecture/overview.md), [current implementation baseline](docs/architecture/current-state.md), and [architecture decision records](docs/architecture/decisions/).
 
-**Real-time messaging is not implemented yet.** The backend declares the Spring WebSocket starter, but the current source has no WebSocket endpoint/handler. Android \`ChatViewModel\` still uses a three-second REST synchronization loop. The [real-time messaging decision and migration contract](docs/architecture/realtime-messaging.md) describes the accepted target and its verification requirements. REST remains the current transport for sending and synchronizing messages.
+**Real-time messaging is implemented across Backend and Android.** The backend exposes an authenticated `/ws/conversations` endpoint, authorizes active conversation membership, and publishes versioned message lifecycle events after transaction commit. Android uses an authenticated OkHttp WebSocket client, validates event version and conversation scope, reconnects with bounded backoff, and reconciles recent history through REST. The former three-second polling loop has been removed. The initial in-memory session registry is single-instance only; additional security integration, lifecycle instrumentation, durable recovery, and multi-instance delivery remain release gates. See the [real-time messaging decision and migration contract](docs/architecture/realtime-messaging.md). REST remains authoritative for commands and message history.
 
 ## Documentation
 
