@@ -6,16 +6,22 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.app.chatapp.authentication.domain.repository.AuthRepository;
 import com.app.chatapp.conversation.domain.repository.ConversationRepository;
 import com.app.chatapp.conversation.domain.repository.MessageRepository;
 import com.app.chatapp.conversation.infrastructure.realtime.ConversationRealtimeClient;
+import org.junit.Rule;
 import org.junit.Test;
 
 /**
  * Verifies WebSocket subscription identity independently from REST screen loading.
  */
 public class ChatViewModelRealtimeLifecycleTest {
+
+    /** Executes LiveData tasks synchronously without requiring an Android main looper. */
+    @Rule
+    public final InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
     /**
      * Ensures loading another conversation cannot make the view model reuse the old socket.
