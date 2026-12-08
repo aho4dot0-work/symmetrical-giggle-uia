@@ -27,7 +27,7 @@ public class Message {
      */
     private final long createdAt;
     /**
-     * participant membership status.
+     * message delivery state.
      */
     private final String status; // SENDING, SENT, DELIVERED, READ, FAILED
     /**
