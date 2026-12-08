@@ -118,6 +118,7 @@ dependencies {
     annotationProcessor(libs.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation("org.mockito:mockito-core:5.14.2")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 
