@@ -39,6 +39,17 @@ cd android
 
 Instrumentation tests require a configured emulator or physical device.
 
+The repository GitHub Actions workflow `.github/workflows/android-ci.yml` runs the host-side unit tests and assembles a debug APK on pushes and pull requests that change `android/**`:
+
+```bash
+cd android
+./gradlew --no-daemon testDebugUnitTest assembleDebug
+```
+
+The CI job supplies non-production placeholder values for the API base URL, Google web client ID, GIPHY key, and KLIPY key. It deliberately does not require or generate a Firebase project configuration. The Google Services Gradle plugin is applied only when `android/app/google-services.json` exists. Local developers who need Firebase/Google sign-in must provide their own project configuration and valid web client ID; CI placeholders are not usable credentials and must never be used in a release build.
+
+The Android CI workflow currently verifies JVM unit tests and debug APK assembly. It does not run emulator-based instrumentation tests, release signing, Play integrity checks, or live authentication against Firebase.
+
 ## Test expectations for messaging changes
 
 The WebSocket migration must include tests for:
