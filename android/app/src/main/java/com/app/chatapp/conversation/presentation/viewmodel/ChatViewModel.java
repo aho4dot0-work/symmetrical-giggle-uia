@@ -10,6 +10,7 @@ import com.app.chatapp.conversation.domain.model.Conversation;
 import com.app.chatapp.conversation.domain.model.Message;
 import com.app.chatapp.conversation.domain.repository.ConversationRepository;
 import com.app.chatapp.conversation.domain.repository.MessageRepository;
+import com.app.chatapp.conversation.infrastructure.realtime.ConversationRealtimeClient;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,6 +19,7 @@ public class ChatViewModel extends ViewModel {
     private final MessageRepository messageRepository;
     private final ConversationRepository conversationRepository;
     private final AuthRepository authRepository;
+    private final ConversationRealtimeClient realtimeClient;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private final MutableLiveData<List<Message>> messages = new MutableLiveData<>(new java.util.ArrayList<>());
@@ -30,14 +32,20 @@ public class ChatViewModel extends ViewModel {
     private final MutableLiveData<Message> replyToMessage = new MutableLiveData<>();
 
     private String activeConversationId;
-    private boolean isPolling = false;
-    private final android.os.Handler pollHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private static final long POLL_INTERVAL = 3000; // 3 seconds
+    private boolean isRealtimeActive;
 
-    public ChatViewModel(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository) {
+    /**
+     * Creates the chat view model and its real-time conversation transport.
+     * @param messageRepository message API and event payload mapper
+     * @param conversationRepository conversation metadata repository
+     * @param authRepository current account and token refresh boundary
+     * @param realtimeClient authenticated WebSocket client
+     */
+    public ChatViewModel(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository, ConversationRealtimeClient realtimeClient) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
         this.authRepository = authRepository;
+        this.realtimeClient = realtimeClient;
         loadCurrentUserId();
     }
 
@@ -106,7 +114,7 @@ public class ChatViewModel extends ViewModel {
         messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
             @Override
             public void onSuccess(List<Message> result) {
-                messages.postValue(result);
+                messages.postValue(mergeMessages(messages.getValue(), result));
                 if (!silent) {
                     loading.postValue(false);
                 }
@@ -122,66 +130,81 @@ public class ChatViewModel extends ViewModel {
         });
     }
 
-    public void startPolling(String conversationId) {
-        this.activeConversationId = conversationId;
-        if (isPolling) return;
-        isPolling = true;
-        pollHandler.postDelayed(pollRunnable, POLL_INTERVAL);
-    }
-
-    public void stopPolling() {
-        isPolling = false;
-        pollHandler.removeCallbacks(pollRunnable);
-    }
-
-    private final Runnable pollRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!isPolling || activeConversationId == null) return;
-            
-            // Poll conversation metadata occasionally to detect participant state changes
-            if (System.currentTimeMillis() % 10000 < POLL_INTERVAL) {
-                loadConversationMetadata(activeConversationId, true);
+    /**
+     * Opens the conversation WebSocket and reconciles recent messages after every
+     * successful connection. REST remains the source of truth for recovery.
+     * @param conversationId active conversation identifier
+     */
+    public void startRealtime(String conversationId) {
+        if (conversationId == null || conversationId.isBlank()) return;
+        if (isRealtimeActive && conversationId.equals(activeConversationId)) return;
+        realtimeClient.disconnect();
+        activeConversationId = conversationId;
+        isRealtimeActive = true;
+        realtimeClient.connect(conversationId, new ConversationRealtimeClient.Listener() {
+            @Override
+            public void onConnected() {
+                if (!isRealtimeActive || !conversationId.equals(activeConversationId)) return;
+                loadConversationMetadata(conversationId, true);
+                reconcileRecentMessages(conversationId);
             }
-
-            String lastMessageTime = null;
-            java.util.List<Message> currentMessages = ChatViewModel.this.messages.getValue();
-            if (currentMessages != null && !currentMessages.isEmpty()) {
-                lastMessageTime = com.app.chatapp.core.utils.DateUtils.toIso(currentMessages.get(0).getCreatedAt());
-            }
-
-            if (lastMessageTime != null) {
-                messageRepository.syncMessages(activeConversationId, lastMessageTime, new MessageRepository.Callback<List<Message>>() {
+            @Override
+            public void onEvent(String eventJson) {
+                if (!isRealtimeActive || !conversationId.equals(activeConversationId)) return;
+                messageRepository.handleRealtimeEvent(eventJson, new MessageRepository.Callback<Message>() {
                     @Override
-                    public void onSuccess(List<Message> newMessages) {
-                        if (!newMessages.isEmpty()) {
-                            java.util.List<Message> currentList = ChatViewModel.this.messages.getValue();
-                            List<Message> mergedList = mergeMessages(currentList, newMessages);
-                            messages.postValue(mergedList);
-                        }
-                        if (isPolling) {
-                            pollHandler.postDelayed(pollRunnable, POLL_INTERVAL);
+                    public void onSuccess(Message result) {
+                        if (isRealtimeActive && conversationId.equals(activeConversationId)) {
+                            messages.postValue(mergeMessages(messages.getValue(), java.util.Collections.singletonList(result)));
                         }
                     }
-
                     @Override
-                    public void onError(Throwable t) {
-                        // Silent error for polling
-                        if (isPolling) {
-                            pollHandler.postDelayed(pollRunnable, POLL_INTERVAL);
-                        }
+                    public void onError(Throwable eventError) {
+                        // Unknown event versions are ignored; REST reconciliation remains the recovery path.
                     }
                 });
-            } else {
-                // Fallback to full load if no messages
-                loadMessages(activeConversationId, true);
-                if (isPolling) {
-                    pollHandler.postDelayed(pollRunnable, POLL_INTERVAL);
+            }
+            @Override
+            public void onDisconnected() {
+                // The client reconnects automatically and reconciles after the next handshake.
+            }
+            @Override
+            public void onFailure(Throwable connectionError, int responseCode) {
+                if (responseCode == 401) {
+                    executor.execute(() -> {
+                        try {
+                            authRepository.refreshAccessToken();
+                        } catch (Exception refreshError) {
+                            // The next reconnect retries with the latest locally stored token.
+                        }
+                    });
+                }
+                // Transient connection errors are handled by the client's bounded backoff.
+            }
+        });
+    }
+
+    /** Closes the active conversation transport when the chat screen is no longer visible. */
+    public void stopRealtime() {
+        isRealtimeActive = false;
+        realtimeClient.disconnect();
+    }
+
+    /** Reloads the latest REST page to recover events missed while the socket was offline. */
+    private void reconcileRecentMessages(String conversationId) {
+        messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
+            @Override
+            public void onSuccess(List<Message> result) {
+                if (isRealtimeActive && conversationId.equals(activeConversationId)) {
+                    messages.postValue(mergeMessages(messages.getValue(), result));
                 }
             }
-        }
-    };
-
+            @Override
+            public void onError(Throwable reconciliationError) {
+                // Keep the socket alive; the next reconnect performs another reconciliation.
+            }
+        });
+    }
     private boolean shouldStopRealtime(Conversation conversation) {
         if (conversation == null) return false;
         if ("DIRECT".equals(conversation.getType())) {
@@ -511,7 +534,8 @@ public class ChatViewModel extends ViewModel {
     @Override
     protected void onCleared() {
         super.onCleared();
-        stopPolling();
+        stopRealtime();
+        realtimeClient.shutdown();
         executor.shutdownNow();
     }
 
@@ -550,18 +574,20 @@ public class ChatViewModel extends ViewModel {
         private final MessageRepository messageRepository;
         private final ConversationRepository conversationRepository;
         private final AuthRepository authRepository;
+        private final ConversationRealtimeClient realtimeClient;
 
-        public Factory(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository) {
+        public Factory(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository, ConversationRealtimeClient realtimeClient) {
             this.messageRepository = messageRepository;
             this.conversationRepository = conversationRepository;
             this.authRepository = authRepository;
+            this.realtimeClient = realtimeClient;
         }
 
         @NonNull
         @Override
         @SuppressWarnings("unchecked")
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
-            return (T) new ChatViewModel(messageRepository, conversationRepository, authRepository);
+            return (T) new ChatViewModel(messageRepository, conversationRepository, authRepository, realtimeClient);
         }
     }
 }
