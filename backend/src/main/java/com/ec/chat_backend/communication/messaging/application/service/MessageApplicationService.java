@@ -1,11 +1,8 @@
 package com.ec.chat_backend.communication.messaging.application.service;
 
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
-import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
 import com.ec.chat_backend.communication.messaging.domain.model.MessagePage;
-import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
-import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
@@ -14,8 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Coordinates message creation, history retrieval, editing, deletion, delivery state,
- * and reactions.
+ * Coordinates message creation, history retrieval, editing, deletion, and reactions.
  *
  * <p>The service validates conversation membership and applies sender/admin permissions
  * before delegating persistence operations.
@@ -25,8 +21,6 @@ public class MessageApplicationService {
 
     /** Domain port for message aggregates and history queries. */
     private final MessageRepository messageRepository;
-    /** Domain port for recipient-specific delivery and read states. */
-    private final MessageDeliveryStatusRepository deliveryStatusRepository;
     /** Domain port used to update the containing conversation. */
     private final ConversationRepository conversationRepository;
     /** Application component responsible for conversation and message access authorization. */
@@ -43,7 +37,6 @@ public class MessageApplicationService {
     /**
      * Creates the service with message, conversation, identity, and notification dependencies.
      * @param messageRepository message persistence port
-     * @param deliveryStatusRepository recipient delivery-state persistence port
      * @param conversationRepository conversation persistence port
      * @param authorizationService centralized conversation and message authorization
      * @param pendingAttachmentService validates and consumes sender-owned pending uploads
@@ -53,7 +46,6 @@ public class MessageApplicationService {
      */
     public MessageApplicationService(
             MessageRepository messageRepository,
-            MessageDeliveryStatusRepository deliveryStatusRepository,
             ConversationRepository conversationRepository,
             MessageAuthorizationService authorizationService,
             PendingAttachmentService pendingAttachmentService,
@@ -61,7 +53,6 @@ public class MessageApplicationService {
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
             MessageRecipientNotificationService recipientNotificationService) {
         this.messageRepository = messageRepository;
-        this.deliveryStatusRepository = deliveryStatusRepository;
         this.conversationRepository = conversationRepository;
         this.authorizationService = authorizationService;
         this.pendingAttachmentService = pendingAttachmentService;
@@ -242,48 +233,6 @@ public class MessageApplicationService {
 
         message.delete(deleterId, reason);
         messageRepository.save(message);
-    }
-
-    /**
-     * Advances the recipient-specific delivery state when a record exists.
-     * @param messageId message identifier
-     * @param userId recipient account identifier
-     */
-    @Transactional
-    public void markAsDelivered(String conversationId, String messageId, String userId) {
-        authorizationService.requireMessageAccess(conversationId, messageId, userId);
-        Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
-        if (status.isPresent()) {
-            status.get().markAsDelivered();
-            deliveryStatusRepository.save(status.get());
-        }
-    }
-
-    /**
-     * Marks the recipient-specific delivery state as read when a record exists.
-     * @param messageId message identifier
-     * @param userId recipient account identifier
-     */
-    @Transactional
-    public void markAsRead(String conversationId, String messageId, String userId) {
-        authorizationService.requireMessageAccess(conversationId, messageId, userId);
-        Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
-        if (status.isPresent()) {
-            status.get().markAsRead();
-            deliveryStatusRepository.save(status.get());
-        }
-    }
-
-    /**
-     * Retrieves a recipient's delivery state, defaulting to {@link MessageStatus#SENT} when absent.
-     * @param messageId message identifier
-     * @param userId recipient account identifier
-     * @return recipient-specific status or the initial sent state
-     */
-    @Transactional(readOnly = true)
-    public MessageStatus getMessageStatus(String messageId, String userId) {
-        Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
-        return status.map(MessageDeliveryStatus::getStatus).orElse(MessageStatus.SENT);
     }
 
     /**
