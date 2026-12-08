@@ -5,7 +5,6 @@ import com.ec.chat_backend.communication.messaging.domain.model.MessagePage;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
-import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
@@ -27,8 +26,6 @@ public class MessageApplicationService {
     private final MessageAuthorizationService authorizationService;
     /** Application service that validates and consumes uploads owned by the sender. */
     private final PendingAttachmentService pendingAttachmentService;
-    /** Domain port used to validate active membership and participant roles. */
-    private final ConversationParticipantRepository participantRepository;
     /** Repository used to resolve sender and recipient account details. */
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
     /** Application service responsible for recipient delivery states and notifications. */
@@ -40,7 +37,6 @@ public class MessageApplicationService {
      * @param conversationRepository conversation persistence port
      * @param authorizationService centralized conversation and message authorization
      * @param pendingAttachmentService validates and consumes sender-owned pending uploads
-     * @param participantRepository conversation membership persistence port
      * @param userAccountRepository account lookup port
      * @param recipientNotificationService delivery-state and recipient-notification coordinator
      */
@@ -49,14 +45,12 @@ public class MessageApplicationService {
             ConversationRepository conversationRepository,
             MessageAuthorizationService authorizationService,
             PendingAttachmentService pendingAttachmentService,
-            ConversationParticipantRepository participantRepository,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
             MessageRecipientNotificationService recipientNotificationService) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
         this.authorizationService = authorizationService;
         this.pendingAttachmentService = pendingAttachmentService;
-        this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
         this.recipientNotificationService = recipientNotificationService;
     }
@@ -188,20 +182,8 @@ public class MessageApplicationService {
      */
     @Transactional
     public Message editMessage(String conversationId, String messageId, String newContent, String editorId) {
-        Message message = authorizationService.requireMessageAccess(conversationId, messageId, editorId);
-        
-        // Allow edit by sender or conversation ADMIN
-        boolean allowed = message.getSenderId().equals(editorId);
-        if (!allowed) {
-            var participantOpt = participantRepository.findByConversationIdAndUserId(message.getConversationId(), editorId);
-            if (participantOpt.isPresent() && participantOpt.get().isActive() && participantOpt.get().getRole() == com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole.ADMIN) {
-                allowed = true;
-            }
-        }
-
-        if (!allowed) {
-            throw new IllegalStateException("Only the sender or conversation admin can edit this message");
-        }
+        Message message = authorizationService.requireMessageModificationAccess(
+                conversationId, messageId, editorId);
 
         message.edit(newContent, editorId);
         return messageRepository.save(message);
@@ -216,20 +198,8 @@ public class MessageApplicationService {
      */
     @Transactional
     public void deleteMessage(String conversationId, String messageId, String deleterId, String reason) {
-        Message message = authorizationService.requireMessageAccess(conversationId, messageId, deleterId);
-        
-        // Allow delete by sender or conversation ADMIN
-        boolean allowed = message.getSenderId().equals(deleterId);
-        if (!allowed) {
-            var participantOpt = participantRepository.findByConversationIdAndUserId(message.getConversationId(), deleterId);
-            if (participantOpt.isPresent() && participantOpt.get().isActive() && participantOpt.get().getRole() == com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole.ADMIN) {
-                allowed = true;
-            }
-        }
-
-        if (!allowed) {
-            throw new IllegalStateException("Only the sender or conversation admin can delete this message");
-        }
+        Message message = authorizationService.requireMessageModificationAccess(
+                conversationId, messageId, deleterId);
 
         message.delete(deleterId, reason);
         messageRepository.save(message);
