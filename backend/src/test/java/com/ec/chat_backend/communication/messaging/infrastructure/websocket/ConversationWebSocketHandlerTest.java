@@ -170,7 +170,7 @@ class ConversationWebSocketHandlerTest {
     void revokedMembershipStopsEventDeliveryAndClosesSession() throws Exception {
         handler.handleTextMessage(
                 session,
-                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+                new TextMessage("{\"type\":\"SUBSCRIBE\",\"conversationId\":\"conversation-1\"}"));
         when(authorizationService.requireActiveParticipant(CONVERSATION_ID, USER_ID))
                 .thenThrow(new IllegalStateException("membership revoked"));
 
@@ -190,7 +190,7 @@ class ConversationWebSocketHandlerTest {
     void missingPrincipalStopsEventDelivery() throws Exception {
         handler.handleTextMessage(
                 session,
-                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+                new TextMessage("{\"type\":\"SUBSCRIBE\",\"conversationId\":\"conversation-1\"}"));
         when(session.getPrincipal()).thenReturn(null);
 
         handler.onMessageEvent(createEvent());
