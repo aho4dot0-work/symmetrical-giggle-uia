@@ -18,6 +18,7 @@ import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -54,6 +55,7 @@ class MessageApplicationServiceTest {
                 participantRepository,
                 userAccountRepository,
                 notificationApplicationService);
+        when(pendingAttachmentService.claimForMessage(anyString(), any())).thenReturn(List.of());
     }
 
     @Test
