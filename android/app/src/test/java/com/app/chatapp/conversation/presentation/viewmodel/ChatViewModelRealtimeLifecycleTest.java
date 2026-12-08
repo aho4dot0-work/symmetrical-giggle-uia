@@ -40,7 +40,5 @@ public class ChatViewModelRealtimeLifecycleTest {
 
         verify(realtimeClient).connect(eq("conversation-1"), any(ConversationRealtimeClient.Listener.class));
         verify(realtimeClient).connect(eq("conversation-2"), any(ConversationRealtimeClient.Listener.class));
-
-        viewModel.onClearedForTesting();
     }
 }
