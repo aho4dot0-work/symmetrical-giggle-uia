@@ -48,6 +48,8 @@ public class AttachmentController {
      * Creates the attachment controller and ensures that its storage directory exists.
      *
      * @param uploadDirectory configured attachment storage directory
+     * @param authorizationService policy used to authorize attachment downloads
+     * @param pendingAttachmentService service used to register upload ownership
      * @throws IOException if the storage directory cannot be created
      */
     public AttachmentController(
@@ -63,6 +65,7 @@ public class AttachmentController {
     /**
      * Stores an uploaded attachment under a server-generated storage name.
      *
+     * @param jwt authenticated uploader whose subject becomes the pending attachment owner
      * @param file multipart file supplied by the client
      * @return attachment metadata and retrieval URL
      * @throws IOException if the upload stream cannot be read or the file cannot be stored
