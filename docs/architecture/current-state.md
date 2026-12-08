@@ -8,7 +8,7 @@
 ## Latest verified implementation update
 
 **Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`  
-**Android CI-verified real-time integration:** `59c90aafd19a0234246ea1d00d5f57f796b4c404`
+**Latest Android CI-verified revision:** `8214ef6aa2001d7a44e721c98c23131bac260470`
 
 ### CI status
 
@@ -18,7 +18,9 @@
 - Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
 - Sender/administrator authorization extraction passed in [Run 48034213534](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48034213534) for commit `36ae4ea`.
 - The initial authenticated WebSocket transport, after-commit event publication, and focused handler tests passed in [Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`.
-- Android WebSocket client integration, event mapping tests, and debug APK assembly passed in [Run 48039848269](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48039848269) for commit `59c90aa`.
+- Android WebSocket client integration and debug APK assembly passed in [Run 48039848269](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48039848269) for commit `59c90aa`.
+- Timestamp precision normalization and its JVM regression tests passed in the latest [Android CI Run 48040579815](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48040579815) for commit `8214ef6`; the job completed successfully with `testDebugUnitTest assembleDebug`.
+- Earlier rapid-push runs were cancelled by the workflow concurrency policy. Android CI Run 48039537157 failed on an intermediate revision because a call to `notifyFailure` omitted its required status-code argument; the subsequent fix and latest successful run verify that this compile failure is no longer present.
 
 ### Attachment lifecycle and client contract
 
@@ -65,7 +67,7 @@
 - `ChatViewModel` subscribes while the chat screen is active, maps message lifecycle events into the local message list, and reloads the latest 50 messages through REST after each successful connection.
 - `MessageRepositoryImpl` validates event schema version and active conversation scope before mapping event payloads into `Message` domain objects.
 - `ChatFragment` now starts and stops the WebSocket connection with its visible lifecycle; the three-second message polling loop has been removed.
-- Android JVM tests cover valid event mapping, unsupported schema versions, mismatched conversation IDs, and ISO timestamp normalization for zero-, milli-, micro-, and nanosecond precision. Android unit tests and debug APK assembly passed in Run 48039848269 for commit `59c90aa`.
+- Android JVM tests cover valid event mapping, unsupported schema versions, mismatched conversation IDs, and ISO timestamp normalization for zero-, milli-, micro-, and nanosecond precision. Android unit tests and debug APK assembly passed in Run 48040579815 for commit `8214ef6`.
 - The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
 
 ### CI configuration
