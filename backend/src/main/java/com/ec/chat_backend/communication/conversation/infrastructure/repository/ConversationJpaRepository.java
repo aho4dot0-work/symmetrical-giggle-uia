@@ -39,6 +39,14 @@ public interface ConversationJpaRepository extends JpaRepository<ConversationEnt
     Page<ConversationEntity> findActiveByUserIdAndType(@Param("userId") String userId, @Param("type") ConversationType type, Pageable pageable);
 
     /**
+     * Finds a conversation whose persisted wallpaper URL exactly matches the supplied URL.
+     *
+     * @param wallpaperUrl persisted wallpaper retrieval URL
+     * @return owning conversation entity when assigned
+     */
+    Optional<ConversationEntity> findByWallpaperUrl(String wallpaperUrl);
+
+    /**
      * Finds direct conversations shared by exactly the two supplied active participants.
      * @param userId1 identifier of the first account
      * @param userId2 identifier of the second account
