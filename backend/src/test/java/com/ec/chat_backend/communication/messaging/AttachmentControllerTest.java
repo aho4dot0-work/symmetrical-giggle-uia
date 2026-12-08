@@ -111,6 +111,29 @@ class AttachmentControllerTest {
     }
 
     /**
+     * Verifies that attachment retrieval is denied when the actor lacks conversation membership.
+     *
+     * @throws Exception if the test attachment cannot be stored
+     */
+    @Test
+    void getAttachmentRejectsUnauthorizedConversationMember() throws Exception {
+        MockMultipartFile upload = new MockMultipartFile(
+                "file", "private.txt", "text/plain", "private-content".getBytes());
+        AttachmentDto attachment = controller.uploadAttachment(upload).getBody();
+        String storageName = attachment.getUrl()
+                .substring(attachment.getUrl().lastIndexOf('/') + 1);
+        org.mockito.Mockito.doThrow(new IllegalStateException("Active conversation membership is required"))
+                .when(authorizationService)
+                .requireAttachmentAccess(
+                        "/api/v1/communication/attachments/files/" + storageName,
+                        "user-1");
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> controller.getAttachment(jwt, storageName));
+    }
+
+    /**
      * Verifies that empty files are rejected.
      */
     @Test
