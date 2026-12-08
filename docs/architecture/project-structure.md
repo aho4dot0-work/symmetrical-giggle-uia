@@ -1,32 +1,31 @@
-# Repository Structure
+# Cấu trúc repository
 
-This repository contains only the backend and native Android application. The future Flutter client has a separate root-level placeholder so it can be introduced without nesting one client inside another.
+Repository hiện có ứng dụng Backend và ứng dụng Android gốc. Hai ứng dụng được đặt ở cấp thư mục cao nhất để mỗi nền tảng có thể phát triển, build và kiểm thử theo quy trình riêng.
 
 ```text
 chat-app/
-├── backend/       # Spring Boot API, domain modules, persistence, migrations
-├── android/       # Native Android application
-├── flutter/       # Reserved root for a future Flutter application
-├── docs/          # Architecture, API, development and project documentation
-├── scripts/       # Backend and infrastructure development scripts
+├── backend/       # Ứng dụng Spring Boot, dữ liệu và migration
+├── android/       # Ứng dụng Android gốc
+├── flutter/       # Vị trí dành cho ứng dụng Flutter trong tương lai
+├── docs/          # Tài liệu kỹ thuật và chức năng, nghiệp vụ
+├── scripts/       # Tập lệnh phát triển và kiểm tra
 ├── README.md
 ├── GETTING_STARTED.md
 └── LICENSE
 ```
 
-## Platform responsibilities
+## Trách nhiệm theo nền tảng
 
-- `backend/` owns business rules, persistence, REST endpoints, authentication, and real-time message delivery.
-- `android/` is the native Android client. It consumes the backend API and real-time messaging channel.
-- `flutter/` is reserved for a future independent Flutter client. It is not part of the Android module.
-- `docs/` and `scripts/` are platform-neutral repository resources unless a subdirectory explicitly says otherwise.
+Backend quản lý quy tắc nghiệp vụ, dữ liệu, REST API, xác thực và phân phối sự kiện tin nhắn thời gian thực. Android cung cấp giao diện di động, tiếp nhận thao tác của người dùng và giao tiếp với Backend qua REST cùng WebSocket.
 
-## Runtime data and generated files
+Thư mục Flutter được dành cho một ứng dụng độc lập. Khi triển khai nền tảng này, mã nguồn Flutter sẽ có quy trình build và kiểm thử riêng. Các thư mục `docs/` và `scripts/` phục vụ chung cho repository, trừ những nội dung được ghi rõ dành cho một nền tảng cụ thể.
 
-User-uploaded attachments, avatars, and wallpapers are runtime data. They must not be committed under `backend/uploads/`; use external object storage for production and local ignored storage for development. Build outputs, caches, logs, credentials, and machine-local configuration are excluded through the root `.gitignore`.
+## Dữ liệu chạy và tệp được tạo
 
-## Real-time messaging target
+Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải lên là dữ liệu phát sinh trong quá trình vận hành. Môi trường phát triển sử dụng vùng lưu trữ cục bộ được Git bỏ qua; môi trường triển khai thực tế cần dùng dịch vụ lưu trữ phù hợp. Kết quả build, bộ nhớ đệm, nhật ký, thông tin xác thực và cấu hình riêng của máy phát triển được quản lý theo quy tắc trong `.gitignore`.
 
-Android chat screens must receive new-message events over an authenticated WebSocket connection. REST remains responsible for message history, pagination, uploads, and request/response operations. The WebSocket channel must authenticate the connection, enforce conversation membership, deliver events only to authorized participants, and support reconnect/reconciliation to avoid message gaps.
+## Giao tiếp thời gian thực
 
-The current Android `ChatViewModel` still contains the legacy three-second REST synchronization loop. The WebSocket migration is not complete until the backend event contract, authenticated connection/subscription authorization, Android lifecycle-aware socket client, reconnect handling, and integration tests are implemented together.
+Android nhận sự kiện tin nhắn qua kết nối WebSocket có xác thực. REST tiếp tục phục vụ lịch sử tin nhắn, phân trang, tải tệp và những thao tác cần phản hồi trực tiếp. Backend kiểm tra danh tính và quyền thành viên hội thoại trước khi phân phối sự kiện. Khi kết nối được khôi phục, Android tải lịch sử qua REST để đối chiếu dữ liệu.
+
+Bộ quản lý phiên WebSocket hiện lưu trong bộ nhớ của một tiến trình. Khi triển khai nhiều bản sao Backend, hệ thống cần thêm cơ chế phân phối sự kiện dùng chung để các phiên kết nối ở những tiến trình khác nhau nhận được cùng một sự kiện.
