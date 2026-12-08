@@ -47,4 +47,4 @@ Các kiểm chứng vẫn cần thực hiện trước khi bật trong môi trư
 6. Retention chỉ xóa record đã publish quá hạn.
 7. Giám sát backlog và xử lý bản ghi lỗi kéo dài.
 
-Backend CI thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3` tại [Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773). CI trên merge commit được theo dõi riêng. Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa việc triển khai production nhiều instance đã được nghiệm thu.
+Backend CI thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3` tại [Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773) và trên merge commit `746fcf806f5e894db569d536b0a0591e95ea0447` tại [Run 48079120233](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079120233). Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa việc triển khai production nhiều instance đã được nghiệm thu.
