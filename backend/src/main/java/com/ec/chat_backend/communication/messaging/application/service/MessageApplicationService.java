@@ -93,6 +93,18 @@ public class MessageApplicationService {
             return existing.get();
         }
 
+        Message originalMessage = null;
+        if (replyToId != null) {
+            originalMessage = messageRepository.findById(replyToId)
+                    .orElseThrow(() -> new IllegalArgumentException("Reply target message not found"));
+            if (!conversationId.equals(originalMessage.getConversationId())) {
+                throw new IllegalArgumentException("Reply target must belong to the same conversation");
+            }
+            if (originalMessage.isDeleted()) {
+                throw new IllegalArgumentException("Cannot reply to a deleted message");
+            }
+        }
+
         // Check if other participant is unavailable in DIRECT conversation
         if (conversation.getType() == com.ec.chat_backend.communication.conversation.domain.model.ConversationType.DIRECT) {
             String otherUserId = conversation.getParticipants().stream()
@@ -142,18 +154,6 @@ public class MessageApplicationService {
         var senderAccount = userAccountRepository.findById(senderId).orElse(null);
         String senderName = (senderAccount != null) ? senderAccount.getDisplayName() : "Someone";
         
-        Message originalMessage = null;
-        if (replyToId != null) {
-            originalMessage = messageRepository.findById(replyToId)
-                    .orElseThrow(() -> new IllegalArgumentException("Reply target message not found"));
-            if (!conversationId.equals(originalMessage.getConversationId())) {
-                throw new IllegalArgumentException("Reply target must belong to the same conversation");
-            }
-            if (originalMessage.isDeleted()) {
-                throw new IllegalArgumentException("Cannot reply to a deleted message");
-            }
-        }
-
         var activeParticipants = participantRepository.findActiveByConversationId(conversationId);
         for (var participant : activeParticipants) {
             if (!participant.getUserId().equals(senderId)) {
