@@ -6,6 +6,7 @@ import com.app.chatapp.authentication.infrastructure.network.TokenRefreshAuthent
 import com.app.chatapp.authentication.infrastructure.persistence.AuthPreferences;
 import com.app.chatapp.conversation.infrastructure.network.ConversationService;
 import com.app.chatapp.conversation.infrastructure.network.MessageService;
+import com.app.chatapp.conversation.infrastructure.realtime.ConversationRealtimeClient;
 import com.app.chatapp.engagement.infrastructure.network.NotificationService;
 import com.app.chatapp.core.network.PresenceService;
 import com.app.chatapp.relationship.infrastructure.network.SocialService;
@@ -111,6 +112,21 @@ public class NetworkModule {
     @Singleton
     public static ConversationService provideConversationService(Retrofit retrofit) {
         return retrofit.create(ConversationService.class);
+    }
+
+    /**
+     * Provides the authenticated WebSocket client for active conversation subscriptions.
+     *
+     * @param okHttpClient application network client
+     * @param authPreferences token storage
+     * @return singleton conversation real-time client
+     */
+    @Provides
+    @Singleton
+    public static ConversationRealtimeClient provideConversationRealtimeClient(
+            OkHttpClient okHttpClient,
+            AuthPreferences authPreferences) {
+        return new ConversationRealtimeClient(okHttpClient, authPreferences);
     }
 
     @Provides
