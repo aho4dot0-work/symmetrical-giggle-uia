@@ -116,7 +116,6 @@ class ApiEndToEndTests {
         addMemberToConversation(userA.accessToken, groupConversationId, userBId);
         Map<String, Object> groupConversation = getConversation(userA.accessToken, groupConversationId);
         assertEquals(groupConversationId, groupConversation.get("id"));
-        leaveConversation(userB.accessToken, groupConversationId);
 
         List<Map<String, Object>> listConversationsForA = listConversations(userA.accessToken, null);
         assertTrue(listConversationsForA.stream().anyMatch(item -> groupConversationId.equals(item.get("id"))));
@@ -145,6 +144,9 @@ class ApiEndToEndTests {
         deleteMessage(userA.accessToken, groupConversationId, messageId, "cleanup");
         markMessageDelivered(userB.accessToken, groupConversationId, messageId);
         markMessageRead(userB.accessToken, groupConversationId, messageId);
+
+        // Leave only after messaging assertions: inactive members must no longer read history.
+        leaveConversation(userB.accessToken, groupConversationId);
     }
 
     private UserSession registerAndLogin(String displayName, String email, String password, String deviceId) {
