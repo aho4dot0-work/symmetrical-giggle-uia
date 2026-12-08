@@ -28,7 +28,7 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 - Consumer và Android client phải loại trùng bằng `eventId` hoặc message ID. Không tuyên bố exactly-once.
 - Queue riêng của instance là tạm thời. Instance offline không nhận lại các thông điệp đã fan-out trong thời gian vắng mặt; REST vẫn là nguồn dữ liệu chuẩn để đồng bộ lại.
 - Bản ghi đã phát hành được giữ bảy ngày. Bản ghi pending hoặc lỗi không bị dọn tự động.
-- Khi `APP_REALTIME_BROKER_ENABLED=false`, dispatcher và listener không được khởi tạo. Giá trị mặc định này giúp các bộ kiểm thử không phụ thuộc broker; môi trường cần realtime liên tiến trình phải bật cờ và cấu hình RabbitMQ.
+- Khi `APP_REALTIME_BROKER_ENABLED=false`, dispatcher và listener không được khởi tạo. Giá trị mặc định của ứng dụng là `true`; test profile đặt `false` để không phụ thuộc broker. Môi trường triển khai cần RabbitMQ hoạt động và cấu hình các biến kết nối tương ứng.
 
 ## Trạng thái kiểm chứng
 
