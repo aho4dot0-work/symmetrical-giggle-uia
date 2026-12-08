@@ -219,7 +219,7 @@ public class MessageApplicationService {
      */
     @Transactional(readOnly = true)
     public MessagePage getMessages(String conversationId, String userId, int page, int size) {
-        authorizationService.authorizationService.requireActiveParticipant(conversationId, userId);
+        authorizationService.requireActiveParticipant(conversationId, userId);
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
@@ -299,7 +299,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void markAsDelivered(String conversationId, String messageId, String userId) {
-        authorizationService.authorizationService.requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsDelivered();
