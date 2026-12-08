@@ -1,12 +1,12 @@
 # Tiêu chuẩn JavaDoc
 
 **Trạng thái:** Yêu cầu áp dụng cho mã nguồn Java sản phẩm  
-**Ngôn ngữ mô tả:** Tiếng Việt  
+**Ngôn ngữ mô tả trong mã nguồn:** Tiếng Anh  
 **Phạm vi:** Backend và Android
 
 ## Phạm vi áp dụng
 
-JavaDoc cần được bổ sung cho mọi kiểu Java, trường dữ liệu, constructor và phương thức được khai báo trong `backend/src/main/java/` và `android/app/src/main/java/`. Quy định áp dụng cho thành phần public, protected, package-private và private. Thành phần record và hằng enum cũng cần được giải thích.
+JavaDoc được viết bằng tiếng Anh và cần được bổ sung cho mọi kiểu Java, trường dữ liệu, constructor và phương thức được khai báo trong `backend/src/main/java/` và `android/app/src/main/java/`. Quy định áp dụng cho thành phần public, protected, package-private và private. Thành phần record và hằng enum cũng cần được giải thích.
 
 Các thành viên do Lombok sinh ra trong quá trình biên dịch không phải khai báo trực tiếp trong mã nguồn nên không cần tạo JavaDoc riêng. Với mã kiểm thử, cần mô tả fixture, helper và hợp đồng kiểm thử khi mục đích sử dụng chưa thể hiện rõ qua tên gọi.
 
@@ -28,16 +28,16 @@ JavaDoc cần được cập nhật cùng thay đổi hành vi. Những câu chu
 
 ```java
 /**
- * Tải một trang tin nhắn mà thành viên đang hoạt động của hội thoại được phép xem.
+ * Loads a page of messages visible to an active conversation participant.
  *
- * <p>Kết quả tuân theo thứ tự sắp xếp ổn định của lịch sử tin nhắn.
- * Phương thức đọc dữ liệu đã lưu và không tạo đăng ký nhận sự kiện thời gian thực.
+ * <p>Results follow the stable ordering of the conversation history.
+ * This method reads persisted data and does not create a real-time event subscription.
  *
- * @param conversationId mã định danh hội thoại cần truy vấn
- * @param page chỉ số trang, bắt đầu từ 0
- * @param size số lượng tin nhắn tối đa trong một trang
- * @return trang dữ liệu cùng thông tin phân trang
- * @throws IllegalArgumentException khi chỉ số trang hoặc kích thước trang không hợp lệ
+ * @param conversationId identifier of the conversation to query
+ * @param page zero-based page index
+ * @param size maximum number of messages in the page
+ * @return message page with pagination metadata
+ * @throws IllegalArgumentException when the page index or page size is invalid
  */
 ```
 
