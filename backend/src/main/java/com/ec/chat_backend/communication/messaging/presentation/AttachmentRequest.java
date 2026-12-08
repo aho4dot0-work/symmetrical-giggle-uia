@@ -5,13 +5,16 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * Request payload describing an attachment to associate with a message.
+ * Request payload identifying a previously uploaded attachment to associate with a message.
+ *
+ * <p>The server uses only the identifier to resolve trusted metadata from the pending
+ * attachment record. Other fields remain for wire compatibility and are not authoritative.
  */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class AttachmentRequest {
-    /** Optional client-supplied attachment identifier. */
+    /** Server-issued identifier returned by the authenticated upload endpoint. */
     private String id;
     /** Attachment category name, converted to {@code AttachmentType} by the service. */
     private String type;
