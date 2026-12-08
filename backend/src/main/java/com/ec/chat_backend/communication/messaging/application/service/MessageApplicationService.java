@@ -7,6 +7,7 @@ import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
