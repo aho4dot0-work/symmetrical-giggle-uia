@@ -53,6 +53,14 @@ Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá tr
 
 Queue của mỗi instance là tạm thời. Instance khởi động lại hoặc offline không nhận lại các thông điệp fan-out đã phát trong thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
 
+## Xử lý lỗi khi nhận sự kiện từ RabbitMQ
+
+Mỗi Backend instance xử lý sự kiện từ queue riêng. Khi payload có JSON sai định dạng hoặc envelope thiếu trường bắt buộc, listener từ chối sự kiện ngay vì việc gửi lại cùng dữ liệu không thể khắc phục lỗi. Khi quá trình chuyển sự kiện đến WebSocket session gặp lỗi tạm thời, ngoại lệ được truyền về listener container để áp dụng chính sách thử lại.
+
+Listener container thực hiện tối đa năm lần xử lý cho một lần nhận, với khoảng chờ tăng dần từ một giây, hệ số nhân hai và giới hạn mười giây. Khi hết số lần thử, RabbitMQ nhận lệnh reject không requeue và chuyển bản tin sang durable dead-letter exchange `chat.realtime.events.dlx`, sau đó lưu trong queue `chat.realtime.events.dead`. Queue này giữ lại sự kiện để vận hành viên kiểm tra nguyên nhân và quyết định cách phát lại.
+
+Sự kiện ở dead-letter queue cần được đối chiếu với trạng thái message và event ID trước khi phát lại, vì một số Backend instance khác có thể đã xử lý thành công cùng sự kiện. Cơ chế này giới hạn vòng lặp nhận lại liên tục và giữ bằng chứng cho các trường hợp phân phối chưa thành công.
+
 ## Vòng đời kết nối trên Android
 
 Android tách riêng mã hội thoại đang hiển thị và mã hội thoại đang được WebSocket đăng ký. Việc tải dữ liệu REST hoặc chuyển trang không được làm thay đổi danh tính subscription đang hoạt động; khi chuyển hội thoại, client phải đóng kết nối cũ và mở subscription mới. Callback từ subscription cũ bị bỏ qua để tránh ghi dữ liệu vào hội thoại mới.

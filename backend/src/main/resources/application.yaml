@@ -12,6 +12,16 @@ spring:
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
     publisher-confirm-type: simple
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          stateless: true
+          max-attempts: 5
+          initial-interval: 1s
+          multiplier: 2.0
+          max-interval: 10s
 
   redis:
     host: ${SPRING_REDIS_HOST:localhost}

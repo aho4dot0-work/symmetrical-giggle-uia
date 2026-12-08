@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging.infrastructure.websocket;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -44,15 +45,39 @@ public class RealtimeBrokerEventListener {
     /**
      * Parses a broker message and dispatches it to this instance's authorized sessions.
      *
+     * <p>Malformed event payloads are rejected without requeue because retrying an
+     * invalid envelope cannot make it valid. Runtime failures from event dispatch
+     * propagate to the listener container so transient authorization or delivery
+     * failures can be retried by RabbitMQ instead of silently losing the event.
+     *
      * @param serializedEvent serialized versioned message event
+     * @throws AmqpRejectAndDontRequeueException when the event payload is malformed
      */
     @RabbitListener(queues = "#{@realtimeEventsQueue.name}")
     public void onRealtimeEvent(String serializedEvent) {
+        MessageRealtimeEvent event;
         try {
-            webSocketHandler.onMessageEvent(
-                    objectMapper.readValue(serializedEvent, MessageRealtimeEvent.class));
+            event = objectMapper.readValue(serializedEvent, MessageRealtimeEvent.class);
         } catch (RuntimeException exception) {
-            log.error("Discarding an invalid real-time broker event", exception);
+            log.error("Rejecting an invalid real-time broker event", exception);
+            throw new AmqpRejectAndDontRequeueException(
+                    "The real-time broker event contains invalid JSON", exception);
         }
+
+        if (event == null
+                || event.eventId() == null
+                || event.eventId().isBlank()
+                || event.eventType() == null
+                || event.eventType().isBlank()
+                || event.occurredAt() == null
+                || event.conversationId() == null
+                || event.conversationId().isBlank()
+                || event.schemaVersion() < 1
+                || event.payload() == null) {
+            throw new AmqpRejectAndDontRequeueException(
+                    "The real-time broker event has an invalid envelope");
+        }
+
+        webSocketHandler.onMessageEvent(event);
     }
 }
