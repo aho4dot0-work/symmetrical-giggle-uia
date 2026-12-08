@@ -8,7 +8,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Giao tiếp và dữ liệu
 
-[Tài liệu API](../api/README.md) mô tả các điểm truy cập HTTP và dữ liệu trao đổi. [Nhắn tin thời gian thực](../architecture/realtime-messaging.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử. [Các quyết định kiến trúc](../architecture/decisions/) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
+[Tài liệu API](../api/README.md) mô tả các điểm truy cập HTTP và dữ liệu trao đổi. [Nhắn tin thời gian thực](../architecture/realtime-messaging.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
 
 ## Phát triển và kiểm thử
 
