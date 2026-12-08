@@ -67,18 +67,98 @@ public class Message {
      */
     private Throwable uploadError = null;
 
+    /**
+     * Creates a message model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param content message body
+     *
+     * @param senderId message author identifier
+     *
+     * @param createdAt creation timestamp
+     *
+     * @param status membership or delivery status
+     */
     public Message(String id, String content, String senderId, long createdAt, String status) {
         this(id, content, senderId, null, createdAt, status, null, null, null, null, null, null);
     }
 
+    /**
+     * Creates a message model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param content message body
+     *
+     * @param senderId message author identifier
+     *
+     * @param clientMessageId client idempotency identifier
+     *
+     * @param createdAt creation timestamp
+     *
+     * @param status membership or delivery status
+     *
+     * @param editedAt edit timestamp
+     *
+     * @param deletedAt deletion timestamp
+     */
     public Message(String id, String content, String senderId, String clientMessageId, long createdAt, String status, Long editedAt, Long deletedAt) {
         this(id, content, senderId, clientMessageId, createdAt, status, editedAt, deletedAt, null, null, null, null);
     }
 
+    /**
+     * Creates a message model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param content message body
+     *
+     * @param senderId message author identifier
+     *
+     * @param clientMessageId client idempotency identifier
+     *
+     * @param createdAt creation timestamp
+     *
+     * @param status membership or delivery status
+     *
+     * @param editedAt edit timestamp
+     *
+     * @param deletedAt deletion timestamp
+     *
+     * @param attachments message attachments
+     */
     public Message(String id, String content, String senderId, String clientMessageId, long createdAt, String status, Long editedAt, Long deletedAt, List<Attachment> attachments) {
         this(id, content, senderId, clientMessageId, createdAt, status, editedAt, deletedAt, null, null, attachments, null);
     }
 
+    /**
+     * Creates a message model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param content message body
+     *
+     * @param senderId message author identifier
+     *
+     * @param clientMessageId client idempotency identifier
+     *
+     * @param createdAt creation timestamp
+     *
+     * @param status membership or delivery status
+     *
+     * @param editedAt edit timestamp
+     *
+     * @param deletedAt deletion timestamp
+     *
+     * @param replyToId replied-to message identifier
+     *
+     * @param replyTo quoted message
+     *
+     * @param attachments message attachments
+     *
+     * @param reactions message reactions
+     */
     public Message(String id, String content, String senderId, String clientMessageId, long createdAt, String status, Long editedAt, Long deletedAt, String replyToId, Message replyTo, List<Attachment> attachments, List<Reaction> reactions) {
         this.id = id;
         this.content = content;
@@ -94,6 +174,39 @@ public class Message {
         this.reactions = reactions;
     }
 
+    /**
+     * Creates a message model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param content message body
+     *
+     * @param senderId message author identifier
+     *
+     * @param clientMessageId client idempotency identifier
+     *
+     * @param createdAt creation timestamp
+     *
+     * @param status membership or delivery status
+     *
+     * @param editedAt edit timestamp
+     *
+     * @param deletedAt deletion timestamp
+     *
+     * @param replyToId replied-to message identifier
+     *
+     * @param replyTo quoted message
+     *
+     * @param attachments message attachments
+     *
+     * @param reactions message reactions
+     *
+     * @param uploadProgress attachment upload percentage
+     *
+     * @param isUploading whether attachment upload is active
+     *
+     * @param uploadError last attachment upload error
+     */
     public Message(String id, String content, String senderId, String clientMessageId, long createdAt, String status, Long editedAt, Long deletedAt, String replyToId, Message replyTo, List<Attachment> attachments, List<Reaction> reactions, int uploadProgress, boolean isUploading, Throwable uploadError) {
         this.id = id;
         this.content = content;
