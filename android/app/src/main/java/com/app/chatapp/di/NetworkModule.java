@@ -122,7 +122,6 @@ public class NetworkModule {
      * @return singleton conversation real-time client
      */
     @Provides
-    @Singleton
     public static ConversationRealtimeClient provideConversationRealtimeClient(
             OkHttpClient okHttpClient,
             AuthPreferences authPreferences) {
