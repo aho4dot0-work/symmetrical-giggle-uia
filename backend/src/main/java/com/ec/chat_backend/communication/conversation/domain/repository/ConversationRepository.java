@@ -21,6 +21,14 @@ public interface ConversationRepository {
      */
     Optional<Conversation> findById(String id);
     /**
+     * Finds a conversation by the exact wallpaper URL stored in its metadata.
+     *
+     * @param wallpaperUrl persisted wallpaper retrieval URL
+     * @return owning conversation when the URL is currently assigned
+     */
+    Optional<Conversation> findByWallpaperUrl(String wallpaperUrl);
+
+    /**
      * Retrieves a page of conversations visible to the specified user.
      * @param userId account identifier
      * @param page zero-based page index
