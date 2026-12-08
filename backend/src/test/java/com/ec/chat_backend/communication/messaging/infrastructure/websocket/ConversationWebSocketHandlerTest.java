@@ -199,6 +199,22 @@ class ConversationWebSocketHandlerTest {
     }
 
     /**
+     * Stops delivery when a session has a blank authenticated principal name.
+     */
+    @Test
+    void blankPrincipalNameStopsEventDelivery() throws Exception {
+        handler.handleTextMessage(
+                session,
+                new TextMessage("{\"type\":\"SUBSCRIBE\",\"conversationId\":\"conversation-1\"}"));
+        when(session.getPrincipal()).thenReturn(() -> " ");
+
+        handler.onMessageEvent(createEvent());
+
+        verify(authorizationService, never()).requireActiveParticipant(CONVERSATION_ID, " ");
+        verify(session, never()).sendMessage(any(TextMessage.class));
+    }
+
+    /**
      * Creates a version-one message event for the fixture conversation.
      *
      * @return immutable message event

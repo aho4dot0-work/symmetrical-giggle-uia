@@ -160,7 +160,10 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
 
         for (WebSocketSession session : conversationSubscribers) {
             Principal principal = session.getPrincipal();
-            if (!session.isOpen() || principal == null) {
+            if (!session.isOpen()
+                    || principal == null
+                    || principal.getName() == null
+                    || principal.getName().isBlank()) {
                 removeSubscriber(event.conversationId(), session);
                 continue;
             }

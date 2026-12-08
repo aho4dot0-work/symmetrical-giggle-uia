@@ -10,40 +10,34 @@ import java.util.Map;
  * path, and optional field-level details.
  */
 @Schema(description = "Standard API error response")
-/**
- * Immutable response body used to communicate a normalized API error to clients.
- *
- * <p>The response carries an HTTP status, stable machine-readable code, request
- * path, and optional field-level details.
- */
 public class ApiErrorResponse {
 
-    @Schema(description = "Timestamp in ISO-8601 format")
     /** ISO-8601 timestamp indicating when the error response was created. */
+    @Schema(description = "Timestamp in ISO-8601 format")
     private final String timestamp;
 
-    @Schema(description = "HTTP status code")
     /** Numeric HTTP status code returned to the client. */
+    @Schema(description = "HTTP status code")
     private final int status;
 
-    @Schema(description = "HTTP status reason phrase")
     /** HTTP status reason phrase. */
+    @Schema(description = "HTTP status reason phrase")
     private final String error;
 
-    @Schema(description = "Machine-readable error code")
     /** Stable application error code suitable for client-side handling. */
+    @Schema(description = "Machine-readable error code")
     private final String code;
 
-    @Schema(description = "Human-readable error message")
     /** Human-readable description of the error. */
+    @Schema(description = "Human-readable error message")
     private final String message;
 
-    @Schema(description = "Request path")
     /** Request URI associated with the error. */
+    @Schema(description = "Request path")
     private final String path;
 
-    @Schema(description = "Optional validation or error details")
     /** Optional field-level validation or diagnostic details. */
+    @Schema(description = "Optional validation or error details")
     private final Map<String, String> details;
 
     /**
@@ -57,7 +51,14 @@ public class ApiErrorResponse {
      * @param path request URI associated with the error
      * @param details optional validation or diagnostic details
      */
-    public ApiErrorResponse(String timestamp, int status, String error, String code, String message, String path, Map<String, String> details) {
+    public ApiErrorResponse(
+            String timestamp,
+            int status,
+            String error,
+            String code,
+            String message,
+            String path,
+            Map<String, String> details) {
         this.timestamp = timestamp;
         this.status = status;
         this.error = error;

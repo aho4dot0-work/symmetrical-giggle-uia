@@ -79,7 +79,8 @@ public class SecurityConfig {
                     "/api/v1/auth/reset-password",
                     "/api/v1/auth/cancel-deletion-link",
                     "/api/v1/users/avatars/**",
-                    "/actuator/**",
+                    "/actuator/health",
+                    "/actuator/health/**",
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                 )
