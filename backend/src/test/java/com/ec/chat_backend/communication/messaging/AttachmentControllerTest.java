@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.presentation.AttachmentController;
 import com.ec.chat_backend.communication.messaging.presentation.AttachmentDto;
 import java.nio.file.Files;
@@ -16,6 +17,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for attachment storage and retrieval security.
@@ -29,6 +34,12 @@ class AttachmentControllerTest {
     /** Controller instance configured to use the temporary directory. */
     private AttachmentController controller;
 
+    /** Mock authorization policy for attachment retrieval. */
+    private MessageAuthorizationService authorizationService;
+
+    /** Authenticated principal used by download tests. */
+    private Jwt jwt;
+
     /**
      * Creates a controller backed by the test's temporary directory.
      *
@@ -36,7 +47,11 @@ class AttachmentControllerTest {
      */
     @BeforeEach
     void setUp() throws Exception {
-        controller = new AttachmentController(temporaryDirectory);
+        authorizationService = mock(MessageAuthorizationService.class);
+        jwt = Jwt.withTokenValue("test-token").header("alg", "none").subject("user-1").build();
+        when(authorizationService.requireAttachmentAccess(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.eq("user-1")))
+                .thenReturn("conversation-1");
+        controller = new AttachmentController(temporaryDirectory, authorizationService);
     }
 
     /**
@@ -71,7 +86,7 @@ class AttachmentControllerTest {
     void getAttachmentRejectsPathTraversal() {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> controller.getAttachment("../application.yaml"));
+                () -> controller.getAttachment(jwt, "../application.yaml"));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
@@ -89,7 +104,7 @@ class AttachmentControllerTest {
         String storageName = attachment.getUrl()
                 .substring(attachment.getUrl().lastIndexOf('/') + 1);
 
-        var response = controller.getAttachment(storageName);
+        var response = controller.getAttachment(jwt, storageName);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertArrayEquals(payload, response.getBody());
