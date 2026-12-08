@@ -65,7 +65,7 @@
 - `ChatViewModel` subscribes while the chat screen is active, maps message lifecycle events into the local message list, and reloads the latest 50 messages through REST after each successful connection.
 - `MessageRepositoryImpl` validates event schema version and active conversation scope before mapping event payloads into `Message` domain objects.
 - `ChatFragment` now starts and stops the WebSocket connection with its visible lifecycle; the three-second message polling loop has been removed.
-- Android JVM tests cover valid event mapping, unsupported schema versions, and mismatched conversation IDs. Android unit tests and debug APK assembly passed in Run 48039848269 for commit `59c90aa`.
+- Android JVM tests cover valid event mapping, unsupported schema versions, mismatched conversation IDs, and ISO timestamp normalization for zero-, milli-, micro-, and nanosecond precision. Android unit tests and debug APK assembly passed in Run 48039848269 for commit `59c90aa`.
 - The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
 
 ### CI configuration
