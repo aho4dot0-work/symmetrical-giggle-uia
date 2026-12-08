@@ -12,7 +12,7 @@ Mỗi tài liệu được lưu trữ cần nêu ngày chuyển, vị trí ban �
 
 ## Cách tra cứu
 
-Có thể tìm tài liệu theo năm, nhóm nội dung hoặc liên kết từ tài liệu hiện hành. Những báo cáo cũ cần được đọc cùng ngày đánh giá và revision mà chúng ghi nhận. Trạng thái hiện tại của hệ thống được tổng hợp trong [Hiện trạng triển khai](../architecture/current-state.md).
+Có thể tìm tài liệu theo năm, nhóm nội dung hoặc liên kết từ tài liệu hiện hành. Những báo cáo cũ cần được đọc cùng ngày đánh giá và revision mà chúng ghi nhận. Trạng thái hiện tại của hệ thống được tổng hợp trong [Hiện trạng triển khai](../status/README.md).
 
 ## Bảo trì
 
