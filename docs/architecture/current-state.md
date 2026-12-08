@@ -7,7 +7,7 @@
 
 ## Latest verified implementation update
 
-**Previously CI-verified revision:** `36ae4ea3c4b5ed4b32c229656e361050a94a6c52`
+**Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`
 
 ### CI status
 
@@ -16,6 +16,7 @@
 - Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`.
 - Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
 - Sender/administrator authorization extraction passed in [Run 48034213534](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48034213534) for commit `36ae4ea`.
+- The initial authenticated WebSocket transport, after-commit event publication, and focused handler tests passed in [Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`.
 
 ### Attachment lifecycle and client contract
 
@@ -117,11 +118,11 @@ The local .env template contains placeholders, not usable credentials. Developer
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
 - Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
-- WebSocket backend transport and focused handler tests are present; Android WebSocket delivery and end-to-end tests are not implemented.
+- WebSocket backend transport and focused handler tests are present and pass Backend CI; Android WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present. Sender/administrator authorization passed in Backend CI; the newer WebSocket backend transport changes require their own Backend CI run.
+- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest WebSocket implementation code revision verified by CI is `e52f767`.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
 
-Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor passed in Backend CI. The WebSocket backend transport changes are newer than that verified run and must not be treated as passed until their Backend CI completes. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
+Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor passed in Backend CI. The WebSocket backend transport changes passed Backend CI in Run 48035794022 for `e52f767`. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
