@@ -1,29 +1,22 @@
-# Windows Quick Reference
+# Tra cứu lệnh nhanh trên Windows
 
-Run these commands from the repository root in PowerShell.
+Các lệnh dưới đây được chạy trong PowerShell tại thư mục gốc repository.
 
-| Task | Command |
+| Công việc | Lệnh |
 |---|---|
-| Copy backend environment template | `Copy-Item backend/.env.template backend/.env` |
-| Start backend + Docker services | `.\scripts\start-dev.ps1` |
-| Check backend and infrastructure | `.\scripts\health-check.ps1` |
-| Show service endpoints | `.\scripts\health-check.ps1 -Endpoints` |
-| Stop services without deleting volumes | `.\scripts\stop-dev.ps1` |
-| Reset local database and build output | `.\scripts\reset-dev.ps1` |
-| Reset while keeping database | `.\scripts\reset-dev.ps1 -KeepDatabase` |
-| Run backend E2E tests | `.\scripts\run-e2e.ps1` |
+| Tạo tệp môi trường Backend | `Copy-Item backend/.env.template backend/.env` |
+| Khởi chạy Backend và Docker | `.\scripts\start-dev.ps1` |
+| Kiểm tra Backend và hạ tầng | `.\scripts\health-check.ps1` |
+| Hiển thị địa chỉ dịch vụ | `.\scripts\health-check.ps1 -Endpoints` |
+| Dừng dịch vụ và giữ volume | `.\scripts\stop-dev.ps1` |
+| Đặt lại dữ liệu và kết quả build | `.\scripts\reset-dev.ps1` |
+| Đặt lại và giữ cơ sở dữ liệu | `.\scripts\reset-dev.ps1 -KeepDatabase` |
+| Chạy kiểm thử đầu cuối Backend | `.\scripts\run-e2e.ps1` |
 
-## Default endpoints
+## Địa chỉ dịch vụ
 
-- Backend API: `http://localhost:8081`
-- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
-- Health: `http://localhost:8081/actuator/health`
-- PostgreSQL: `localhost:5432`
-- Redis: `localhost:6379`
-- RabbitMQ: `localhost:5672`
+Backend API sử dụng `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn health endpoint nằm tại `http://localhost:8081/actuator/health`. PostgreSQL sử dụng cổng `5432`, Redis sử dụng cổng `6379` và RabbitMQ sử dụng cổng `5672`.
 
 ## Android
 
-Open `android/` in Android Studio. Configure local properties outside version control. For an Android emulator connecting to a backend on the same host, use `10.0.2.2` instead of `localhost`.
-
-There is no Web frontend or Node.js setup in this repository. The `flutter/` directory is reserved for future work.
+Mở thư mục `android/` trong Android Studio và cấu hình thông tin môi trường riêng. Khi Android Emulator kết nối đến Backend đang chạy trên cùng máy tính, sử dụng `10.0.2.2` thay cho `localhost`.
