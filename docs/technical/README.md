@@ -4,7 +4,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Kiến trúc và cấu trúc hệ thống
 
-[Tổng quan kiến trúc](../architecture/overview.md) mô tả cách Backend và Android phối hợp. [Các miền nghiệp vụ](../architecture/bounded-contexts.md) giải thích ranh giới và trách nhiệm của từng miền. [Cấu trúc repository](../architecture/project-structure.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Hiện trạng triển khai](../architecture/current-state.md) ghi nhận những gì đã được đối chiếu với mã nguồn và kết quả kiểm thử.
+[Tổng quan kiến trúc](../architecture/overview.md) mô tả cách Backend và Android phối hợp. [Các miền nghiệp vụ](../architecture/bounded-contexts.md) giải thích ranh giới và trách nhiệm của từng miền. [Cấu trúc repository](../architecture/project-structure.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Hiện trạng triển khai](../status/README.md) ghi nhận những gì đã được đối chiếu với mã nguồn và kết quả kiểm thử.
 
 ## Giao tiếp và dữ liệu
 
