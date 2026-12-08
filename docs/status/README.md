@@ -1,6 +1,6 @@
 # Trạng thái hệ thống
 
-Thư mục này là điểm tra cứu các hồ sơ cập nhật theo thời gian. Mỗi hồ sơ lưu một snapshot riêng có phiên bản, ngày ghi nhận, thời điểm cập nhật và bằng chứng tương ứng. Hồ sơ cũ không bị ghi đè khi trạng thái thay đổi.
+Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ sơ lưu một snapshot riêng có phiên bản, ngày ghi nhận, thời điểm cập nhật và bằng chứng tương ứng. Hồ sơ cũ không bị ghi đè khi trạng thái thay đổi.
 
 ## Hồ sơ cập nhật gần nhất
 
