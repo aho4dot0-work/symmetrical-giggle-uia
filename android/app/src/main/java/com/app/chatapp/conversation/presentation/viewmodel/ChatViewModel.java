@@ -151,7 +151,7 @@ public class ChatViewModel extends ViewModel {
             @Override
             public void onEvent(String eventJson) {
                 if (!isRealtimeActive || !conversationId.equals(activeConversationId)) return;
-                messageRepository.handleRealtimeEvent(eventJson, new MessageRepository.Callback<Message>() {
+                messageRepository.handleRealtimeEvent(conversationId, eventJson, new MessageRepository.Callback<Message>() {
                     @Override
                     public void onSuccess(Message result) {
                         if (isRealtimeActive && conversationId.equals(activeConversationId)) {
