@@ -243,17 +243,17 @@ public class ChatViewModel extends ViewModel {
         realtimeClient.connect(conversationId, new ConversationRealtimeClient.Listener() {
             @Override
             public void onConnected() {
-                if (!isRealtimeActive || !conversationId.equals(activeConversationId)) return;
+                if (!isRealtimeActive || !conversationId.equals(realtimeConversationId)) return;
                 loadConversationMetadata(conversationId, true);
                 reconcileRecentMessages(conversationId);
             }
             @Override
             public void onEvent(String eventJson) {
-                if (!isRealtimeActive || !conversationId.equals(activeConversationId)) return;
+                if (!isRealtimeActive || !conversationId.equals(realtimeConversationId)) return;
                 messageRepository.handleRealtimeEvent(conversationId, eventJson, new MessageRepository.Callback<Message>() {
                     @Override
                     public void onSuccess(Message result) {
-                        if (isRealtimeActive && conversationId.equals(activeConversationId)) {
+                        if (isRealtimeActive && conversationId.equals(realtimeConversationId)) {
                             messages.postValue(mergeMessages(messages.getValue(), java.util.Collections.singletonList(result)));
                         }
                     }
@@ -295,7 +295,7 @@ public class ChatViewModel extends ViewModel {
         messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
             @Override
             public void onSuccess(List<Message> result) {
-                if (isRealtimeActive && conversationId.equals(activeConversationId)) {
+                if (isRealtimeActive && conversationId.equals(realtimeConversationId)) {
                     messages.postValue(mergeMessages(messages.getValue(), result));
                 }
             }
@@ -782,16 +782,25 @@ public class ChatViewModel extends ViewModel {
          */
         private final ConversationRealtimeClient realtimeClient;
 
-        public Factory(MessageRepository messageRepository, ConversationRepository conversationRepository, AuthRepository authRepository, ConversationRealtimeClient realtimeClient) {
+        /**
+         * Creates a factory with the dependencies required by each chat view model.
+         *
+         * @param messageRepository message API boundary
+         * @param conversationRepository conversation metadata API boundary
+         * @param authRepository authentication and token lifecycle boundary
+         * @param realtimeClient authenticated WebSocket transport
+         */
+        public Factory(
+                MessageRepository messageRepository,
+                ConversationRepository conversationRepository,
+                AuthRepository authRepository,
+                ConversationRealtimeClient realtimeClient) {
             this.messageRepository = messageRepository;
             this.conversationRepository = conversationRepository;
             this.authRepository = authRepository;
             this.realtimeClient = realtimeClient;
         }
 
-        @NonNull
-        @Override
-        @SuppressWarnings("unchecked")
         /**
          * Creates a ChatViewModel for the requested ViewModel class.
          *
@@ -799,6 +808,9 @@ public class ChatViewModel extends ViewModel {
          * @param <T> ViewModel subtype
          * @return initialized ViewModel instance
          */
+        @NonNull
+        @Override
+        @SuppressWarnings("unchecked")
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
             return (T) new ChatViewModel(messageRepository, conversationRepository, authRepository, realtimeClient);
         }
