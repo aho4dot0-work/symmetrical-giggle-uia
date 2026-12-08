@@ -1,88 +1,44 @@
-# Clean Code and Architecture Standards
+# Tiêu chuẩn mã nguồn và kiến trúc
 
-**Status:** Active engineering direction  
-**Primary reference:** Robert C. Martin, *Clean Code* and *Clean Architecture*  
-**Applies to:** Backend Java and Android Java source
+**Trạng thái:** Định hướng kỹ thuật đang áp dụng  
+**Phạm vi:** Java Backend và Java Android
 
-These standards guide incremental refactoring. They do not authorize changing externally observable behavior without tests and compatibility review.
+Các tiêu chuẩn này định hướng quá trình cải thiện mã nguồn theo từng phần. Mọi thay đổi về hành vi quan sát được từ API hoặc giao diện cần được đánh giá cùng kiểm thử và khả năng tương thích.
 
-## 1. Naming
+## Đặt tên
 
-- Use intention-revealing names. A name should explain why a symbol exists, what it represents, and how it is used.
-- Use nouns or noun phrases for types and values; use verb phrases for methods.
-- Avoid unexplained abbreviations, generic names such as \`Manager\`, \`Helper\`, or \`Util\`, and misleading names.
-- Use \`UpperCamelCase\` for classes and interfaces, \`lowerCamelCase\` for methods and fields, and \`UPPER_SNAKE_CASE\` for constants.
-- Do not rename public API fields, JSON properties, database columns, Android resources, or persisted enum values without an explicit compatibility and migration plan.
+Tên kiểu, trường và phương thức cần thể hiện rõ ý nghĩa và mục đích sử dụng. Kiểu và giá trị thường dùng danh từ hoặc cụm danh từ; phương thức dùng cụm động từ mô tả hành động. Các tên viết tắt cần có ý nghĩa quen thuộc trong phạm vi dự án. Những tên chung chung như `Manager`, `Helper` hoặc `Util` cần được thay bằng tên thể hiện trách nhiệm thực tế khi tiến hành chỉnh sửa.
 
-## 2. Functions and methods
+Lớp và giao diện sử dụng `UpperCamelCase`, phương thức và trường sử dụng `lowerCamelCase`, hằng số sử dụng `UPPER_SNAKE_CASE`. Việc đổi tên trường API, thuộc tính JSON, cột cơ sở dữ liệu, tài nguyên Android hoặc giá trị enum đã lưu cần đi cùng kế hoạch tương thích và migration.
 
-- Keep methods focused on one level of abstraction.
-- Prefer small methods with explicit inputs and outputs.
-- Avoid boolean mode parameters when separate intention-revealing methods are clearer.
-- Limit side effects and make them visible in the method contract.
-- Avoid hidden temporal coupling and mutable shared state.
-- Validate input at system boundaries; keep domain invariants in the domain model.
+## Phương thức
 
-## 3. Classes and responsibilities
+Mỗi phương thức nên tập trung vào một mục đích rõ ràng và giữ cùng một mức độ trừu tượng trong phần xử lý. Đầu vào và đầu ra cần thể hiện qua tham số và kiểu trả về. Những tác động như ghi dữ liệu, gửi thông báo hoặc phát sự kiện cần được thể hiện rõ trong hợp đồng của phương thức.
 
-- A class should have one reason to change.
-- Group behavior with the data and invariants it owns.
-- Avoid application services that coordinate unrelated use cases or accumulate unrelated dependencies.
-- Prefer composition and explicit interfaces over inheritance used only for code reuse.
-- Keep DTOs, persistence entities, domain models, and transport events distinct where their lifecycles or contracts differ.
+Kiểm tra dữ liệu đầu vào được thực hiện tại ranh giới tiếp nhận. Những điều kiện có ý nghĩa nghiệp vụ cần được bảo vệ trong mô hình miền. Trạng thái dùng chung cần có phạm vi sở hữu và cách đồng bộ phù hợp để người đọc hiểu được thời điểm thay đổi.
 
-## 4. Dependency direction
+## Lớp và trách nhiệm
 
-The backend is a modular monolith. Within a bounded context, dependencies should point toward domain policy:
+Một lớp nên có một nhóm lý do thay đổi liên quan chặt chẽ. Hành vi nên nằm gần dữ liệu và điều kiện mà nó quản lý. Application service điều phối ca sử dụng; khi một service tích lũy nhiều trách nhiệm hoặc dependency, cần tách theo nhóm hành vi có ý nghĩa.
 
-- Presentation translates transport input/output and delegates to application use cases.
-- Application coordinates a use case and depends on domain abstractions.
-- Domain contains business policy and should not depend on Spring MVC, JPA, Redis, RabbitMQ, or other infrastructure frameworks.
-- Infrastructure implements persistence, messaging, and external-system adapters.
+DTO, entity lưu trữ, mô hình miền và sự kiện truyền tải cần được phân biệt khi vòng đời hoặc hợp đồng của chúng khác nhau. Cách phân chia này giúp thay đổi cấu trúc lưu trữ mà vẫn giữ được hợp đồng giao tiếp phù hợp.
 
-Cross-context dependencies must be explicit and narrow. Avoid direct access to another context's persistence implementation. Do not introduce a new module boundary or abstraction unless it protects a meaningful policy or change boundary.
+## Chiều phụ thuộc
 
-Android should keep UI concerns in presentation, business/use-case coordination outside view classes, and network/persistence details behind repository or service abstractions. Platform lifecycle and threading constraints must be explicit.
+Backend được tổ chức theo kiến trúc nguyên khối mô-đun. Trong mỗi miền, lớp trình bày chuyển đổi dữ liệu giao tiếp và gọi ca sử dụng. Lớp ứng dụng điều phối quy trình và dựa vào các hợp đồng nghiệp vụ. Lớp miền chứa quy tắc và điều kiện hợp lệ. Lớp hạ tầng triển khai lưu trữ, nhắn tin và tích hợp hệ thống bên ngoài.
 
-## 5. Error handling
+Mã miền nghiệp vụ cần giữ độc lập với Spring MVC, JPA, Redis, RabbitMQ và chi tiết framework khác trong phạm vi có thể. Giao tiếp giữa các miền nên qua hợp đồng hẹp và rõ ràng. Android cần giữ phần giao diện trong presentation, điều phối nghiệp vụ bên ngoài lớp hiển thị và đặt chi tiết mạng hoặc lưu trữ sau các abstraction phù hợp.
 
-- Use domain-specific or application-specific exceptions where they communicate a meaningful failure condition.
-- Translate exceptions to HTTP responses at the presentation boundary.
-- Do not swallow broad exceptions or return success-shaped values after failures.
-- Log diagnostic context once at the appropriate boundary; never log passwords, tokens, or other secrets.
-- Preserve stable API error contracts unless a versioned change is approved.
+## Xử lý lỗi
 
-## 6. Configuration and security
+Lỗi cần được biểu diễn bằng loại ngoại lệ phù hợp với ý nghĩa nghiệp vụ hoặc ứng dụng. Lớp trình bày chịu trách nhiệm chuyển lỗi thành phản hồi HTTP theo hợp đồng API. Nhật ký cần chứa đủ ngữ cảnh chẩn đoán tại ranh giới phù hợp, đồng thời bảo vệ mật khẩu, token và thông tin bí mật.
 
-- Externalize environment-specific values.
-- Never commit credentials, private keys, access tokens, or production secrets.
-- Do not use a known default JWT signing key outside isolated tests.
-- Prefer explicit, validated configuration over hidden fallback values.
-- Keep local development defaults separate from production configuration.
-- Use database migrations as the schema-change history; avoid unreviewed runtime schema mutation.
+## Cấu hình và bảo mật
 
-## 7. Tests and refactoring
+Giá trị phụ thuộc môi trường cần được đưa ra cấu hình. Thông tin xác thực, khóa riêng, access token và bí mật môi trường thật cần được quản lý ngoài mã nguồn. Cấu hình JWT cần có giá trị được kiểm tra rõ ràng. Thay đổi cấu trúc cơ sở dữ liệu được quản lý qua migration để giữ lịch sử thay đổi có thể kiểm tra.
 
-- Preserve behavior with characterization tests before restructuring legacy code.
-- Test domain rules without Spring or Android framework dependencies where practical.
-- Test adapters and integrations at their boundaries.
-- Keep tests deterministic and independent of execution order.
-- Refactor in small, reviewable changes; run the narrowest relevant tests first, then the complete suite.
-- Do not claim a build or test passed unless it was actually executed.
+## Kiểm thử và tái cấu trúc
 
-## 8. Documentation
+Trước khi thay đổi mã cũ, cần có kiểm thử mô tả hành vi hiện tại ở những khu vực quan trọng. Quy tắc miền nên được kiểm thử độc lập với Spring hoặc Android khi phù hợp. Thành phần tích hợp cần được kiểm tra tại ranh giới giao tiếp. Bộ kiểm thử cần ổn định, dễ lặp lại và độc lập với thứ tự chạy.
 
-- JavaDoc is required for every declared Java type, field, constructor, and method in production source, including private members.
-- JavaDoc must be written in English and explain contracts, invariants, side effects, nullability, units, and failure modes where relevant.
-- Do not generate placeholder JavaDoc that merely repeats a symbol name or signature.
-- Keep API documentation and architecture records synchronized with implementation.
-
-## 9. Compatibility and migration
-
-Before changing an endpoint, JSON field, database schema, token claim, Android navigation contract, or persisted value:
-
-1. Identify all known consumers.
-2. Record the compatibility impact.
-3. Add or update tests.
-4. Provide a migration or compatibility adapter where necessary.
-5. Update API and operational documentation.
+Tái cấu trúc theo từng thay đổi nhỏ giúp việc rà soát và xác định nguyên nhân lỗi rõ ràng hơn. Sau mỗi nhóm thay đổi, cần chạy bộ kiểm thử liên quan và kiểm tra CI của revision mới nhất.
