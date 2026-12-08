@@ -180,14 +180,24 @@ public class MessageRepositoryImpl implements MessageRepository {
      * @param callback receives the mapped message or a parsing error
      */
     @Override
-    public void handleRealtimeEvent(String eventJson, Callback<Message> callback) {
+    public void handleRealtimeEvent(String expectedConversationId, String eventJson, Callback<Message> callback) {
         try {
             JsonObject event = JsonParser.parseString(eventJson).getAsJsonObject();
+            int schemaVersion = event.has("schemaVersion") ? event.get("schemaVersion").getAsInt() : 0;
+            if (schemaVersion != 1) {
+                callback.onError(new IllegalArgumentException("Unsupported real-time event schema version"));
+                return;
+            }
             String eventType = event.has("eventType") ? event.get("eventType").getAsString() : "";
             if (!"MESSAGE_CREATED".equals(eventType)
                     && !"MESSAGE_UPDATED".equals(eventType)
                     && !"MESSAGE_DELETED".equals(eventType)) {
                 callback.onError(new IllegalArgumentException("Unsupported real-time event type"));
+                return;
+            }
+            String eventConversationId = event.has("conversationId") ? event.get("conversationId").getAsString() : "";
+            if (!expectedConversationId.equals(eventConversationId)) {
+                callback.onError(new IllegalArgumentException("Real-time event conversation does not match subscription"));
                 return;
             }
             JsonObject payload = event.getAsJsonObject("payload");
