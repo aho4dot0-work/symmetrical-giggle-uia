@@ -76,8 +76,8 @@ public class MessageRepositoryAdapter implements MessageRepository {
      * @return owning conversation identifier when the attachment is linked to an active message
      */
     @Override
-    public Optional<String> findConversationIdByAttachmentUrl(String attachmentUrl) {
-        return jpa.findConversationIdByAttachmentUrl(attachmentUrl);
+    public java.util.List<String> findConversationIdsByAttachmentUrl(String attachmentUrl) {
+        return jpa.findConversationIdsByAttachmentUrl(attachmentUrl);
     }
 
     /**
