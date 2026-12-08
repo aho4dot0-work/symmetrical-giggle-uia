@@ -104,7 +104,8 @@ public class ChatFragment extends Fragment {
         ChatViewModel.Factory factory = new ChatViewModel.Factory(
                 app.getAppComponent().messageRepository(),
                 app.getAppComponent().conversationRepository(),
-                app.getAppComponent().authRepository()
+                app.getAppComponent().authRepository(),
+                app.getAppComponent().conversationRealtimeClient()
         );
         viewModel = new ViewModelProvider(this, factory).get(ChatViewModel.class);
 
@@ -788,14 +789,14 @@ public class ChatFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (conversationId != null) {
-            viewModel.startPolling(conversationId);
+            viewModel.startRealtime(conversationId);
         }
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        viewModel.stopPolling();
+        viewModel.stopRealtime();
     }
 
     private void uploadWallpaper(Uri uri) {
