@@ -10,7 +10,8 @@ import org.springframework.context.annotation.Import;
 	"spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL",
 	"spring.datasource.username=sa",
 	"spring.datasource.password=",
-	"spring.jpa.hibernate.ddl-auto=create-drop"
+	"spring.jpa.hibernate.ddl-auto=create-drop",
+	"app.realtime.broker.enabled=false"
 })
 class ChatBackendApplicationTests {
 
