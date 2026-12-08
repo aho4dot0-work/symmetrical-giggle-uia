@@ -16,14 +16,14 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Phát triển và kiểm thử
 
-[Hướng dẫn bắt đầu](../../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
+[Hướng dẫn bắt đầu](../../getting-started.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
 
 ## Cấu hình và công cụ
 
 [Hướng dẫn biến môi trường](../development/environment-variables.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
 
-## Trạng thái triển khai
+## Hồ sơ kiểm chứng và trạng thái
 
-[Danh mục trạng thái hệ thống](../status/README.md) dẫn đến thông tin riêng về Backend, Android, nhắn tin thời gian thực, CI và công việc còn lại. Các báo cáo trong [thư mục báo cáo](../reports/README.md) lưu kết quả kiểm tra theo từng revision.
+[Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ cập nhật theo thời điểm. [Danh mục hồ sơ](../records/README.md) phân loại kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Các hồ sơ CI phải ghi revision, workflow run và kết quả thực tế.
 
-Tài liệu kỹ thuật lấy mã nguồn, cấu hình, migration và kiểm thử làm căn cứ khi mô tả trạng thái hiện tại. Thiết kế đã được phê duyệt nhưng đang chờ triển khai cần được ghi rõ để người đọc phân biệt với chức năng đã hoạt động.
+Tài liệu kỹ thuật lấy mã nguồn, cấu hình, migration và kiểm thử làm căn cứ khi mô tả hành vi ổn định. Trạng thái theo thời điểm và các công việc dự kiến phải được ghi trong hồ sơ riêng, không ghép vào tài liệu nền tảng.
