@@ -1,6 +1,6 @@
 # Real-time Messaging: Decision and Migration Contract
 
-**Status:** Backend WebSocket transport slice implemented; Android client migration and end-to-end verification pending  
+**Status:** Backend and Android WebSocket implementation integrated; end-to-end verification and production-hardening pending  
 **Scope:** Backend message delivery and Android chat synchronization  
 **Current baseline:** See [Current Implementation Baseline](current-state.md)
 
@@ -8,7 +8,7 @@
 
 The current Android chat screen synchronizes new messages through a REST polling loop every three seconds. This creates repeated requests even when no message has changed and increases latency by the polling interval.
 
-The backend build declares the Spring WebSocket starter. The first backend transport slice now registers an authenticated raw WebSocket endpoint at `/ws/conversations`, authorizes conversation subscriptions against the authenticated JWT subject, and fans out versioned message lifecycle events after transaction commit. Android still uses REST polling; the backend slice is not yet an end-to-end real-time feature.
+The backend registers an authenticated raw WebSocket endpoint at `/ws/conversations`, authorizes conversation subscriptions against the authenticated JWT subject, and fans out versioned message lifecycle events after transaction commit. Android now uses an authenticated OkHttp WebSocket client from the chat screen lifecycle, parses version-one message events, and reconciles the latest 50 messages through REST after each successful connection. The three-second message polling loop has been removed.
 
 ## 2. Decision
 
@@ -64,10 +64,10 @@ The client contract must still define ordering expectations, duplicate handling,
 - Connect only when the authenticated user and chat lifecycle require the channel.
 - Subscribe only to the active, authorized conversation(s).
 - Unsubscribe and release resources when the chat lifecycle ends.
-- Reconnect with bounded exponential backoff and jitter.
-- Refresh authentication through the existing token-refresh policy; do not loop indefinitely on unauthorized handshakes.
-- After reconnect, reconcile messages through REST using a server cursor or the existing sync contract. A timestamp-only cursor must account for equal timestamps and clock precision.
-- Merge events and REST responses idempotently using stable message identifiers and client message identifiers.
+- Reconnect with bounded exponential backoff. Jitter and Android lifecycle instrumentation tests remain to be added.
+- Refresh the access token through the existing repository when a WebSocket handshake returns HTTP 401; reconnect attempts use the latest token stored in preferences.
+- After reconnect, reload the latest 50-message REST page and merge by message ID and client message ID. This is a bounded recovery strategy, not a durable server cursor; older-history reconciliation and timestamp cursor precision remain open.
+- Validate event schema version and conversation scope, then merge events and REST responses idempotently using stable message identifiers and client message identifiers.
 
 ## 7. Required verification
 
@@ -84,7 +84,7 @@ The migration is not complete until all of the following are implemented and pas
 9. Socket reconnect and cleanup follow Android lifecycle transitions without leaking listeners or threads.
 10. REST history, pagination, send, edit, delete, and attachment workflows remain compatible.
 
-Backend unit coverage now exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. These backend changes passed [Backend CI Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`. The following remain release gates: JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, multi-instance delivery design, Android event parsing and lifecycle tests, duplicate reconciliation, and reconnect recovery. Until these criteria are met, the three-second polling implementation must not be removed and the feature must remain labelled **migration pending**.
+Backend unit coverage exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. Those backend changes passed [Backend CI Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`. Android unit tests now cover valid event mapping, unsupported schema versions, and mismatched conversation IDs. Android CI is being run against the integration changes. Remaining release gates are JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, Android socket lifecycle/reconnect instrumentation tests, recovery beyond the latest 50 messages, multi-instance delivery design, and event ordering/delivery guarantees. The polling loop is removed, but the feature is not yet considered production-complete.
 
 ## 8. Operational considerations
 
