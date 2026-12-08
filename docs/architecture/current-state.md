@@ -7,13 +7,15 @@
 
 ## Latest verified implementation update
 
-**Current main revision at review:** `eaab61378075a9dc3c2711a8dc26767fb622d870`
+**Previously CI-verified revision:** `eaab61378075a9dc3c2711a8dc26767fb622d870`
 
 ### CI status
 
 - **Android CI baseline:** [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) passed for revision `43c7c69ec973fca618679484c09f7fc7336a1280`, including `testDebugUnitTest assembleDebug`.
 - **Backend attachment baseline:** [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) passed for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
-- Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`. The delivery-state extraction and controller delegation are newer changes; their CI result must be checked separately.
+- Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`.
+- Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
+- Sender/administrator authorization extraction is newer than those verified revisions; its CI result must be checked separately.
 
 ### Attachment lifecycle and client contract
 
@@ -39,6 +41,14 @@
 - `MessageController` delegates explicit delivered/read acknowledgements and automatic read acknowledgements from history/sync to `MessageDeliveryService`.
 - Delivery transitions authorize the recipient against the route conversation and message before querying or updating the recipient state.
 - Focused unit tests cover delivered/read transitions, inactive-member rejection, and the default `SENT` state when no recipient record exists.
+
+### Message modification authorization
+
+- `MessageAuthorizationService` owns the shared message modification policy used by edit and delete operations.
+- A message sender may modify their own message; another actor must have an active `ADMIN` participant record in the same conversation.
+- The authorization service validates message-to-route conversation scope and active conversation membership before checking the sender/administrator rule.
+- `MessageApplicationService` delegates edit/delete authorization and no longer queries `ConversationParticipantRepository` directly.
+- Focused tests cover sender access, active administrator access, regular-member rejection, inactive administrator rejection, and message/conversation scope checks.
 
 ### CI configuration
 
@@ -95,12 +105,12 @@ The local .env template contains placeholders, not usable credentials. Developer
 ## Remaining quality work
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
-- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out and delivery-state responsibilities have now been extracted.
+- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
 - WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present; the latest recipient-notification refactor CI run must finish successfully before it is considered verified.
+- Backend and Android CI workflows are present; the latest sender/administrator authorization refactor must pass Backend CI before it is considered verified.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
 
-Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. Pending runs are explicitly identified and must not be treated as passed. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
+Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor is newer than the latest verified run and must not be treated as passed until its Backend CI completes. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
