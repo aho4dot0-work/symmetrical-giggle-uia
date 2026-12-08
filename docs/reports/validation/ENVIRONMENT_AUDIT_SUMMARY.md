@@ -13,4 +13,4 @@ Báo cáo ban đầu thống kê 28 biến môi trường và ghi nhận phần 
 
 ## Cách sử dụng kết quả
 
-Các con số và phát hiện trong báo cáo phản ánh thời điểm 2026-06-16. Khi thay đổi cấu hình, cần kiểm tra `backend/.env.template`, `backend/docker-compose.yml`, cấu hình Spring Boot và mã nguồn hiện tại. Trang [Tra cứu biến môi trường](../ENVIRONMENT_VARIABLES.md) cung cấp phần giới thiệu các nhóm biến đang được sử dụng.
+Các con số và phát hiện trong báo cáo phản ánh thời điểm 2026-06-16. Khi thay đổi cấu hình, cần kiểm tra `backend/.env.template`, `backend/docker-compose.yml`, cấu hình Spring Boot và mã nguồn hiện tại. Trang [Tra cứu biến môi trường](../../development/environment-variables.md) cung cấp phần giới thiệu các nhóm biến đang được sử dụng.
