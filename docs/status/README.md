@@ -1,26 +1,19 @@
-# Hiện trạng hệ thống
+# Trạng thái hệ thống
 
-**Ngày tổng hợp:** 2026-12-08  
-**Phạm vi:** Backend, Android, nhắn tin thời gian thực và CI
+Thư mục này là điểm tra cứu các hồ sơ cập nhật theo thời gian. Mỗi hồ sơ lưu một snapshot riêng có phiên bản, ngày ghi nhận, thời điểm cập nhật và bằng chứng tương ứng. Hồ sơ cũ không bị ghi đè khi trạng thái thay đổi.
 
-Trang này là điểm tra cứu trạng thái của các thành phần đang được phát triển. Mỗi chủ đề có một tài liệu riêng để thông tin triển khai, kiểm thử và công việc còn lại được trình bày đúng phạm vi.
+## Hồ sơ cập nhật gần nhất
 
-## Backend
+- [Trạng thái Backend – 08/12/2026](../records/updates/1.0.0.0_08122026_backend-status.md)
+- [Trạng thái Android – 08/12/2026](../records/updates/1.0.0.0_08122026_android-status.md)
+- [Trạng thái nhắn tin thời gian thực – 08/12/2026](../records/updates/1.0.0.0_08122026_realtime-messaging-status.md)
+- [Kết quả CI – 08/12/2026](../records/updates/1.0.0.0_08122026_ci-status.md)
+- [Rà soát công việc còn lại – 08/12/2026](../records/updates/1.0.0.0_08122026_remaining-work-review.md)
 
-[Hiện trạng Backend](backend.md) ghi nhận kiến trúc ứng dụng, các miền nghiệp vụ, xử lý tệp đính kèm, thông báo người nhận, trạng thái gửi và kiểm tra quyền tin nhắn.
+## Tài liệu nền tảng
 
-## Android
+Thiết kế hệ thống và hợp đồng kỹ thuật được duy trì trong [Tài liệu kỹ thuật](../technical/README.md). Quy tắc chức năng và hành vi sản phẩm được duy trì trong [Tài liệu nghiệp vụ](../business/README.md).
 
-[Hiện trạng Android](android.md) mô tả ứng dụng Android gốc, giao tiếp REST, kết nối WebSocket và trạng thái kiểm thử của ứng dụng.
+## Quy tắc cập nhật
 
-## Nhắn tin thời gian thực
-
-[Hiện trạng nhắn tin thời gian thực](realtime-messaging.md) theo dõi quy trình gửi sự kiện, quản lý phiên kết nối, đồng bộ sau khi kết nối lại và những giới hạn đang được xử lý. Tài liệu giao thức và thiết kế chi tiết nằm trong [Kiến trúc nhắn tin thời gian thực](../architecture/realtime-messaging.md).
-
-## Tích hợp liên tục
-
-[Hiện trạng CI](ci.md) ghi lại workflow, revision đã kiểm chứng và phạm vi của từng lần chạy.
-
-## Công việc còn lại
-
-[Các hạng mục cần hoàn thiện](remaining-work.md) tập hợp những công việc kỹ thuật và kiểm thử đang chờ thực hiện. Mỗi hạng mục cần được cập nhật khi có thay đổi mã nguồn hoặc bằng chứng kiểm chứng mới.
+Khi trạng thái thay đổi, tạo hồ sơ mới trong `docs/records/updates/` theo quy tắc phiên bản và ngày. Không sửa đè hồ sơ đã ghi nhận. Khi kết quả làm thay đổi kiến trúc, API hoặc quy tắc nghiệp vụ ổn định, cập nhật tài liệu nền tảng tương ứng và liên kết hồ sơ làm bằng chứng.
