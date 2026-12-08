@@ -47,6 +47,3 @@ Backend health nằm tại `http://localhost:8081/actuator/health`. Swagger UI n
 
 Dùng các tập lệnh `scripts/stop-dev.*` để dừng Backend và hạ tầng trong khi vẫn giữ Docker volume chứa dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `scripts/reset-dev.*` sau khi đọc các tùy chọn của tập lệnh. Tham số `--keep-database` hoặc `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.
 
-## Phạm vi nền tảng
-
-Repository hiện tập trung vào Backend và Android. Thư mục `flutter/` được dành cho ứng dụng Flutter độc lập trong tương lai.
