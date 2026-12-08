@@ -1,0 +1,25 @@
+# Nguyên tắc biên soạn và bảo trì tài liệu
+
+Tài liệu Markdown là một phần của repository và cần giúp người đọc hiểu đúng hệ thống, chức năng cũng như quy trình làm việc. Mỗi tài liệu cần có mục đích rõ ràng, ngôn ngữ nhất quán, nội dung được sắp xếp hợp lý và đường dẫn đến những tài liệu được nhắc đến.
+
+Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu. Nội dung chi tiết được chia theo từng chủ đề để người đọc có thể tra cứu đúng quy tắc cần áp dụng.
+
+## Nguyên tắc về nội dung và cách viết
+
+[Phân tách tài liệu kỹ thuật và tài liệu chức năng, nghiệp vụ](technical-and-functional-documents.md) quy định cách mô tả hệ thống từ góc nhìn kỹ thuật và góc nhìn người sử dụng.
+
+[Ngôn ngữ và cách diễn đạt](language-and-writing.md) quy định tiếng Việt cho nội dung Markdown, tiếng Anh cho các thành phần nằm ngoài phần diễn giải, cùng cách viết văn xuôi rõ ràng, gần gũi và dễ hiểu.
+
+[Cấu trúc và phạm vi tài liệu](document-structure-and-scope.md) quy định mỗi file tập trung vào một chủ đề, tên file phản ánh đúng nội dung và các phần được sắp xếp theo trình tự hợp lý.
+
+## Nguyên tắc về phân loại và tham chiếu
+
+[Tài liệu nền tảng và Hồ sơ diễn tiến](stable-documents-and-evolution-records.md) quy định cách phân biệt tài liệu ổn định với kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành gắn với thời điểm.
+
+[Liên kết và tham chiếu tài liệu](document-links.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
+
+## Cách duy trì bộ nguyên tắc
+
+Khi bổ sung hoặc điều chỉnh nguyên tắc, hãy cập nhật tài liệu chi tiết thuộc chủ đề tương ứng, trang tổng hợp này, danh mục [Bảo trì tài liệu](README.md) và [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Nội dung nguyên tắc chỉ ghi nhận cách làm ổn định. Diễn biến của từng lần thay đổi được ghi riêng trong [Hồ sơ diễn tiến](../../docs/records/README.md).
+
+Khi một nguyên tắc có nội dung chồng lấn với tài liệu khác, cần xác định một nơi làm nguồn tham chiếu chính và tạo liên kết từ các trang còn lại. Cách tổ chức này giúp người đọc tìm thấy nội dung đầy đủ mà vẫn giữ mỗi tài liệu đúng mục đích.
