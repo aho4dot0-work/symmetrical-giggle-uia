@@ -14,4 +14,4 @@ Các biến môi trường cần được đối chiếu giữa mã nguồn, `ba
 
 ## Theo dõi
 
-Kế hoạch này được lập theo kết quả đánh giá ngày 2026-06-16. Trạng thái từng vấn đề cần được xác nhận bằng cách kiểm tra cấu hình hiện tại. [Tra cứu biến môi trường](../ENVIRONMENT_VARIABLES.md) là trang hướng dẫn tổng hợp đang được duy trì.
+Kế hoạch này được lập theo kết quả đánh giá ngày 2026-06-16. Trạng thái từng vấn đề cần được xác nhận bằng cách kiểm tra cấu hình hiện tại. [Tra cứu biến môi trường](../../development/environment-variables.md) là trang hướng dẫn tổng hợp đang được duy trì.
