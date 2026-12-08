@@ -196,11 +196,10 @@ public class MessageRepositoryImpl implements MessageRepository {
         if (attachments != null) {
             attachmentDtos = new ArrayList<>();
             for (Attachment a : attachments) {
-                // Use a new ID for forwarded attachments to avoid unique constraint violations on the backend.
-                // If it's a new upload, the ID returned by the upload API is also fine to replace.
-                String newId = java.util.UUID.randomUUID().toString().replace("-", "");
+                // Preserve the server-issued pending upload ID; the backend uses it to verify ownership.
+                // Existing message attachments must be uploaded again before they can be sent as new attachments.
                 attachmentDtos.add(new AttachmentRequestDto(
-                        newId,
+                        a.getId(),
                         a.getType().name(),
                         a.getMediaType(),
                         a.getUrl(),
