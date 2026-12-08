@@ -1,62 +1,56 @@
-# Newcomer Guide
+# Hướng dẫn dành cho thành viên mới
 
-This guide introduces the current repository: a Spring Boot backend and a native Android client. There is no Web frontend. Flutter is reserved as a separate top-level client directory and has not yet been scaffolded.
+Tài liệu này giúp người mới tham gia làm quen với repository, chuẩn bị môi trường và chạy các thành phần chính. Dự án hiện có Backend Spring Boot và ứng dụng Android gốc. Thư mục Flutter được dành cho một ứng dụng riêng trong tương lai.
 
-## 1. Understand the repository
+## Tìm hiểu cấu trúc repository
 
-| Path | Responsibility |
+| Đường dẫn | Nội dung |
 |---|---|
-| `backend/` | Spring Boot application, domain modules, REST APIs, persistence, migrations and infrastructure configuration |
-| `android/` | Native Android application |
-| `flutter/` | Reserved for a future independent Flutter application |
-| `docs/` | Architecture, API, setup and testing documentation |
-| `scripts/` | Backend and infrastructure development scripts |
+| `backend/` | Ứng dụng Spring Boot, các miền nghiệp vụ, REST API, lưu trữ và cấu hình hạ tầng |
+| `android/` | Ứng dụng Android gốc |
+| `flutter/` | Vị trí dành cho ứng dụng Flutter độc lập |
+| `docs/` | Tài liệu kỹ thuật và nghiệp vụ |
+| `scripts/` | Tập lệnh phát triển Backend và hạ tầng |
 
-Start with [architecture overview](../architecture/overview.md), [bounded contexts](../architecture/bounded-contexts.md), and [repository structure](../architecture/project-structure.md).
+Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/overview.md), [Các miền nghiệp vụ](../architecture/bounded-contexts.md) và [Cấu trúc repository](../architecture/project-structure.md). Những tài liệu này giúp hiểu cách các phần của hệ thống được phân chia và phối hợp.
 
-## 2. Prepare your environment
+## Chuẩn bị môi trường
 
-Backend development requires Java 21+, Docker with the Docker Compose plugin, and Git. Android development additionally requires Android Studio and the Android SDK. See [requirements](requirements.md) for the full list.
+Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](requirements.md).
 
-## 3. Configure and start the backend
+## Cấu hình và khởi chạy Backend
+
+Tạo tệp cấu hình cục bộ từ mẫu:
 
 ```bash
 cp backend/.env.template backend/.env
-# Edit backend/.env with local service credentials.
+```
+
+Điền thông tin dịch vụ phù hợp với máy phát triển rồi chạy:
+
+```bash
 ./scripts/start-dev.sh
 ```
 
-On Windows PowerShell:
+Trên Windows PowerShell, dùng lệnh:
 
 ```powershell
 Copy-Item backend/.env.template backend/.env
 .\scripts\start-dev.ps1
 ```
 
-The default backend endpoints are:
+API mặc định được cung cấp tại `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn endpoint kiểm tra sức khỏe là `http://localhost:8081/actuator/health`.
 
-- REST API: `http://localhost:8081`
-- Swagger UI: `http://localhost:8081/swagger-ui/index.html`
-- Health: `http://localhost:8081/actuator/health`
+## Chạy Android
 
-## 4. Run Android
+Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
 
-Open the `android/` directory in Android Studio. Configure the API base URL and required Google web client ID using Gradle properties, environment variables, or the untracked `android/local.properties` file. When using the Android emulator to reach a backend running on the host, use `10.0.2.2` instead of `localhost`.
+Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thuật Android](../android/DESIGN.md).
 
-See [Android design](../android/DESIGN.md) and [Android setup](../development/android-setup.md).
+## Chạy kiểm thử
 
-## 5. Run tests
+Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/testing.md).
 
-Backend unit and integration tests are under `backend/src/test/`; end-to-end tests are under `backend/src/e2eTest/`. Android unit and instrumentation tests are under `android/app/src/test/` and `android/app/src/androidTest/` respectively. See the [testing guide](../development/testing.md).
+## Cách hoạt động của nhắn tin
 
-## 6. Messaging architecture status
-
-REST remains responsible for message history, pagination, uploads and request/response operations. The target design uses authenticated WebSocket events for real-time message delivery. The Android chat screen still contains the legacy three-second polling loop; this is not considered migrated until backend authorization, event delivery, Android lifecycle handling, reconnect/reconciliation and tests are complete.
-
-## 7. Contribution rules
-
-- Keep backend, Android and future Flutter clients as separate top-level projects.
-- Do not reintroduce a Web frontend into this repository without an explicit scope change.
-- Do not commit `.env`, local credentials, build output, logs, or `backend/uploads/` runtime data.
-- Keep domain logic out of presentation and infrastructure layers.
-- Add tests for behavior changes and JavaDoc for public Java API elements.
+Android dùng REST để gửi tin nhắn và tải lịch sử. WebSocket có xác thực chuyển sự kiện tin nhắn đến các thiết bị đang kết nối. Khi kết nối được khôi phục, ứng dụng tải lịch sử gần nhất qua REST để đối chiếu dữ liệu. Chi tiết kỹ thuật nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
