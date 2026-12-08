@@ -1,38 +1,15 @@
-# Reports and Audits
+# Danh mục báo cáo
 
-This directory contains point-in-time assessments and implementation/validation records. Reports preserve evidence and context; they are not automatically current implementation instructions.
+Thư mục này lưu các báo cáo đánh giá, kiểm tra môi trường, xác nhận triển khai và rà soát chất lượng repository. Mỗi báo cáo phản ánh phạm vi và thời điểm thực hiện cụ thể.
 
-## Categories
+## Các nhóm báo cáo
 
-### Audits
+[Đánh giá và kiểm toán](audits/) tập hợp kết quả rà soát cấu trúc, tài liệu, môi trường, tập lệnh và quy tắc repository. [Báo cáo triển khai](implementation/) ghi lại những thay đổi đã thực hiện theo từng giai đoạn. [Báo cáo kiểm chứng](validation/) lưu kết quả chạy thử, xác nhận cấu hình và các hạng mục cần xử lý tiếp.
 
-- [Documentation Audit](audits/documentation-audit.md)
-- [Scripts Audit](audits/scripts-audit.md)
-- [Windows PowerShell Audit](audits/windows-powershell-audit.md)
-- [Repository Hygiene Audit](audits/repository-hygiene-audit.md)
-- [Repository Structure Audit](audits/repository-structure-audit.md)
+## Cách sử dụng báo cáo
 
-### Implementation reports
+Khi đọc một báo cáo, cần xem ngày đánh giá, revision, phạm vi và bằng chứng được ghi trong tài liệu. Báo cáo là ảnh chụp của một thời điểm; kết quả cũ cần được đối chiếu với mã nguồn và CI mới nhất trước khi dùng làm căn cứ cho quyết định hiện tại.
 
-- [Phase 1: Documentation Restructuring](implementation/phase-1-documentation.md)
-- [Phase 2: Windows PowerShell Support](implementation/phase-2-windows.md)
-- [Phase 2 Summary](implementation/phase-2-windows-summary.md)
-- [Phase 4: Repository Structure](implementation/phase-4-repository-structure.md)
+## Cập nhật báo cáo
 
-### Validation reports
-
-See the [validation index](validation/README.md) for environment, script, and phase validation records.
-
-## How to read a report
-
-Check its assessment date, source revision, scope, environment, and limitations before relying on a finding. A report that predates later code changes may be useful historical evidence but must be revalidated before it is treated as current.
-
-For current implementation facts, use [Current Implementation Baseline](../architecture/current-state.md). For approved design decisions, use the [Architecture Decision Records](../architecture/decisions/).
-
-## Adding a report
-
-1. Put audits in \`audits/\`, implementation records in \`implementation/\`, and validation records in \`validation/\`.
-2. Use a descriptive lowercase kebab-case filename for new reports.
-3. Record the date, commit/revision, scope, evidence, results, limitations, and remediation status.
-4. Link the report from the relevant index.
-5. Do not label a report complete unless its exit criteria were actually checked.
+Báo cáo mới cần ghi rõ mục tiêu, phạm vi, môi trường, revision, cách kiểm tra, kết quả, giới hạn và trạng thái xử lý. Những kết luận quan trọng cần dẫn đến nguồn hoặc kết quả kiểm thử có thể xác minh.
