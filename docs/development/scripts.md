@@ -36,10 +36,6 @@ Chạy unit test và integration test bằng `./backend/gradlew test`. Bộ ki�
 
 Tập lệnh `run-e2e.sh` và `run-e2e.ps1` điều phối việc khởi chạy hạ tầng, Backend, chờ health endpoint và chạy bộ kiểm thử. Sau khi hoàn tất, tập lệnh dọn tiến trình và tài nguyên Docker theo cấu hình của nó.
 
-## Swagger và OpenAPI
-
-Khi Backend đang chạy, Swagger UI được cung cấp tại `http://localhost:8081/swagger-ui/index.html`. Tài liệu OpenAPI dạng JSON nằm tại `http://localhost:8081/v3/api-docs`. Có thể dùng hai địa chỉ này để kiểm tra các endpoint được ứng dụng công bố.
-
 ## Android
 
 Ứng dụng Android được mở và build qua Android Studio hoặc Gradle wrapper trong thư mục `android/`. Cấu hình địa chỉ Backend phù hợp với emulator hoặc thiết bị thật. Trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập máy chủ đang chạy trên máy tính.
