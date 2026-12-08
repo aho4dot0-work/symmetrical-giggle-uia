@@ -1,54 +1,43 @@
-# API Documentation Index
+# Danh mục API
 
-Maintained REST API reference for the Chat Application, organized by business capability.
+Tài liệu này giới thiệu các nhóm REST API của ứng dụng theo miền nghiệp vụ. Đường dẫn, phương thức HTTP, quyền truy cập, dữ liệu yêu cầu và dữ liệu phản hồi cần được đối chiếu với controller, DTO, cấu hình bảo mật, kiểm thử và tài liệu OpenAPI được tạo từ phiên bản Backend đang chạy.
 
-> API documentation is a maintained reference, not an executable contract. Verify endpoint mappings, authentication rules, request/response DTOs, validation, and status codes against the current backend source, tests, and generated OpenAPI specification before relying on an entry.
+## Các nhóm API
 
-## API domains
-
-| Domain | Base path | Responsibility |
+| Miền | Đường dẫn cơ sở | Nội dung |
 |---|---|---|
-| Identity | \`/api/v1/auth/\`, \`/api/v1/users/\` | Authentication, user accounts, profiles and sessions |
-| Social | \`/api/v1/social/\` | User discovery, relationships and social controls |
-| Communication | \`/api/v1/communication/\` | Conversations, messages, attachments and presence |
+| Danh tính | `/api/v1/auth/`, `/api/v1/users/` | Xác thực, tài khoản, hồ sơ và phiên đăng nhập |
+| Quan hệ xã hội | `/api/v1/social/` | Tìm kiếm người dùng, quan hệ bạn bè và quản lý tương tác |
+| Giao tiếp | `/api/v1/communication/` | Hội thoại, tin nhắn, tệp đính kèm và hiện diện |
 
-## Base URL
+## Địa chỉ môi trường phát triển
 
-Local development default: \`http://localhost:8081\`.
+Backend sử dụng địa chỉ cơ sở `http://localhost:8081` trong môi trường phát triển cục bộ.
 
-## Authentication
+## Xác thực
 
-Most API resources require a JWT access token:
+Phần lớn tài nguyên API yêu cầu JWT access token trong tiêu đề HTTP:
 
-\`\`\`http
+```http
 Authorization: Bearer <access-token>
-\`\`\`
+```
 
-The current \`SecurityConfig\` explicitly permits a set of authentication and account-verification routes, public avatar/wallpaper resources, actuator endpoints, and API documentation endpoints. Do not infer that every route under an authentication-related controller is public. The security matcher is the source of truth for the current filter-chain rules.
+Cấu hình `SecurityConfig` xác định những đường dẫn được truy cập công khai, những đường dẫn yêu cầu xác thực và các quy tắc áp dụng cho từng nhóm tài nguyên. Người đọc cần kiểm tra cấu hình này khi xác định một endpoint có yêu cầu token hay không. Việc endpoint nằm trong controller xác thực hoặc tài khoản chưa đủ để kết luận endpoint đó được truy cập công khai.
 
-Tokens are issued through the authentication flows documented in [Identity API](identity-api.md). Token refresh and verification routes must be checked against the current security configuration before being called without an access token.
+Quy trình cấp và làm mới token được mô tả trong [API Danh tính](identity-api.md). Những đường dẫn xác minh tài khoản và làm mới phiên cần được đối chiếu với cấu hình bảo mật hiện tại trước khi tích hợp.
 
-## API references
+## Tài liệu theo miền
 
-- [Identity API](identity-api.md) — registration, authentication, verification, profiles and sessions.
-- [Social API](social-api.md) — search, friend requests, friendships, blocking and muting.
-- [Communication API](communication-api.md) — conversations, messages, attachments, reactions and presence.
+[API Danh tính](identity-api.md) mô tả đăng ký, đăng nhập, xác minh, hồ sơ và phiên. [API Quan hệ xã hội](social-api.md) mô tả tìm kiếm, lời mời kết bạn, quan hệ bạn bè, chặn và tắt tiếng. [API Giao tiếp](communication-api.md) mô tả hội thoại, tin nhắn, tệp đính kèm, cảm xúc và trạng thái hiện diện.
 
-## Interactive API documentation
+## Tài liệu API tương tác
 
-When the backend is running:
+Khi Backend đang chạy, Swagger UI được cung cấp tại `http://localhost:8081/swagger-ui/index.html`, còn tài liệu OpenAPI dạng JSON nằm tại `http://localhost:8081/v3/api-docs`. Tài liệu được tạo từ ứng dụng đang chạy là ảnh chụp máy đọc được của các endpoint đã khai báo. Khi tích hợp, cần xem thêm quy tắc phân quyền và kiểm thử hành vi để hiểu đầy đủ cách endpoint hoạt động.
 
-- Swagger UI: \`http://localhost:8081/swagger-ui/index.html\`
-- OpenAPI JSON: \`http://localhost:8081/v3/api-docs\`
+## Đồng bộ tin nhắn
 
-The generated OpenAPI document is the preferred machine-readable API snapshot for the running build. It must still be reviewed alongside authorization rules and behavior tests.
+Android nhận sự kiện tin nhắn mới qua WebSocket có xác thực. REST vẫn cung cấp lịch sử và điểm đồng bộ để ứng dụng đối chiếu dữ liệu sau khi kết nối lại. Chi tiết về handshake, đăng ký hội thoại, sự kiện và xử lý kết nối nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
 
-## Message synchronization
+## Tài liệu liên quan
 
-The current Android client uses the REST message synchronization endpoint under the conversation message resource. The three-second polling loop remains in the checked-in Android source. WebSocket delivery is an accepted target but is not implemented end-to-end. See [Real-time Messaging](../architecture/realtime-messaging.md).
-
-## Related documentation
-
-- [Architecture Overview](../architecture/overview.md)
-- [Current Implementation Baseline](../architecture/current-state.md)
-- [Testing Guide](../development/testing.md)
+[Tổng quan kiến trúc](../architecture/overview.md) giải thích vị trí của API trong hệ thống. [Hiện trạng triển khai](../architecture/current-state.md) ghi nhận revision và kết quả kiểm thử đã xác nhận. [Hướng dẫn kiểm thử](../development/testing.md) mô tả cách chạy bộ kiểm thử Backend và Android.
