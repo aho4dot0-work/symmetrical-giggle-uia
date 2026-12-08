@@ -12,8 +12,7 @@ import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
-import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
-import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
+import com.ec.chat_backend.communication.messaging.application.service.MessageRecipientNotificationService;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +31,7 @@ class MessageApplicationServiceTest {
     private ConversationRepository conversationRepository;
     private ConversationParticipantRepository participantRepository;
     private UserAccountRepository userAccountRepository;
-    private NotificationApplicationService notificationApplicationService;
+    private MessageRecipientNotificationService recipientNotificationService;
     private MessageApplicationService service;
     private com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService pendingAttachmentService;
 
@@ -43,7 +42,7 @@ class MessageApplicationServiceTest {
         conversationRepository = mock(ConversationRepository.class);
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
-        notificationApplicationService = mock(NotificationApplicationService.class);
+        recipientNotificationService = mock(MessageRecipientNotificationService.class);
         pendingAttachmentService = mock(
                 com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService.class);
         service = new MessageApplicationService(
@@ -54,7 +53,7 @@ class MessageApplicationServiceTest {
                 pendingAttachmentService,
                 participantRepository,
                 userAccountRepository,
-                notificationApplicationService);
+                recipientNotificationService);
         when(pendingAttachmentService.claimForMessage(anyString(), any())).thenReturn(List.of());
     }
 
@@ -65,10 +64,6 @@ class MessageApplicationServiceTest {
         Conversation conversation = createConversation();
         when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
         when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(deliveryStatusRepository.save(any(MessageDeliveryStatus.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-        when(participantRepository.findActiveByConversationId("conv-1"))
-                .thenReturn(conversation.getParticipants());
 
         Message sent = service.sendMessage(
                 "conv-1", "sender-id", "Hello", "client-msg-1", null, null);
@@ -77,14 +72,8 @@ class MessageApplicationServiceTest {
         assertEquals("conv-1", sent.getConversationId());
         assertEquals("sender-id", sent.getSenderId());
         verify(messageRepository).save(any(Message.class));
-        verify(deliveryStatusRepository, times(1)).save(any(MessageDeliveryStatus.class));
-        verify(notificationApplicationService).createNotification(
-                eq("other-user"),
-                eq(NotificationType.NEW_MESSAGE),
-                eq("New message from Someone"),
-                eq("Hello"),
-                isNull(),
-                anyMap());
+        verify(recipientNotificationService).notifyRecipients(
+                eq(conversation), eq(sent), eq("sender-id"), eq("Hello"), isNull());
     }
 
 
@@ -138,8 +127,8 @@ class MessageApplicationServiceTest {
                         "conv-1", "sender-id", "Reply", "client-reply-1", "reply-message", null));
 
         verify(messageRepository, never()).save(any(Message.class));
-        verify(notificationApplicationService, never()).createNotification(
-                anyString(), any(), anyString(), anyString(), any(), anyMap());
+        verify(recipientNotificationService, never()).notifyRecipients(
+                any(), any(), anyString(), any(), any());
     }
 
     @Test
