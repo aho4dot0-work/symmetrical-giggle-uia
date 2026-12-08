@@ -8,4 +8,4 @@ Khi đã có kết nối phù hợp, người dùng có thể mở cuộc trò c
 
 Các nhóm chức năng có mối liên hệ với nhau thông qua tài khoản và quyền tham gia. Danh tính xác định người đang sử dụng ứng dụng; quan hệ xã hội cung cấp thông tin về kết nối giữa các tài khoản; hội thoại xác định phạm vi trao đổi; còn tin nhắn lưu lại nội dung và trạng thái của hoạt động giao tiếp.
 
-Nội dung trong tài liệu này mô tả mục tiêu và hành vi sản phẩm ở mức tổng quan. Trạng thái triển khai cụ thể của từng chức năng được đối chiếu với [hiện trạng hệ thống](../architecture/current-state.md), còn đường dẫn và cấu trúc dữ liệu trao đổi được trình bày trong [tài liệu API](../api/README.md).
+Nội dung trong tài liệu này mô tả mục tiêu và hành vi sản phẩm ở mức tổng quan. Trạng thái triển khai cụ thể của từng chức năng được đối chiếu với [hiện trạng hệ thống](../status/README.md), còn đường dẫn và cấu trúc dữ liệu trao đổi được trình bày trong [tài liệu API](../api/README.md).
