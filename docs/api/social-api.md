@@ -56,4 +56,4 @@ Trạng thái quan hệ được biểu diễn bằng các giá trị do Backend
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các nhóm endpoint. [Quy tắc nghiệp vụ](../nghiep-vu/quy-tac-nghiep-vu.md) mô tả ý nghĩa của quan hệ bạn bè, chặn và tắt tiếng.
+[Danh mục API](README.md) giới thiệu các nhóm endpoint. [Quy tắc nghiệp vụ](../business/business-rules.md) mô tả ý nghĩa của quan hệ bạn bè, chặn và tắt tiếng.
