@@ -1,0 +1,4 @@
+app:
+  realtime:
+    broker:
+      enabled: false
