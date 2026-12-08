@@ -4,7 +4,7 @@ Thư mục này lưu kế hoạch phát triển, các mốc công việc và đ�
 
 ## Các giai đoạn đã ghi nhận
 
-Repository từng trải qua các giai đoạn tổ chức lại tài liệu, bổ sung hỗ trợ Windows PowerShell, rà soát cấu trúc và cải thiện vệ sinh mã nguồn. Báo cáo theo từng giai đoạn được lưu trong [Báo cáo triển khai](../reports/implementation/) và [Báo cáo đánh giá](../reports/audits/).
+Repository từng trải qua các giai đoạn tổ chức lại tài liệu, bổ sung hỗ trợ Windows PowerShell, rà soát cấu trúc và cải thiện vệ sinh mã nguồn. Báo cáo theo từng giai đoạn được lưu trong [Báo cáo triển khai](../reports/implementation/README.md) và [Báo cáo đánh giá](../reports/audits/README.md).
 
 ## Cách lập kế hoạch
 
@@ -14,4 +14,4 @@ Với công việc theo chu kỳ, kế hoạch cần nêu mục tiêu của chu 
 
 ## Liên kết liên quan
 
-[Danh mục tài liệu](../README.md) dẫn đến toàn bộ tài liệu dự án. [Báo cáo](../reports/) lưu kết quả đánh giá và triển khai. [Lưu trữ](../archive/) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo.
+[Danh mục tài liệu](../README.md) dẫn đến toàn bộ tài liệu dự án. [Báo cáo](../reports/README.md) lưu kết quả đánh giá và triển khai. [Lưu trữ](../archive/README.md) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo.
