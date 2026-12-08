@@ -1,6 +1,6 @@
 # Real-time Messaging: Decision and Migration Contract
 
-**Status:** Accepted target; implementation pending  
+**Status:** Backend WebSocket transport slice implemented; Android client migration and end-to-end verification pending  
 **Scope:** Backend message delivery and Android chat synchronization  
 **Current baseline:** See [Current Implementation Baseline](current-state.md)
 
@@ -8,7 +8,7 @@
 
 The current Android chat screen synchronizes new messages through a REST polling loop every three seconds. This creates repeated requests even when no message has changed and increases latency by the polling interval.
 
-The backend build already declares the Spring WebSocket starter, but the current source tree does not contain a WebSocket endpoint or event-delivery implementation. The dependency alone is not a working real-time feature.
+The backend build declares the Spring WebSocket starter. The first backend transport slice now registers an authenticated raw WebSocket endpoint at `/ws/conversations`, authorizes conversation subscriptions against the authenticated JWT subject, and fans out versioned message lifecycle events after transaction commit. Android still uses REST polling; the backend slice is not yet an end-to-end real-time feature.
 
 ## 2. Decision
 
@@ -35,11 +35,11 @@ This separates durable commands and query pagination from low-latency event deli
 5. Re-check membership or invalidate subscriptions when a participant is removed, blocked, deleted, or otherwise loses access.
 6. Never log access tokens or full authentication headers.
 
-The final handshake mechanism and endpoint path must be recorded in the implementation ADR once the concrete Spring and Android design is selected.
+The handshake uses the existing stateless Spring Security OAuth2 resource-server filter chain. Clients provide `Authorization: Bearer <access-token>` on the HTTP upgrade request. The authenticated request principal is carried into the WebSocket session. The endpoint path is `/ws/conversations`; browser origins use the configured `app.cors.allowed-origins` allow-list, while native clients may omit the Origin header.
 
 ## 4. Event contract requirements
 
-Each event should have a stable envelope with, at minimum:
+The implemented version-one envelope has the following stable fields:
 
 - Event identifier for deduplication.
 - Event type.
@@ -49,13 +49,13 @@ Each event should have a stable envelope with, at minimum:
 
 A message-created event must contain the message fields required by the Android client or a stable message identifier that allows the client to retrieve the canonical REST representation. Do not expose internal persistence entities directly as wire payloads.
 
-The contract must define ordering expectations, duplicate handling, schema evolution, and behavior for unknown event types before release.
+The client contract must still define ordering expectations, duplicate handling, schema evolution, and behavior for unknown event types before release. The initial backend command protocol accepts JSON `SUBSCRIBE` and `UNSUBSCRIBE` commands with a `conversationId`; malformed and unauthorized subscriptions receive a generic error response that does not reveal whether the conversation exists.
 
 ## 5. Transaction and delivery semantics
 
 - Persist the message before publishing its real-time event.
 - Do not publish an event for a transaction that later rolls back.
-- Prefer an after-commit publication mechanism for the first implementation.
+- The first implementation uses Spring application events and `@TransactionalEventListener(AFTER_COMMIT)`; message create/edit/delete event candidates are therefore discarded on transaction rollback.
 - If reliable delivery across process crashes or multiple backend instances is required, evaluate a transactional outbox and broker-backed fan-out rather than relying solely on an in-memory session registry.
 - Treat WebSocket delivery as at-least-once from the client perspective; deduplicate by event/message identifier.
 
@@ -84,11 +84,11 @@ The migration is not complete until all of the following are implemented and pas
 9. Socket reconnect and cleanup follow Android lifecycle transitions without leaking listeners or threads.
 10. REST history, pagination, send, edit, delete, and attachment workflows remain compatible.
 
-Until these criteria are met, the three-second polling implementation must not be removed and the feature must remain labelled **implementation pending**.
+Backend unit coverage now exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. The following remain release gates: JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, multi-instance delivery design, Android event parsing and lifecycle tests, duplicate reconciliation, and reconnect recovery. Until these criteria are met, the three-second polling implementation must not be removed and the feature must remain labelled **migration pending**.
 
 ## 8. Operational considerations
 
-A single-process in-memory connection registry is suitable only for a single backend instance. Horizontal scaling requires a cross-instance event distribution strategy and sticky-session/load-balancer behavior appropriate to the selected WebSocket deployment. Evaluate Redis Pub/Sub, RabbitMQ, or another broker only after defining delivery guarantees and operational requirements.
+The current backend handler uses an in-memory conversation-to-session registry and is suitable only for a single backend instance. It revalidates active membership before each event delivery and removes/closes sessions whose access has been revoked. Horizontal scaling requires a cross-instance event distribution strategy and sticky-session/load-balancer behavior appropriate to the selected WebSocket deployment. Evaluate Redis Pub/Sub, RabbitMQ, or another broker only after defining delivery guarantees and operational requirements.
 
 ## 9. Related records
 
