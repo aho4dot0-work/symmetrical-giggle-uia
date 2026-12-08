@@ -1,10 +1,8 @@
-# Repository synchronization
+# Hướng dẫn đồng bộ repository
 
-Canonical repository: https://github.com/rango-udi/symmetrical-giggle
+Repository chính thức của dự án là [rango-udi/symmetrical-giggle](https://github.com/rango-udi/symmetrical-giggle). Tài khoản GitHub `rango-udi` quản lý repository. Việc đồng bộ mã nguồn cần sử dụng kết nối GitHub đã được cấp quyền hoặc Git client cục bộ có quyền ghi.
 
-The repository is administered by the GitHub account `rango-udi`. Use the authenticated GitHub integration or a local Git client with write access to synchronize changes.
-
-For a local checkout, verify the remote before pushing:
+Với bản sao repository trên máy cá nhân, kiểm tra địa chỉ remote trước khi đẩy thay đổi:
 
 ```bash
 git remote set-url origin https://github.com/rango-udi/symmetrical-giggle.git
@@ -13,4 +11,6 @@ git status
 git push origin main
 ```
 
-Do not force-push or rewrite shared history unless the repository owner explicitly requests it. Never commit `.env` files, credentials, runtime uploads, build outputs, signing keys, or other secrets.
+Trước khi push, cần xem trạng thái working tree, kiểm tra các thay đổi sẽ được gửi và chạy build cùng kiểm thử phù hợp. Sau khi push, theo dõi GitHub Actions để xác nhận workflow của revision mới nhất.
+
+Nhánh dùng chung cần giữ lịch sử commit ổn định. Việc force-push hoặc viết lại lịch sử chỉ được thực hiện khi chủ repository yêu cầu rõ ràng. Tệp `.env`, thông tin xác thực, dữ liệu tải lên trong lúc chạy, kết quả build, khóa ký và các bí mật khác cần được giữ ngoài commit.
