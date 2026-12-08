@@ -1,0 +1,76 @@
+package com.ec.chat_backend.communication.messaging.application.service;
+
+import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Enforces conversation membership and message-to-conversation access rules.
+ *
+ * <p>This component centralizes authorization checks shared by message use cases,
+ * keeping access policy separate from message lifecycle orchestration.
+ */
+@Service
+public class MessageAuthorizationService {
+
+    /** Repository used to load the conversation and its participant membership. */
+    private final ConversationRepository conversationRepository;
+    /** Repository used to load messages before checking their conversation scope. */
+    private final MessageRepository messageRepository;
+
+    /**
+     * Creates the authorization service with conversation and message repositories.
+     *
+     * @param conversationRepository repository used to load conversations
+     * @param messageRepository repository used to load messages
+     */
+    public MessageAuthorizationService(
+            ConversationRepository conversationRepository,
+            MessageRepository messageRepository) {
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
+    }
+
+    /**
+     * Loads a conversation and verifies that the account is an active participant.
+     *
+     * @param conversationId conversation identifier
+     * @param userId authenticated account identifier
+     * @return the conversation visible to the active participant
+     * @throws IllegalArgumentException when the conversation does not exist
+     * @throws IllegalStateException when the account is not an active participant
+     */
+    @Transactional(readOnly = true)
+    public Conversation requireActiveParticipant(String conversationId, String userId) {
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        if (!conversation.isCurrentlyParticipant(userId)) {
+            throw new IllegalStateException("Active conversation membership is required");
+        }
+        return conversation;
+    }
+
+    /**
+     * Loads a message only when it belongs to the route conversation and the actor is active.
+     *
+     * @param conversationId conversation identifier from the request route
+     * @param messageId message identifier
+     * @param userId authenticated account identifier
+     * @return authorized message aggregate
+     * @throws IllegalArgumentException when the message does not exist or belongs elsewhere
+     * @throws IllegalStateException when the account is not an active participant
+     */
+    @Transactional(readOnly = true)
+    public Message requireMessageAccess(String conversationId, String messageId, String userId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new IllegalArgumentException("Message not found"));
+        if (!conversationId.equals(message.getConversationId())) {
+            throw new IllegalArgumentException("Message does not belong to the requested conversation");
+        }
+        requireActiveParticipant(conversationId, userId);
+        return message;
+    }
+}
