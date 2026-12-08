@@ -1,46 +1,43 @@
-# Chat Application
+# Ứng dụng trò chuyện
 
-A multi-platform chat application repository containing a Spring Boot backend and a native Android client. A Flutter client is planned as a separate top-level platform directory. The former Web frontend is not part of this repository.
+Dự án xây dựng một ứng dụng trò chuyện gồm máy chủ Backend sử dụng Spring Boot và ứng dụng Android viết bằng Java. Hai thành phần cùng phục vụ các chức năng tài khoản, kết nối bạn bè, hội thoại và trao đổi tin nhắn. Thư mục Flutter hiện được dành cho một ứng dụng độc lập trong giai đoạn phát triển tiếp theo. Phần giao diện Web đã được loại khỏi phạm vi repository.
 
-## Repository layout
+## Cấu trúc repository
 
-| Directory | Responsibility |
+| Thư mục | Nội dung |
 |---|---|
-| \`backend/\` | Spring Boot API, domain modules, persistence, migrations and infrastructure |
-| \`android/\` | Native Android application |
-| \`flutter/\` | Reserved for a future independent Flutter application |
-| \`docs/\` | Architecture, API, development standards and project records |
-| \`scripts/\` | Local development and repository helper scripts |
+| `backend/` | Máy chủ Spring Boot, các miền nghiệp vụ, lưu trữ dữ liệu, migration và thành phần hạ tầng |
+| `android/` | Ứng dụng Android gốc |
+| `flutter/` | Vị trí dành cho ứng dụng Flutter trong tương lai |
+| `docs/` | Tài liệu kỹ thuật, chức năng, nghiệp vụ và hướng dẫn dự án |
+| `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
-## Prerequisites
+## Môi trường phát triển
 
-- Java 21 for the backend
-- Docker Engine and Docker Compose for local infrastructure
-- Android Studio and Android SDK for Android development
-- Git
+Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Android được xây dựng bằng Android Studio và Android SDK. Git được sử dụng để quản lý mã nguồn.
 
-## Start the backend
+## Khởi chạy Backend
 
-Copy \`backend/.env.template\` to \`backend/.env\`, configure local credentials, then follow the [getting-started guide](GETTING_STARTED.md). Do not commit local environment files or secrets.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường chứa thông tin riêng của từng máy và cần được giữ ngoài lịch sử Git.
 
-## Run Android
+## Chạy ứng dụng Android
 
-Open the \`android/\` directory in Android Studio. Configure the API base URL and required Google client ID through Gradle properties, environment variables, or the untracked \`android/local.properties\` file. For the Android emulator, the host machine is normally reachable through \`10.0.2.2\`, not \`localhost\`.
+Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để kết nối đến dịch vụ đang chạy trên máy chủ phát triển.
 
-## Flutter
+## Ứng dụng Flutter
 
-The \`flutter/\` directory is reserved for a future independent client. It is not currently a Flutter application.
+Thư mục `flutter/` hiện là vị trí dành cho ứng dụng Flutter độc lập. Mã nguồn ứng dụng Flutter sẽ được bổ sung khi phạm vi triển khai và cấu trúc dự án được xác lập.
 
-## Architecture and implementation status
+## Kiến trúc và trạng thái triển khai
 
-The backend is organized as a single Spring Boot application with feature-oriented domain packages. See the [architecture overview](docs/architecture/overview.md), [current implementation baseline](docs/architecture/current-state.md), and [architecture decision records](docs/architecture/decisions/).
+Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/overview.md), [Hiện trạng triển khai](docs/architecture/current-state.md) và [Các quyết định kiến trúc](docs/architecture/decisions/).
 
-**Real-time messaging is implemented across Backend and Android.** The backend exposes an authenticated `/ws/conversations` endpoint, authorizes active conversation membership, and publishes versioned message lifecycle events after transaction commit. Android uses an authenticated OkHttp WebSocket client, validates event version and conversation scope, reconnects with bounded backoff, and reconciles recent history through REST. The former three-second polling loop has been removed. The initial in-memory session registry is single-instance only; additional security integration, lifecycle instrumentation, durable recovery, and multi-instance delivery remain release gates. See the [real-time messaging decision and migration contract](docs/architecture/realtime-messaging.md). REST remains authoritative for commands and message history.
+Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Backend cung cấp endpoint WebSocket có xác thực tại `/ws/conversations`, kiểm tra thành viên đang hoạt động của hội thoại và phát sự kiện vòng đời tin nhắn sau khi giao dịch dữ liệu hoàn tất. Android sử dụng OkHttp WebSocket có xác thực, kiểm tra phiên bản sự kiện và phạm vi hội thoại, kết nối lại theo khoảng chờ tăng dần, đồng thời đối chiếu lịch sử gần nhất qua REST. Cơ chế đồng bộ tin nhắn theo chu kỳ ba giây đã được gỡ khỏi luồng trò chuyện. Bộ quản lý phiên WebSocket hiện lưu trong bộ nhớ của một tiến trình, vì vậy việc chạy nhiều bản sao Backend cần bổ sung cơ chế phân phối sự kiện dùng chung. Các yêu cầu tăng cường bảo mật, theo dõi vòng đời kết nối và phục hồi dữ liệu vẫn thuộc kế hoạch hoàn thiện trước khi phát hành rộng rãi. Chi tiết được trình bày trong [Tài liệu nhắn tin thời gian thực](docs/architecture/realtime-messaging.md).
 
-## Documentation
+## Tài liệu dự án
 
-Start with the [documentation index](docs/README.md). The documentation governance rules are in [Documentation Standards](docs/standards/documentation-governance.md), and the source-code quality principles are in [Clean Code Standards](docs/standards/clean-code.md).
+Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/ky-thuat/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/nghiep-vu/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung.
 
-## Copyright and license
+## Bản quyền và giấy phép
 
-This project is maintained by [Rango Udi](https://github.com/rango-udi). Copyright in original project materials created or lawfully owned by Rango Udi is stated in [COPYRIGHT](COPYRIGHT). The project is distributed under GNU GPL v3; see [LICENSE](LICENSE). Third-party components and contributor-authored materials retain their respective rights and notices.
+Dự án được Rango Udi quản lý tại [GitHub](https://github.com/rango-udi). Thông tin quyền tác giả đối với những nội dung do Rango Udi tạo ra hoặc sở hữu hợp pháp được ghi trong tệp [COPYRIGHT](COPYRIGHT). Dự án được phân phối theo GNU GPL phiên bản 3; điều khoản được trình bày trong [LICENSE](LICENSE). Các thư viện và đóng góp của bên thứ ba tiếp tục tuân theo quyền và thông báo bản quyền tương ứng.
