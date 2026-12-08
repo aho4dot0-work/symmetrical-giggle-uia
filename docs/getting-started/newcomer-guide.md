@@ -1,6 +1,6 @@
 # Hướng dẫn dành cho thành viên mới
 
-Tài liệu này giúp người mới tham gia làm quen với repository, chuẩn bị môi trường và chạy các thành phần chính. Dự án hiện có Backend Spring Boot và ứng dụng Android gốc. Thư mục Flutter được dành cho một ứng dụng riêng trong tương lai.
+Tài liệu này giúp người mới tham gia làm quen với repository, chuẩn bị môi trường và chạy các thành phần chính. Dự án gồm Backend Spring Boot và ứng dụng Android gốc.
 
 ## Tìm hiểu cấu trúc repository
 
