@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
+import com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService;
+import com.ec.chat_backend.communication.messaging.domain.model.AttachmentType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,6 +41,9 @@ public class AttachmentController {
     /** Authorization policy used to verify attachment ownership and conversation membership. */
     private final MessageAuthorizationService authorizationService;
 
+    /** Application service that records upload ownership and expiration metadata. */
+    private final PendingAttachmentService pendingAttachmentService;
+
     /**
      * Creates the attachment controller and ensures that its storage directory exists.
      *
@@ -47,9 +52,11 @@ public class AttachmentController {
      */
     public AttachmentController(
             @Value("${app.storage.attachment-directory:uploads/attachments}") Path uploadDirectory,
-            MessageAuthorizationService authorizationService) throws IOException {
+            MessageAuthorizationService authorizationService,
+            PendingAttachmentService pendingAttachmentService) throws IOException {
         this.uploadDirectory = uploadDirectory.toAbsolutePath().normalize();
         this.authorizationService = authorizationService;
+        this.pendingAttachmentService = pendingAttachmentService;
         Files.createDirectories(this.uploadDirectory);
     }
 
@@ -63,6 +70,7 @@ public class AttachmentController {
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AttachmentDto> uploadAttachment(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam("file") MultipartFile file) throws IOException {
         if (file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Attachment must not be empty");
@@ -74,6 +82,7 @@ public class AttachmentController {
         }
 
         String storageName = UUID.randomUUID() + "_" + displayFileName;
+        String attachmentId = UUID.randomUUID().toString().replace("-", "");
         Path destination = resolveStoragePath(storageName);
 
         try (var inputStream = file.getInputStream()) {
@@ -86,9 +95,23 @@ public class AttachmentController {
                 : MediaType.APPLICATION_OCTET_STREAM_VALUE;
         String url = "/api/v1/communication/attachments/files/" + storageName;
 
+        try {
+            pendingAttachmentService.registerUpload(
+                    jwt.getSubject(),
+                    attachmentId,
+                    AttachmentType.FILE,
+                    mediaType,
+                    url,
+                    displayFileName,
+                    file.getSize());
+        } catch (RuntimeException exception) {
+            Files.deleteIfExists(destination);
+            throw exception;
+        }
+
         AttachmentDto response = AttachmentDto.builder()
-                .id(UUID.randomUUID().toString().replace("-", ""))
-                .type("FILE")
+                .id(attachmentId)
+                .type(AttachmentType.FILE.name())
                 .mediaType(mediaType)
                 .url(url)
                 .fileName(displayFileName)
