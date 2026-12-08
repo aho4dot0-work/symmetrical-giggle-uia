@@ -3,7 +3,12 @@ import org.gradle.api.GradleException
 
 plugins {
     alias(libs.plugins.android.application)
-    id("com.google.gms.google-services")
+}
+
+// Apply Firebase resource generation only when the private project configuration is present.
+// CI and contributors without Firebase credentials can still compile and run local unit tests.
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
 }
 
 android {
