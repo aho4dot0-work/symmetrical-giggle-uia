@@ -1,0 +1,13 @@
+# Bảo trì repository
+
+Thư mục này tập hợp các nguyên tắc và hướng dẫn dùng chung cho công việc bảo trì repository. Mỗi nhóm nội dung có thư mục riêng để người thực hiện tìm đúng hướng dẫn, hiểu phạm vi áp dụng và duy trì cách làm nhất quán.
+
+## Các nhóm hướng dẫn
+
+- [Bảo trì tài liệu](documentation/README.md): nguyên tắc biên soạn, tổ chức, liên kết, phân loại và cập nhật tài liệu Markdown.
+
+## Cách sử dụng
+
+Trước khi thay đổi một nhóm nội dung, hãy đọc trang tổng hợp nguyên tắc của nhóm đó và các tài liệu nguyên tắc có liên quan. Khi phát sinh nguyên tắc mới, tạo tài liệu riêng trong đúng nhóm, cập nhật trang tổng hợp và bổ sung liên kết tại danh mục này.
+
+Các nguyên tắc trong thư mục bảo trì là tài liệu nền tảng. Kế hoạch thực hiện, checklist, ghi chú, kết quả rà soát và báo cáo cho từng đợt bảo trì được lưu thành [Hồ sơ diễn tiến](../docs/records/README.md).
