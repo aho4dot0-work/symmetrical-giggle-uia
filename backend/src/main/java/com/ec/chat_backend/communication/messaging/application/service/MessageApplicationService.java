@@ -31,6 +31,8 @@ public class MessageApplicationService {
     private final ConversationRepository conversationRepository;
     /** Application component responsible for conversation and message access authorization. */
     private final MessageAuthorizationService authorizationService;
+    /** Application service that validates and consumes uploads owned by the sender. */
+    private final PendingAttachmentService pendingAttachmentService;
     /** Domain port used to validate active membership and participant roles. */
     private final ConversationParticipantRepository participantRepository;
     /** Repository used to resolve sender and recipient account details. */
@@ -53,6 +55,7 @@ public class MessageApplicationService {
             MessageDeliveryStatusRepository deliveryStatusRepository,
             ConversationRepository conversationRepository,
             MessageAuthorizationService authorizationService,
+            PendingAttachmentService pendingAttachmentService,
             ConversationParticipantRepository participantRepository,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
             com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService) {
@@ -60,6 +63,7 @@ public class MessageApplicationService {
         this.deliveryStatusRepository = deliveryStatusRepository;
         this.conversationRepository = conversationRepository;
         this.authorizationService = authorizationService;
+        this.pendingAttachmentService = pendingAttachmentService;
         this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
         this.notificationApplicationService = notificationApplicationService;
@@ -131,23 +135,7 @@ public class MessageApplicationService {
         Message message = new Message(conversationId, senderId, content, clientMessageId);
         message.setReplyToId(replyToId);
         
-        if (attachmentRequests != null && !attachmentRequests.isEmpty()) {
-            for (var req : attachmentRequests) {
-                if (req.getType() == null) {
-                    throw new IllegalArgumentException("Attachment type must not be null");
-                }
-                com.ec.chat_backend.communication.messaging.domain.model.Attachment attachment = new com.ec.chat_backend.communication.messaging.domain.model.Attachment(
-                        req.getId(),
-                        com.ec.chat_backend.communication.messaging.domain.model.AttachmentType.valueOf(req.getType().toUpperCase()),
-                        req.getMediaType(),
-                        req.getUrl(),
-                        req.getThumbnailUrl(),
-                        req.getFileName(),
-                        req.getFileSize()
-                );
-                message.getAttachments().add(attachment);
-            }
-        }
+        message.setAttachments(pendingAttachmentService.claimForMessage(senderId, attachmentRequests));
 
         Message saved = messageRepository.save(message);
 
