@@ -7,7 +7,7 @@
 
 ## Latest verified implementation update
 
-**Previously CI-verified revision:** `eaab61378075a9dc3c2711a8dc26767fb622d870`
+**Previously CI-verified revision:** `36ae4ea3c4b5ed4b32c229656e361050a94a6c52`
 
 ### CI status
 
@@ -15,7 +15,7 @@
 - **Backend attachment baseline:** [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) passed for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
 - Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`.
 - Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
-- Sender/administrator authorization extraction is newer than those verified revisions; its CI result must be checked separately.
+- Sender/administrator authorization extraction passed in [Run 48034213534](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48034213534) for commit `36ae4ea`.
 
 ### Attachment lifecycle and client contract
 
@@ -49,6 +49,17 @@
 - The authorization service validates message-to-route conversation scope and active conversation membership before checking the sender/administrator rule.
 - `MessageApplicationService` delegates edit/delete authorization and no longer queries `ConversationParticipantRepository` directly.
 - Focused tests cover sender access, active administrator access, regular-member rejection, inactive administrator rejection, and message/conversation scope checks.
+
+### Real-time messaging backend transport
+
+- `ConversationWebSocketConfig` registers the authenticated raw WebSocket endpoint at `/ws/conversations`; the existing stateless JWT resource-server filter chain protects the HTTP upgrade request.
+- Clients authenticate with the existing bearer access token and subscribe using JSON `SUBSCRIBE` / `UNSUBSCRIBE` commands scoped to a conversation identifier.
+- `ConversationWebSocketHandler` authorizes the authenticated principal against active conversation membership before registering a subscription and rechecks membership before every event delivery.
+- `MessageRealtimeEventPublisher` creates version-one message event envelopes for message creation, editing, and deletion. `@TransactionalEventListener(AFTER_COMMIT)` prevents delivery for rolled-back transactions.
+- The event payload is an explicit transport record; domain aggregates are not serialized directly.
+- Backend unit tests cover authorized and unauthorized subscriptions, unsubscribe behavior, and event fan-out.
+- Android still uses three-second REST polling. Do not remove polling until the Android WebSocket client, reconnect reconciliation, JWT handshake integration, rollback coverage, and lifecycle tests are complete.
+- The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
 
 ### CI configuration
 
@@ -106,11 +117,11 @@ The local .env template contains placeholders, not usable credentials. Developer
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
 - Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
-- WebSocket delivery and end-to-end tests are not implemented.
+- WebSocket backend transport and focused handler tests are present; Android WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present; the latest sender/administrator authorization refactor must pass Backend CI before it is considered verified.
+- Backend and Android CI workflows are present. Sender/administrator authorization passed in Backend CI; the newer WebSocket backend transport changes require their own Backend CI run.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
 
-Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor is newer than the latest verified run and must not be treated as passed until its Backend CI completes. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
+Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor passed in Backend CI. The WebSocket backend transport changes are newer than that verified run and must not be treated as passed until their Backend CI completes. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
