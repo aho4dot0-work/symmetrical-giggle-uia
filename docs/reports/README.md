@@ -4,7 +4,7 @@ Thư mục này lưu các báo cáo đánh giá, kiểm tra môi trường, xác
 
 ## Các nhóm báo cáo
 
-[Đánh giá và kiểm toán](audits/) tập hợp kết quả rà soát cấu trúc, tài liệu, môi trường, tập lệnh và quy tắc repository. [Báo cáo triển khai](implementation/) ghi lại những thay đổi đã thực hiện theo từng giai đoạn. [Báo cáo kiểm chứng](validation/) lưu kết quả chạy thử, xác nhận cấu hình và các hạng mục cần xử lý tiếp.
+[Đánh giá và kiểm toán](audits/README.md) tập hợp kết quả rà soát cấu trúc, tài liệu, môi trường, tập lệnh và quy tắc repository. [Báo cáo triển khai](implementation/README.md) ghi lại những thay đổi đã thực hiện theo từng giai đoạn. [Báo cáo kiểm chứng](validation/README.md) lưu kết quả chạy thử, xác nhận cấu hình và các hạng mục cần xử lý tiếp.
 
 ## Cách sử dụng báo cáo
 
