@@ -11,6 +11,9 @@ import com.app.chatapp.conversation.infrastructure.network.dto.MessageResponseDt
 import com.app.chatapp.conversation.infrastructure.network.dto.SendMessageRequestDto;
 import com.app.chatapp.core.utils.DateUtils;
 import com.app.chatapp.shared.network.PaginatedResponse;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -168,6 +171,40 @@ public class MessageRepositoryImpl implements MessageRepository {
                 callback.onError(t);
             }
         });
+    }
+
+    /**
+     * Parses a versioned server event and maps its message payload into the domain model.
+     *
+     * @param eventJson serialized event envelope received from the WebSocket
+     * @param callback receives the mapped message or a parsing error
+     */
+    @Override
+    public void handleRealtimeEvent(String eventJson, Callback<Message> callback) {
+        try {
+            JsonObject event = JsonParser.parseString(eventJson).getAsJsonObject();
+            String eventType = event.has("eventType") ? event.get("eventType").getAsString() : "";
+            if (!"MESSAGE_CREATED".equals(eventType)
+                    && !"MESSAGE_UPDATED".equals(eventType)
+                    && !"MESSAGE_DELETED".equals(eventType)) {
+                callback.onError(new IllegalArgumentException("Unsupported real-time event type"));
+                return;
+            }
+            JsonObject payload = event.getAsJsonObject("payload");
+            if (payload == null) {
+                callback.onError(new IllegalArgumentException("Real-time event payload is missing"));
+                return;
+            }
+            MessageResponseDto dto = new Gson().fromJson(payload, MessageResponseDto.class);
+            Message message = mapDto(dto);
+            if (message == null || message.getId() == null) {
+                callback.onError(new IllegalArgumentException("Real-time event has no message identifier"));
+                return;
+            }
+            callback.onSuccess(message);
+        } catch (RuntimeException exception) {
+            callback.onError(exception);
+        }
     }
 
     @Override
