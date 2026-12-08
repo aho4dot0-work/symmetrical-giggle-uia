@@ -43,6 +43,7 @@ public class MessageApplicationService {
      * @param messageRepository message persistence port
      * @param deliveryStatusRepository recipient delivery-state persistence port
      * @param conversationRepository conversation persistence port
+     * @param authorizationService centralized conversation and message authorization
      * @param participantRepository conversation membership persistence port
      * @param userAccountRepository account lookup port
      * @param notificationApplicationService notification creation service
@@ -218,7 +219,7 @@ public class MessageApplicationService {
      */
     @Transactional(readOnly = true)
     public MessagePage getMessages(String conversationId, String userId, int page, int size) {
-        authorizationService.requireActiveParticipant(conversationId, userId);
+        authorizationService.authorizationService.requireActiveParticipant(conversationId, userId);
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
@@ -230,7 +231,7 @@ public class MessageApplicationService {
      */
     @Transactional(readOnly = true)
     public java.util.List<Message> getMessagesAfter(String conversationId, String userId, java.time.Instant after) {
-        requireActiveParticipant(conversationId, userId);
+        authorizationService.requireActiveParticipant(conversationId, userId);
         return messageRepository.findNewerThan(conversationId, after);
     }
 
@@ -298,7 +299,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void markAsDelivered(String conversationId, String messageId, String userId) {
-        authorizationService.requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.authorizationService.requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsDelivered();
@@ -313,7 +314,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void markAsRead(String conversationId, String messageId, String userId) {
-        requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsRead();
@@ -342,7 +343,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void addReaction(String conversationId, String messageId, String userId, String reaction) {
-        requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.requireMessageAccess(conversationId, messageId, userId);
         messageRepository.saveReaction(messageId, userId, reaction);
     }
 
@@ -353,7 +354,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void removeReaction(String conversationId, String messageId, String userId) {
-        requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.requireMessageAccess(conversationId, messageId, userId);
         messageRepository.deleteReaction(messageId, userId);
     }
 
