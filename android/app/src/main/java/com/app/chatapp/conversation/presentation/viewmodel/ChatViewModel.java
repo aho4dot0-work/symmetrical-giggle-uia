@@ -78,8 +78,8 @@ public class ChatViewModel extends ViewModel {
                     loading.postValue(false);
                 }
                 
-                if (shouldStopPolling(result)) {
-                    stopPolling();
+                if (shouldStopRealtime(result)) {
+                    stopRealtime();
                 }
             }
 
@@ -182,7 +182,7 @@ public class ChatViewModel extends ViewModel {
         }
     };
 
-    private boolean shouldStopPolling(Conversation conversation) {
+    private boolean shouldStopRealtime(Conversation conversation) {
         if (conversation == null) return false;
         if ("DIRECT".equals(conversation.getType())) {
             String myId = authRepository.getCurrentUserId();
