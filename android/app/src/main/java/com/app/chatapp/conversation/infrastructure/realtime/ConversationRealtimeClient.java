@@ -135,7 +135,7 @@ public final class ConversationRealtimeClient {
 
         HttpUrl baseUrl = HttpUrl.parse(BuildConfig.API_BASE_URL);
         if (baseUrl == null) {
-            notifyFailure(new IllegalStateException("Invalid API base URL"));
+            notifyFailure(new IllegalStateException("Invalid API base URL"), -1);
             return;
         }
 
