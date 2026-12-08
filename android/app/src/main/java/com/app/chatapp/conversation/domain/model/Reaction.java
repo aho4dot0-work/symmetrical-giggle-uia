@@ -17,6 +17,15 @@ public class Reaction {
      */
     private final long createdAt;
 
+    /**
+     * Creates a reaction model using the supplied values.
+     *
+     * @param userId participant account identifier
+     *
+     * @param reaction reaction value
+     *
+     * @param createdAt creation timestamp
+     */
     public Reaction(String userId, String reaction, long createdAt) {
         this.userId = userId;
         this.reaction = reaction;
