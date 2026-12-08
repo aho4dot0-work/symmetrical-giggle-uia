@@ -8,7 +8,7 @@
 ## Latest verified implementation update
 
 **Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`  
-**Android real-time integration:** implementation committed; latest Android CI verification pending
+**Android CI-verified real-time integration:** `59c90aafd19a0234246ea1d00d5f57f796b4c404`
 
 ### CI status
 
@@ -18,6 +18,7 @@
 - Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
 - Sender/administrator authorization extraction passed in [Run 48034213534](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48034213534) for commit `36ae4ea`.
 - The initial authenticated WebSocket transport, after-commit event publication, and focused handler tests passed in [Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`.
+- Android WebSocket client integration, event mapping tests, and debug APK assembly passed in [Run 48039848269](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48039848269) for commit `59c90aa`.
 
 ### Attachment lifecycle and client contract
 
@@ -64,7 +65,7 @@
 - `ChatViewModel` subscribes while the chat screen is active, maps message lifecycle events into the local message list, and reloads the latest 50 messages through REST after each successful connection.
 - `MessageRepositoryImpl` validates event schema version and active conversation scope before mapping event payloads into `Message` domain objects.
 - `ChatFragment` now starts and stops the WebSocket connection with its visible lifecycle; the three-second message polling loop has been removed.
-- Android JVM tests cover valid event mapping, unsupported schema versions, and mismatched conversation IDs. The Android CI result for this integration is pending.
+- Android JVM tests cover valid event mapping, unsupported schema versions, and mismatched conversation IDs. Android unit tests and debug APK assembly passed in Run 48039848269 for commit `59c90aa`.
 - The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
 
 ### CI configuration
@@ -125,9 +126,9 @@ The local .env template contains placeholders, not usable credentials. Developer
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
 - Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
-- WebSocket backend transport and Android client integration are implemented. Backend CI passed for the backend transport; Android CI verification of the latest client integration is pending.
+- WebSocket backend transport and Android client integration are implemented. Backend CI passed for the backend transport; Android CI verification of the client integration passed in Run 48039848269 for commit `59c90aa`.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest backend transport CI-verified revision is `e52f767`; Android integration verification is pending.
+- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest backend transport CI-verified revision is `e52f767`; Android integration verification passed in Run 48039848269 for commit `59c90aa`.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
