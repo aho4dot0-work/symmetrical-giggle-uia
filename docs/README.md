@@ -16,7 +16,7 @@ Nhóm [Tài liệu chức năng và nghiệp vụ](nghiep-vu/README.md) trình b
 
 ## Báo cáo và hồ sơ lịch sử
 
-Thư mục [Báo cáo](reports/) lưu kết quả kiểm tra theo từng thời điểm, bao gồm đánh giá cấu trúc, môi trường, tài liệu và quá trình triển khai. Thư mục [Lưu trữ](archive/) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo lịch sử. Khi thông tin trong báo cáo cũ khác với mã nguồn hiện tại, cần đối chiếu mã nguồn, kiểm thử và quyết định kiến trúc mới nhất.
+Thư mục [Báo cáo](reports/README.md) lưu kết quả kiểm tra theo từng thời điểm, bao gồm đánh giá cấu trúc, môi trường, tài liệu và quá trình triển khai. Thư mục [Lưu trữ](archive/) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo lịch sử. Khi thông tin trong báo cáo cũ khác với mã nguồn hiện tại, cần đối chiếu mã nguồn, kiểm thử và quyết định kiến trúc mới nhất.
 
 ## Nguyên tắc cập nhật
 
