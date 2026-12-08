@@ -10,9 +10,9 @@ Tài liệu là một phần của sản phẩm. Mỗi trang cần giúp ngườ
 
 ## Phân nhóm tài liệu
 
-Tài liệu kỹ thuật được đặt trong nhóm `docs/ky-thuat/` và các thư mục chuyên môn liên quan như `architecture/`, `api/`, `development/` và `standards/`. Nhóm này mô tả cấu trúc phần mềm, thành phần, dữ liệu, giao tiếp, cấu hình, bảo mật, build, kiểm thử và vận hành.
+Tài liệu kỹ thuật được đặt trong nhóm `docs/technical/` và các thư mục chuyên môn liên quan như `architecture/`, `api/`, `development/` và `standards/`. Nhóm này mô tả cấu trúc phần mềm, thành phần, dữ liệu, giao tiếp, cấu hình, bảo mật, build, kiểm thử và vận hành.
 
-Tài liệu chức năng và nghiệp vụ được đặt trong `docs/nghiep-vu/`. Nhóm này mô tả mục tiêu sản phẩm, vai trò người dùng, hành trình sử dụng, quy trình, điều kiện nghiệp vụ và kết quả mà người dùng có thể quan sát. Tên lớp, phương thức, bảng dữ liệu và chi tiết giao thức được dẫn sang tài liệu kỹ thuật tương ứng.
+Tài liệu chức năng và nghiệp vụ được đặt trong `docs/business/`. Nhóm này mô tả mục tiêu sản phẩm, vai trò người dùng, hành trình sử dụng, quy trình, điều kiện nghiệp vụ và kết quả mà người dùng có thể quan sát. Tên lớp, phương thức, bảng dữ liệu và chi tiết giao thức được dẫn sang tài liệu kỹ thuật tương ứng.
 
 Báo cáo đánh giá và hồ sơ triển khai được lưu trong `docs/reports/`. Nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo được lưu trong `docs/archive/`. Các trang danh mục ở thư mục gốc của tài liệu cần dẫn người đọc đến đúng nhóm nội dung.
 
