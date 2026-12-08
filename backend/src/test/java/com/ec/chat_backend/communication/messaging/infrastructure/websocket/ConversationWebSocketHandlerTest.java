@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimePayload;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
