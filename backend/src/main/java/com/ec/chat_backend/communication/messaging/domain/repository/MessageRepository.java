@@ -50,6 +50,14 @@ public interface MessageRepository {
     MessagePage findByConversationId(String conversationId, int page, int size);
 
     /**
+     * Finds the conversation that owns an attachment stored under the exact supplied URL.
+     *
+     * @param attachmentUrl exact persisted attachment URL
+     * @return owning conversation identifier when the attachment belongs to an active message
+     */
+    Optional<String> findConversationIdByAttachmentUrl(String attachmentUrl);
+
+    /**
      * Finds messages in a conversation created after the supplied instant.
      *
      * @param conversationId conversation identifier
