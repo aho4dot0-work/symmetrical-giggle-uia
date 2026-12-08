@@ -1,0 +1,116 @@
+# Quy chuẩn biên soạn và quản lý tài liệu
+
+**Trạng thái:** Đang áp dụng  
+**Phạm vi:** Toàn bộ repository  
+**Ngôn ngữ tài liệu:** Tiếng Việt  
+**Ngôn ngữ thành phần kỹ thuật:** Tiếng Anh
+
+## Mục đích
+
+Tài liệu là một phần của sản phẩm. Mỗi trang cần giúp người đọc hiểu đúng một chủ đề, tìm được thông tin liên quan và nhận biết đâu là chức năng đang hoạt động, đâu là thiết kế đã được thống nhất hoặc đang được xem xét. Cấu trúc tài liệu cần phân biệt rõ góc nhìn kỹ thuật với góc nhìn chức năng và nghiệp vụ.
+
+## Quy tắc ngôn ngữ theo phạm vi
+
+Nội dung diễn giải bên trong tệp Markdown được biên soạn bằng tiếng Việt. Quy tắc này áp dụng cho tiêu đề, đoạn văn, bảng, chú thích và nội dung hướng dẫn.
+
+Những thành phần nằm ngoài phần diễn giải Markdown sử dụng tiếng Anh. Quy tắc này áp dụng cho tên file, tên thư mục, tên nhánh, tên commit, tên workflow, mã nguồn, chú thích trong mã nguồn, tên class, interface, method, field, biến, package, module, API, endpoint, JSON field, khóa cấu hình, biến môi trường và định danh kỹ thuật khác.
+
+Tên riêng của công nghệ, thư viện, giao thức và sản phẩm được giữ theo cách viết chính thức. Các định danh được trích dẫn trong tài liệu Markdown phải giữ nguyên chính tả tiếng Anh để người đọc có thể tìm thấy chúng trong mã nguồn và cấu hình.
+
+Tên file và thư mục cần dùng tiếng Anh. Tên tài liệu nền tảng dùng dạng `SNAKE_UPPER_CASE.md` khi nội dung mang tính nguyên tắc, kiến trúc, quy chuẩn hoặc tham chiếu ổn định. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần hồ sơ thời gian. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
+
+## Phân nhóm tài liệu
+
+Tài liệu kỹ thuật được đặt trong `docs/technical/` và các thư mục chuyên môn như `architecture/`, `api/`, `android/`, `development/`, `platform-guides/` và `standards/`. Nhóm này mô tả cấu trúc phần mềm, thành phần, dữ liệu, giao tiếp, cấu hình, bảo mật, build, kiểm thử và vận hành.
+
+Tài liệu chức năng và nghiệp vụ được đặt trong `docs/business/`. Nhóm này mô tả mục tiêu sản phẩm, vai trò người dùng, hành trình sử dụng, chức năng, quy trình, điều kiện nghiệp vụ và kết quả mà người dùng có thể quan sát. Tên lớp, phương thức, bảng dữ liệu và chi tiết giao thức được dẫn sang tài liệu kỹ thuật tương ứng.
+
+Tài liệu nền tảng được lưu trong nhóm thư mục chuyên môn như `docs/architecture/`, `docs/technical/`, `docs/business/` và `docs/standards/`. Mọi nội dung gắn với thời điểm hoặc diễn biến, gồm kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành, phải được lưu trong `docs/records/` theo loại hồ sơ. `docs/records/` là nơi lưu lịch sử có phiên bản; không ghi đè hồ sơ cũ khi phát sinh cập nhật mới. Nội dung đã được thay thế nhưng cần giữ giá trị tham khảo có thể được chuyển vào `docs/archive/`, đồng thời phải giữ nguyên định danh phiên bản và ngày của hồ sơ.
+
+
+## Phân biệt tài liệu nền tảng và hồ sơ thời gian
+
+Tài liệu nền tảng ghi nhận thông tin có giá trị ổn định, không chứa trạng thái tại một thời điểm, dự kiến, kế hoạch, tiến độ, kết quả của một lần chạy hoặc báo cáo diễn biến. Các nội dung như nguyên tắc thiết kế, kiến trúc được chấp thuận, hợp đồng kỹ thuật, quy tắc nghiệp vụ ổn định và tiêu chuẩn dùng chung thuộc nhóm này. Có thể đặt tên bằng `SNAKE_UPPER_CASE.md`, ví dụ `DOCUMENTATION_GOVERNANCE.md` hoặc `API_CONVENTIONS.md`.
+
+Không đưa câu mang tính thời gian hoặc dự kiến vào tài liệu nền tảng. Ví dụ, câu “Thư mục Flutter được dành cho một ứng dụng riêng trong giai đoạn tiếp theo” là thông tin về kế hoạch, không phải thuộc tính bất biến của cấu trúc repository. Cần chuyển nội dung đó thành hồ sơ kế hoạch hoặc cập nhật có ngày tháng. Tài liệu cấu trúc repository chỉ mô tả những thư mục và thành phần đang tồn tại; nếu Flutter chưa có mã nguồn, cần ghi nhận điều đó trong hồ sơ trạng thái có thời điểm.
+
+Hồ sơ thời gian gồm plans, checklists, notes, updates, errors, reports, releases và các bản ghi có tính diễn biến tương tự. Mỗi hồ sơ phản ánh một sự kiện, lần cập nhật, lần kiểm tra hoặc phạm vi công việc cụ thể. Hồ sơ không thay thế tài liệu nền tảng và không được dùng để lưu một đặc tả kỹ thuật lâu dài. Nếu phát sinh quyết định hoặc đặc tả ổn định, hãy cập nhật tài liệu nền tảng tương ứng và liên kết hồ sơ làm bằng chứng lịch sử.
+
+## Quy tắc thư mục hồ sơ
+
+Hồ sơ thời gian được lưu riêng trong `docs/records/`, chia theo loại: `plans/`, `checklists/`, `notes/`, `updates/`, `errors/`, `reports/` và `releases/`. Mỗi thư mục có `README.md` mô tả phạm vi, quy tắc ghi nhận và liên kết đến các hồ sơ thuộc loại đó. Không lưu kế hoạch hoặc báo cáo mới trong thư mục tài liệu nền tảng.
+
+## Quy tắc tên hồ sơ và phiên bản
+
+Tên hồ sơ tuân theo cấu trúc:
+
+```text
+<big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md
+```
+
+Bốn thành phần phiên bản là số nguyên không âm và được phân tách bằng dấu chấm. Thành phần thứ nhất biểu thị thay đổi ở quy mô lớn hoặc mốc tái cấu trúc tổng thể. Thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ. Thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun. Thành phần thứ tư biểu thị thay đổi nhỏ, sửa lỗi, cập nhật tài liệu hoặc bảo trì. Khi tăng một thành phần, các thành phần phía sau được đặt lại về 0 nếu không còn ý nghĩa trong nhánh phiên bản mới.
+
+Ngày dùng định dạng `ddmmyyyy`, ví dụ `08122026`. Phần `document-name` dùng tiếng Anh, chữ thường và dấu gạch ngang. Phiên bản được quản lý theo từng chuỗi hồ sơ cùng chủ đề, không tăng chung cho mọi tài liệu trong repository. Một hồ sơ mới phải có phiên bản cao hơn hồ sơ trước trong cùng chuỗi. Ngày trong tên file phải khớp ngày cập nhật được ghi trong nội dung.
+
+Ví dụ:
+
+```text
+1.0.0.1_08122026_documentation-governance-rollout.md
+1.0.1.0_09122026_android-realtime-update.md
+1.1.0.0_10122026_backend-module-plan.md
+2.0.0.0_15122026_repository-restructure-report.md
+```
+
+## Nội dung bắt buộc của hồ sơ thời gian
+
+Mỗi hồ sơ ghi thời điểm cập nhật theo định dạng 24 giờ `hh:mm:ss dd:mm:yyyy`. Ví dụ: `20:02:25 08:12:2026`. Thời gian phải kèm múi giờ hoặc độ lệch UTC khi có khả năng người đọc ở nhiều múi giờ; repository hiện dùng giờ Việt Nam `UTC+07:00`.
+
+Nội dung cần ghi rõ mục tiêu cập nhật; nguyên nhân hoặc lý do; mô tả những gì đã thay đổi hoặc được quan sát; phạm vi thực hiện và phần không nằm trong phạm vi; chẩn đoán hoặc đánh giá hiện trạng; kết quả; bằng chứng kiểm chứng như revision, CI run, log hoặc liên kết liên quan; vấn đề còn tồn tại và bước tiếp theo nếu có. Trường không áp dụng cần ghi “Không áp dụng” thay vì bỏ qua làm người đọc không rõ có bị thiếu hay không.
+
+Hồ sơ cần phân biệt dữ kiện đã xác minh, nhận định, giả thuyết và công việc dự kiến. Không ghi một kế hoạch như kết quả đã hoàn thành; không ghi CI thành công nếu chưa có workflow run thành công; không suy diễn nguyên nhân lỗi khi chưa có bằng chứng. Với lỗi, ghi điều kiện tái hiện, phạm vi ảnh hưởng, dấu hiệu quan sát được, chẩn đoán và trạng thái xử lý. Với release, ghi phiên bản, revision, phạm vi thay đổi, kiểm chứng và giới hạn đã biết.
+
+Hồ sơ là bản ghi sự kiện và kết quả, không phải tài liệu đặc tả. Không đưa toàn bộ đặc tả API, mô hình dữ liệu, kiến trúc hoặc quy tắc nghiệp vụ vào hồ sơ. Hãy cập nhật tài liệu nền tảng phù hợp rồi liên kết từ hồ sơ để tránh trộn lẫn lịch sử thay đổi với định nghĩa đang có hiệu lực.
+
+## Phạm vi và cấu trúc của từng tài liệu
+
+Mỗi tệp Markdown cần có một chủ đề chính, một đối tượng đọc xác định và phạm vi nội dung rõ ràng. Tên tệp, tiêu đề cấp một và nội dung thực tế phải mô tả cùng một chủ đề. Một trang chỉ nên chứa những thông tin cần thiết để giải thích chủ đề đó.
+
+Những nội dung có mục đích riêng cần được tách thành các tệp riêng. Ví dụ, tài liệu kiến trúc mô tả cấu trúc và mối quan hệ giữa thành phần; tài liệu API mô tả hợp đồng giao tiếp; tài liệu kiểm thử mô tả cách chạy và đánh giá kiểm thử; tài liệu nghiệp vụ mô tả hành vi sản phẩm. Một trang tổng quan có thể giới thiệu các nhóm nội dung và dẫn liên kết đến từng trang chuyên biệt, nhưng không thay thế hoặc sao chép toàn bộ các trang đó.
+
+Nội dung trong một tài liệu được sắp xếp theo trình tự giúp người đọc tiếp nhận tự nhiên. Thông thường, phần mở đầu nêu mục đích và phạm vi; phần tiếp theo giải thích khái niệm và thành phần; phần sau trình bày quy trình, điều kiện hoặc cách thực hiện; phần cuối dẫn đến nội dung liên quan. Thứ tự này cần được điều chỉnh theo chủ đề thực tế thay vì áp dụng máy móc.
+
+Một mục cấp hai cần phục vụ trực tiếp cho chủ đề của tài liệu. Nếu một mục phát triển thành một chủ đề độc lập, có phạm vi và nhu cầu tra cứu riêng, hãy tách thành tài liệu chuyên biệt rồi liên kết từ trang hiện tại.
+
+## Căn cứ xác định hiện trạng
+
+Khi mô tả hành vi đang hoạt động, mã nguồn, cấu hình, migration và kiểm thử là căn cứ trực tiếp. Quyết định kiến trúc đã được chấp thuận thể hiện hướng thiết kế và những ràng buộc đã thống nhất. Tài liệu hướng dẫn cần được đối chiếu với các căn cứ này trước khi công bố.
+
+Một thư viện được khai báo trong cấu hình build chỉ cho biết dự án có khai báo thư viện đó. Để xác nhận chức năng đã hoạt động, cần kiểm tra phần tích hợp, cách sử dụng và kiểm thử tương ứng. Một kế hoạch kiểm thử mô tả công việc cần thực hiện; kết quả kiểm chứng chỉ được ghi nhận sau khi có bằng chứng thực thi.
+
+## Cách diễn đạt
+
+Câu văn cần gần gũi, rõ nghĩa và giải thích đầy đủ bối cảnh. Mỗi đoạn trình bày một ý chính có liên kết với các câu tiếp theo. Một câu độc lập chỉ nên đứng thành đoạn khi đó là tiêu đề phụ, chú thích trạng thái hoặc nội dung cần nhấn mạnh thực sự. Khi một nội dung có thể diễn đạt tự nhiên bằng văn xuôi, ưu tiên đoạn văn thay cho danh sách các câu rời.
+
+Danh sách được dùng cho những mục độc lập cần tra cứu như tên thư mục, tham số, trạng thái, bước thao tác hoặc lựa chọn. Với các ý có quan hệ nguyên nhân, điều kiện và kết quả, hãy trình bày thành đoạn văn hoặc bảng có tiêu đề cột rõ nghĩa.
+
+Hạn chế cách diễn đạt dựa trên phủ định, những từ rút gọn ý nghĩa hoặc từ ngữ khiến người đọc phải tự suy luận. Thay vì viết một câu ngắn nhưng thiếu bối cảnh, hãy giải thích trực tiếp điều gì xảy ra, trong điều kiện nào và kết quả ra sao. Từ ngữ như “mặc định”, “tương ứng”, “liên quan” hoặc “hỗ trợ” chỉ nên dùng khi nội dung thực sự cần ý nghĩa đó.
+
+Tiêu đề cần mô tả chính xác nội dung của phần. Đoạn văn nên tập trung vào một chủ đề. Bảng phù hợp để so sánh các lựa chọn hoặc mô tả các trường có cấu trúc. Khối mã cần ghi rõ ngôn ngữ và có ví dụ phù hợp với mã nguồn hiện tại.
+
+## Trạng thái triển khai
+
+Dùng các cách gọi thống nhất: “Đã triển khai” khi chức năng có trong mã nguồn và có kiểm thử phù hợp; “Đang triển khai một phần” khi một số thành phần đã hoạt động nhưng hành trình chức năng còn thiếu; “Đã thống nhất thiết kế” khi hướng thực hiện được chấp thuận và đang chờ hoàn thiện; “Đề xuất” khi nội dung còn trong giai đoạn xem xét; “Đã kiểm chứng” khi lệnh hoặc bước kiểm tra đã chạy thành công và có kết quả; “Chưa kiểm chứng” khi chưa có bằng chứng thực thi; “Đã thay thế” khi nội dung mới đã thay cho hướng dẫn cũ; “Lịch sử” khi tài liệu được giữ để tham khảo quá trình phát triển.
+
+Trạng thái cần gắn với revision hoặc thời điểm kiểm tra khi có thể. Kết quả CI phải dẫn đến đúng lần chạy và commit đã được kiểm tra.
+
+## Liên kết và cập nhật
+
+Dùng đường dẫn tương đối cho tài liệu trong cùng repository. Khi đổi tên hoặc di chuyển tài liệu, cập nhật tất cả liên kết trong trang danh mục và các trang có tham chiếu. Sau khi chỉnh sửa, kiểm tra đường dẫn, tiêu đề, ngôn ngữ và phạm vi nội dung.
+
+Khi một tài liệu phát triển vượt ra ngoài chủ đề ban đầu, cần tách nội dung thành trang mới và cập nhật các liên kết. Tránh tạo nhiều bản mô tả cùng một thông tin ở những vị trí khác nhau. Trang danh mục chỉ nên giữ phần giới thiệu ngắn và đường dẫn đến tài liệu chuyên biệt.
+
+## Quy trình rà soát
+
+Người cập nhật cần xác định tài liệu thuộc nhóm kỹ thuật hay nghiệp vụ, kiểm tra tên file và đường dẫn theo quy tắc tiếng Anh, đối chiếu nội dung với nguồn tin cậy, biên tập phần diễn giải bằng tiếng Việt dễ hiểu và cập nhật trang danh mục.
+
+Những thay đổi ảnh hưởng đến chức năng cần rà soát cả hai nhóm tài liệu để phần mô tả nghiệp vụ và phần giải thích kỹ thuật luôn thống nhất. Trước khi hoàn tất, cần kiểm tra tên file và thư mục, liên kết nội bộ, tiêu đề, phạm vi từng trang, thứ tự các phần và ngôn ngữ sử dụng trong mã nguồn cùng nội dung Markdown.
