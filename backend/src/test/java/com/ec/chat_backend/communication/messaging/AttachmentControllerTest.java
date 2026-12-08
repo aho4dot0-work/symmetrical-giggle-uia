@@ -115,7 +115,7 @@ class AttachmentControllerTest {
     void getAttachmentReturnsStoredContent() throws Exception {
         byte[] payload = "attachment-content".getBytes();
         var upload = new MockMultipartFile("file", "document.txt", "text/plain", payload);
-        AttachmentDto attachment = controller.uploadAttachment(upload).getBody();
+        AttachmentDto attachment = controller.uploadAttachment(jwt, upload).getBody();
         String storageName = attachment.getUrl()
                 .substring(attachment.getUrl().lastIndexOf('/') + 1);
 
@@ -134,7 +134,7 @@ class AttachmentControllerTest {
     void getAttachmentRejectsUnauthorizedConversationMember() throws Exception {
         MockMultipartFile upload = new MockMultipartFile(
                 "file", "private.txt", "text/plain", "private-content".getBytes());
-        AttachmentDto attachment = controller.uploadAttachment(upload).getBody();
+        AttachmentDto attachment = controller.uploadAttachment(jwt, upload).getBody();
         String storageName = attachment.getUrl()
                 .substring(attachment.getUrl().lastIndexOf('/') + 1);
         org.mockito.Mockito.doThrow(new IllegalStateException("Active conversation membership is required"))
@@ -158,7 +158,7 @@ class AttachmentControllerTest {
 
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> controller.uploadAttachment(upload));
+                () -> controller.uploadAttachment(jwt, upload));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
