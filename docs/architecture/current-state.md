@@ -7,7 +7,8 @@
 
 ## Latest verified implementation update
 
-**Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`
+**Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`  
+**Android real-time integration:** implementation committed; latest Android CI verification pending
 
 ### CI status
 
@@ -51,15 +52,19 @@
 - `MessageApplicationService` delegates edit/delete authorization and no longer queries `ConversationParticipantRepository` directly.
 - Focused tests cover sender access, active administrator access, regular-member rejection, inactive administrator rejection, and message/conversation scope checks.
 
-### Real-time messaging backend transport
+### Real-time messaging integration
 
 - `ConversationWebSocketConfig` registers the authenticated raw WebSocket endpoint at `/ws/conversations`; the existing stateless JWT resource-server filter chain protects the HTTP upgrade request.
 - Clients authenticate with the existing bearer access token and subscribe using JSON `SUBSCRIBE` / `UNSUBSCRIBE` commands scoped to a conversation identifier.
 - `ConversationWebSocketHandler` authorizes the authenticated principal against active conversation membership before registering a subscription and rechecks membership before every event delivery.
 - `MessageRealtimeEventPublisher` creates version-one message event envelopes for message creation, editing, and deletion. `@TransactionalEventListener(AFTER_COMMIT)` prevents delivery for rolled-back transactions.
 - The event payload is an explicit transport record; domain aggregates are not serialized directly.
-- Backend unit tests cover authorized and unauthorized subscriptions, unsubscribe behavior, and event fan-out.
-- Android still uses three-second REST polling. Do not remove polling until the Android WebSocket client, reconnect reconciliation, JWT handshake integration, rollback coverage, and lifecycle tests are complete.
+- Backend unit tests cover authorized and unauthorized subscriptions, unsubscribe behavior, and event fan-out; the backend transport passed CI as recorded above.
+- Android `ConversationRealtimeClient` uses OkHttp WebSocket with a Bearer access token, bounded exponential reconnect backoff, and token refresh after HTTP 401 handshakes.
+- `ChatViewModel` subscribes while the chat screen is active, maps message lifecycle events into the local message list, and reloads the latest 50 messages through REST after each successful connection.
+- `MessageRepositoryImpl` validates event schema version and active conversation scope before mapping event payloads into `Message` domain objects.
+- `ChatFragment` now starts and stops the WebSocket connection with its visible lifecycle; the three-second message polling loop has been removed.
+- Android JVM tests cover valid event mapping, unsupported schema versions, and mismatched conversation IDs. The Android CI result for this integration is pending.
 - The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
 
 ### CI configuration
@@ -75,9 +80,9 @@ The repository contains a Spring Boot backend and native Android application. Th
 
 | Production source set | Java files |
 |---|---:|
-| Backend | 208 |
-| Android | 137 |
-| Total | 345 |
+| Backend | 221 |
+| Android | 138 |
+| Total | 359 |
 
 The historical Git tree contained 710 tracked files, including 54 files under docs/. Counts are Git-tree inventories, not build or test results.
 
@@ -93,10 +98,12 @@ Dependency declarations do not prove that integrations are active or tested.
 
 ## Real-time messaging
 
-**Status: Not implemented end-to-end.**
-- Backend build declares spring-boot-starter-websocket, but no backend Java WebSocket endpoint, handler, handshake interceptor, or subscription authorization is present.
-- Android ChatViewModel still declares POLL_INTERVAL = 3000 and calls the REST sync endpoint.
-- REST remains the current message synchronization mechanism.
+**Status: Backend and Android implementation integrated; production verification remains incomplete.**
+- Backend provides JWT-authenticated `/ws/conversations`, active-member subscription authorization, after-commit message event publication, and focused handler tests.
+- Android uses OkHttp WebSocket, subscribes to the active conversation, maps version-one message events, and reconnects with bounded exponential backoff.
+- REST remains authoritative for message commands, initial history, and reconnect reconciliation; Android reloads the latest 50 messages after reconnect.
+- The former three-second message polling loop has been removed.
+- JWT handshake integration tests, rollback/no-event integration coverage, removed-member delivery integration coverage, Android lifecycle instrumentation tests, deeper offline history recovery, and multi-instance fan-out remain open.
 
 See realtime-messaging.md and decisions/ADR-0002-realtime-messaging.md.
 
@@ -118,9 +125,9 @@ The local .env template contains placeholders, not usable credentials. Developer
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
 - Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
-- WebSocket backend transport and focused handler tests are present and pass Backend CI; Android WebSocket delivery and end-to-end tests are not implemented.
+- WebSocket backend transport and Android client integration are implemented. Backend CI passed for the backend transport; Android CI verification of the latest client integration is pending.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest WebSocket implementation code revision verified by CI is `e52f767`.
+- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest backend transport CI-verified revision is `e52f767`; Android integration verification is pending.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
