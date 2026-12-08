@@ -1,6 +1,6 @@
 # Bắt đầu phát triển dự án
 
-Tài liệu này hướng dẫn chuẩn bị môi trường, cấu hình dịch vụ và chạy Backend cùng ứng dụng Android. Repository hiện gồm Backend Spring Boot và ứng dụng Android gốc. Thư mục Flutter được dành cho một ứng dụng riêng trong giai đoạn tiếp theo.
+Tài liệu này hướng dẫn chuẩn bị môi trường, cấu hình dịch vụ và chạy Backend cùng ứng dụng Android. Repository gồm Backend Spring Boot và ứng dụng Android gốc.
 
 ## Công cụ cần chuẩn bị
 
