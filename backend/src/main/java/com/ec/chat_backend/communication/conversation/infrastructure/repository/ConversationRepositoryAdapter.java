@@ -65,6 +65,17 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
     }
 
     /**
+     * Finds and hydrates the conversation that currently owns the supplied wallpaper URL.
+     *
+     * @param wallpaperUrl persisted wallpaper retrieval URL
+     * @return owning conversation with participant membership records when found
+     */
+    @Override
+    public Optional<Conversation> findByWallpaperUrl(String wallpaperUrl) {
+        return jpa.findByWallpaperUrl(wallpaperUrl).map(this::mapToDomain);
+    }
+
+    /**
      * Retrieves a page of active conversations visible to the specified account.
      * @param userId account identifier
      * @param page zero-based page index
