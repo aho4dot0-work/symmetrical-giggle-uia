@@ -136,6 +136,17 @@ public class ConversationApplicationService {
     }
 
     /**
+     * Finds the conversation currently associated with a persisted wallpaper URL.
+     *
+     * @param wallpaperUrl exact wallpaper URL stored by the conversation
+     * @return owning conversation when the URL is assigned
+     */
+    @Transactional(readOnly = true)
+    public Optional<Conversation> findByWallpaperUrl(String wallpaperUrl) {
+        return conversationRepository.findByWallpaperUrl(wallpaperUrl);
+    }
+
+    /**
      * Finds a direct conversation shared by two accounts.
      *
      * @param userId1 first account identifier
