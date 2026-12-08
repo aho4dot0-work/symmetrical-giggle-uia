@@ -1,0 +1,48 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build:
+    name: Android unit tests and debug build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android unit tests and assemble debug APK
+        working-directory: android
+        env:
+          CHATAPP_API_BASE_URL: https://example.invalid/
+          GOOGLE_WEB_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
+          GIPHY_API_KEY: ci-placeholder
+          KLIPY_API_KEY: ci-placeholder
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
