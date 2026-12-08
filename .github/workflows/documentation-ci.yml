@@ -1,0 +1,35 @@
+name: Documentation CI
+
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - "scripts/check-documentation.py"
+      - ".github/workflows/documentation-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.md"
+      - "scripts/check-documentation.py"
+      - ".github/workflows/documentation-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    name: Markdown and record validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Markdown links and evolution records
+        run: |
+          python scripts/check-documentation.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"

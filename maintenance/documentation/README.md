@@ -14,6 +14,10 @@ Thư mục này lưu các nguyên tắc áp dụng khi biên soạn và duy trì
 - [Tài liệu nền tảng và Hồ sơ diễn tiến](stable-documents-and-evolution-records.md): phân biệt nội dung ổn định với nội dung gắn thời điểm, cùng quy tắc đặt tên và ghi nhận.
 - [Liên kết và tham chiếu tài liệu](document-links.md): quy định cách tạo hyperlink cho các cụm từ, câu và từ khóa nhắc đến tài liệu.
 
+## Quy trình và kiểm tra chất lượng
+
+[Quy trình quản lý vòng đời tài liệu](documentation-lifecycle.md) mô tả các bước xác định phạm vi, biên soạn, biên tập, kiểm chứng, công bố và bảo trì. [Danh sách kiểm tra chất lượng tài liệu](documentation-review-checklist.md) cung cấp các tiêu chí rà soát có thể tái sử dụng cho từng lần thực hiện.
+
 ## Tài liệu liên quan
 
 [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md) là quy chuẩn đang áp dụng trong nhóm tài liệu dự án. Các nguyên tắc trong thư mục này giải thích từng chủ đề cụ thể và được dùng làm căn cứ khi cập nhật quy chuẩn đó.

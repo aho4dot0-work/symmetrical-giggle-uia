@@ -1,8 +1,6 @@
 # Nhắn tin thời gian thực
 
-**Trạng thái:** Transactional outbox và RabbitMQ fan-out đã được tích hợp; kiểm thử PostgreSQL E2E và RabbitMQ fan-out tự động đã thành công. Kiểm thử vận hành nhiều Backend instance và xác nhận triển khai production vẫn đang chờ.  
-**Phạm vi:** Phân phối sự kiện tin nhắn từ Backend và đồng bộ hội thoại trên Android.  
-**Hiện trạng:** [Hiện trạng hệ thống](current-state.md)
+Phạm vi tài liệu là phân phối sự kiện tin nhắn từ Backend và đồng bộ hội thoại trên Android. Các kết quả kiểm chứng gắn với revision và trạng thái triển khai theo thời điểm được lưu trong [Hồ sơ cập nhật transactional outbox](../records/updates/1.0.0.2_08122026_realtime-transactional-outbox.md) và [Danh mục trạng thái hệ thống](../status/README.md).
 
 ## Mục tiêu
 
@@ -63,10 +61,8 @@ Android tạo kết nối khi màn hình hội thoại cần nhận sự kiện 
 
 Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST. Cơ chế này giúp giao diện đồng bộ lại với dữ liệu đã lưu ở Backend.
 
-## Giới hạn và công việc hoàn thiện
+## Giới hạn thiết kế
 
-Session registry vẫn lưu trong bộ nhớ từng tiến trình; RabbitMQ fan-out chuyển sự kiện đến các tiến trình nhưng không chia sẻ WebSocket session. Backend CI đã chạy thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3`, bao gồm kiểm thử PostgreSQL E2E cho outbox và RabbitMQ Testcontainers xác nhận một sự kiện được chuyển đến hai queue instance độc lập. Kết quả tại [Backend CI Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773).
+Cơ chế giao nhận sự kiện sử dụng at-least-once. Sự kiện có thể được phát lại khi tiến trình dừng sau broker confirm nhưng trước khi transaction đánh dấu outbox commit. Client cần xử lý idempotent. Queue của mỗi Backend instance là tạm thời; instance offline không nhận lại các thông điệp đã fan-out trong thời gian vắng mặt. Vì vậy REST tiếp tục là nguồn dữ liệu chuẩn và Android cần đối chiếu lịch sử sau khi kết nối lại.
 
-Các nội dung chưa có bằng chứng hoàn tất gồm: transaction rollback không để lại outbox record; broker outage, nack/timeout và retry; hai Backend process thực tế cùng nhận sự kiện; publisher backlog/latency monitoring; JWT và membership validation trong triển khai nhiều instance; reconnect và khôi phục lịch sử trên Android; eventId-level deduplication; và tác vụ retention trong môi trường vận hành. Queue của mỗi instance là tạm thời nên REST reconciliation vẫn bắt buộc sau thời gian offline.
-
-Kết quả CI trên merge commit `746fcf806f5e894db569d536b0a0591e95ea0447` đã hoàn thành thành công tại [Backend CI Run 48079120233](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079120233). Sau khi bật RabbitMQ fan-out mặc định và tắt listener rõ ràng trong test profile, revision `1bf243c51fc95878ec0bc497e9d47e03d1ad89c0` đạt [Backend CI Run 48079837178](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079837178). Tối ưu dispatcher để xác nhận theo batch cũng đạt [Backend CI Run 48080480864](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48080480864) trên revision `fd5ad7d0e66d54fa5103f1caa9b4d794d4ad954c`.
+Session registry WebSocket được lưu trong bộ nhớ từng tiến trình. RabbitMQ fan-out chuyển sự kiện đến các tiến trình đang hoạt động, còn mỗi tiến trình chỉ gửi sự kiện đến các WebSocket session cục bộ đã đăng ký và vượt qua kiểm tra quyền thành viên. Các trạng thái kiểm thử, revision và công việc vận hành được ghi trong Hồ sơ diễn tiến liên quan.

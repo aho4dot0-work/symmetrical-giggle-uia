@@ -126,3 +126,8 @@ Khi rà soát tài liệu, đối chiếu thêm [bộ nguyên tắc bảo trì t
 Người cập nhật cần xác định tài liệu thuộc nhóm kỹ thuật hay nghiệp vụ, kiểm tra tên file và đường dẫn theo quy tắc tiếng Anh, đối chiếu nội dung với nguồn tin cậy, biên tập phần diễn giải bằng tiếng Việt dễ hiểu và cập nhật trang danh mục.
 
 Những thay đổi ảnh hưởng đến chức năng cần rà soát cả hai nhóm tài liệu để phần mô tả nghiệp vụ và phần giải thích kỹ thuật luôn thống nhất. Trước khi hoàn tất, cần kiểm tra tên file và thư mục, liên kết nội bộ, tiêu đề, phạm vi từng trang, thứ tự các phần và ngôn ngữ sử dụng trong mã nguồn cùng nội dung Markdown.
+
+
+## Quy trình thực hiện và kiểm soát chất lượng
+
+Việc tạo mới, biên tập, kiểm chứng, công bố và bảo trì tài liệu được thực hiện theo [Quy trình quản lý vòng đời tài liệu](../../maintenance/documentation/documentation-lifecycle.md). Trước khi công bố, người thực hiện sử dụng [Danh sách kiểm tra chất lượng tài liệu](../../maintenance/documentation/documentation-review-checklist.md) để rà soát nội dung, ngôn ngữ, cấu trúc, hướng dẫn cài đặt, liên kết và bằng chứng. Mọi Hồ sơ diễn tiến phải tuân theo [Mẫu hồ sơ](../records/RECORD_TEMPLATE.md).

@@ -7,36 +7,36 @@
 
 ## Mục tiêu cập nhật
 
-Nêu mục tiêu cụ thể của lần ghi nhận này.
+Nêu mục tiêu cụ thể của hồ sơ và kết quả cần đạt trong phạm vi ghi nhận.
 
 ## Nguyên nhân và lý do
 
-Nêu sự kiện, yêu cầu, lỗi hoặc điều kiện dẫn đến việc tạo hồ sơ.
+Trình bày yêu cầu, sự kiện, phát hiện hoặc điều kiện dẫn đến công việc. Nêu căn cứ đã xác minh khi có.
 
 ## Mô tả nội dung
 
-Ghi lại thay đổi, quan sát hoặc hoạt động thực tế. Phân biệt dữ kiện đã xác minh với nhận định và dự kiến.
+Ghi lại nội dung đã thực hiện hoặc được quan sát. Phân biệt rõ việc đã làm, kết quả kiểm tra, nhận định và công việc dự kiến. Với kế hoạch, mô tả phương án dự kiến; với checklist, ghi kết quả từng mục; với lỗi, ghi dấu hiệu và điều kiện tái hiện; với báo cáo, ghi phương pháp và kết quả đánh giá.
 
 ## Phạm vi thực hiện
 
-Nêu thành phần, module, nền tảng, revision và môi trường nằm trong phạm vi. Ghi rõ phần không thuộc phạm vi.
+Nêu repository, module, file, nền tảng, môi trường, revision và thời gian thuộc phạm vi. Nêu rõ phần nằm ngoài phạm vi hoặc chưa được kiểm tra.
 
 ## Chẩn đoán và đánh giá
 
-Trình bày dấu hiệu, nguyên nhân đã xác minh, giới hạn hoặc rủi ro. Nếu chưa đủ bằng chứng để kết luận, ghi rõ trạng thái chưa xác định.
+Trình bày nguyên nhân đã xác minh, dấu hiệu, tác động, rủi ro và giới hạn. Nếu dữ liệu chưa đủ để kết luận, ghi rõ nội dung đang chờ xác minh.
 
 ## Kết quả
 
-Nêu kết quả thực tế, tiêu chí đã đạt và phần chưa đạt. Không ghi kế hoạch thành kết quả hoàn thành.
+Ghi trạng thái thực tế theo đúng phạm vi. Chỉ ghi hoàn thành khi tiêu chí trong phạm vi đã đạt. Nêu rõ phần đã đạt, phần chưa đạt và điều kiện nghiệm thu còn lại.
 
 ## Bằng chứng kiểm chứng
 
-Liên kết commit, workflow run, log, kết quả kiểm thử hoặc tài liệu nguồn. Nếu chưa có bằng chứng, ghi rõ “Chưa kiểm chứng”.
+Liên kết commit, Pull Request, workflow run, log, lệnh và kết quả thực thi, kiểm thử hoặc tài liệu nguồn. Mỗi kết luận quan trọng cần có bằng chứng tương ứng. Nếu chưa kiểm chứng, ghi rõ “Chưa kiểm chứng” và lý do.
 
 ## Vấn đề còn tồn tại và bước tiếp theo
 
-Ghi các việc còn lại, điều kiện phụ thuộc và hướng xử lý. Nếu không có, ghi “Không có”.
+Liệt kê công việc còn lại, phụ thuộc, người hoặc thành phần cần phối hợp nếu đã xác định, cùng điều kiện để tiếp tục. Nếu phạm vi đã hoàn tất và không còn việc tiếp theo, ghi “Không có”.
 
 ## Tài liệu nền tảng liên quan
 
-Liên kết đến tài liệu kiến trúc, API, nghiệp vụ hoặc tiêu chuẩn đã được cập nhật nếu hồ sơ dẫn đến thay đổi nội dung ổn định.
+Liên kết đến tài liệu kiến trúc, API, nghiệp vụ, cài đặt, cấu hình, kiểm thử, vận hành hoặc quy chuẩn đã được cập nhật hay được dùng làm căn cứ. Nếu không có, ghi “Không áp dụng”.

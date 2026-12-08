@@ -1,7 +1,6 @@
 # Tra cứu biến môi trường
 
-**Cập nhật:** 2026-06-16  
-**Báo cáo kiểm tra chi tiết:** [Đánh giá cấu hình môi trường](../reports/validation/environment-validation-audit.md)
+Danh mục biến môi trường được đối chiếu với [tệp cấu hình mẫu](../../backend/.env.template) và [hồ sơ đánh giá cấu hình môi trường](../records/reports/1.0.0.0_08122026_environment-validation-audit.md).
 
 Tài liệu này giới thiệu các nhóm biến môi trường được dùng trong Docker Compose, Backend và những dịch vụ tích hợp. Giá trị minh họa chỉ dành cho máy phát triển. Mật khẩu, JWT secret và khóa dịch vụ cần được tạo riêng cho từng môi trường.
 

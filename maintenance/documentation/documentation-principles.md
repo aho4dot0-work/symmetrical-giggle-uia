@@ -18,6 +18,10 @@ Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu
 
 [Liên kết và tham chiếu tài liệu](document-links.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
 
+## Quy trình áp dụng và kiểm tra
+
+Các nguyên tắc được áp dụng theo [quy trình quản lý vòng đời tài liệu](documentation-lifecycle.md). Trước khi công bố, người thực hiện đối chiếu [danh sách kiểm tra chất lượng tài liệu](documentation-review-checklist.md), ghi rõ các mục chưa đạt hoặc chưa kiểm chứng và cập nhật trang danh mục liên quan.
+
 ## Cách duy trì bộ nguyên tắc
 
 Khi bổ sung hoặc điều chỉnh nguyên tắc, hãy cập nhật tài liệu chi tiết thuộc chủ đề tương ứng, trang tổng hợp này, danh mục [Bảo trì tài liệu](README.md) và [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Nội dung nguyên tắc chỉ ghi nhận cách làm ổn định. Diễn biến của từng lần thay đổi được ghi riêng trong [Hồ sơ diễn tiến](../../docs/records/README.md).

@@ -40,4 +40,4 @@ Android nhận sự kiện tin nhắn mới qua WebSocket có xác thực. REST 
 
 ## Tài liệu liên quan
 
-[Tổng quan kiến trúc](../architecture/overview.md) giải thích vị trí của API trong hệ thống. [Hiện trạng triển khai](../architecture/current-state.md) ghi nhận revision và kết quả kiểm thử đã xác nhận. [Hướng dẫn kiểm thử](../development/testing.md) mô tả cách chạy bộ kiểm thử Backend và Android.
+[Tổng quan kiến trúc](../architecture/overview.md) giải thích vị trí của API trong hệ thống. [Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ revision và kết quả kiểm thử theo từng thời điểm. [Hướng dẫn kiểm thử](../development/testing.md) mô tả cách chạy bộ kiểm thử Backend và Android.

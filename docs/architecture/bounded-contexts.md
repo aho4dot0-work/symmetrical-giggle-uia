@@ -32,4 +32,4 @@ Khi một miền cần thông tin từ miền khác, việc trao đổi nên đi
 
 ## Tổ chức mã nguồn
 
-Mã nguồn Backend được chia theo miền và lớp trách nhiệm. Các nhóm package chính nằm dưới `identity/`, `social/`, `communication/` và `engagement/`. Trong từng miền, các thư mục application, domain, infrastructure và presentation thể hiện vai trò của thành phần. Cấu trúc thực tế được đối chiếu trong [Tổng quan kiến trúc](overview.md) và [Hiện trạng triển khai](current-state.md).
+Mã nguồn Backend được chia theo miền và lớp trách nhiệm. Các nhóm package chính nằm dưới `identity/`, `social/`, `communication/` và `engagement/`. Trong từng miền, các thư mục application, domain, infrastructure và presentation thể hiện vai trò của thành phần. Cấu trúc thực tế được đối chiếu trong [Tổng quan kiến trúc](overview.md) và [Danh mục trạng thái hệ thống](../status/README.md).
