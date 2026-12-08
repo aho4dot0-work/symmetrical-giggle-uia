@@ -1,6 +1,7 @@
 package com.ec.chat_backend.communication.messaging.infrastructure.storage;
 
 import com.ec.chat_backend.communication.messaging.infrastructure.repository.MessageJpaRepository;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.PendingAttachmentJpaRepository;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -37,6 +38,9 @@ public class OrphanedAttachmentCleanupService {
     /** Repository used to identify attachment files still referenced by messages. */
     private final MessageJpaRepository messageRepository;
 
+    /** Repository used to preserve active pending uploads and expire stale upload records. */
+    private final PendingAttachmentJpaRepository pendingAttachmentRepository;
+
     /** Absolute normalized directory containing uploaded attachment files. */
     private final Path attachmentDirectory;
 
@@ -54,13 +58,15 @@ public class OrphanedAttachmentCleanupService {
     public OrphanedAttachmentCleanupService(
             @Value("${app.storage.attachment-directory:uploads/attachments}") Path attachmentDirectory,
             @Value("${app.storage.orphan-retention:PT24H}") Duration orphanRetention,
-            MessageJpaRepository messageRepository) throws IOException {
+            MessageJpaRepository messageRepository,
+            PendingAttachmentJpaRepository pendingAttachmentRepository) throws IOException {
         if (orphanRetention.isNegative() || orphanRetention.isZero()) {
             throw new IllegalArgumentException("Attachment orphan retention must be positive");
         }
         this.attachmentDirectory = attachmentDirectory.toAbsolutePath().normalize();
         this.orphanRetention = orphanRetention;
         this.messageRepository = messageRepository;
+        this.pendingAttachmentRepository = pendingAttachmentRepository;
         Files.createDirectories(this.attachmentDirectory);
     }
 
@@ -72,12 +78,18 @@ public class OrphanedAttachmentCleanupService {
      */
     @Scheduled(cron = "${app.storage.attachment-cleanup-cron:0 0 * * * *}")
     public void cleanupExpiredOrphans() {
-        Set<String> referencedFileNames = messageRepository.findAllAttachmentUrls().stream()
+        Instant now = Instant.now();
+        Set<String> referencedFileNames = new java.util.HashSet<>();
+        referencedFileNames.addAll(messageRepository.findAllAttachmentUrls().stream()
                 .map(this::extractStorageName)
                 .filter(name -> !name.isBlank())
-                .collect(Collectors.toSet());
+                .toList());
+        referencedFileNames.addAll(pendingAttachmentRepository.findUnexpiredUrls(now).stream()
+                .map(this::extractStorageName)
+                .filter(name -> !name.isBlank())
+                .toList());
 
-        Instant expirationCutoff = Instant.now().minus(orphanRetention);
+        Instant expirationCutoff = now.minus(orphanRetention);
         try (var files = Files.list(attachmentDirectory)) {
             files.filter(this::isEligibleStorageFile)
                     .filter(path -> !referencedFileNames.contains(path.getFileName().toString()))
@@ -85,7 +97,10 @@ public class OrphanedAttachmentCleanupService {
                     .forEach(this::deleteSafely);
         } catch (IOException exception) {
             LOGGER.error("Unable to scan attachment storage directory {}", attachmentDirectory, exception);
+            return;
         }
+
+        pendingAttachmentRepository.deleteByExpiresAtBefore(now);
     }
 
     /**
