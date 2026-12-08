@@ -7,7 +7,6 @@ import com.ec.chat_backend.communication.messaging.domain.model.MessageStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
-import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,8 +26,10 @@ public class MessageApplicationService {
     private final MessageRepository messageRepository;
     /** Domain port for recipient-specific delivery and read states. */
     private final MessageDeliveryStatusRepository deliveryStatusRepository;
-    /** Domain port used to validate and update the containing conversation. */
+    /** Domain port used to update the containing conversation. */
     private final ConversationRepository conversationRepository;
+    /** Application component responsible for conversation and message access authorization. */
+    private final MessageAuthorizationService authorizationService;
     /** Domain port used to validate active membership and participant roles. */
     private final ConversationParticipantRepository participantRepository;
     /** Repository used to resolve sender and recipient account details. */
@@ -49,12 +50,14 @@ public class MessageApplicationService {
             MessageRepository messageRepository,
             MessageDeliveryStatusRepository deliveryStatusRepository,
             ConversationRepository conversationRepository,
+            MessageAuthorizationService authorizationService,
             ConversationParticipantRepository participantRepository,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
             com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService) {
         this.messageRepository = messageRepository;
         this.deliveryStatusRepository = deliveryStatusRepository;
         this.conversationRepository = conversationRepository;
+        this.authorizationService = authorizationService;
         this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
         this.notificationApplicationService = notificationApplicationService;
@@ -82,7 +85,7 @@ public class MessageApplicationService {
         }
 
         // Validate membership before returning an idempotent result.
-        Conversation conversation = requireActiveParticipant(conversationId, senderId);
+        Conversation conversation = authorizationService.requireActiveParticipant(conversationId, senderId);
 
         // Check idempotency: if the same sender-scoped key exists, return its message.
         Optional<Message> existing = messageRepository.findByClientMessageId(senderId, clientMessageId);
@@ -214,7 +217,7 @@ public class MessageApplicationService {
      */
     @Transactional(readOnly = true)
     public MessagePage getMessages(String conversationId, String userId, int page, int size) {
-        requireActiveParticipant(conversationId, userId);
+        authorizationService.requireActiveParticipant(conversationId, userId);
         return messageRepository.findByConversationId(conversationId, page, size);
     }
 
@@ -240,7 +243,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public Message editMessage(String conversationId, String messageId, String newContent, String editorId) {
-        Message message = requireMessageAccess(conversationId, messageId, editorId);
+        Message message = authorizationService.requireMessageAccess(conversationId, messageId, editorId);
         
         // Allow edit by sender or conversation ADMIN
         boolean allowed = message.getSenderId().equals(editorId);
@@ -268,7 +271,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void deleteMessage(String conversationId, String messageId, String deleterId, String reason) {
-        Message message = requireMessageAccess(conversationId, messageId, deleterId);
+        Message message = authorizationService.requireMessageAccess(conversationId, messageId, deleterId);
         
         // Allow delete by sender or conversation ADMIN
         boolean allowed = message.getSenderId().equals(deleterId);
@@ -294,7 +297,7 @@ public class MessageApplicationService {
      */
     @Transactional
     public void markAsDelivered(String conversationId, String messageId, String userId) {
-        requireMessageAccess(conversationId, messageId, userId);
+        authorizationService.requireMessageAccess(conversationId, messageId, userId);
         Optional<MessageDeliveryStatus> status = deliveryStatusRepository.findByMessageIdAndUserId(messageId, userId);
         if (status.isPresent()) {
             status.get().markAsDelivered();
@@ -353,40 +356,5 @@ public class MessageApplicationService {
         messageRepository.deleteReaction(messageId, userId);
     }
 
-    /**
-     * Loads a conversation and verifies that the account is an active participant.
-     *
-     * @param conversationId conversation identifier
-     * @param userId authenticated account identifier
-     * @return the conversation visible to the account
-     * @throws IllegalArgumentException when the conversation does not exist
-     * @throws IllegalStateException when the account is not an active participant
-     */
-    private Conversation requireActiveParticipant(String conversationId, String userId) {
-        Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
-        if (!conversation.isCurrentlyParticipant(userId)) {
-            throw new IllegalStateException("Active conversation membership is required");
-        }
-        return conversation;
-    }
 
-    /**
-     * Loads a message only when it belongs to the route conversation and the actor is active.
-     *
-     * @param conversationId conversation identifier from the request route
-     * @param messageId message identifier
-     * @param userId authenticated account identifier
-     * @return authorized message aggregate
-     * @throws IllegalArgumentException when the message does not exist or belongs elsewhere
-     * @throws IllegalStateException when the account is not an active participant
-     */
-    private Message requireMessageAccess(String conversationId, String messageId, String userId) {
-        Message message = getMessage(messageId);
-        if (!conversationId.equals(message.getConversationId())) {
-            throw new IllegalArgumentException("Message does not belong to the requested conversation");
-        }
-        requireActiveParticipant(conversationId, userId);
-        return message;
-    }
 }
