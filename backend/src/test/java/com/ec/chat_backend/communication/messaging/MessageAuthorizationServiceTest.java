@@ -5,6 +5,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ConversationP
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
@@ -40,6 +41,9 @@ class MessageAuthorizationServiceTest {
     /** Mock persistence port for message aggregates. */
     private MessageRepository messageRepository;
 
+    /** Mock persistence port for participant roles. */
+    private ConversationParticipantRepository participantRepository;
+
     /** Authorization service under test. */
     private MessageAuthorizationService authorizationService;
 
@@ -50,9 +54,11 @@ class MessageAuthorizationServiceTest {
     void setUp() {
         conversationRepository = mock(ConversationRepository.class);
         messageRepository = mock(MessageRepository.class);
+        participantRepository = mock(ConversationParticipantRepository.class);
         authorizationService = new MessageAuthorizationService(
                 conversationRepository,
-                messageRepository);
+                messageRepository,
+                participantRepository);
     }
 
     /**
@@ -172,6 +178,98 @@ class MessageAuthorizationServiceTest {
                         CONVERSATION_ID,
                         MESSAGE_ID,
                         ACTIVE_USER_ID));
+    }
+
+    /**
+     * Allows a message sender to modify their own message without an administrator lookup.
+     */
+    @Test
+    void requireMessageModificationAccessAllowsSender() {
+        Message message = createMessage(ACTIVE_USER_ID);
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(true)));
+
+        Message authorized = authorizationService.requireMessageModificationAccess(
+                CONVERSATION_ID, MESSAGE_ID, ACTIVE_USER_ID);
+
+        assertEquals(MESSAGE_ID, authorized.getId());
+        verify(participantRepository, never())
+                .findByConversationIdAndUserId(CONVERSATION_ID, ACTIVE_USER_ID);
+    }
+
+    /**
+     * Allows an active conversation administrator to modify another participant's message.
+     */
+    @Test
+    void requireMessageModificationAccessAllowsActiveAdministrator() {
+        Message message = createMessage("sender-user");
+        ConversationParticipant administrator = new ConversationParticipant(
+                CONVERSATION_ID, ACTIVE_USER_ID, ParticipantRole.ADMIN);
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(true)));
+        when(participantRepository.findByConversationIdAndUserId(
+                CONVERSATION_ID, ACTIVE_USER_ID)).thenReturn(Optional.of(administrator));
+
+        Message authorized = authorizationService.requireMessageModificationAccess(
+                CONVERSATION_ID, MESSAGE_ID, ACTIVE_USER_ID);
+
+        assertEquals(MESSAGE_ID, authorized.getId());
+    }
+
+    /**
+     * Rejects an active conversation member whose role is not administrator.
+     */
+    @Test
+    void requireMessageModificationAccessRejectsRegularMember() {
+        Message message = createMessage("sender-user");
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(true)));
+        when(participantRepository.findByConversationIdAndUserId(
+                CONVERSATION_ID, ACTIVE_USER_ID))
+                .thenReturn(Optional.of(new ConversationParticipant(
+                        CONVERSATION_ID, ACTIVE_USER_ID, ParticipantRole.MEMBER)));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> authorizationService.requireMessageModificationAccess(
+                        CONVERSATION_ID, MESSAGE_ID, ACTIVE_USER_ID));
+    }
+
+    /**
+     * Rejects an administrator membership record that is no longer active.
+     */
+    @Test
+    void requireMessageModificationAccessRejectsInactiveAdministrator() {
+        Message message = createMessage("sender-user");
+        ConversationParticipant administrator = new ConversationParticipant(
+                CONVERSATION_ID, ACTIVE_USER_ID, ParticipantRole.ADMIN);
+        administrator.leave();
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(true)));
+        when(participantRepository.findByConversationIdAndUserId(
+                CONVERSATION_ID, ACTIVE_USER_ID)).thenReturn(Optional.of(administrator));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> authorizationService.requireMessageModificationAccess(
+                        CONVERSATION_ID, MESSAGE_ID, ACTIVE_USER_ID));
+    }
+
+    /**
+     * Creates a message fixture in the authorized conversation.
+     *
+     * @param senderId account identifier of the message sender
+     * @return message aggregate fixture
+     */
+    private Message createMessage(String senderId) {
+        Message message = new Message(
+                CONVERSATION_ID, senderId, "Message content", "client-message-1");
+        message.setId(MESSAGE_ID);
+        return message;
     }
 
     /**
