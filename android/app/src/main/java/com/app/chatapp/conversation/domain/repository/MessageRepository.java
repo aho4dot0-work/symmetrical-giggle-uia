@@ -6,7 +6,7 @@ import java.io.File;
 import java.util.List;
 
 /**
- * Defines the conversation repository boundary used by the application.
+ * Defines the message repository boundary used by the application.
  */
 public interface MessageRepository {
     /**
