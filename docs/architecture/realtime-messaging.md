@@ -1,97 +1,62 @@
-# Real-time Messaging: Decision and Migration Contract
+# Nhắn tin thời gian thực
 
-**Status:** Backend and Android WebSocket implementation integrated; end-to-end verification and production-hardening pending  
-**Scope:** Backend message delivery and Android chat synchronization  
-**Current baseline:** See [Current Implementation Baseline](current-state.md)
+**Trạng thái:** Backend và Android đã tích hợp WebSocket; các kiểm tra đầu cuối và công việc tăng cường trước phát hành vẫn đang được thực hiện.  
+**Phạm vi:** Phân phối sự kiện tin nhắn từ Backend và đồng bộ hội thoại trên Android.  
+**Hiện trạng:** [Hiện trạng hệ thống](current-state.md)
 
-## 1. Problem
+## Mục tiêu
 
-The current Android chat screen synchronizes new messages through a REST polling loop every three seconds. This creates repeated requests even when no message has changed and increases latency by the polling interval.
+Trước đây, màn hình trò chuyện trên Android gọi API đồng bộ tin nhắn theo chu kỳ ba giây. Cách làm này tạo ra nhiều yêu cầu khi hội thoại không có thay đổi và khiến người nhận phải chờ đến lần gọi tiếp theo mới thấy tin nhắn mới.
 
-The backend registers an authenticated raw WebSocket endpoint at `/ws/conversations`, authorizes conversation subscriptions against the authenticated JWT subject, and fans out versioned message lifecycle events after transaction commit. Android now uses an authenticated OkHttp WebSocket client from the chat screen lifecycle, parses version-one message events, and reconciles the latest 50 messages through REST after each successful connection. The three-second message polling loop has been removed.
+Giải pháp hiện tại sử dụng WebSocket có xác thực để Backend gửi sự kiện trực tiếp đến những phiên đã đăng ký hội thoại. Android nhận sự kiện qua OkHttp WebSocket và tải lại một phần lịch sử bằng REST sau khi kết nối được thiết lập. Luồng gọi API theo chu kỳ ba giây đã được loại bỏ.
 
-## 2. Decision
+## Phân chia trách nhiệm giữa REST và WebSocket
 
-Use an authenticated WebSocket channel for server-to-client real-time events. Keep REST as the request/response interface for operations that require a durable response and for history reconciliation.
+REST tiếp tục đảm nhiệm các thao tác cần phản hồi rõ ràng và truy vấn dữ liệu có phân trang. WebSocket đảm nhiệm việc gửi sự kiện từ máy chủ đến các thiết bị đang kết nối.
 
-| Concern | Transport |
+| Nghiệp vụ | Kênh giao tiếp |
 |---|---|
-| Initial conversation metadata | REST |
-| Initial message history and pagination | REST |
-| Send, edit, delete and react to messages | REST |
-| Upload attachments and wallpapers | REST |
-| New message notification/event | WebSocket |
-| Realtime delivery/read/presence events | WebSocket when those event contracts are implemented |
-| Recovery after reconnect | REST history/sync endpoint |
+| Tải thông tin hội thoại | REST |
+| Tải lịch sử và phân trang tin nhắn | REST |
+| Gửi, chỉnh sửa, xóa và bày tỏ cảm xúc với tin nhắn | REST |
+| Tải tệp đính kèm và hình nền | REST |
+| Nhận sự kiện vòng đời tin nhắn | WebSocket |
+| Đối chiếu dữ liệu sau khi kết nối lại | REST |
 
-This separates durable commands and query pagination from low-latency event delivery.
+## Xác thực và quyền truy cập
 
-## 3. Security requirements
+Kết nối WebSocket sử dụng cùng cơ chế xác thực JWT của REST API. Ứng dụng Android gửi access token trong tiêu đề `Authorization: Bearer <access-token>` của yêu cầu nâng cấp kết nối HTTP. Spring Security xác thực yêu cầu và chuyển thông tin Principal đã xác thực vào WebSocket session.
 
-1. Authenticate the WebSocket handshake using the same identity and token validation policy as the REST API.
-2. Reject missing, malformed, expired, or otherwise invalid access tokens.
-3. Authorize every conversation subscription against the authenticated user's active membership. A client-supplied conversation identifier is not proof of access.
-4. Do not expose arbitrary topic destinations that allow a client to subscribe to another user's messages.
-5. Re-check membership or invalidate subscriptions when a participant is removed, blocked, deleted, or otherwise loses access.
-6. Never log access tokens or full authentication headers.
+Khi đăng ký một hội thoại, Backend lấy danh tính từ Principal của phiên kết nối rồi kiểm tra tài khoản có đang là thành viên hoạt động của hội thoại hay không. Mã hội thoại do ứng dụng gửi lên chỉ xác định phạm vi muốn đăng ký; quyền truy cập luôn được quyết định từ dữ liệu thành viên phía máy chủ.
 
-The handshake uses the existing stateless Spring Security OAuth2 resource-server filter chain. Clients provide `Authorization: Bearer <access-token>` on the HTTP upgrade request. The authenticated request principal is carried into the WebSocket session. The endpoint path is `/ws/conversations`; browser origins use the configured `app.cors.allowed-origins` allow-list, while native clients may omit the Origin header.
+Backend kiểm tra lại quyền thành viên trước mỗi lần phân phối sự kiện. Khi người dùng đã mất quyền tham gia, phiên đăng ký sẽ bị loại khỏi danh sách nhận sự kiện và kết nối được đóng với trạng thái phù hợp. Các lệnh JSON sai định dạng hoặc yêu cầu đăng ký không hợp lệ nhận cùng một phản hồi lỗi chung để tránh tiết lộ thông tin về hội thoại.
 
-## 4. Event contract requirements
+Endpoint hiện tại là `/ws/conversations`. Danh sách nguồn truy cập trình duyệt được kiểm soát qua cấu hình `app.cors.allowed-origins`. Ứng dụng di động có thể gửi yêu cầu nâng cấp kết nối mà không kèm Origin.
 
-The implemented version-one envelope has the following stable fields:
+## Cấu trúc sự kiện
 
-- Event identifier for deduplication.
-- Event type.
-- Event creation timestamp.
-- Conversation identifier.
-- Versioned payload.
+Sự kiện phiên bản 1 có mã định danh, loại sự kiện, thời điểm phát sinh, mã hội thoại, phiên bản cấu trúc và dữ liệu tin nhắn. Mã định danh sự kiện giúp ứng dụng nhận biết sự kiện trùng lặp. Trường phiên bản giúp hai phía có cơ sở xử lý khi cấu trúc dữ liệu được mở rộng.
 
-A message-created event must contain the message fields required by the Android client or a stable message identifier that allows the client to retrieve the canonical REST representation. Do not expose internal persistence entities directly as wire payloads.
+Dữ liệu gửi qua WebSocket được chuyển đổi thành đối tượng truyền tải riêng. Backend chỉ đưa các trường cần thiết cho ứng dụng vào payload, thay vì tuần tự hóa trực tiếp đối tượng lưu trữ hoặc mô hình miền.
 
-The client contract must still define ordering expectations, duplicate handling, schema evolution, and behavior for unknown event types before release. The initial backend command protocol accepts JSON `SUBSCRIBE` and `UNSUBSCRIBE` commands with a `conversationId`; malformed and unauthorized subscriptions receive a generic error response that does not reveal whether the conversation exists.
+Lệnh đăng ký và hủy đăng ký sử dụng hai giá trị `SUBSCRIBE` và `UNSUBSCRIBE`, kèm theo `conversationId`. Backend kiểm tra cấu trúc JSON, loại lệnh, mã hội thoại và Principal trước khi thay đổi danh sách phiên đăng ký.
 
-## 5. Transaction and delivery semantics
+## Giao dịch và phân phối sự kiện
 
-- Persist the message before publishing its real-time event.
-- Do not publish an event for a transaction that later rolls back.
-- The first implementation uses Spring application events and `@TransactionalEventListener(AFTER_COMMIT)`; message create/edit/delete event candidates are therefore discarded on transaction rollback.
-- If reliable delivery across process crashes or multiple backend instances is required, evaluate a transactional outbox and broker-backed fan-out rather than relying solely on an in-memory session registry.
-- Treat WebSocket delivery as at-least-once from the client perspective; deduplicate by event/message identifier.
+Backend tạo sự kiện nghiệp vụ trong luồng xử lý tin nhắn. Bộ xử lý WebSocket sử dụng `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`, vì vậy sự kiện chỉ được phân phối sau khi giao dịch lưu tin nhắn hoàn tất. Khi giao dịch bị rollback, bộ xử lý sau commit không nhận sự kiện để gửi đến người dùng.
 
-## 6. Android lifecycle and recovery
+Phiên bản hiện tại sử dụng Spring Application Event và danh sách WebSocket session lưu trong bộ nhớ của tiến trình. Cách tổ chức này phù hợp với một bản sao Backend. Khi hệ thống chạy nhiều bản sao hoặc cần phục hồi sự kiện sau sự cố tiến trình, cần bổ sung transactional outbox và cơ chế phân phối qua message broker.
 
-- Connect only when the authenticated user and chat lifecycle require the channel.
-- Subscribe only to the active, authorized conversation(s).
-- Unsubscribe and release resources when the chat lifecycle ends.
-- Reconnect with bounded exponential backoff. Jitter and Android lifecycle instrumentation tests remain to be added.
-- Refresh the access token through the existing repository when a WebSocket handshake returns HTTP 401; reconnect attempts use the latest token stored in preferences.
-- After reconnect, reload the latest 50-message REST page and merge by message ID and client message ID. This is a bounded recovery strategy, not a durable server cursor; older-history reconciliation and timestamp cursor precision remain open.
-- Validate event schema version and conversation scope, then merge events and REST responses idempotently using stable message identifiers and client message identifiers.
+Ứng dụng cần xử lý sự kiện trùng lặp dựa trên mã định danh sự kiện hoặc mã tin nhắn. Sau khi kết nối lại, REST là nguồn dữ liệu để đối chiếu lịch sử và khôi phục những thay đổi phát sinh khi thiết bị ngoại tuyến.
 
-## 7. Required verification
+## Vòng đời kết nối trên Android
 
-The migration is not complete until all of the following are implemented and pass:
+Android tạo kết nối khi màn hình hội thoại cần nhận sự kiện và đăng ký mã hội thoại đang mở. Khi màn hình rời khỏi phạm vi sử dụng hoặc phiên đăng nhập thay đổi, ứng dụng cần hủy đăng ký và giải phóng tài nguyên kết nối phù hợp với vòng đời thành phần giao diện.
 
-1. Valid JWT handshake succeeds; missing, malformed, and expired tokens are rejected.
-2. A non-member cannot subscribe to a conversation.
-3. A removed member stops receiving future events.
-4. Message-created events are emitted only after successful commit.
-5. A rolled-back message produces no event.
-6. Authorized online participants receive the event; unauthorized sessions do not.
-7. Duplicate events do not duplicate messages in the Android UI.
-8. Reconnection recovers messages missed while offline.
-9. Socket reconnect and cleanup follow Android lifecycle transitions without leaking listeners or threads.
-10. REST history, pagination, send, edit, delete, and attachment workflows remain compatible.
+Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST. Cơ chế này giúp giao diện đồng bộ lại với dữ liệu đã lưu ở Backend.
 
-Backend unit coverage exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. Those backend changes passed [Backend CI Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`. Android unit tests cover valid event mapping, unsupported schema versions, mismatched conversation IDs, and ISO timestamp normalization for zero-, milli-, micro-, and nanosecond precision. Android unit tests and debug APK assembly passed in [Android CI Run 48039848269](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48039848269) for commit `59c90aa`. Remaining release gates are JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, Android socket lifecycle/reconnect instrumentation tests, recovery beyond the latest 50 messages, multi-instance delivery design, and event ordering/delivery guarantees. The polling loop is removed, but the feature is not yet considered production-complete.
+## Giới hạn và công việc hoàn thiện
 
-## 8. Operational considerations
+Bộ quản lý session hiện lưu trong bộ nhớ nên mỗi tiến trình chỉ biết những kết nối do chính nó quản lý. Việc phân phối sự kiện giữa nhiều bản sao Backend cần một kênh sự kiện dùng chung. Các kiểm thử đầu cuối cho JWT handshake, rollback, thu hồi thành viên, khôi phục sau mất mạng và vòng đời Android cần tiếp tục được mở rộng.
 
-The current backend handler uses an in-memory conversation-to-session registry and is suitable only for a single backend instance. It revalidates active membership before each event delivery and removes/closes sessions whose access has been revoked. Horizontal scaling requires a cross-instance event distribution strategy and sticky-session/load-balancer behavior appropriate to the selected WebSocket deployment. Evaluate Redis Pub/Sub, RabbitMQ, or another broker only after defining delivery guarantees and operational requirements.
-
-## 9. Related records
-
-- [ADR-0002: WebSocket for real-time events](decisions/ADR-0002-realtime-messaging.md)
-- [Testing Guide](../development/testing.md)
-- [Current Implementation Baseline](current-state.md)
+Backend CI đã xác nhận các kiểm thử xử lý payload sai định dạng, Principal bị thiếu và thành viên bị thu hồi quyền trên revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf`. Kết quả được ghi trong [Backend CI](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Kết quả này xác nhận bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao vẫn là công việc riêng.
