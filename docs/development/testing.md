@@ -18,7 +18,7 @@ Chạy bộ kiểm thử đầu cuối:
 ./gradlew e2eTest
 ```
 
-Các kiểm thử tích hợp trong bộ `test` có thể sử dụng Testcontainers để tạo dịch vụ phụ trợ độc lập; những kiểm thử này cần Docker hoạt động. Bộ `e2eTest` là kiểm thử HTTP trên một Backend đang chạy. Các yêu cầu ghi dữ liệu sử dụng REST Assured; những truy vấn đọc dữ liệu và thao tác với Mailpit sử dụng Java HttpClient để gửi yêu cầu HTTP trực tiếp. Hai bộ kiểm thử có mục đích và cách chuẩn bị môi trường khác nhau. Khi tên tác vụ thay đổi, kiểm tra phần khai báo trong `backend/build.gradle.kts`.
+Bộ tích hợp danh tính có kịch bản gửi đồng thời hai yêu cầu đổi cùng một refresh token. Kết quả được xác nhận ở cấp HTTP: một yêu cầu thành công và yêu cầu còn lại bị từ chối, qua đó kiểm tra khóa ghi và tính sử dụng một lần của token trong PostgreSQL. Các kiểm thử tích hợp trong bộ `test` có thể sử dụng Testcontainers để tạo dịch vụ phụ trợ độc lập; những kiểm thử này cần Docker hoạt động. Bộ `e2eTest` là kiểm thử HTTP trên một Backend đang chạy. Các yêu cầu ghi dữ liệu sử dụng REST Assured; những truy vấn đọc dữ liệu và thao tác với Mailpit sử dụng Java HttpClient để gửi yêu cầu HTTP trực tiếp. Hai bộ kiểm thử có mục đích và cách chuẩn bị môi trường khác nhau. Khi tên tác vụ thay đổi, kiểm tra phần khai báo trong `backend/build.gradle.kts`.
 
 ## Kiểm thử Android
 

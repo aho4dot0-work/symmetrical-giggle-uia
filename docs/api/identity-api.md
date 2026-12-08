@@ -18,7 +18,7 @@ Tài liệu này mô tả các REST API phục vụ tài khoản, xác thực, h
 
 Đăng ký tiếp nhận email, mật khẩu và tên hiển thị. Sau khi tạo tài khoản, người dùng cần xác minh địa chỉ email trước khi đăng nhập. Phản hồi đăng ký chứa mã tài khoản và email chính. Đăng nhập trả về mã tài khoản, thông tin hồ sơ, session ID, access token, refresh token và thời hạn sử dụng.
 
-Refresh token có vòng đời 30 ngày và được sử dụng một lần cho mỗi lần đổi token thành công. Backend khóa bản ghi token trong giao dịch, thu hồi token cũ và tạo token thay thế. Việc gửi lại token đã sử dụng sẽ bị từ chối. Cơ chế này bảo vệ phiên đăng nhập trước các yêu cầu đổi token trùng lặp hoặc phát lại.
+Refresh token có vòng đời 30 ngày và được sử dụng một lần cho mỗi lần đổi token thành công. Backend khóa bản ghi token trong giao dịch, thu hồi token cũ và tạo token thay thế. Việc gửi lại token đã sử dụng sẽ bị từ chối. Cơ chế này bảo vệ phiên đăng nhập trước các yêu cầu đổi token trùng lặp hoặc phát lại. Khi hai yêu cầu đồng thời gửi cùng một refresh token, chỉ một yêu cầu được cấp token mới; yêu cầu còn lại nhận HTTP 401 vì token nguồn đã được sử dụng. Bộ kiểm thử tích hợp xác nhận hành vi này trên PostgreSQL.
 
 ## Khôi phục mật khẩu
 
