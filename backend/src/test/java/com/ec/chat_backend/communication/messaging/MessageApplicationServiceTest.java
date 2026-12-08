@@ -9,8 +9,6 @@ import com.ec.chat_backend.communication.conversation.domain.repository.Conversa
 import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
-import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
-import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import com.ec.chat_backend.communication.messaging.application.service.MessageRecipientNotificationService;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
@@ -27,7 +25,6 @@ import static org.mockito.Mockito.*;
 class MessageApplicationServiceTest {
 
     private MessageRepository messageRepository;
-    private MessageDeliveryStatusRepository deliveryStatusRepository;
     private ConversationRepository conversationRepository;
     private ConversationParticipantRepository participantRepository;
     private UserAccountRepository userAccountRepository;
@@ -38,7 +35,6 @@ class MessageApplicationServiceTest {
     @BeforeEach
     void setUp() {
         messageRepository = mock(MessageRepository.class);
-        deliveryStatusRepository = mock(MessageDeliveryStatusRepository.class);
         conversationRepository = mock(ConversationRepository.class);
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
@@ -47,7 +43,6 @@ class MessageApplicationServiceTest {
                 com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService.class);
         service = new MessageApplicationService(
                 messageRepository,
-                deliveryStatusRepository,
                 conversationRepository,
                 new MessageAuthorizationService(conversationRepository, messageRepository),
                 pendingAttachmentService,
@@ -140,21 +135,6 @@ class MessageApplicationServiceTest {
                 () -> service.editMessage("conv-1", "message-1", "Changed", "sender-id"));
 
         verify(messageRepository, never()).save(any(Message.class));
-    }
-
-    @Test
-    void markAsReadRejectsInactiveConversationMembersBeforeUpdatingDeliveryState() {
-        Conversation conversation = createConversation();
-        conversation.getParticipants().get(0).leave();
-        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
-        Message message = new Message("conv-1", "other-user", "Hello", "client-message");
-        when(messageRepository.findById("message-1")).thenReturn(Optional.of(message));
-
-        assertThrows(IllegalStateException.class,
-                () -> service.markAsRead("conv-1", "message-1", "sender-id"));
-
-        verify(deliveryStatusRepository, never()).findByMessageIdAndUserId(anyString(), anyString());
-        verify(deliveryStatusRepository, never()).save(any(MessageDeliveryStatus.class));
     }
 
     private Conversation createConversation() {
