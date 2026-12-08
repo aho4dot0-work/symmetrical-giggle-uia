@@ -7,13 +7,13 @@
 
 ## Latest verified implementation update
 
-**Current main revision at review:** `80ec0ea56c8a94b5a4e49a7111607edf203d066b`
+**Current main revision at review:** `eaab61378075a9dc3c2711a8dc26767fb622d870`
 
 ### CI status
 
 - **Android CI baseline:** [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) passed for revision `43c7c69ec973fca618679484c09f7fc7336a1280`, including `testDebugUnitTest assembleDebug`.
 - **Backend attachment baseline:** [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) passed for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
-- Recipient-notification extraction and focused tests are included in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978), which was pending when this document was updated. Check its final result before treating this revision as verified.
+- Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`. The delivery-state extraction and controller delegation are newer changes; their CI result must be checked separately.
 
 ### Attachment lifecycle and client contract
 
@@ -31,6 +31,14 @@
 - The extracted service creates per-recipient delivery-state records and selects standard, reply, or mention notification types.
 - The extracted operation uses `Propagation.MANDATORY` so it can only execute inside the caller's message transaction; delivery-state and notification writes therefore remain part of message creation atomicity.
 - Focused unit tests cover standard notifications, reply notifications, mention notifications, and the message-service delegation boundary.
+
+### Delivery-state responsibility
+
+- `MessageDeliveryService` owns recipient-specific delivered/read transitions and delivery-state lookup.
+- `MessageApplicationService` no longer depends on `MessageDeliveryStatusRepository` or exposes delivery-state mutation methods.
+- `MessageController` delegates explicit delivered/read acknowledgements and automatic read acknowledgements from history/sync to `MessageDeliveryService`.
+- Delivery transitions authorize the recipient against the route conversation and message before querying or updating the recipient state.
+- Focused unit tests cover delivered/read transitions, inactive-member rejection, and the default `SENT` state when no recipient record exists.
 
 ### CI configuration
 
@@ -87,7 +95,7 @@ The local .env template contains placeholders, not usable credentials. Developer
 ## Remaining quality work
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
-- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out has been extracted as the first focused step.
+- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out and delivery-state responsibilities have now been extracted.
 - WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
 - Backend and Android CI workflows are present; the latest recipient-notification refactor CI run must finish successfully before it is considered verified.
