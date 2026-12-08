@@ -1,6 +1,6 @@
 # ADR-0003: Transactional outbox và RabbitMQ fan-out cho sự kiện thời gian thực
 
-**Trạng thái:** Đã chấp thuận; triển khai mã nguồn ban đầu đã được thêm, cần kiểm thử tích hợp trước khi bật ở môi trường phát hành  
+**Trạng thái:** Đã chấp thuận; triển khai và kiểm thử tự động cơ bản đã tích hợp, kiểm chứng vận hành production còn chờ  
 **Ngày:** 2026-12-08
 
 ## Bối cảnh
@@ -30,14 +30,21 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 - Bản ghi đã phát hành được giữ bảy ngày. Bản ghi pending hoặc lỗi không bị dọn tự động.
 - Khi `APP_REALTIME_BROKER_ENABLED=false`, dispatcher và listener không được khởi tạo. Giá trị mặc định này giúp các bộ kiểm thử không phụ thuộc broker; môi trường cần realtime liên tiến trình phải bật cờ và cấu hình RabbitMQ.
 
-## Kiểm chứng bắt buộc trước phát hành
+## Trạng thái kiểm chứng
 
-1. Kiểm thử migration V34 trên PostgreSQL.
-2. Kiểm thử transaction rollback không để lại outbox record.
-3. Kiểm thử broker outage, publisher nack/timeout và retry.
-4. Kiểm thử hai Backend instance cùng nhận một event nhưng không nhận trùng từ dispatcher.
-5. Kiểm thử client deduplication và REST reconciliation sau reconnect.
-6. Kiểm thử thu hồi membership và xác thực JWT trên mọi instance.
-7. Kiểm thử retention chỉ xóa record đã publish quá hạn.
+Đã được kiểm chứng tự động trong Backend CI:
+- Migration V34 và persistence outbox trên PostgreSQL qua E2E test.
+- Sự kiện tạo tin nhắn được ghi vào outbox; chỉnh sửa và xóa cũng tạo event tương ứng.
+- Gửi lại yêu cầu tạo tin nhắn idempotent không tạo thêm outbox event.
+- RabbitMQ fan-out chuyển một thông điệp đến hai queue độc lập đại diện cho hai Backend instance.
 
-Việc thêm schema, dispatcher, topology và publisher vào mã nguồn không tự động xác nhận các kiểm thử tích hợp trên đã hoàn thành. Trạng thái kiểm chứng phải được cập nhật theo kết quả CI và môi trường triển khai thực tế.
+Các kiểm chứng vẫn cần thực hiện trước khi bật trong môi trường production:
+1. Transaction rollback không để lại outbox record.
+2. Broker outage, publisher nack/timeout và retry.
+3. Hai Backend process thực tế cùng nhận một event, không bỏ lỡ session cục bộ.
+4. Client deduplication và REST reconciliation sau reconnect.
+5. Thu hồi membership và xác thực JWT trên mọi instance.
+6. Retention chỉ xóa record đã publish quá hạn.
+7. Giám sát backlog và xử lý bản ghi lỗi kéo dài.
+
+Backend CI thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3` tại [Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773). CI trên merge commit được theo dõi riêng. Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa việc triển khai production nhiều instance đã được nghiệm thu.
