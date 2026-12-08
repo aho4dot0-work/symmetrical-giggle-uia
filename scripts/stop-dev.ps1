@@ -47,10 +47,7 @@ try {
     $repoRoot = Get-RepoRoot
     Write-Host "Stopping development stack..." -ForegroundColor Green
 
-    Stop-ProcessByPidFile -PidFile (Join-Path $repoRoot "scripts\pids\backend.pid")
-
-    # Extra safety: ensure ports are actually free
-    Free-Port -Port 8081
+    Stop-ProcessByPidFile -PidFile (Join-Path $repoRoot "logs\pids\backend.pid")
 
     Stop-DockerCompose -ComposeFile (Join-Path $repoRoot "backend\docker-compose.yml")
 

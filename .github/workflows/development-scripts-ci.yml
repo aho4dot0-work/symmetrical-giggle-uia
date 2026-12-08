@@ -1,0 +1,71 @@
+name: Development Scripts CI
+
+on:
+  pull_request:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/development-scripts-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/development-scripts-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bash:
+    name: Bash syntax and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate Bash syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Smoke-test script argument handling
+        run: |
+          bash scripts/run-e2e.sh --help
+          bash scripts/reset-dev.sh --help
+          if bash scripts/run-e2e.sh --invalid-option; then
+            echo "Unknown E2E option unexpectedly succeeded."
+            exit 1
+          else
+            test "$?" -eq 2
+          fi
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+      - name: Lint changed lifecycle scripts
+        run: |
+          shellcheck -S error scripts/run-e2e.sh scripts/lib-dev-scripts.sh scripts/reset-dev.sh
+
+  powershell:
+    name: PowerShell syntax validation
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Parse PowerShell scripts and modules
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path scripts -Recurse -File | Where-Object { $_.Extension -in @(".ps1", ".psm1") }
+          $failures = @()
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count -gt 0) {
+              $failures += $parseErrors | ForEach-Object { "$($file.FullName): $($_.Message) at line $($_.Extent.StartLineNumber)" }
+            }
+          }
+          if ($failures.Count -gt 0) {
+            $failures | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          Write-Host "Parsed $($files.Count) PowerShell files successfully."

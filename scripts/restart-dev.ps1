@@ -47,7 +47,9 @@ try {
 
     Write-Host "Restarting development stack..." -ForegroundColor Green
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $stopScript -Verbose:$Verbose
+    if ($LASTEXITCODE -ne 0) { throw "Stopping the development stack failed (exit code $LASTEXITCODE)." }
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $startScript -Verbose:$Verbose
+    if ($LASTEXITCODE -ne 0) { throw "Starting the development stack failed (exit code $LASTEXITCODE)." }
 
     Write-Host "" 
     Write-Host "x Development stack restarted successfully" -ForegroundColor Green

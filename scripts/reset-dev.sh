@@ -12,8 +12,13 @@ while [ "$#" -gt 0 ]; do
       KEEP_DB=true
       shift
       ;;
+    -h|--help)
+      echo "Usage: ./scripts/reset-dev.sh [--keep-database]"
+      exit 0
+      ;;
     *)
-      shift
+      echo "Unknown option: $1" >&2
+      exit 2
       ;;
   esac
 done
@@ -31,7 +36,14 @@ else
 fi
 
 echo "Cleaning backend build artifacts..."
-(cd "$ROOT_DIR/backend" && if [ -x ./gradlew ]; then ./gradlew clean || true; else gradle -p . clean || true; fi)
+if [ -x "$ROOT_DIR/backend/gradlew" ]; then
+  (cd "$ROOT_DIR/backend" && ./gradlew clean)
+elif command -v gradle >/dev/null 2>&1; then
+  gradle -p "$ROOT_DIR/backend" clean
+else
+  echo "Gradle wrapper and Gradle installation are both unavailable." >&2
+  exit 1
+fi
 
 
 echo "Reset complete. Recreate backend/.env from template if needed."

@@ -34,4 +34,6 @@ Flyway thực hiện migration khi ứng dụng khởi động theo cấu hình 
 
 Chạy unit test và integration test bằng `./backend/gradlew test`. Bộ kiểm thử đầu cuối được chạy bằng `./backend/gradlew e2eTest` và có thể cần một Backend đang hoạt động cùng các dịch vụ hạ tầng. Địa chỉ máy chủ có thể được truyền qua biến môi trường `BASE_URL` hoặc Gradle property `baseUrl`.
 
-Tập lệnh `run-e2e.sh` và `run-e2e.ps1` điều phối việc khởi chạy hạ tầng, Backend, chờ health endpoint và chạy bộ kiểm thử. Sau khi hoàn tất, tập lệnh dọn tiến trình và tài nguyên Docker theo cấu hình của nó.
+Tập lệnh `run-e2e.sh` và `run-e2e.ps1` điều phối việc kiểm tra cấu hình, khởi chạy hạ tầng, Backend, chờ health endpoint và chạy bộ kiểm thử. Tệp `backend/.env` được chuẩn bị trước khi Docker Compose đọc biến cấu hình. Cả hai tập lệnh đều thực hiện dọn dẹp khi kiểm thử thành công, thất bại hoặc bị ngắt; mã thoát của kiểm thử được giữ để CI nhận biết kết quả.
+
+Sau khi chạy E2E, Docker container được dừng và Docker volume được giữ lại để bảo toàn dữ liệu phát triển. Chỉ khi truyền `--remove-volumes` trên shell hoặc `-RemoveVolumes` trên PowerShell, tập lệnh mới xóa volume. Tham số `--base-url` hoặc `-BaseUrl` xác định địa chỉ Backend dùng cho kiểm tra sức khỏe và kiểm thử; `--timeout` hoặc `-TimeoutSeconds` điều chỉnh thời gian chờ.

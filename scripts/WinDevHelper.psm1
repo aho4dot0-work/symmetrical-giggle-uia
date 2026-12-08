@@ -12,7 +12,7 @@ function Ensure-Directories {
     $repoRoot = Get-RepoRoot
     $dirs = @(
         "$repoRoot\logs",
-        "$repoRoot\scripts\pids"
+        "$repoRoot\logs\pids"
     )
 
     foreach ($dir in $dirs) {
@@ -182,14 +182,27 @@ function Stop-ProcessByPidFile {
 
     try {
         $pidText = Get-Content -Path $PidFile -ErrorAction Stop | Select-Object -First 1
-        if (-not [int]::TryParse($pidText, [ref]$pid)) {
+        $processId = 0
+        if (-not [int]::TryParse($pidText, [ref]$processId) -or $processId -le 0) {
+            Write-Warning "PID file does not contain a valid process ID: $PidFile"
             return
         }
 
-        Write-Host "Stopping process $pid" -ForegroundColor Cyan
-        Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Seconds 1
-        Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
+        $process = Get-Process -Id $processId -ErrorAction SilentlyContinue
+        if ($null -eq $process) {
+            return
+        }
+
+        Write-Host "Stopping process tree rooted at PID $processId" -ForegroundColor Cyan
+        $taskkill = Get-CommandPath -CommandName "taskkill.exe"
+        if ($taskkill) {
+            & $taskkill /PID $processId /T /F 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
+        }
     }
     catch {
         Write-Warning "Could not stop process from PID file ${PidFile}: $_"
@@ -251,43 +264,6 @@ function Test-Port {
     }
 }
 
-function Free-Port {
-    param(
-        [Parameter(Mandatory = $true)]
-        [int]$Port
-    )
-
-    $connections = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
-    if ($connections) {
-        foreach ($conn in $connections) {
-            $pid = $conn.OwningProcess
-            if ($pid -gt 0) {
-                $processInfo = Get-Process -Id $pid -ErrorAction SilentlyContinue
-                $processName = if ($processInfo) { $processInfo.Name } else { "Unknown" }
-
-                Write-Host "Port $Port is in use by process $processName (PID: $pid). Killing it..." -ForegroundColor Yellow
-                Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-            }
-        }
-        Start-Sleep -Seconds 1
-    } else {
-        # Fallback for older Windows or specific configurations where Get-NetTCPConnection might miss it
-        $netstatLines = netstat -ano | findstr ":$Port" | findstr "LISTENING"
-        if ($netstatLines) {
-            foreach ($line in $netstatLines) {
-                if ($line -match "\s+(\d+)$") {
-                    $pid = $matches[1]
-                    if ($pid -ne 0) {
-                        Write-Host "Port $Port is in use by PID $pid. Killing it..." -ForegroundColor Yellow
-                        Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-                    }
-                }
-            }
-            Start-Sleep -Seconds 1
-        }
-    }
-}
-
 function Start-DockerCompose {
     param(
         [Parameter(Mandatory = $true)]
@@ -345,7 +321,6 @@ Export-ModuleMember -Function @(
     'Stop-ProcessByPidFile',
     'Wait-For-Http',
     'Test-Port',
-    'Free-Port',
     'Start-DockerCompose',
     'Stop-DockerCompose',
     'Copy-EnvTemplateIfMissing'

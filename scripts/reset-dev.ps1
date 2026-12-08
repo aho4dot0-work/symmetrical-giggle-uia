@@ -65,6 +65,7 @@ try {
     Write-Host "Resetting development environment" -ForegroundColor Green
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ScriptDir "stop-dev.ps1") -Verbose:$Verbose
+    if ($LASTEXITCODE -ne 0) { throw "Could not stop the development stack (exit code $LASTEXITCODE)." }
 
     if ($KeepDatabase) {
         Write-Host "Preserving database volumes (--keep-database)" -ForegroundColor Yellow
@@ -79,6 +80,10 @@ try {
     $gradleWrapper = Join-Path $backendDir "gradlew.bat"
     if (Test-Path $gradleWrapper) {
         Execute-Process -FilePath $gradleWrapper -Arguments @("clean") -WorkingDirectory $backendDir
+    } elseif (Get-Command gradle -ErrorAction SilentlyContinue) {
+        Execute-Process -FilePath "gradle" -Arguments @("-p", $backendDir, "clean") -WorkingDirectory $backendDir
+    } else {
+        throw "Gradle wrapper and Gradle installation are both unavailable."
     }
 
     Write-Host "Reset complete. Recreate backend/.env from template if needed." -ForegroundColor Green

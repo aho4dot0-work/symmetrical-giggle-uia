@@ -43,6 +43,10 @@ Mở thư mục `android/` trong Android Studio. Đặt `chatappApiBaseUrl` và 
 
 Backend health nằm tại `http://localhost:8081/actuator/health`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`.
 
+## Chạy kiểm thử đầu cuối
+
+Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows PowerShell. Tập lệnh chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện bộ kiểm thử đầu cuối. Sau khi hoàn tất, container được dừng và dữ liệu trong Docker volume được giữ lại. Chỉ truyền `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động muốn xóa dữ liệu dịch vụ.
+
 ## Dừng và đặt lại môi trường
 
 Dùng các tập lệnh `scripts/stop-dev.*` để dừng Backend và hạ tầng trong khi vẫn giữ Docker volume chứa dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `scripts/reset-dev.*` sau khi đọc các tùy chọn của tập lệnh. Tham số `--keep-database` hoặc `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.

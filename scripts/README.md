@@ -16,7 +16,7 @@ Môi trường phát triển cần Java 21, Docker Engine hoặc Docker Desktop 
 | Đặt lại môi trường cục bộ | `./scripts/reset-dev.sh` | `./scripts/reset-dev.ps1` |
 | Chạy kiểm thử đầu cuối Backend | `./scripts/run-e2e.sh` | `./scripts/run-e2e.ps1` |
 
-Lệnh đặt lại môi trường có thể xóa Docker volume chứa dữ liệu cục bộ. Trước khi sử dụng, hãy đọc nội dung tập lệnh và xác nhận dữ liệu cần giữ lại.
+Lệnh đặt lại môi trường xóa Docker volume theo cấu hình của lệnh; dùng `--keep-database` hoặc `-KeepDatabase` để giữ dữ liệu. Lệnh chạy E2E chỉ dừng các dịch vụ sau khi kiểm thử; Docker volume được giữ lại. Chỉ dùng `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động yêu cầu xóa dữ liệu. Các tập lệnh dừng Backend dựa trên PID file do chính tập lệnh khởi chạy tạo ra, thay vì kết thúc mọi tiến trình đang chiếm cổng 8081.
 
 ## Cấu hình môi trường
 
@@ -36,6 +36,10 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 | RabbitMQ | `localhost:5672` |
 | RabbitMQ Management | `http://localhost:15672` |
 | Elasticsearch | `http://localhost:9200` |
+
+## Chạy kiểm thử đầu cuối
+
+Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `./scripts/run-e2e.ps1`. Hai tập lệnh tạo `backend/.env` từ mẫu khi tệp chưa có, kiểm tra các giá trị bắt buộc, xác thực cấu hình Docker Compose, khởi chạy hạ tầng và Backend, chờ health endpoint rồi chạy `e2eTest`. Nếu kiểm thử thất bại hoặc bị ngắt, phần dọn dẹp vẫn được thực hiện. Mặc định, Docker volume được giữ lại. Dùng `--remove-volumes` hoặc `-RemoveVolumes` để xóa dữ liệu sau khi chạy. Có thể thay đổi thời gian chờ bằng `--timeout` hoặc `-TimeoutSeconds`, và địa chỉ Backend bằng `--base-url` hoặc `-BaseUrl`.
 
 ## Kết nối Android với Backend
 

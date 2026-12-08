@@ -6,6 +6,7 @@ Starts local backend infrastructure and the Spring Boot application.
 param()
 
 $ErrorActionPreference = "Stop"
+$pidFile = $null
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $ScriptDir "WinDevHelper.psm1") -Force -ErrorAction Stop
 
@@ -62,6 +63,9 @@ try {
     Write-Host "Backend is healthy: http://localhost:$($env:BACKEND_PORT)" -ForegroundColor Green
 }
 catch {
+    if ($pidFile -and (Test-Path $pidFile)) {
+        Stop-ProcessByPidFile -PidFile $pidFile
+    }
     Write-Error "Development startup failed: $_"
     exit 1
 }

@@ -83,7 +83,7 @@ start_background() {
   fi
 
   echo "Starting: $cmd"
-  nohup bash -c "$cmd" >>"$logfile" 2>&1 &
+  nohup bash -c "exec $cmd" >>"$logfile" 2>&1 &
   echo $! >"$pidfile"
   sleep 1
 }
@@ -190,14 +190,24 @@ start_backend() {
   local logfile=${3:-$LOG_DIR/backend.log}
 
   if is_running_pidfile "$pidfile"; then
-    echo "Backend already running according to $pidfile"
-    return 0
+    echo "Backend process is already running according to $pidfile"
+    if wait_for_http "http://localhost:${BACKEND_PORT:-8081}/actuator/health" 10; then
+      echo "Backend is healthy"
+      return 0
+    fi
+    echo "Backend process exists but its health endpoint is unavailable." >&2
+    return 1
   fi
 
+  local gradle_cmd
   if [ -x "$dir/gradlew" ]; then
-    local gradle_cmd="SPRING_PROFILES_ACTIVE=local $dir/gradlew bootRun"
+    local wrapper_path
+    printf -v wrapper_path '%q' "$dir/gradlew"
+    gradle_cmd="SPRING_PROFILES_ACTIVE=local $wrapper_path bootRun"
   else
-    local gradle_cmd="SPRING_PROFILES_ACTIVE=local gradle -p $dir bootRun"
+    local backend_path
+    printf -v backend_path '%q' "$dir"
+    gradle_cmd="SPRING_PROFILES_ACTIVE=local gradle -p $backend_path bootRun"
   fi
 
   start_background "$gradle_cmd" "$pidfile" "$logfile"
@@ -205,7 +215,9 @@ start_backend() {
   if wait_for_http "http://localhost:${BACKEND_PORT:-8081}/actuator/health" 120; then
     echo "Backend is healthy"
   else
-    echo "Backend did not become healthy within timeout. Check $logfile"
+    echo "Backend did not become healthy within timeout. Check $logfile" >&2
+    stop_pidfile_process "$pidfile"
+    return 1
   fi
 }
 
