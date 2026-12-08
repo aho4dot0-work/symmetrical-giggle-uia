@@ -40,7 +40,3 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 ## Kết nối Android với Backend
 
 Mở thư mục `android/` trong Android Studio và cấu hình API base URL phù hợp. Trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy tính.
-
-## Tình trạng nhắn tin thời gian thực
-
-Backend và Android đã tích hợp kết nối WebSocket có xác thực để phân phối sự kiện tin nhắn. Android sử dụng REST để tải lịch sử và đối chiếu dữ liệu sau khi kết nối lại. Bộ quản lý phiên hiện lưu trong bộ nhớ của một tiến trình; triển khai nhiều bản sao Backend cần bổ sung cơ chế phân phối sự kiện dùng chung. Chi tiết được trình bày trong [tài liệu nhắn tin thời gian thực](../docs/architecture/realtime-messaging.md).
