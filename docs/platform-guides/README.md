@@ -1,10 +1,10 @@
 # Hướng dẫn theo hệ điều hành
 
-Thư mục này tập hợp hướng dẫn dành cho từng môi trường phát triển. Những nội dung dùng chung cho nhiều hệ điều hành được duy trì trong [Hướng dẫn phát triển](../development/) và [Yêu cầu môi trường](../getting-started/requirements.md).
+Thư mục này tập hợp hướng dẫn dành cho từng môi trường phát triển. Những nội dung dùng chung cho nhiều hệ điều hành được duy trì trong [Hướng dẫn phát triển](../technical/README.md) và [Yêu cầu môi trường](../getting-started/requirements.md).
 
 ## Windows
 
-Nhóm [Hướng dẫn Windows](windows/) dành cho người sử dụng PowerShell, WSL hoặc Git Bash. Nội dung hiện có gồm [Tra cứu lệnh nhanh](windows/quick-reference.md), [Tích hợp PowerShell](windows/integration-guide.md) và [Cấu trúc tệp trên Windows](windows/file-structure.md).
+Nhóm [Hướng dẫn Windows](windows/README.md) dành cho người sử dụng PowerShell, WSL hoặc Git Bash. Nội dung hiện có gồm [Tra cứu lệnh nhanh](windows/quick-reference.md), [Tích hợp PowerShell](windows/integration-guide.md) và [Cấu trúc tệp trên Windows](windows/file-structure.md).
 
 Người mới sử dụng Windows có thể bắt đầu từ trang tra cứu lệnh, sau đó xem hướng dẫn tích hợp PowerShell để hiểu cách chạy các tập lệnh của repository.
 
