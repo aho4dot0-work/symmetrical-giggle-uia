@@ -440,6 +440,83 @@ Authorization: Bearer <access_token>
 
 ---
 
+## Attachments
+
+### Upload an Attachment
+
+Uploads a file and creates a temporary, owner-bound pending attachment.
+
+**Endpoint:**
+```
+POST /api/v1/communication/attachments
+```
+
+**Headers:**
+```
+Authorization: Bearer <access_token>
+Content-Type: multipart/form-data
+```
+
+**Multipart field:** `file`
+
+**Response:** `200 OK`
+
+```json
+{
+  "id": "server-issued-32-character-id",
+  "type": "FILE",
+  "mediaType": "text/plain",
+  "url": "/api/v1/communication/attachments/files/<server-generated-name>",
+  "fileName": "notes.txt",
+  "fileSize": 128
+}
+```
+
+The returned `id` is issued by the server and is bound to the authenticated uploader. Keep this identifier unchanged when submitting the attachment with a message. Do not generate a replacement identifier or treat the other response metadata as client-authoritative.
+
+Pending uploads expire after the configured `app.storage.orphan-retention` period (default `PT24H`). The retention value also controls the orphan-file cleanup age.
+
+### Send a Message with Uploaded Attachments
+
+Upload each file first, then submit the returned attachment identifier in the message request:
+
+```json
+{
+  "content": "Please review this file.",
+  "clientMessageId": "client-generated-idempotency-key",
+  "attachments": [
+    {
+      "id": "server-issued-32-character-id"
+    }
+  ]
+}
+```
+
+The backend locks and validates every pending attachment in the message transaction. Each identifier must exist, be unexpired, belong to the authenticated sender, and occur only once in the request. Attachment type, URL, MIME type, file name, and size are loaded from the server-side pending record; values supplied for those fields by the client are not authoritative.
+
+The pending record is consumed in the same database transaction that persists the message and its attachment rows. If message persistence rolls back, the pending claim rolls back as well. An attachment already consumed by a message cannot be attached again by reusing its identifier.
+
+### Download an Attached File
+
+**Endpoint:**
+```
+GET /api/v1/communication/attachments/files/{fileName}
+```
+
+The caller must be authenticated and must have active membership in the conversation containing the message that owns the attachment. A pending upload is not downloadable through this message-owned endpoint until it has been attached to a persisted message.
+
+### Lifecycle and cleanup
+
+- Pending upload metadata is stored in `pending_attachments`.
+- Message-owned attachment metadata is stored in `message_attachments`.
+- The scheduled cleanup retains files referenced by either a persisted message or an unexpired pending upload.
+- Expired unreferenced files are eligible for deletion only after the configured retention window.
+- Cleanup only considers backend-generated UUID-prefixed storage names and does not follow symbolic links.
+
+Existing message attachments cannot be forwarded by inventing a new attachment ID. A forwarding/copy workflow must explicitly authorize and create a new pending upload before the destination message is submitted.
+
+---
+
 ## Message Status
 
 ### Get Message Delivery Status
