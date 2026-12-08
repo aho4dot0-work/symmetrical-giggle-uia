@@ -4,11 +4,11 @@ Tài liệu của dự án được tổ chức theo mục đích sử dụng đ
 
 ## Tài liệu kỹ thuật
 
-Nhóm [Tài liệu kỹ thuật](ky-thuat/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend và Android, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, quy trình build, kiểm thử, cấu hình và tiêu chuẩn mã nguồn.
+Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend và Android, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, quy trình build, kiểm thử, cấu hình và tiêu chuẩn mã nguồn.
 
 ## Tài liệu chức năng và nghiệp vụ
 
-Nhóm [Tài liệu chức năng và nghiệp vụ](nghiep-vu/README.md) trình bày sản phẩm từ góc nhìn người sử dụng và quy trình nghiệp vụ. Nội dung tập trung vào mục tiêu của từng chức năng, vai trò tham gia, điều kiện bắt đầu, các bước xử lý, kết quả và những tình huống người dùng có thể gặp.
+Nhóm [Tài liệu chức năng và nghiệp vụ](business/README.md) trình bày sản phẩm từ góc nhìn người sử dụng và quy trình nghiệp vụ. Nội dung tập trung vào mục tiêu của từng chức năng, vai trò tham gia, điều kiện bắt đầu, các bước xử lý, kết quả và những tình huống người dùng có thể gặp.
 
 ## Hướng dẫn tham gia dự án
 
