@@ -1,8 +1,20 @@
 package com.app.chatapp.conversation.domain.model;
 
+/**
+ * Represents reaction data used by the conversation feature.
+ */
 public class Reaction {
+    /**
+     * account identifier.
+     */
     private final String userId;
+    /**
+     * reaction value.
+     */
     private final String reaction;
+    /**
+     * message creation timestamp.
+     */
     private final long createdAt;
 
     public Reaction(String userId, String reaction, long createdAt) {
@@ -11,7 +23,22 @@ public class Reaction {
         this.createdAt = createdAt;
     }
 
+    /**
+     * Returns account identifier.
+     *
+     * @return account identifier.
+     */
     public String getUserId() { return userId; }
+    /**
+     * Returns reaction value.
+     *
+     * @return reaction value.
+     */
     public String getReaction() { return reaction; }
+    /**
+     * Returns message creation timestamp.
+     *
+     * @return message creation timestamp.
+     */
     public long getCreatedAt() { return createdAt; }
 }
