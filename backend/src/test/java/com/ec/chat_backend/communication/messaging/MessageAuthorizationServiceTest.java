@@ -8,6 +8,7 @@ import com.ec.chat_backend.communication.conversation.domain.repository.Conversa
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -171,6 +172,55 @@ class MessageAuthorizationServiceTest {
                         CONVERSATION_ID,
                         MESSAGE_ID,
                         ACTIVE_USER_ID));
+    }
+
+    /**
+     * Allows attachment access when exactly one active conversation owns the URL.
+     */
+    @Test
+    void requireAttachmentAccessAllowsUniqueOwnerForActiveMember() {
+        when(messageRepository.findConversationIdsByAttachmentUrl("/attachments/file-1"))
+                .thenReturn(List.of(CONVERSATION_ID));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(true)));
+
+        String authorizedConversationId = authorizationService.requireAttachmentAccess(
+                "/attachments/file-1",
+                ACTIVE_USER_ID);
+
+        assertEquals(CONVERSATION_ID, authorizedConversationId);
+    }
+
+    /**
+     * Rejects an attachment URL that is not associated with an active message.
+     */
+    @Test
+    void requireAttachmentAccessRejectsUnknownAttachment() {
+        when(messageRepository.findConversationIdsByAttachmentUrl("/attachments/missing"))
+                .thenReturn(List.of());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> authorizationService.requireAttachmentAccess(
+                        "/attachments/missing",
+                        ACTIVE_USER_ID));
+    }
+
+    /**
+     * Rejects an attachment URL associated with messages in multiple conversations.
+     */
+    @Test
+    void requireAttachmentAccessRejectsAmbiguousOwnership() {
+        when(messageRepository.findConversationIdsByAttachmentUrl("/attachments/shared"))
+                .thenReturn(List.of(CONVERSATION_ID, "another-conversation"));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> authorizationService.requireAttachmentAccess(
+                        "/attachments/shared",
+                        ACTIVE_USER_ID));
+
+        verify(conversationRepository, never()).findById(CONVERSATION_ID);
     }
 
     /**
