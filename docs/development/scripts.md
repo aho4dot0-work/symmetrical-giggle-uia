@@ -35,7 +35,3 @@ Flyway thực hiện migration khi ứng dụng khởi động theo cấu hình 
 Chạy unit test và integration test bằng `./backend/gradlew test`. Bộ kiểm thử đầu cuối được chạy bằng `./backend/gradlew e2eTest` và có thể cần một Backend đang hoạt động cùng các dịch vụ hạ tầng. Địa chỉ máy chủ có thể được truyền qua biến môi trường `BASE_URL` hoặc Gradle property `baseUrl`.
 
 Tập lệnh `run-e2e.sh` và `run-e2e.ps1` điều phối việc khởi chạy hạ tầng, Backend, chờ health endpoint và chạy bộ kiểm thử. Sau khi hoàn tất, tập lệnh dọn tiến trình và tài nguyên Docker theo cấu hình của nó.
-
-## Android
-
-Ứng dụng Android được mở và build qua Android Studio hoặc Gradle wrapper trong thư mục `android/`. Cấu hình địa chỉ Backend phù hợp với emulator hoặc thiết bị thật. Trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập máy chủ đang chạy trên máy tính.
