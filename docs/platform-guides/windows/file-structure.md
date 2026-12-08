@@ -25,4 +25,4 @@ Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` k
 
 ## Tìm tài liệu theo mục đích
 
-Tài liệu kỹ thuật nằm trong [docs/ky-thuat](../../ky-thuat/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/nghiep-vu](../../nghiep-vu/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).
+Tài liệu kỹ thuật nằm trong [docs/ky-thuat](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/nghiep-vu](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).
