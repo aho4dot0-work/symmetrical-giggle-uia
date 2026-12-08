@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.ec.chat_backend.communication.messaging.infrastructure.repository.MessageJpaRepository;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.PendingAttachmentJpaRepository;
 import com.ec.chat_backend.communication.messaging.infrastructure.storage.OrphanedAttachmentCleanupService;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,6 +31,9 @@ class OrphanedAttachmentCleanupServiceTest {
     /** Mock repository providing persisted attachment references. */
     private MessageJpaRepository messageRepository;
 
+    /** Mock repository providing unexpired pending upload references. */
+    private PendingAttachmentJpaRepository pendingAttachmentRepository;
+
     /** Cleanup component under test. */
     private OrphanedAttachmentCleanupService cleanupService;
 
@@ -41,10 +45,14 @@ class OrphanedAttachmentCleanupServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         messageRepository = mock(MessageJpaRepository.class);
+        pendingAttachmentRepository = mock(PendingAttachmentJpaRepository.class);
+        when(pendingAttachmentRepository.findUnexpiredUrls(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(List.of());
         cleanupService = new OrphanedAttachmentCleanupService(
                 temporaryDirectory,
                 Duration.ofHours(24),
-                messageRepository);
+                messageRepository,
+                pendingAttachmentRepository);
     }
 
     /**
@@ -76,6 +84,28 @@ class OrphanedAttachmentCleanupServiceTest {
         assertFalse(Files.exists(expiredOrphanFile));
         assertTrue(Files.exists(recentOrphanFile));
         assertTrue(Files.exists(unrelatedFile));
+    }
+
+    /**
+     * Retains expired-by-filesystem-age uploads while their pending database records remain active.
+     *
+     * @throws Exception if the test attachment cannot be created or inspected
+     */
+    @Test
+    void cleanupRetainsFilesReferencedByUnexpiredPendingUploads() throws Exception {
+        String pendingName = generatedName("pending.txt");
+        Path pendingFile = Files.writeString(temporaryDirectory.resolve(pendingName), "pending");
+        Files.setLastModifiedTime(
+                pendingFile,
+                FileTime.from(Instant.now().minus(Duration.ofDays(2))));
+        when(messageRepository.findAllAttachmentUrls()).thenReturn(List.of());
+        when(pendingAttachmentRepository.findUnexpiredUrls(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(List.of(
+                        "/api/v1/communication/attachments/files/" + pendingName));
+
+        cleanupService.cleanupExpiredOrphans();
+
+        assertTrue(Files.exists(pendingFile));
     }
 
     /**
