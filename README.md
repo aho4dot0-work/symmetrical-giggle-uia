@@ -8,7 +8,7 @@ Dự án gồm máy chủ Backend sử dụng Spring Boot và ứng dụng Andro
 |---|---|
 | `backend/` | Máy chủ Spring Boot, các miền nghiệp vụ, lưu trữ dữ liệu, migration và thành phần hạ tầng |
 | `android/` | Ứng dụng Android gốc |
-| `docs/` | Tài liệu nền tảng và hồ sơ theo thời gian |
+| `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
 ## Môi trường phát triển
@@ -27,11 +27,13 @@ Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API v
 
 Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/overview.md), [Danh mục trạng thái hệ thống](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
 
-Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Trạng thái triển khai, giới hạn hiện tại và công việc cần hoàn thiện được ghi thành hồ sơ có phiên bản trong [Danh mục hồ sơ theo thời gian](docs/records/README.md). Thiết kế giao thức và trình tự xử lý được trình bày trong [Kiến trúc nhắn tin thời gian thực](docs/architecture/realtime-messaging.md).
+Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Trạng thái triển khai, giới hạn hiện tại và công việc cần hoàn thiện được ghi thành hồ sơ có phiên bản trong [Danh mục Hồ sơ diễn tiến](docs/records/README.md). Thiết kế giao thức và trình tự xử lý được trình bày trong [Kiến trúc nhắn tin thời gian thực](docs/architecture/realtime-messaging.md).
 
 ## Tài liệu dự án
 
-Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng hồ sơ thời gian.
+[Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/documentation-principles.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
+
+Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng Hồ sơ diễn tiến.
 
 ## Bản quyền và giấy phép
 
