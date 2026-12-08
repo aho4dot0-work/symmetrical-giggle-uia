@@ -3,7 +3,7 @@
 Repository hiện có ứng dụng Backend và ứng dụng Android gốc. Hai ứng dụng được đặt ở cấp thư mục cao nhất để mỗi nền tảng có thể phát triển, build và kiểm thử theo quy trình riêng.
 
 ```text
-chat-app/
+symmetrical-giggle/
 ├── backend/       # Ứng dụng Spring Boot, dữ liệu và migration
 ├── android/       # Ứng dụng Android gốc
 ├── flutter/       # Vị trí dành cho ứng dụng Flutter trong tương lai
@@ -24,8 +24,6 @@ Thư mục Flutter được dành cho một ứng dụng độc lập. Khi tri�
 
 Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải lên là dữ liệu phát sinh trong quá trình vận hành. Môi trường phát triển sử dụng vùng lưu trữ cục bộ được Git bỏ qua; môi trường triển khai thực tế cần dùng dịch vụ lưu trữ phù hợp. Kết quả build, bộ nhớ đệm, nhật ký, thông tin xác thực và cấu hình riêng của máy phát triển được quản lý theo quy tắc trong `.gitignore`.
 
-## Giao tiếp thời gian thực
+## Tài liệu liên quan
 
-Android nhận sự kiện tin nhắn qua kết nối WebSocket có xác thực. REST tiếp tục phục vụ lịch sử tin nhắn, phân trang, tải tệp và những thao tác cần phản hồi trực tiếp. Backend kiểm tra danh tính và quyền thành viên hội thoại trước khi phân phối sự kiện. Khi kết nối được khôi phục, Android tải lịch sử qua REST để đối chiếu dữ liệu.
-
-Bộ quản lý phiên WebSocket hiện lưu trong bộ nhớ của một tiến trình. Khi triển khai nhiều bản sao Backend, hệ thống cần thêm cơ chế phân phối sự kiện dùng chung để các phiên kết nối ở những tiến trình khác nhau nhận được cùng một sự kiện.
+Cấu trúc các thành phần Backend được trình bày trong [Tổng quan kiến trúc](overview.md) và [Kiến trúc phân lớp Backend](layered-architecture.md). Thiết kế giao tiếp WebSocket được trình bày riêng trong [Kiến trúc nhắn tin thời gian thực](realtime-messaging.md). Trạng thái triển khai của từng thành phần được duy trì trong [Danh mục trạng thái hệ thống](../status/README.md).
