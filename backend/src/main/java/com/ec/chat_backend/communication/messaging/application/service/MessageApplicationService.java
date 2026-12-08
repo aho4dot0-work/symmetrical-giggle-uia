@@ -46,6 +46,7 @@ public class MessageApplicationService {
      * @param deliveryStatusRepository recipient delivery-state persistence port
      * @param conversationRepository conversation persistence port
      * @param authorizationService centralized conversation and message authorization
+     * @param pendingAttachmentService validates and consumes sender-owned pending uploads
      * @param participantRepository conversation membership persistence port
      * @param userAccountRepository account lookup port
      * @param notificationApplicationService notification creation service
@@ -79,7 +80,7 @@ public class MessageApplicationService {
      * @param content message text; may be empty when attachments are supplied
      * @param clientMessageId client-generated idempotency key
      * @param replyToId optional identifier of the message being replied to
-     * @param attachmentRequests optional attachment metadata supplied by the client
+     * @param attachmentRequests optional references to previously uploaded attachment identifiers
      * @return persisted message aggregate, or the existing aggregate for a repeated idempotency key
      * @throws IllegalArgumentException when content and attachments are both absent or the conversation is missing
      * @throws IllegalStateException when the sender is not an active participant or a direct recipient is unavailable
