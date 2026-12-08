@@ -1,77 +1,52 @@
-# JavaDoc Standard
+# Tiêu chuẩn JavaDoc
 
-**Status:** Required for production Java source  
-**Language:** English  
-**Scope:** Backend and Android production Java
+**Trạng thái:** Yêu cầu áp dụng cho mã nguồn Java sản phẩm  
+**Ngôn ngữ mô tả:** Tiếng Việt  
+**Phạm vi:** Backend và Android
 
-## 1. Scope
+## Phạm vi áp dụng
 
-JavaDoc is required for every source-level Java type, field, constructor, and method in:
+JavaDoc cần được bổ sung cho mọi kiểu Java, trường dữ liệu, constructor và phương thức được khai báo trong `backend/src/main/java/` và `android/app/src/main/java/`. Quy định áp dụng cho thành phần public, protected, package-private và private. Thành phần record và hằng enum cũng cần được giải thích.
 
-- \`backend/src/main/java/\`
-- \`android/app/src/main/java/\`
+Các thành viên do Lombok sinh ra trong quá trình biên dịch không phải khai báo trực tiếp trong mã nguồn nên không cần tạo JavaDoc riêng. Với mã kiểm thử, cần mô tả fixture, helper và hợp đồng kiểm thử khi mục đích sử dụng chưa thể hiện rõ qua tên gọi.
 
-This includes public, protected, package-private, and private declarations. Document record components and enum constants. Lombok-generated members are not source declarations and are not documented separately. Test code should document non-obvious fixtures, helpers, and test contracts, but the production coverage requirement is the release criterion.
+## Nội dung cần mô tả
 
-## 2. Required content
+JavaDoc ở cấp kiểu cần giải thích trách nhiệm, điều kiện bất biến, vai trò kiến trúc và những ràng buộc về vòng đời. JavaDoc của trường dữ liệu cần làm rõ ý nghĩa, đơn vị hoặc định dạng, khả năng nhận giá trị null, khả năng thay đổi và quyền sở hữu dữ liệu khi những yếu tố này ảnh hưởng đến cách sử dụng.
 
-- **Type:** Responsibility, invariants, lifecycle/ownership constraints, and architectural role.
-- **Field:** Meaning, units or format, nullability, mutability, and ownership/threading constraints where relevant.
-- **Constructor:** Initialization behavior and required dependencies; document every parameter.
-- **Method:** Behavior and side effects, preconditions, postconditions, parameter meaning, return value, and exceptions callers are expected to handle.
-- **Generic type:** Document type parameters with \`@param <T>\`.
-- **Enum constant:** Explain the business meaning and any persistence or wire-contract significance.
+Constructor cần giải thích cách khởi tạo và ý nghĩa của từng dependency. Phương thức cần mô tả hành vi, tác động phụ, điều kiện đầu vào, kết quả, ý nghĩa tham số và những ngoại lệ mà bên gọi cần xử lý. Với kiểu generic, mô tả tham số kiểu bằng `@param <T>`. Hằng enum cần giải thích ý nghĩa nghiệp vụ và ảnh hưởng đến dữ liệu lưu trữ hoặc giao tiếp nếu có.
 
-Use \`@param\`, \`@return\`, \`@throws\`, \`@see\`, and \`@since\` where they add useful contract information. Do not add tags that merely repeat the signature. Do not document implementation details that are likely to change unless they affect the caller's contract.
+Các thẻ `@param`, `@return`, `@throws`, `@see` và `@since` được dùng khi bổ sung thông tin hữu ích. Nội dung nên giải thích điều mà người gọi hoặc người bảo trì cần biết, thay vì lặp lại nguyên tên phương thức hoặc kiểu dữ liệu.
 
-## 3. Quality rules
+## Chất lượng nội dung
 
-- Explain why a declaration exists and what callers or maintainers may rely on.
-- State nullability and units when they are not obvious from the type system.
-- Describe thread-safety and lifecycle assumptions for mutable state and callbacks.
-- Identify externally observable side effects.
-- Document expected exceptions, not every unchecked exception that could theoretically occur.
-- Keep JavaDoc synchronized with behavior and API changes.
-- Do not use placeholder text such as "This is a class" or "Gets the name".
-- Do not copy the method signature into prose.
+Mô tả cần làm rõ lý do khai báo tồn tại và cách sử dụng an toàn. Với dữ liệu có đơn vị, định dạng hoặc khả năng rỗng, cần nêu rõ để người đọc hiểu chính xác. Với trạng thái có thể thay đổi, callback hoặc tài nguyên gắn với vòng đời, cần giải thích giả định về luồng thực thi và thời điểm sử dụng.
 
-## 4. Example
+JavaDoc cần được cập nhật cùng thay đổi hành vi. Những câu chung chung như “Đây là một lớp” hoặc “Lấy tên” chưa đủ để giải thích trách nhiệm. Nội dung sao chép chữ ký phương thức mà không bổ sung ý nghĩa cũng chưa đạt yêu cầu.
 
-\`\`\`java
+## Ví dụ
+
+```java
 /**
- * Loads a page of messages visible to an active conversation participant.
+ * Tải một trang tin nhắn mà thành viên đang hoạt động của hội thoại được phép xem.
  *
- * <p>The returned page follows the repository's stable message ordering
- * contract. This method reads persisted history and does not establish a
- * real-time subscription.
+ * <p>Kết quả tuân theo thứ tự sắp xếp ổn định của lịch sử tin nhắn.
+ * Phương thức đọc dữ liệu đã lưu và không tạo đăng ký nhận sự kiện thời gian thực.
  *
- * @param conversationId identifier of the conversation to query
- * @param page zero-based page index
- * @param size maximum number of messages requested
- * @return the requested page and pagination metadata
- * @throws IllegalArgumentException if the page index or page size is invalid
+ * @param conversationId mã định danh hội thoại cần truy vấn
+ * @param page chỉ số trang, bắt đầu từ 0
+ * @param size số lượng tin nhắn tối đa trong một trang
+ * @return trang dữ liệu cùng thông tin phân trang
+ * @throws IllegalArgumentException khi chỉ số trang hoặc kích thước trang không hợp lệ
  */
-\`\`\`
+```
 
-## 5. Completion criteria
+## Điều kiện đánh giá hoàn thành
 
-1. Every production Java type has a type-level JavaDoc block.
-2. Every declared field has JavaDoc immediately above its declaration, or above a declaration group only when the group has one shared meaning.
-3. Every declared constructor and method has JavaDoc with parameter, return, and exception contracts where applicable.
-4. Record components and enum constants are documented.
-5. No placeholder, copied-signature, or stale documentation is counted as complete.
-6. Backend and Android compile/tests are run after the documentation change; unavailable checks are explicitly reported as not verified.
+Mỗi kiểu Java sản phẩm cần có mô tả ở cấp kiểu. Mỗi trường dữ liệu, constructor, phương thức, thành phần record và hằng enum cần được giải thích theo trách nhiệm của nó. Nội dung cần chính xác, có ích và đồng bộ với hành vi hiện tại.
 
-## 6. Current baseline
+Trước khi báo cáo tỷ lệ hoàn thành, cần dùng công cụ phân tích cú pháp hoặc bộ kiểm tra tài liệu để lập danh sách khai báo ở cấp mã nguồn. Số lượng comment hoặc số phương thức public chưa phản ánh đầy đủ mức độ bao phủ, vì còn có trường private và package-private.
 
-The Git tree at \`main\` commit \`748ae06bf14982db075cf86caa94650acad461db\` contains:
+## Hiện trạng
 
-| Production source set | Java files |
-|---|---:|
-| Backend | 208 |
-| Android | 137 |
-| Total | 345 |
-
-The existing source scan recorded seven \`/**\` blocks across the two production source trees and approximately 2,175 public/protected declarations. These are heuristic indicators, not a complete coverage measurement: the declaration count excludes private/package-private members, and a comment block does not prove adequate documentation.
-
-**Full JavaDoc coverage is not achieved.** Establish a declaration-level baseline with a parser or documentation checker before reporting a percentage. Track coverage by module and review quality manually for domain contracts.
+JavaDoc toàn diện cho Backend và Android vẫn là hạng mục đang thực hiện. Việc hoàn thành cần được đo theo từng module và từng loại khai báo, sau đó rà soát chất lượng thủ công đối với các quy tắc nghiệp vụ quan trọng. Sau thay đổi tài liệu, cần chạy build và kiểm thử phù hợp cho cả hai nền tảng; bước nào chưa chạy cần được ghi rõ là chưa kiểm chứng.
