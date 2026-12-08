@@ -114,7 +114,7 @@ public class ChatViewModel extends ViewModel {
         messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
             @Override
             public void onSuccess(List<Message> result) {
-                messages.postValue(mergeMessages(messages.getValue(), result));
+                messages.postValue(result);
                 if (!silent) {
                     loading.postValue(false);
                 }
