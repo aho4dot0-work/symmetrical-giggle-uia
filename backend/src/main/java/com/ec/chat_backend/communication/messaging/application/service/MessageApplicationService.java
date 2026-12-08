@@ -37,8 +37,8 @@ public class MessageApplicationService {
     private final ConversationParticipantRepository participantRepository;
     /** Repository used to resolve sender and recipient account details. */
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
-    /** Application service used to notify active recipients about new messages. */
-    private final com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService;
+    /** Application service responsible for recipient delivery states and notifications. */
+    private final MessageRecipientNotificationService recipientNotificationService;
 
     /**
      * Creates the service with message, conversation, identity, and notification dependencies.
@@ -49,7 +49,7 @@ public class MessageApplicationService {
      * @param pendingAttachmentService validates and consumes sender-owned pending uploads
      * @param participantRepository conversation membership persistence port
      * @param userAccountRepository account lookup port
-     * @param notificationApplicationService notification creation service
+     * @param recipientNotificationService delivery-state and recipient-notification coordinator
      */
     public MessageApplicationService(
             MessageRepository messageRepository,
@@ -59,7 +59,7 @@ public class MessageApplicationService {
             PendingAttachmentService pendingAttachmentService,
             ConversationParticipantRepository participantRepository,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
-            com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService) {
+            MessageRecipientNotificationService recipientNotificationService) {
         this.messageRepository = messageRepository;
         this.deliveryStatusRepository = deliveryStatusRepository;
         this.conversationRepository = conversationRepository;
@@ -67,7 +67,7 @@ public class MessageApplicationService {
         this.pendingAttachmentService = pendingAttachmentService;
         this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
-        this.notificationApplicationService = notificationApplicationService;
+        this.recipientNotificationService = recipientNotificationService;
     }
 
     /**
@@ -144,45 +144,8 @@ public class MessageApplicationService {
         conversation.setUpdatedAt(saved.getCreatedAt());
         conversationRepository.save(conversation);
 
-        // Notify participants and create delivery status
-        var senderAccount = userAccountRepository.findById(senderId).orElse(null);
-        String senderName = (senderAccount != null) ? senderAccount.getDisplayName() : "Someone";
-        
-        var activeParticipants = participantRepository.findActiveByConversationId(conversationId);
-        for (var participant : activeParticipants) {
-            if (!participant.getUserId().equals(senderId)) {
-                MessageDeliveryStatus status = new MessageDeliveryStatus(saved.getId(), participant.getUserId());
-                deliveryStatusRepository.save(status);
-
-                // Determine notification type
-                com.ec.chat_backend.engagement.notification.domain.model.NotificationType notifyType = com.ec.chat_backend.engagement.notification.domain.model.NotificationType.NEW_MESSAGE;
-                String notifyTitle = "New message from " + senderName;
-                
-                if (originalMessage != null && participant.getUserId().equals(originalMessage.getSenderId())) {
-                    notifyType = com.ec.chat_backend.engagement.notification.domain.model.NotificationType.REPLY_RECEIVED;
-                    notifyTitle = senderName + " replied to your message";
-                } else if (content != null && content.contains("@" + participant.getUserId())) { // Simple mention check by userId or should it be username?
-                    // Assuming for simplicity we use @userId or some way to identify. 
-                    // Let's use @ + username if we can.
-                    notifyType = com.ec.chat_backend.engagement.notification.domain.model.NotificationType.MENTION;
-                    notifyTitle = senderName + " mentioned you";
-                }
-
-                notificationApplicationService.createNotification(
-                    participant.getUserId(),
-                    notifyType,
-                    notifyTitle,
-                    content != null ? content : "Sent an attachment",
-                    null,
-                    java.util.Map.of(
-                        "conversationId", conversationId,
-                        "messageId", saved.getId(),
-                        "senderId", senderId,
-                        "action", "VIEW_CONVERSATION"
-                    )
-                );
-            }
-        }
+        recipientNotificationService.notifyRecipients(
+                conversation, saved, senderId, content, originalMessage);
 
         return saved;
     }
