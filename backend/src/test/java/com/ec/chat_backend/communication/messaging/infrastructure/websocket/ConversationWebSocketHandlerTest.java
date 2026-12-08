@@ -155,7 +155,7 @@ class ConversationWebSocketHandlerTest {
 
         handler.handleTextMessage(
                 session,
-                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+                new TextMessage("{\"type\":\"SUBSCRIBE\",\"conversationId\":\"conversation-1\"}"));
 
         verify(session).sendMessage(any(TextMessage.class));
         verify(authorizationService, never()).requireActiveParticipant(any(), any());
