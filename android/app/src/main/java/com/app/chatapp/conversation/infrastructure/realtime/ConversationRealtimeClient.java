@@ -82,7 +82,7 @@ public final class ConversationRealtimeClient {
      */
     public synchronized void connect(String conversationId, Listener listener) {
         disconnect();
-        if (conversationId == null || conversationId.isBlank()) {
+        if (conversationId == null || conversationId.trim().isEmpty()) {
             return;
         }
         this.conversationId = conversationId;
@@ -127,7 +127,7 @@ public final class ConversationRealtimeClient {
         }
 
         String accessToken = authPreferences.getAccessToken();
-        if (accessToken == null || accessToken.isBlank()) {
+        if (accessToken == null || accessToken.trim().isEmpty()) {
             notifyFailure(new IllegalStateException("No access token available for real-time messaging"), 401);
             scheduleReconnect();
             return;
