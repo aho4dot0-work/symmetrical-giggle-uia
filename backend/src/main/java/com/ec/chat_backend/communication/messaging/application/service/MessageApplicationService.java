@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging.application.service;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessagePage;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEventPublisher;
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,8 @@ public class MessageApplicationService {
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
     /** Application service responsible for recipient delivery states and notifications. */
     private final MessageRecipientNotificationService recipientNotificationService;
+    /** Publishes versioned message lifecycle events after successful transaction commits. */
+    private final MessageRealtimeEventPublisher realtimeEventPublisher;
 
     /**
      * Creates the service with message, conversation, identity, and notification dependencies.
@@ -39,6 +42,7 @@ public class MessageApplicationService {
      * @param pendingAttachmentService validates and consumes sender-owned pending uploads
      * @param userAccountRepository account lookup port
      * @param recipientNotificationService delivery-state and recipient-notification coordinator
+     * @param realtimeEventPublisher transaction-bound real-time event publisher
      */
     public MessageApplicationService(
             MessageRepository messageRepository,
@@ -46,13 +50,15 @@ public class MessageApplicationService {
             MessageAuthorizationService authorizationService,
             PendingAttachmentService pendingAttachmentService,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
-            MessageRecipientNotificationService recipientNotificationService) {
+            MessageRecipientNotificationService recipientNotificationService,
+            MessageRealtimeEventPublisher realtimeEventPublisher) {
         this.messageRepository = messageRepository;
         this.conversationRepository = conversationRepository;
         this.authorizationService = authorizationService;
         this.pendingAttachmentService = pendingAttachmentService;
         this.userAccountRepository = userAccountRepository;
         this.recipientNotificationService = recipientNotificationService;
+        this.realtimeEventPublisher = realtimeEventPublisher;
     }
 
     /**
@@ -131,6 +137,7 @@ public class MessageApplicationService {
 
         recipientNotificationService.notifyRecipients(
                 conversation, saved, senderId, content, originalMessage);
+        realtimeEventPublisher.publishCreated(saved);
 
         return saved;
     }
@@ -186,7 +193,9 @@ public class MessageApplicationService {
                 conversationId, messageId, editorId);
 
         message.edit(newContent, editorId);
-        return messageRepository.save(message);
+        Message saved = messageRepository.save(message);
+        realtimeEventPublisher.publishUpdated(saved);
+        return saved;
     }
 
     /**
@@ -202,7 +211,8 @@ public class MessageApplicationService {
                 conversationId, messageId, deleterId);
 
         message.delete(deleterId, reason);
-        messageRepository.save(message);
+        Message saved = messageRepository.save(message);
+        realtimeEventPublisher.publishDeleted(saved);
     }
 
     /**
