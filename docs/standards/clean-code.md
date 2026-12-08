@@ -5,6 +5,12 @@
 
 Các tiêu chuẩn này định hướng quá trình cải thiện mã nguồn theo từng phần. Mọi thay đổi về hành vi quan sát được từ API hoặc giao diện cần được đánh giá cùng kiểm thử và khả năng tương thích.
 
+## Ngôn ngữ mã nguồn
+
+Tên package, module, class, interface, enum, method, field, biến, hằng số và tham số sử dụng tiếng Anh. Tên cần thể hiện ý nghĩa kỹ thuật hoặc nghiệp vụ bằng thuật ngữ nhất quán trong toàn bộ dự án.
+
+Chú thích trong mã nguồn, JavaDoc, thông báo log, thông báo lỗi dành cho người phát triển và nội dung cấu hình được viết bằng tiếng Anh. Nội dung hiển thị cho người dùng được quản lý theo cơ chế bản địa hóa của ứng dụng; mỗi ngôn ngữ cần nằm trong tài nguyên dành riêng cho ngôn ngữ đó thay vì đặt nội dung bản địa hóa trực tiếp trong mã xử lý.
+
 ## Đặt tên
 
 Tên kiểu, trường và phương thức cần thể hiện rõ ý nghĩa và mục đích sử dụng. Kiểu và giá trị thường dùng danh từ hoặc cụm danh từ; phương thức dùng cụm động từ mô tả hành động. Các tên viết tắt cần có ý nghĩa quen thuộc trong phạm vi dự án. Những tên chung chung như `Manager`, `Helper` hoặc `Util` cần được thay bằng tên thể hiện trách nhiệm thực tế khi tiến hành chỉnh sửa.
