@@ -157,6 +157,7 @@ public class MessageApplicationService {
     /**
      * Retrieves a page of messages for a conversation.
      * @param conversationId conversation identifier
+     * @param userId authenticated account identifier requesting the history
      * @param page zero-based page index
      * @param size maximum number of messages in the page
      * @return page of messages and pagination metadata
@@ -170,6 +171,7 @@ public class MessageApplicationService {
     /**
      * Retrieves messages created after the supplied timestamp.
      * @param conversationId conversation identifier
+     * @param userId authenticated account identifier requesting the updates
      * @param after exclusive lower-bound timestamp
      * @return messages newer than the supplied timestamp
      */
@@ -181,6 +183,7 @@ public class MessageApplicationService {
 
     /**
      * Edits a message when the actor is its sender or an active conversation administrator.
+     * @param conversationId conversation identifier from the request route
      * @param messageId message identifier
      * @param newContent replacement content
      * @param editorId account identifier of the actor
@@ -200,6 +203,7 @@ public class MessageApplicationService {
 
     /**
      * Soft-deletes a message when the actor is its sender or an active conversation administrator.
+     * @param conversationId conversation identifier from the request route
      * @param messageId message identifier
      * @param deleterId account identifier of the actor
      * @param reason optional deletion reason supplied by the caller
@@ -217,6 +221,7 @@ public class MessageApplicationService {
 
     /**
      * Adds or updates a reaction after confirming that the message exists.
+     * @param conversationId conversation identifier from the request route
      * @param messageId message identifier
      * @param userId reacting account identifier
      * @param reaction reaction token or emoji value
@@ -230,6 +235,7 @@ public class MessageApplicationService {
 
     /**
      * Removes the reaction associated with a message and account pair.
+     * @param conversationId conversation identifier from the request route
      * @param messageId message identifier
      * @param userId reacting account identifier
      */
