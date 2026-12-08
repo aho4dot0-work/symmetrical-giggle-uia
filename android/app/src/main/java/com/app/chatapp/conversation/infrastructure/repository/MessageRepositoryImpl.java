@@ -26,17 +26,38 @@ import okio.BufferedSink;
 import retrofit2.Call;
 import retrofit2.Response;
 
+/**
+ * Implements message persistence operations through the authenticated REST service.
+ */
 public class MessageRepositoryImpl implements MessageRepository {
+    /**
+     * Retrofit service for message and attachment endpoints.
+     */
     private final MessageService messageService;
 
     public MessageRepositoryImpl(MessageService messageService) {
         this.messageService = messageService;
     }
 
+    /**
+     * Streams an attachment file to OkHttp while reporting upload progress.
+     */
     private static class ProgressRequestBody extends RequestBody {
+        /**
+         * Local file streamed as the multipart request body.
+         */
         private final File file;
+        /**
+         * MIME type assigned to the uploaded file.
+         */
         private final String contentType;
+        /**
+         * Optional listener receiving upload progress updates.
+         */
         private final UploadCallback<?> callback;
+        /**
+         * Maximum number of file bytes read per streaming iteration.
+         */
         private static final int DEFAULT_BUFFER_SIZE = 4096;
 
         public ProgressRequestBody(File file, String contentType, UploadCallback<?> callback) {
@@ -46,16 +67,33 @@ public class MessageRepositoryImpl implements MessageRepository {
         }
 
         @Override
+        /**
+         * Returns the MIME type of the streamed attachment.
+         *
+         * @@return parsed media type.
+         */
         public MediaType contentType() {
             return MediaType.parse(contentType);
         }
 
         @Override
+        /**
+         * Returns the current file length.
+         *
+         * @@return number of bytes in the attachment.
+         */
         public long contentLength() {
             return file.length();
         }
 
         @Override
+        /**
+         * Streams the file into OkHttp's sink and reports progress as bytes are written.
+         *
+         * @sink: destination request-body sink.
+         *
+         * @@throws IOException when reading the file or writing to the sink fails.
+         */
         public void writeTo(BufferedSink sink) throws IOException {
             long fileLength = file.length();
             byte[] buffer = new byte[DEFAULT_BUFFER_SIZE];
@@ -75,6 +113,13 @@ public class MessageRepositoryImpl implements MessageRepository {
         }
     }
 
+    /**
+     * Maps an attachment response DTO to the domain model.
+     *
+     * @dto: attachment response received from the API.
+     *
+     * @@return mapped attachment.
+     */
     private Attachment mapAttachment(AttachmentResponseDto dto) {
         return new Attachment(
                 dto.getId(),
@@ -87,6 +132,13 @@ public class MessageRepositoryImpl implements MessageRepository {
         );
     }
 
+    /**
+     * Maps a message response DTO, including reply, attachments, and reactions.
+     *
+     * @dto: message response received from the API.
+     *
+     * @@return mapped message, or null when the DTO is null.
+     */
     private Message mapDto(MessageResponseDto dto) {
         if (dto == null) return null;
 
@@ -127,6 +179,17 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Loads a paginated message list from REST.
+     *
+     * @conversationId: conversation whose messages are requested.
+     *
+     * @page: zero-based page index.
+     *
+     * @size: maximum number of messages in the page.
+     *
+     * @callback: receives the mapped messages or request failure.
+     */
     public void getMessages(String conversationId, int page, int size, Callback<List<Message>> callback) {
         messageService.getMessages(conversationId, page, size).enqueue(new retrofit2.Callback<PaginatedResponse<MessageResponseDto>>() {
             @Override
@@ -150,6 +213,15 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Loads messages changed after the supplied synchronization cursor.
+     *
+     * @conversationId: conversation to synchronize.
+     *
+     * @after: server cursor or timestamp used as the lower bound.
+     *
+     * @callback: receives changed messages or request failure.
+     */
     public void syncMessages(String conversationId, String after, Callback<List<Message>> callback) {
         Call<List<MessageResponseDto>> call = messageService.syncMessages(conversationId, after);
         call.enqueue(new retrofit2.Callback<List<MessageResponseDto>>() {
@@ -218,26 +290,71 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Sends a text message to REST and maps the server response.
+     *
+     * @conversationId: destination conversation.
+     *
+     * @content: message text.
+     *
+     * @callback: receives the persisted message or request failure.
+     */
     public void sendMessage(String conversationId, String content, Callback<Message> callback) {
         sendMessage(conversationId, content, (List<Attachment>) null, callback);
     }
 
     @Override
+    /**
+     * Sends a text message to REST and maps the server response.
+     *
+     * @conversationId: destination conversation.
+     *
+     * @content: message text.
+     *
+     * @callback: receives the persisted message or request failure.
+     */
     public void sendMessage(String conversationId, String content, List<Attachment> attachments, Callback<Message> callback) {
         sendMessage(conversationId, content, attachments, "client-" + System.currentTimeMillis(), callback);
     }
 
     @Override
+    /**
+     * Sends a text message to REST and maps the server response.
+     *
+     * @conversationId: destination conversation.
+     *
+     * @content: message text.
+     *
+     * @callback: receives the persisted message or request failure.
+     */
     public void sendMessage(String conversationId, String content, String replyToId, Callback<Message> callback) {
         sendMessage(conversationId, content, replyToId, null, "client-" + System.currentTimeMillis(), callback);
     }
 
     @Override
+    /**
+     * Sends a text message to REST and maps the server response.
+     *
+     * @conversationId: destination conversation.
+     *
+     * @content: message text.
+     *
+     * @callback: receives the persisted message or request failure.
+     */
     public void sendMessage(String conversationId, String content, List<Attachment> attachments, String clientMessageId, Callback<Message> callback) {
         sendMessage(conversationId, content, null, attachments, clientMessageId, callback);
     }
 
     @Override
+    /**
+     * Sends a text message to REST and maps the server response.
+     *
+     * @conversationId: destination conversation.
+     *
+     * @content: message text.
+     *
+     * @callback: receives the persisted message or request failure.
+     */
     public void sendMessage(String conversationId, String content, String replyToId, List<Attachment> attachments, String clientMessageId, Callback<Message> callback) {
         List<AttachmentRequestDto> attachmentDtos = null;
         if (attachments != null) {
@@ -276,6 +393,13 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Uploads a local file as multipart data and reports transfer progress.
+     *
+     * @file: local attachment file.
+     *
+     * @callback: receives progress, the uploaded attachment, or failure.
+     */
     public void uploadAttachment(File file, UploadCallback<Attachment> callback) {
         String contentType = "application/octet-stream";
         if (file.getName().endsWith(".jpg") || file.getName().endsWith(".jpeg")) {
@@ -307,6 +431,17 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Updates a persisted message through REST.
+     *
+     * @conversationId: conversation containing the message.
+     *
+     * @messageId: identifier of the message to edit.
+     *
+     * @content: replacement message text.
+     *
+     * @callback: receives the updated message or request failure.
+     */
     public void editMessage(String conversationId, String messageId, String content, Callback<Message> callback) {
         messageService.editMessage(conversationId, messageId, new EditMessageRequestDto(content)).enqueue(new retrofit2.Callback<MessageResponseDto>() {
             @Override
@@ -326,6 +461,15 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Deletes a persisted message through REST.
+     *
+     * @conversationId: conversation containing the message.
+     *
+     * @messageId: identifier of the message to delete.
+     *
+     * @callback: receives completion or request failure.
+     */
     public void deleteMessage(String conversationId, String messageId, Callback<Void> callback) {
         messageService.deleteMessage(conversationId, messageId).enqueue(new retrofit2.Callback<Void>() {
             @Override
@@ -345,6 +489,17 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Adds or replaces the current user's reaction to a message.
+     *
+     * @conversationId: conversation containing the message.
+     *
+     * @messageId: target message identifier.
+     *
+     * @reaction: reaction value to add.
+     *
+     * @callback: receives completion or request failure.
+     */
     public void addReaction(String conversationId, String messageId, String reaction, Callback<Void> callback) {
         messageService.addReaction(conversationId, messageId, new com.app.chatapp.conversation.infrastructure.network.dto.ReactionRequestDto(reaction)).enqueue(new retrofit2.Callback<Void>() {
             @Override
@@ -363,6 +518,15 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     @Override
+    /**
+     * Removes the current user's reaction from a message.
+     *
+     * @conversationId: conversation containing the message.
+     *
+     * @messageId: target message identifier.
+     *
+     * @callback: receives completion or request failure.
+     */
     public void removeReaction(String conversationId, String messageId, Callback<Void> callback) {
         messageService.removeReaction(conversationId, messageId).enqueue(new retrofit2.Callback<Void>() {
             @Override
