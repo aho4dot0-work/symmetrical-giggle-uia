@@ -59,13 +59,18 @@ public class MessageAuthorizationService {
      * @param attachmentUrl exact attachment URL requested by the client
      * @param userId authenticated account identifier
      * @return owning conversation identifier
-     * @throws IllegalArgumentException when no active message owns the attachment URL
+     * @throws IllegalArgumentException when no active message owns the URL or ownership is ambiguous
      * @throws IllegalStateException when the account is not an active participant
      */
     @Transactional(readOnly = true)
     public String requireAttachmentAccess(String attachmentUrl, String userId) {
-        String conversationId = messageRepository.findConversationIdByAttachmentUrl(attachmentUrl)
-                .orElseThrow(() -> new IllegalArgumentException("Attachment not found"));
+        java.util.List<String> conversationIds =
+                messageRepository.findConversationIdsByAttachmentUrl(attachmentUrl);
+        if (conversationIds.size() != 1) {
+            throw new IllegalArgumentException("Attachment ownership is missing or ambiguous");
+        }
+
+        String conversationId = conversationIds.get(0);
         requireActiveParticipant(conversationId, userId);
         return conversationId;
     }
