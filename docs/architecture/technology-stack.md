@@ -4,13 +4,13 @@ Tài liệu này ghi nhận các nền tảng và phiên bản công nghệ đư
 
 ## Backend
 
-Backend sử dụng Java 21, Gradle 9.5.1 và Spring Boot 4.0.6 theo cấu hình build được ghi nhận. Các nhóm thư viện được khai báo gồm Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz và WebSocket.
+Backend sử dụng Java 21, Gradle wrapper 9.5.1 và Spring Boot 4.0.6 theo cấu hình build được ghi nhận. Các nhóm thư viện được khai báo gồm Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz và WebSocket.
 
 Việc một thư viện xuất hiện trong cấu hình build xác nhận dự án khai báo thư viện đó. Mức độ sử dụng thực tế của từng thư viện cần được xác định qua cấu hình ứng dụng, mã nguồn tích hợp và kiểm thử tương ứng.
 
 ## Android
 
-Ứng dụng Android sử dụng Android Gradle Plugin 9.2.1, Compile SDK 36 và Minimum SDK 24. Mã nguồn Java đặt mức tương thích 11. Retrofit và OkHttp phục vụ giao tiếp mạng; OkHttp WebSocket được dùng cho kênh nhận sự kiện thời gian thực.
+Ứng dụng Android sử dụng Android Gradle Plugin 9.2.1, Gradle wrapper 9.4.1, Compile SDK 36 và Minimum SDK 24. Mã nguồn Java đặt mức tương thích 11. Retrofit và OkHttp phục vụ giao tiếp mạng; OkHttp WebSocket được dùng cho kênh nhận sự kiện thời gian thực.
 
 ## Hạ tầng phát triển
 

@@ -8,9 +8,9 @@ Tài liệu này giúp người mới tham gia làm quen với repository, chu�
 |---|---|
 | `backend/` | Ứng dụng Spring Boot, các miền nghiệp vụ, REST API, lưu trữ và cấu hình hạ tầng |
 | `android/` | Ứng dụng Android gốc |
-| `flutter/` | Vị trí dành cho ứng dụng Flutter độc lập |
 | `docs/` | Tài liệu kỹ thuật và nghiệp vụ |
 | `scripts/` | Tập lệnh phát triển Backend và hạ tầng |
+| `maintenance/` | Quy trình và hướng dẫn bảo trì repository |
 
 Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/overview.md), [Các miền nghiệp vụ](../architecture/bounded-contexts.md) và [Cấu trúc repository](../architecture/project-structure.md). Những tài liệu này giúp hiểu cách các phần của hệ thống được phân chia và phối hợp.
 
@@ -48,6 +48,8 @@ Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Go
 Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thuật Android](../android/DESIGN.md).
 
 ## Chạy kiểm thử
+
+Có thể chạy kiểm thử đầu cuối bằng `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows. Hai tập lệnh giữ lại Docker volume sau khi chạy; chỉ dùng tùy chọn xóa volume khi chủ động muốn loại bỏ dữ liệu phát triển. Chi tiết tham số nằm trong [Hướng dẫn sử dụng tập lệnh](../../scripts/README.md).
 
 Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/testing.md).
 

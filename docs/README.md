@@ -18,6 +18,10 @@ Nhóm [Hồ sơ diễn tiến](records/README.md) lưu kế hoạch, danh sách 
 
 [Danh mục trạng thái hệ thống](status/README.md) dẫn đến những hồ sơ cập nhật gần nhất của Backend, Android, nhắn tin thời gian thực, CI và các hạng mục còn lại.
 
+## Hướng dẫn chuẩn bị môi trường
+
+[Yêu cầu môi trường](getting-started/requirements.md) liệt kê công cụ và phiên bản cần có. [Thiết lập môi trường](getting-started/setup.md) hướng dẫn cài đặt và khởi chạy Backend cùng Android. [Hướng dẫn dành cho thành viên mới](getting-started/newcomer-guide.md) giới thiệu cấu trúc repository và quy trình làm việc.
+
 ## Hướng dẫn tham gia dự án
 
 [Hướng dẫn bắt đầu](../getting-started.md) trình bày cách chuẩn bị môi trường và chạy ứng dụng. [Hướng dẫn đóng góp](../CONTRIBUTING.md) giải thích cách đề xuất thay đổi, quy trình rà soát mã nguồn và nguyên tắc làm việc chung. [Hướng dẫn đồng bộ repository](../git-push-guide.md) mô tả quy trình kiểm tra và đẩy thay đổi.

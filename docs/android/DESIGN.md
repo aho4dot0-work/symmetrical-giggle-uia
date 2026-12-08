@@ -71,7 +71,7 @@ Chạy kiểm thử instrumentation trên thiết bị hoặc trình giả lập
 ./gradlew connectedAndroidTest
 ```
 
-GitHub Actions hiện kiểm tra unit test JVM và tạo debug APK. Kết quả gần nhất được xác nhận trong phạm vi rà soát trước đó là [Android CI – Run 48040579815](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48040579815), trên revision `8214ef6aa2001d7a44e721c98c23131bac260470`.
+GitHub Actions kiểm tra unit test JVM và tạo debug APK theo workflow hiện hành. Kết quả CI được ghi trong Hồ sơ diễn tiến, kèm revision và workflow run tương ứng; tham khảo [Danh mục hồ sơ cập nhật](../records/updates/README.md) khi cần đối chiếu trạng thái theo thời điểm.
 
 ## Cấu hình môi trường
 

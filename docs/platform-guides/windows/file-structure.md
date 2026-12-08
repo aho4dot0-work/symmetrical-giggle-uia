@@ -6,13 +6,16 @@ Tài liệu này hướng dẫn tìm các thành phần chính của repository 
 
 ```text
 symmetrical-giggle/
-├── backend/       # Backend Spring Boot và dữ liệu
-├── android/       # Ứng dụng Android gốc
-├── flutter/       # Vị trí dành cho ứng dụng Flutter tương lai
-├── docs/          # Tài liệu kỹ thuật và nghiệp vụ
-├── scripts/       # Tập lệnh shell và PowerShell
+├── .github/workflows/  # Quy trình kiểm tra tự động
+├── android/            # Ứng dụng Android gốc
+├── backend/            # Backend Spring Boot và dữ liệu
+├── docs/               # Tài liệu kỹ thuật, nghiệp vụ và hồ sơ
+├── maintenance/        # Quy trình bảo trì
+├── scripts/            # Tập lệnh shell và PowerShell
+├── CONTRIBUTING.md
 ├── README.md
-└── GETTING_STARTED.md
+├── getting-started.md
+└── LICENSE
 ```
 
 ## Tập lệnh PowerShell
@@ -25,4 +28,4 @@ Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` k
 
 ## Tìm tài liệu theo mục đích
 
-Tài liệu kỹ thuật nằm trong [docs/ky-thuat](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/nghiep-vu](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).
+Tài liệu kỹ thuật nằm trong [docs/technical](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/business](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).

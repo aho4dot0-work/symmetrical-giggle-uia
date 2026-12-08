@@ -27,7 +27,7 @@ WebSocket giúp máy chủ gửi sự kiện ngay khi có thay đổi và giảm
 
 ## Hướng triển khai và kiểm chứng
 
-Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Sự kiện được xử lý sau commit thông qua Spring transaction event listener. Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
+Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Việc ghi sự kiện bền vững và phân phối giữa các Backend instance được thực hiện bằng transactional outbox cùng RabbitMQ fan-out theo [ADR-0003](ADR-0003-realtime-transactional-outbox.md). Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
 
 Các kiểm thử cần tiếp tục bao phủ xác thực JWT tại handshake, giao dịch rollback, thu hồi quyền thành viên, gửi sự kiện đến đúng người nhận, xử lý trùng lặp và phục hồi sau khi thiết bị mất kết nối. Bộ quản lý session trong bộ nhớ hiện phù hợp với một tiến trình; việc chạy nhiều bản sao cần bổ sung cơ chế phân phối sự kiện dùng chung.
 

@@ -4,13 +4,18 @@ Repository gồm ứng dụng Backend và ứng dụng Android gốc. Hai ứng 
 
 ```text
 symmetrical-giggle/
-├── backend/       # Ứng dụng Spring Boot, dữ liệu và migration
-├── android/       # Ứng dụng Android gốc
-├── docs/          # Tài liệu nền tảng và hồ sơ theo thời gian
-├── scripts/       # Tập lệnh phát triển và kiểm tra
+├── .github/workflows/  # Quy trình kiểm tra tự động
+├── android/            # Ứng dụng Android gốc
+├── backend/            # Ứng dụng Spring Boot, dữ liệu và migration
+├── docs/               # Tài liệu nền tảng và Hồ sơ diễn tiến
+├── maintenance/        # Quy trình và hướng dẫn bảo trì
+├── scripts/            # Tập lệnh phát triển và kiểm tra
+├── CONTRIBUTING.md
+├── COPYRIGHT
+├── LICENSE
 ├── README.md
 ├── getting-started.md
-└── LICENSE
+└── git-push-guide.md
 ```
 
 ## Trách nhiệm theo nền tảng

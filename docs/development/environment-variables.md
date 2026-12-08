@@ -21,11 +21,49 @@ Tài liệu này giới thiệu các nhóm biến môi trường được dùng 
 
 Mẫu cấu hình được duy trì trong [backend/.env.template](../../backend/.env.template). Khi thay đổi tên hoặc cách dùng biến, cần cập nhật cả cấu hình Docker Compose và cấu hình Spring Boot.
 
-## Backend Spring Boot
+## Kết nối dịch vụ từ Backend
 
-Backend nhận thông tin kết nối cơ sở dữ liệu qua `SPRING_DATASOURCE_USERNAME` và `SPRING_DATASOURCE_PASSWORD`. RabbitMQ sử dụng các biến `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_USERNAME` và `SPRING_RABBITMQ_PASSWORD`. Redis sử dụng `SPRING_REDIS_HOST` và `SPRING_REDIS_PORT`. Elasticsearch sử dụng `SPRING_ELASTICSEARCH_URIS`. Nhắn tin thời gian thực liên tiến trình dùng RabbitMQ khi `APP_REALTIME_BROKER_ENABLED=true`; giá trị mặc định là `true`; môi trường không có RabbitMQ cần chủ động đặt `false` (các test profile đã tắt listener). Khi bật, mọi Backend instance cần truy cập cùng RabbitMQ cluster.
+Các biến dưới đây được đọc trong cấu hình Spring Boot. Giá trị ở cột mặc định phản ánh cấu hình trong `application.yaml`; một số giá trị bắt buộc được cung cấp từ tệp môi trường hoặc hệ thống triển khai.
 
-Các biến bảo mật gồm `JWT_SECRET`, `JWT_ACCESS_TOKEN_TTL_SECONDS` và `JWT_REFRESH_TOKEN_TTL_SECONDS`. JWT secret cần được tạo ngẫu nhiên và đáp ứng độ dài tối thiểu do ứng dụng kiểm tra. Môi trường phát hành cần dùng giá trị riêng được quản lý an toàn.
+| Nhóm | Biến | Ý nghĩa |
+|---|---|---|
+| Cơ sở dữ liệu | `SPRING_DATASOURCE_URL` | Địa chỉ kết nối PostgreSQL |
+| Cơ sở dữ liệu | `SPRING_DATASOURCE_USERNAME` | Tài khoản kết nối PostgreSQL |
+| Cơ sở dữ liệu | `SPRING_DATASOURCE_PASSWORD` | Mật khẩu kết nối PostgreSQL |
+| RabbitMQ | `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT` | Máy chủ và cổng AMQP |
+| RabbitMQ | `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD` | Thông tin xác thực RabbitMQ |
+| Redis | `SPRING_REDIS_HOST`, `SPRING_REDIS_PORT` | Máy chủ và cổng Redis |
+| Elasticsearch | `SPRING_ELASTICSEARCH_URIS` | Địa chỉ Elasticsearch |
+| Máy chủ | `BACKEND_PORT` | Cổng HTTP của Backend, mặc định `8081` |
+| JPA | `SPRING_JPA_SHOW_SQL` | Bật hoặc tắt việc ghi câu lệnh SQL, mặc định `false` |
+
+## Email và địa chỉ công khai
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `SPRING_MAIL_HOST` | `localhost` | Máy chủ SMTP |
+| `SPRING_MAIL_PORT` | `587` | Cổng SMTP |
+| `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | Rỗng | Tài khoản và mật khẩu SMTP |
+| `SPRING_MAIL_AUTH` | `true` | Bật xác thực SMTP |
+| `SPRING_MAIL_STARTTLS_ENABLE` | `true` | Bật STARTTLS |
+| `SPRING_MAIL_STARTTLS_REQUIRED` | `true` | Yêu cầu máy chủ hỗ trợ STARTTLS |
+| `APP_MAIL_FROM` | `noreply@example.com` | Địa chỉ người gửi hiển thị |
+| `APP_PUBLIC_BASE_URL` | `http://localhost:8081` | Địa chỉ công khai dùng trong liên kết do Backend tạo |
+| `APP_CORS_ALLOWED_ORIGINS` | Rỗng | Danh sách origin được phép truy cập từ trình duyệt |
+
+## Lưu trữ tệp và thời hạn dữ liệu
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `APP_ATTACHMENT_DIRECTORY` | `uploads/attachments` | Thư mục lưu tệp đính kèm |
+| `APP_ATTACHMENT_ORPHAN_RETENTION` | `PT24H` | Thời gian giữ tệp tạm chưa được gắn vào tin nhắn |
+| `APP_ATTACHMENT_CLEANUP_CRON` | `0 0 * * * *` | Lịch chạy tác vụ dọn tệp tạm |
+
+Các giá trị thời lượng như `APP_ATTACHMENT_ORPHAN_RETENTION` sử dụng định dạng ISO-8601 Duration. Thư mục lưu trữ cần có quyền đọc và ghi phù hợp với tài khoản chạy Backend. Trong môi trường triển khai, vị trí lưu trữ cần được cấu hình theo chính sách lưu trữ dữ liệu của hệ thống.
+
+## Bảo mật và phiên đăng nhập
+
+Các biến bảo mật gồm `JWT_SECRET`, `JWT_ACCESS_TOKEN_TTL_SECONDS` và `JWT_REFRESH_TOKEN_TTL_SECONDS`. JWT secret là giá trị bắt buộc; thời hạn access token mặc định là 900 giây và refresh token là 2.592.000 giây. Secret cần được tạo ngẫu nhiên và lưu trong hệ thống quản lý bí mật của môi trường phát hành. Không dùng secret mẫu hoặc secret của máy phát triển cho môi trường thật.
 
 ## Nhắn tin thời gian thực
 
@@ -39,7 +77,7 @@ Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ pub
 
 ## Dịch vụ tích hợp
 
-Một số chức năng có thể sử dụng thông tin cấu hình của Firebase hoặc nhà cung cấp bên ngoài. Tên biến và cách đọc giá trị cần được đối chiếu với `backend/.env.template`, cấu hình Spring Boot và mã nguồn trước khi thêm vào môi trường.
+Ứng dụng Android có thể nhận Google Web Client ID và khóa của nhà cung cấp nội dung qua Gradle properties, biến môi trường hoặc `android/local.properties`. Backend có thể nhận đường dẫn tệp thông tin dịch vụ Firebase qua `FIREBASE_SERVICE_ACCOUNT_JSON` khi chức năng tương ứng được cấu hình. Các giá trị này cần được lưu riêng theo môi trường và quản lý ngoài Git.
 
 ## Nguyên tắc quản lý
 

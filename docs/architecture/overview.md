@@ -8,7 +8,7 @@
 
 Repository gồm một ứng dụng Backend sử dụng Spring Boot và một ứng dụng Android gốc. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
 
-Thư mục `flutter/` được dành cho một ứng dụng Flutter độc lập trong giai đoạn phát triển tiếp theo. Phần giao diện Web đã được loại khỏi phạm vi repository.
+Phần giao diện Web đã được loại khỏi phạm vi repository. Cấu trúc hiện hành tập trung vào Backend Spring Boot, ứng dụng Android gốc và các thư mục hỗ trợ phát triển, tài liệu, bảo trì.
 
 ## Trách nhiệm của các ứng dụng
 

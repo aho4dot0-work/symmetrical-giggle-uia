@@ -31,6 +31,10 @@ Tập lệnh khởi chạy các dịch vụ trong `backend/docker-compose.yml`, 
 
 Lệnh dừng dịch vụ giữ lại Docker volume của cơ sở dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `.\scripts\reset-dev.ps1`. Tham số `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.
 
+## Chạy kiểm thử đầu cuối
+
+Chạy `./scripts/run-e2e.ps1` để chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện kiểm thử đầu cuối. Docker volume được giữ lại sau khi chạy. Tham số `-RemoveVolumes` chỉ được dùng khi chủ động yêu cầu xóa dữ liệu; `-BaseUrl` và `-TimeoutSeconds` điều chỉnh địa chỉ cùng thời gian chờ.
+
 ## Cấu hình Android
 
 Mở `android/` trong Android Studio. Đặt `chatappApiBaseUrl`, `google.web_client_id` và khóa của các nhà cung cấp bên ngoài qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Android Emulator thường truy cập máy chủ trên máy tính qua địa chỉ `10.0.2.2`.
@@ -38,7 +42,3 @@ Mở `android/` trong Android Studio. Đặt `chatappApiBaseUrl`, `google.web_cl
 ## Xử lý sự cố thường gặp
 
 Khi Docker service khởi chạy lỗi, kiểm tra Docker Desktop và kết quả của lệnh `docker compose version`. Khi Gradle gặp lỗi tải dependency, kiểm tra kết nối mạng và Gradle JDK. Khi Android chưa kết nối được Backend, kiểm tra health endpoint và địa chỉ máy chủ phù hợp với emulator hoặc thiết bị thật. Nhật ký khởi chạy Backend được lưu trong `logs/backend.log` theo cấu hình tập lệnh.
-
-## Phạm vi nền tảng
-
-Repository hiện tập trung vào Backend và Android. Thư mục `flutter/` dành cho ứng dụng Flutter độc lập trong giai đoạn phát triển tiếp theo.

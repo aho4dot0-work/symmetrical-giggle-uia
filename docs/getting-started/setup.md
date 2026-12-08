@@ -9,12 +9,20 @@ git clone <repository-url>
 cd symmetrical-giggle
 ```
 
+Danh sách công cụ cần chuẩn bị được trình bày trong [Yêu cầu môi trường](requirements.md). Hướng dẫn dành cho thành viên mới nằm trong [Hướng dẫn bắt đầu dành cho thành viên mới](newcomer-guide.md).
+
 ## Cấu hình Backend
 
-Tạo tệp cấu hình cục bộ:
+Tạo tệp cấu hình cục bộ. Trên Linux hoặc macOS, chạy:
 
 ```bash
 cp backend/.env.template backend/.env
+```
+
+Trên Windows PowerShell, chạy:
+
+```powershell
+Copy-Item backend/.env.template backend/.env
 ```
 
 Điền thông tin cơ sở dữ liệu, bộ nhớ đệm, message broker, email và JWT theo các trường trong tệp mẫu. Tệp `backend/.env` chứa cấu hình riêng của máy phát triển.
