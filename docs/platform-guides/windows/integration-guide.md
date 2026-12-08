@@ -1,42 +1,44 @@
-# Windows Development Integration Guide
+# Hướng dẫn tích hợp PowerShell trên Windows
 
-The repository's Windows development scripts run natively in PowerShell; WSL or Git Bash is not required for the documented workflows.
+Các tập lệnh phát triển của repository có thể chạy trực tiếp bằng PowerShell. Quy trình hướng dẫn trong tài liệu này sử dụng Docker Desktop, Java và Git for Windows.
 
-## Prerequisites
+## Công cụ cần chuẩn bị
 
-- Java 21+
-- Docker Desktop with Docker Compose enabled
-- Android Studio and Android SDK for Android work
-- Git for Windows
+Máy phát triển cần Java 21 trở lên, Docker Desktop có bật Docker Compose, Git for Windows và Android Studio cùng Android SDK khi làm việc với ứng dụng Android.
 
-## Start the backend
+## Khởi chạy Backend
+
+Tạo tệp môi trường từ mẫu và điền các giá trị dành cho máy phát triển:
 
 ```powershell
 Copy-Item backend/.env.template backend/.env
-# Edit backend/.env with local values.
+```
+
+Sau đó chạy:
+
+```powershell
 .\scripts\start-dev.ps1
 ```
 
-The script starts the Docker Compose services defined in `backend/docker-compose.yml`, then launches the Spring Boot backend with the `local` profile.
+Tập lệnh khởi chạy các dịch vụ trong `backend/docker-compose.yml`, sau đó chạy ứng dụng Spring Boot với profile `local`.
 
-## Validate and stop
+## Kiểm tra và dừng dịch vụ
 
 ```powershell
 .\scripts\health-check.ps1 -Endpoints
 .\scripts\stop-dev.ps1
 ```
 
-Stopping services does not remove database volumes. To intentionally reset the local database, use `.\scripts\reset-dev.ps1`; use `-KeepDatabase` to preserve it.
+Lệnh dừng dịch vụ giữ lại Docker volume của cơ sở dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `.\scripts\reset-dev.ps1`. Tham số `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.
 
-## Android
+## Cấu hình Android
 
-Open `android/` in Android Studio. Set `chatappApiBaseUrl`, `google.web_client_id`, and optional provider keys using Gradle properties, environment variables, or the ignored `android/local.properties` file. Android emulators normally access the host through `10.0.2.2`.
+Mở `android/` trong Android Studio. Đặt `chatappApiBaseUrl`, `google.web_client_id` và khóa của các nhà cung cấp bên ngoài qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Android Emulator thường truy cập máy chủ trên máy tính qua địa chỉ `10.0.2.2`.
 
-## Troubleshooting
+## Xử lý sự cố thường gặp
 
-- If Docker services do not start, confirm Docker Desktop is running and `docker compose version` succeeds.
-- If Gradle cannot resolve dependencies, verify network access and the configured Gradle JDK.
-- If the Android app cannot reach the backend, verify the backend health endpoint and use the correct emulator/device host address.
-- Inspect `logs/backend.log` for backend startup errors.
+Khi Docker service khởi chạy lỗi, kiểm tra Docker Desktop và kết quả của lệnh `docker compose version`. Khi Gradle gặp lỗi tải dependency, kiểm tra kết nối mạng và Gradle JDK. Khi Android chưa kết nối được Backend, kiểm tra health endpoint và địa chỉ máy chủ phù hợp với emulator hoặc thiết bị thật. Nhật ký khởi chạy Backend được lưu trong `logs/backend.log` theo cấu hình tập lệnh.
 
-There is no Web frontend in the current repository scope. Flutter remains a separate future client under `flutter/`.
+## Phạm vi nền tảng
+
+Repository hiện tập trung vào Backend và Android. Thư mục `flutter/` dành cho ứng dụng Flutter độc lập trong giai đoạn phát triển tiếp theo.
