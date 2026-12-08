@@ -16,7 +16,7 @@ public interface MessageRepository {
     }
 
     void getMessages(String conversationId, int page, int size, Callback<List<Message>> callback);
-    void syncMessages(String conversationId, String after, Callback<List<Message>> callback);\n    void handleRealtimeEvent(String eventJson, Callback<Message> callback);
+    void syncMessages(String conversationId, String after, Callback<List<Message>> callback);\n    void handleRealtimeEvent(String expectedConversationId, String eventJson, Callback<Message> callback);
     void sendMessage(String conversationId, String content, Callback<Message> callback);
     void sendMessage(String conversationId, String content, List<Attachment> attachments, Callback<Message> callback);
     void sendMessage(String conversationId, String content, String replyToId, Callback<Message> callback);
