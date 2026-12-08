@@ -186,9 +186,10 @@ public final class ConversationRealtimeClient {
             @Override
             public void onClosed(WebSocket socket, int code, String reason) {
                 synchronized (ConversationRealtimeClient.this) {
-                    if (socket == webSocket) {
-                        webSocket = null;
+                    if (socket != webSocket) {
+                        return;
                     }
+                    webSocket = null;
                     if (active) {
                         notifyDisconnected();
                         scheduleReconnect();
@@ -199,9 +200,10 @@ public final class ConversationRealtimeClient {
             @Override
             public void onFailure(WebSocket socket, Throwable error, Response response) {
                 synchronized (ConversationRealtimeClient.this) {
-                    if (socket == webSocket) {
-                        webSocket = null;
+                    if (socket != webSocket) {
+                        return;
                     }
+                    webSocket = null;
                     if (active) {
                         notifyFailure(error, response == null ? -1 : response.code());
                         scheduleReconnect();
