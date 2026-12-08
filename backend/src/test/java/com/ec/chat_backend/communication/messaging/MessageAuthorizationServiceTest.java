@@ -1,0 +1,201 @@
+package com.ec.chat_backend.communication.messaging;
+
+import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
+import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Unit tests for conversation membership and message scope authorization.
+ */
+class MessageAuthorizationServiceTest {
+
+    /** Identifier used by the authorized conversation fixture. */
+    private static final String CONVERSATION_ID = "conversation-1";
+
+    /** Identifier used by the active participant fixture. */
+    private static final String ACTIVE_USER_ID = "user-active";
+
+    /** Identifier used by the message fixture. */
+    private static final String MESSAGE_ID = "message-1";
+
+    /** Mock persistence port for conversation aggregates. */
+    private ConversationRepository conversationRepository;
+
+    /** Mock persistence port for message aggregates. */
+    private MessageRepository messageRepository;
+
+    /** Authorization service under test. */
+    private MessageAuthorizationService authorizationService;
+
+    /**
+     * Initializes mocked persistence ports and the service under test.
+     */
+    @BeforeEach
+    void setUp() {
+        conversationRepository = mock(ConversationRepository.class);
+        messageRepository = mock(MessageRepository.class);
+        authorizationService = new MessageAuthorizationService(
+                conversationRepository,
+                messageRepository);
+    }
+
+    /**
+     * Allows an account with active membership to access its conversation.
+     */
+    @Test
+    void requireActiveParticipantReturnsConversationForActiveMember() {
+        Conversation conversation = createConversation(true);
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(conversation));
+
+        Conversation authorized = authorizationService.requireActiveParticipant(
+                CONVERSATION_ID,
+                ACTIVE_USER_ID);
+
+        assertEquals(CONVERSATION_ID, authorized.getId());
+    }
+
+    /**
+     * Rejects an account whose participant record is inactive.
+     */
+    @Test
+    void requireActiveParticipantRejectsInactiveMember() {
+        Conversation conversation = createConversation(false);
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(conversation));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> authorizationService.requireActiveParticipant(
+                        CONVERSATION_ID,
+                        ACTIVE_USER_ID));
+    }
+
+    /**
+     * Rejects access when the requested conversation does not exist.
+     */
+    @Test
+    void requireActiveParticipantRejectsMissingConversation() {
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> authorizationService.requireActiveParticipant(
+                        CONVERSATION_ID,
+                        ACTIVE_USER_ID));
+    }
+
+    /**
+     * Allows an active member to access a message in the requested conversation.
+     */
+    @Test
+    void requireMessageAccessReturnsMessageForActiveMember() {
+        Conversation conversation = createConversation(true);
+        Message message = new Message(
+                CONVERSATION_ID,
+                "sender-user",
+                "Message content",
+                "client-message-1");
+        message.setId(MESSAGE_ID);
+
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(conversation));
+
+        Message authorized = authorizationService.requireMessageAccess(
+                CONVERSATION_ID,
+                MESSAGE_ID,
+                ACTIVE_USER_ID);
+
+        assertEquals(MESSAGE_ID, authorized.getId());
+    }
+
+    /**
+     * Rejects a message identifier that belongs to a different conversation.
+     */
+    @Test
+    void requireMessageAccessRejectsMessageFromAnotherConversation() {
+        Message message = new Message(
+                "another-conversation",
+                "sender-user",
+                "Message content",
+                "client-message-1");
+        message.setId(MESSAGE_ID);
+
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> authorizationService.requireMessageAccess(
+                        CONVERSATION_ID,
+                        MESSAGE_ID,
+                        ACTIVE_USER_ID));
+
+        verify(conversationRepository, never()).findById(CONVERSATION_ID);
+    }
+
+    /**
+     * Rejects message access when the actor is not an active conversation member.
+     */
+    @Test
+    void requireMessageAccessRejectsInactiveMember() {
+        Message message = new Message(
+                CONVERSATION_ID,
+                "sender-user",
+                "Message content",
+                "client-message-1");
+        message.setId(MESSAGE_ID);
+        when(messageRepository.findById(MESSAGE_ID)).thenReturn(Optional.of(message));
+        when(conversationRepository.findById(CONVERSATION_ID))
+                .thenReturn(Optional.of(createConversation(false)));
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> authorizationService.requireMessageAccess(
+                        CONVERSATION_ID,
+                        MESSAGE_ID,
+                        ACTIVE_USER_ID));
+    }
+
+    /**
+     * Creates a conversation fixture containing an active or inactive member.
+     *
+     * @param active whether the fixture participant should remain active
+     * @return conversation aggregate used by authorization tests
+     */
+    private Conversation createConversation(boolean active) {
+        Conversation conversation = new Conversation(
+                ConversationType.GROUP,
+                "Test group",
+                null,
+                null,
+                "creator-user");
+        conversation.setId(CONVERSATION_ID);
+
+        ConversationParticipant participant = new ConversationParticipant(
+                CONVERSATION_ID,
+                ACTIVE_USER_ID,
+                ParticipantRole.MEMBER);
+        if (!active) {
+            participant.leave();
+        }
+        conversation.addParticipant(participant);
+        return conversation;
+    }
+}
