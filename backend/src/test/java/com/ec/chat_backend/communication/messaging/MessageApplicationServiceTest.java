@@ -117,6 +117,49 @@ class MessageApplicationServiceTest {
         verify(messageRepository, never()).findByConversationId(anyString(), anyInt(), anyInt());
     }
 
+
+    @Test
+    void sendMessageRejectsReplyTargetFromAnotherConversationBeforePersistence() {
+        Conversation conversation = createConversation();
+        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
+        Message replyTarget = new Message("another-conversation", "other-user", "Original", "original-client-id");
+        when(messageRepository.findById("reply-message")).thenReturn(Optional.of(replyTarget));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.sendMessage(
+                        "conv-1", "sender-id", "Reply", "client-reply-1", "reply-message", null));
+
+        verify(messageRepository, never()).save(any(Message.class));
+        verify(notificationApplicationService, never()).createNotification(
+                anyString(), any(), anyString(), anyString(), any(), anyMap());
+    }
+
+    @Test
+    void editMessageRejectsMessageFromAnotherConversationBeforePersistence() {
+        Message message = new Message("another-conversation", "sender-id", "Original", "client-original");
+        when(messageRepository.findById("message-1")).thenReturn(Optional.of(message));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.editMessage("conv-1", "message-1", "Changed", "sender-id"));
+
+        verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    @Test
+    void markAsReadRejectsInactiveConversationMembersBeforeUpdatingDeliveryState() {
+        Conversation conversation = createConversation();
+        conversation.getParticipants().get(0).leave();
+        when(conversationRepository.findById("conv-1")).thenReturn(Optional.of(conversation));
+        Message message = new Message("conv-1", "other-user", "Hello", "client-message");
+        when(messageRepository.findById("message-1")).thenReturn(Optional.of(message));
+
+        assertThrows(IllegalStateException.class,
+                () -> service.markAsRead("conv-1", "message-1", "sender-id"));
+
+        verify(deliveryStatusRepository, never()).findByMessageIdAndUserId(anyString(), anyString());
+        verify(deliveryStatusRepository, never()).save(any(MessageDeliveryStatus.class));
+    }
+
     private Conversation createConversation() {
         Conversation conversation = new Conversation(
                 ConversationType.GROUP, "Group", "Desc", null, "sender-id");
