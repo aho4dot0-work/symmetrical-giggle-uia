@@ -162,6 +162,43 @@ class ConversationWebSocketHandlerTest {
     }
 
     /**
+     * Removes and closes a subscriber whose conversation membership was revoked.
+     *
+     * @throws Exception if WebSocket command processing fails
+     */
+    @Test
+    void revokedMembershipStopsEventDeliveryAndClosesSession() throws Exception {
+        handler.handleTextMessage(
+                session,
+                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+        when(authorizationService.requireActiveParticipant(CONVERSATION_ID, USER_ID))
+                .thenThrow(new IllegalStateException("membership revoked"));
+
+        handler.onMessageEvent(createEvent());
+
+        verify(session).close(org.springframework.web.socket.CloseStatus.POLICY_VIOLATION);
+        verify(session, never()).sendMessage(
+                org.mockito.ArgumentMatchers.argThat(message ->
+                        message instanceof TextMessage text
+                                && text.getPayload().contains("MESSAGE_CREATED")));
+    }
+
+    /**
+     * Does not deliver events to a session whose authenticated principal disappeared.
+     */
+    @Test
+    void missingPrincipalStopsEventDelivery() throws Exception {
+        handler.handleTextMessage(
+                session,
+                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+        when(session.getPrincipal()).thenReturn(null);
+
+        handler.onMessageEvent(createEvent());
+
+        verify(session, never()).sendMessage(any(TextMessage.class));
+    }
+
+    /**
      * Creates a version-one message event for the fixture conversation.
      *
      * @return immutable message event
