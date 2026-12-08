@@ -11,7 +11,7 @@
 
 Android là ứng dụng di động kết nối với Backend để người dùng quản lý tài khoản, tìm kiếm bạn bè, tham gia hội thoại và trao đổi tin nhắn. Ứng dụng sử dụng REST cho các thao tác cần phản hồi trực tiếp và tải dữ liệu lịch sử. Kết nối WebSocket có xác thực được dùng để nhận sự kiện tin nhắn trong hội thoại đang mở.
 
-Tài liệu này tập trung vào cách tổ chức và triển khai kỹ thuật của ứng dụng. Mô tả mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../nghiep-vu/README.md).
+Tài liệu này tập trung vào cách tổ chức và triển khai kỹ thuật của ứng dụng. Mô tả mục tiêu chức năng, hành trình sử dụng và quy tắc nghiệp vụ được duy trì trong [Tài liệu chức năng và nghiệp vụ](../business/README.md).
 
 ## Công nghệ và thành phần
 
@@ -79,4 +79,4 @@ Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ b�
 
 ## Tài liệu liên quan
 
-[Tài liệu chức năng và nghiệp vụ](../nghiep-vu/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/testing.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.
+[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/testing.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.
