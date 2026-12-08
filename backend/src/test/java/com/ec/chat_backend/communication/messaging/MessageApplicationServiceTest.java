@@ -5,6 +5,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ConversationP
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEventPublisher;
 import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
@@ -27,6 +28,7 @@ class MessageApplicationServiceTest {
     private ConversationRepository conversationRepository;
     private UserAccountRepository userAccountRepository;
     private MessageRecipientNotificationService recipientNotificationService;
+    private MessageRealtimeEventPublisher realtimeEventPublisher;
     private MessageApplicationService service;
     private com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService pendingAttachmentService;
 
@@ -36,6 +38,7 @@ class MessageApplicationServiceTest {
         conversationRepository = mock(ConversationRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
         recipientNotificationService = mock(MessageRecipientNotificationService.class);
+        realtimeEventPublisher = mock(MessageRealtimeEventPublisher.class);
         pendingAttachmentService = mock(
                 com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService.class);
         service = new MessageApplicationService(
@@ -46,7 +49,8 @@ class MessageApplicationServiceTest {
                         mock(com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository.class)),
                 pendingAttachmentService,
                 userAccountRepository,
-                recipientNotificationService);
+                recipientNotificationService,
+                realtimeEventPublisher);
         when(pendingAttachmentService.claimForMessage(anyString(), any())).thenReturn(List.of());
     }
 
@@ -67,6 +71,7 @@ class MessageApplicationServiceTest {
         verify(messageRepository).save(any(Message.class));
         verify(recipientNotificationService).notifyRecipients(
                 eq(conversation), eq(sent), eq("sender-id"), eq("Hello"), isNull());
+        verify(realtimeEventPublisher).publishCreated(sent);
     }
 
 
