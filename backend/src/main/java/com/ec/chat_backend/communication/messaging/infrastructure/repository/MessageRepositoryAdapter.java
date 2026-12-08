@@ -70,6 +70,17 @@ public class MessageRepositoryAdapter implements MessageRepository {
     }
 
     /**
+     * Resolves the conversation owning an attachment URL from persisted message data.
+     *
+     * @param attachmentUrl exact persisted attachment URL
+     * @return owning conversation identifier when the attachment is linked to an active message
+     */
+    @Override
+    public Optional<String> findConversationIdByAttachmentUrl(String attachmentUrl) {
+        return jpa.findConversationIdByAttachmentUrl(attachmentUrl);
+    }
+
+    /**
      * Retrieves a descending-creation-time page of active messages for a conversation.
      * @param conversationId conversation identifier
      * @param page zero-based page index
