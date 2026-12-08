@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
+import com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService;
+import com.ec.chat_backend.communication.messaging.domain.model.AttachmentType;
 import com.ec.chat_backend.communication.messaging.presentation.AttachmentController;
 import com.ec.chat_backend.communication.messaging.presentation.AttachmentDto;
 import java.nio.file.Files;
@@ -37,6 +39,9 @@ class AttachmentControllerTest {
     /** Mock authorization policy for attachment retrieval. */
     private MessageAuthorizationService authorizationService;
 
+    /** Mock application service that records pending upload ownership. */
+    private PendingAttachmentService pendingAttachmentService;
+
     /** Authenticated principal used by download tests. */
     private Jwt jwt;
 
@@ -48,10 +53,12 @@ class AttachmentControllerTest {
     @BeforeEach
     void setUp() throws Exception {
         authorizationService = mock(MessageAuthorizationService.class);
+        pendingAttachmentService = mock(PendingAttachmentService.class);
         jwt = Jwt.withTokenValue("test-token").header("alg", "none").subject("user-1").build();
         when(authorizationService.requireAttachmentAccess(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.eq("user-1")))
                 .thenReturn("conversation-1");
-        controller = new AttachmentController(temporaryDirectory, authorizationService);
+        controller = new AttachmentController(
+                temporaryDirectory, authorizationService, pendingAttachmentService);
     }
 
     /**
@@ -65,10 +72,18 @@ class AttachmentControllerTest {
         MockMultipartFile upload = new MockMultipartFile(
                 "file", "../../private.txt", "text/plain", payload);
 
-        var response = controller.uploadAttachment(upload);
+        var response = controller.uploadAttachment(jwt, upload);
         AttachmentDto attachment = response.getBody();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
+        org.mockito.Mockito.verify(pendingAttachmentService).registerUpload(
+                org.mockito.ArgumentMatchers.eq("user-1"),
+                org.mockito.ArgumentMatchers.eq(attachment.getId()),
+                org.mockito.ArgumentMatchers.eq(AttachmentType.FILE),
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.eq(attachment.getUrl()),
+                org.mockito.ArgumentMatchers.eq("private.txt"),
+                org.mockito.ArgumentMatchers.eq((long) payload.length));
         assertTrue(attachment.getFileName().equals("private.txt"));
         assertTrue(attachment.getUrl().endsWith("_private.txt"));
 
