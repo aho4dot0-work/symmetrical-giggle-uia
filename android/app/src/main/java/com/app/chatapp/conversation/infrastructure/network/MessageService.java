@@ -25,11 +25,11 @@ public interface MessageService {
     /**
      * Retrieves one page of messages from a conversation.
      *
-     * @param conversationId: conversation whose messages are requested
+     * @param conversationId conversation whose messages are requested
      *
-     * @param page: zero-based page index
+     * @param page zero-based page index
      *
-     * @param size: maximum number of messages returned
+     * @param size maximum number of messages returned
      * @return Retrofit call representing the HTTP request
      */
     @GET("api/v1/communication/conversations/{id}/messages")
@@ -42,9 +42,9 @@ public interface MessageService {
     /**
      * Retrieves messages changed after a synchronization cursor.
      *
-     * @param conversationId: conversation to synchronize
+     * @param conversationId conversation to synchronize
      *
-     * @param after: server cursor or timestamp
+     * @param after server cursor or timestamp
      * @return Retrofit call representing the HTTP request
      */
     @GET("api/v1/communication/conversations/{id}/messages/sync")
@@ -56,9 +56,9 @@ public interface MessageService {
     /**
      * Creates a message in a conversation.
      *
-     * @param conversationId: destination conversation
+     * @param conversationId destination conversation
      *
-     * @param request: message body and idempotency metadata
+     * @param request message body and idempotency metadata
      * @return Retrofit call representing the HTTP request
      */
     @POST("api/v1/communication/conversations/{id}/messages")
@@ -70,7 +70,7 @@ public interface MessageService {
     /**
      * Uploads an attachment using multipart form data.
      *
-     * @param file: multipart attachment payload
+     * @param file multipart attachment payload
      * @return Retrofit call representing the HTTP request
      */
     @Multipart
@@ -82,11 +82,11 @@ public interface MessageService {
     /**
      * Edits an existing message.
      *
-     * @param conversationId: conversation containing the message
+     * @param conversationId conversation containing the message
      *
-     * @param messageId: message to edit
+     * @param messageId message to edit
      *
-     * @param request: replacement message content
+     * @param request replacement message content
      * @return Retrofit call representing the HTTP request
      */
     @PUT("api/v1/communication/conversations/{conversationId}/messages/{messageId}")
@@ -99,9 +99,9 @@ public interface MessageService {
     /**
      * Deletes an existing message.
      *
-     * @param conversationId: conversation containing the message
+     * @param conversationId conversation containing the message
      *
-     * @param messageId: message to delete
+     * @param messageId message to delete
      * @return Retrofit call representing the HTTP request
      */
     @DELETE("api/v1/communication/conversations/{conversationId}/messages/{messageId}")
@@ -113,11 +113,11 @@ public interface MessageService {
     /**
      * Adds or replaces the current account's message reaction.
      *
-     * @param conversationId: conversation containing the message
+     * @param conversationId conversation containing the message
      *
-     * @param messageId: target message
+     * @param messageId target message
      *
-     * @param request: reaction value
+     * @param request reaction value
      * @return Retrofit call representing the HTTP request
      */
     @POST("api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions")
@@ -130,9 +130,9 @@ public interface MessageService {
     /**
      * Removes the current account's reaction from a message.
      *
-     * @param conversationId: conversation containing the message
+     * @param conversationId conversation containing the message
      *
-     * @param messageId: target message
+     * @param messageId target message
      * @return Retrofit call representing the HTTP request
      */
     @DELETE("api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions")
