@@ -7,16 +7,13 @@
 
 ## Latest verified implementation update
 
-**Current main revision at review:** `da29884c1adb6ac48860a00d27a1a69cb7e364ff`
+**Current main revision at review:** `80ec0ea56c8a94b5a4e49a7111607edf203d066b`
 
 ### CI status
 
-- **Android CI baseline:** [Run 48014107333](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48014107333) passed for revision `7c4ff3c861fdf930ad4953d3615dec2afbf9bb58`. It executed `testDebugUnitTest assembleDebug`.
-- **Backend CI baseline:** [Run 48011568666](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48011568666) passed for revision `90c2ee8843209d8a582daadc41cdd4f6067652e1`.
-- Expanded Android attachment serialization tests are running in [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) for revision `43c7c69ec973fca618679484c09f7fc7336a1280`.
-- Expanded backend pending-upload registration tests are running in [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
-
-The latest two runs were in progress at the time this document was updated; their final results must be checked in GitHub Actions before treating the new tests as passing.
+- **Android CI baseline:** [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) passed for revision `43c7c69ec973fca618679484c09f7fc7336a1280`, including `testDebugUnitTest assembleDebug`.
+- **Backend attachment baseline:** [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) passed for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
+- Recipient-notification extraction and focused tests are included in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978), which was pending when this document was updated. Check its final result before treating this revision as verified.
 
 ### Attachment lifecycle and client contract
 
@@ -25,8 +22,15 @@ The latest two runs were in progress at the time this document was updated; thei
 - Attachment metadata is read from persistence rather than trusted from client-supplied URL, type, MIME type, file name, or size.
 - Orphan cleanup preserves unexpired pending uploads as well as attachments referenced by persisted messages, then removes expired pending records.
 - Android message submission preserves the upload identifier returned by the backend.
-- Android now has a dedicated DTO serialization test for the server-issued attachment ID and nested message request payload.
+- Android has a dedicated DTO serialization test for the server-issued attachment ID and nested message request payload.
 - Backend pending-upload tests cover registration ownership, retention timestamps, metadata provenance, invalid owners, duplicate identifiers, and cross-account claims.
+
+### Recipient notification responsibility
+
+- `MessageApplicationService` delegates recipient fan-out to `MessageRecipientNotificationService`.
+- The extracted service creates per-recipient delivery-state records and selects standard, reply, or mention notification types.
+- The extracted operation uses `Propagation.MANDATORY` so it can only execute inside the caller's message transaction; delivery-state and notification writes therefore remain part of message creation atomicity.
+- Focused unit tests cover standard notifications, reply notifications, mention notifications, and the message-service delegation boundary.
 
 ### CI configuration
 
@@ -83,10 +87,10 @@ The local .env template contains placeholders, not usable credentials. Developer
 ## Remaining quality work
 
 - JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
-- High-responsibility application services still require characterization tests and incremental decomposition.
+- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out has been extracted as the first focused step.
 - WebSocket delivery and end-to-end tests are not implemented.
 - API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are now present; expanded attachment tests still require their latest runs to finish successfully.
+- Backend and Android CI workflows are present; the latest recipient-notification refactor CI run must finish successfully before it is considered verified.
 - Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
 
 ## Verification limitations
