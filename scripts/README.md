@@ -1,48 +1,46 @@
-# Development Scripts
+# Hướng dẫn sử dụng tập lệnh
 
-Run commands from the repository root. These scripts manage the backend and Docker Compose infrastructure. Android is developed through Android Studio; there is no Web frontend.
+Các lệnh trong tài liệu được chạy từ thư mục gốc của repository. Tập lệnh hỗ trợ khởi chạy Backend và các dịch vụ Docker Compose. Ứng dụng Android được build và chạy thông qua Android Studio hoặc Gradle wrapper trong thư mục `android/`.
 
-## Prerequisites
-- Java 21+
-- Docker Engine/Desktop with Docker Compose
-- curl
-- Gradle wrapper in backend/
-- Android Studio and Android SDK for Android work
-- OpenSSL to generate a local JWT secret
+## Công cụ cần chuẩn bị
 
-## Commands
-| Task | Linux/macOS | Windows PowerShell |
+Môi trường phát triển cần Java 21, Docker Engine hoặc Docker Desktop kèm Docker Compose, curl và OpenSSL. Gradle wrapper được lưu trong thư mục `backend/`. Khi làm việc với Android, cần cài đặt Android Studio và Android SDK.
+
+## Các lệnh thường dùng
+
+| Công việc | Linux/macOS | Windows PowerShell |
 |---|---|---|
-| Start backend + infrastructure | ./scripts/start-dev.sh | ./scripts/start-dev.ps1 |
-| Check services | ./scripts/health-check.sh | ./scripts/health-check.ps1 |
-| Stop services | ./scripts/stop-dev.sh | ./scripts/stop-dev.ps1 |
-| Reset local environment | ./scripts/reset-dev.sh | ./scripts/reset-dev.ps1 |
-| Run backend E2E tests | ./scripts/run-e2e.sh | ./scripts/run-e2e.ps1 |
+| Khởi chạy Backend và hạ tầng | `./scripts/start-dev.sh` | `./scripts/start-dev.ps1` |
+| Kiểm tra dịch vụ | `./scripts/health-check.sh` | `./scripts/health-check.ps1` |
+| Dừng dịch vụ | `./scripts/stop-dev.sh` | `./scripts/stop-dev.ps1` |
+| Đặt lại môi trường cục bộ | `./scripts/reset-dev.sh` | `./scripts/reset-dev.ps1` |
+| Chạy kiểm thử đầu cuối Backend | `./scripts/run-e2e.sh` | `./scripts/run-e2e.ps1` |
 
-reset-dev may remove Docker volumes. Read the script before using destructive reset options.
+Lệnh đặt lại môi trường có thể xóa Docker volume chứa dữ liệu cục bộ. Trước khi sử dụng, hãy đọc nội dung tập lệnh và xác nhận dữ liệu cần giữ lại.
 
-## Local environment
-1. Copy backend/.env.template to backend/.env.
-2. Replace POSTGRES_PASSWORD with a strong local password.
-3. Set SPRING_DATASOURCE_PASSWORD to the same value.
-4. Set JWT_SECRET to a random value from openssl rand -hex 32.
+## Cấu hình môi trường
 
-Both startup scripts load backend/.env and validate the required values. The backend requires a JWT secret of at least 32 UTF-8 bytes. Never commit .env files, private keys, service-account files, Android local.properties, or runtime uploads.
+Sao chép `backend/.env.template` thành `backend/.env`. Đặt `POSTGRES_PASSWORD` thành mật khẩu mạnh dành cho máy phát triển và đặt `SPRING_DATASOURCE_PASSWORD` cùng giá trị. Tạo `JWT_SECRET` bằng `openssl rand -hex 32`. Backend yêu cầu JWT secret có độ dài tối thiểu 32 byte UTF-8.
 
-## Service endpoints
-| Service | Default address |
+Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm tra những giá trị cần thiết trước khi chạy ứng dụng. Tệp môi trường, khóa riêng, tệp service account, `android/local.properties` và dữ liệu tải lên trong lúc chạy cần được giữ ngoài Git.
+
+## Địa chỉ dịch vụ
+
+| Dịch vụ | Địa chỉ phát triển |
 |---|---|
-| Backend API | http://localhost:8081 |
-| Swagger UI | http://localhost:8081/swagger-ui/index.html |
-| Health | http://localhost:8081/actuator/health |
-| PostgreSQL | localhost:5432 |
-| Redis | localhost:6379 |
-| RabbitMQ | localhost:5672 |
-| RabbitMQ management | http://localhost:15672 |
-| Elasticsearch | http://localhost:9200 |
+| Backend API | `http://localhost:8081` |
+| Swagger UI | `http://localhost:8081/swagger-ui/index.html` |
+| Kiểm tra tình trạng | `http://localhost:8081/actuator/health` |
+| PostgreSQL | `localhost:5432` |
+| Redis | `localhost:6379` |
+| RabbitMQ | `localhost:5672` |
+| RabbitMQ Management | `http://localhost:15672` |
+| Elasticsearch | `http://localhost:9200` |
 
-## Android
-Open android/ in Android Studio. The Android emulator normally reaches a backend on the host through 10.0.2.2 rather than localhost.
+## Kết nối Android với Backend
 
-## Real-time messaging status
-Authenticated WebSocket delivery is the accepted target, not the current implementation. Android's three-second polling loop remains active until backend and Android WebSocket delivery, authorization, reconnect, and tests are completed together.
+Mở thư mục `android/` trong Android Studio và cấu hình API base URL phù hợp. Trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy tính.
+
+## Tình trạng nhắn tin thời gian thực
+
+Backend và Android đã tích hợp kết nối WebSocket có xác thực để phân phối sự kiện tin nhắn. Android sử dụng REST để tải lịch sử và đối chiếu dữ liệu sau khi kết nối lại. Bộ quản lý phiên hiện lưu trong bộ nhớ của một tiến trình; triển khai nhiều bản sao Backend cần bổ sung cơ chế phân phối sự kiện dùng chung. Chi tiết được trình bày trong [tài liệu nhắn tin thời gian thực](../docs/architecture/realtime-messaging.md).
