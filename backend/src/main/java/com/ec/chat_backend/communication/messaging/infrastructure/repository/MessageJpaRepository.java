@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -36,8 +37,8 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
      * @param attachmentUrl exact URL stored on an attachment row
      * @return owning conversation identifier when the attachment belongs to an active message
      */
-    @Query("SELECT m.conversationId FROM MessageEntity m JOIN m.attachments a WHERE a.url = :attachmentUrl AND m.deletedAt IS NULL")
-    Optional<String> findConversationIdByAttachmentUrl(@Param("attachmentUrl") String attachmentUrl);
+    @Query("SELECT DISTINCT m.conversationId FROM MessageEntity m JOIN m.attachments a WHERE a.url = :attachmentUrl AND m.deletedAt IS NULL")
+    List<String> findConversationIdsByAttachmentUrl(@Param("attachmentUrl") String attachmentUrl);
 
     /**
      * Retrieves non-deleted messages created after the supplied timestamp.
