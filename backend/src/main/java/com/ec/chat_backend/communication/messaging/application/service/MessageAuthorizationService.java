@@ -54,6 +54,23 @@ public class MessageAuthorizationService {
     }
 
     /**
+     * Verifies that an attachment URL belongs to a message in a conversation the actor can access.
+     *
+     * @param attachmentUrl exact attachment URL requested by the client
+     * @param userId authenticated account identifier
+     * @return owning conversation identifier
+     * @throws IllegalArgumentException when no active message owns the attachment URL
+     * @throws IllegalStateException when the account is not an active participant
+     */
+    @Transactional(readOnly = true)
+    public String requireAttachmentAccess(String attachmentUrl, String userId) {
+        String conversationId = messageRepository.findConversationIdByAttachmentUrl(attachmentUrl)
+                .orElseThrow(() -> new IllegalArgumentException("Attachment not found"));
+        requireActiveParticipant(conversationId, userId);
+        return conversationId;
+    }
+
+    /**
      * Loads a message only when it belongs to the route conversation and the actor is active.
      *
      * @param conversationId conversation identifier from the request route
