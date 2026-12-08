@@ -42,6 +42,23 @@ public class Attachment implements Serializable {
      */
     private long fileSize;
 
+    /**
+     * Creates a attachment model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param type model category
+     *
+     * @param mediaType MIME media type
+     *
+     * @param url resource URL
+     *
+     * @param thumbnailUrl thumbnail URL
+     *
+     * @param fileName display file name
+     *
+     * @param fileSize resource size in bytes
+     */
     public Attachment(String id, Type type, String mediaType, String url, String thumbnailUrl, String fileName, long fileSize) {
         this.id = id;
         this.type = type;
