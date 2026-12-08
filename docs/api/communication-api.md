@@ -66,4 +66,4 @@ Các mã HTTP có thể gồm 200, 201, 204, 400, 401, 403, 404 và 409 tùy the
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../nghiep-vu/hanh-trinh-nguoi-dung.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.
+[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../business/user-journey.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.
