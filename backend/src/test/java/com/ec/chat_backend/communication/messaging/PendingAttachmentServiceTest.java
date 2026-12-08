@@ -2,6 +2,8 @@ package com.ec.chat_backend.communication.messaging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -9,6 +11,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import org.mockito.ArgumentCaptor;
 
 import com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService;
 import com.ec.chat_backend.communication.messaging.domain.model.AttachmentType;
@@ -39,6 +43,59 @@ class PendingAttachmentServiceTest {
     void setUp() {
         repository = mock(PendingAttachmentJpaRepository.class);
         service = new PendingAttachmentService(repository, Duration.ofHours(24));
+    }
+
+    /**
+     * Persists the authenticated owner and applies the configured pending-upload retention.
+     */
+    @Test
+    void registerUploadPersistsOwnerAndExpiration() {
+        when(repository.save(any(PendingAttachmentEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        PendingAttachmentEntity saved = service.registerUpload(
+                "authenticated-user",
+                "server-attachment-id",
+                AttachmentType.FILE,
+                "application/pdf",
+                "/api/v1/communication/attachments/files/report.pdf",
+                "report.pdf",
+                4096L);
+
+        ArgumentCaptor<PendingAttachmentEntity> captor =
+                ArgumentCaptor.forClass(PendingAttachmentEntity.class);
+        verify(repository).save(captor.capture());
+        PendingAttachmentEntity persisted = captor.getValue();
+
+        assertEquals("authenticated-user", persisted.getOwnerId());
+        assertEquals("server-attachment-id", persisted.getId());
+        assertEquals(AttachmentType.FILE, persisted.getType());
+        assertEquals("application/pdf", persisted.getMediaType());
+        assertEquals("/api/v1/communication/attachments/files/report.pdf", persisted.getUrl());
+        assertEquals("report.pdf", persisted.getFileName());
+        assertEquals(4096L, persisted.getFileSize());
+        assertNotNull(persisted.getCreatedAt());
+        assertEquals(persisted.getCreatedAt().plus(Duration.ofHours(24)), persisted.getExpiresAt());
+        assertEquals(persisted.getId(), saved.getId());
+    }
+
+    /**
+     * Rejects a missing authenticated owner before persisting an upload.
+     */
+    @Test
+    void registerUploadRejectsMissingOwner() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.registerUpload(
+                        " ",
+                        "attachment-1",
+                        AttachmentType.FILE,
+                        "text/plain",
+                        "/file",
+                        "file.txt",
+                        12L));
+
+        verify(repository, never()).save(any(PendingAttachmentEntity.class));
     }
 
     /**
