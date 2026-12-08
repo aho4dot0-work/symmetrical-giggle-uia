@@ -12,6 +12,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ConversationP
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.application.service.MessageDeliveryService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
@@ -46,6 +47,9 @@ class MessageDeliveryServiceTest {
     /** Persistence port for conversation aggregates. */
     private ConversationRepository conversationRepository;
 
+    /** Persistence port for conversation participant roles. */
+    private ConversationParticipantRepository participantRepository;
+
     /** Delivery application service under test. */
     private MessageDeliveryService deliveryService;
 
@@ -57,9 +61,11 @@ class MessageDeliveryServiceTest {
         deliveryStatusRepository = mock(MessageDeliveryStatusRepository.class);
         messageRepository = mock(MessageRepository.class);
         conversationRepository = mock(ConversationRepository.class);
+        participantRepository = mock(ConversationParticipantRepository.class);
         deliveryService = new MessageDeliveryService(
                 deliveryStatusRepository,
-                new MessageAuthorizationService(conversationRepository, messageRepository));
+                new MessageAuthorizationService(
+                        conversationRepository, messageRepository, participantRepository));
     }
 
     /**
