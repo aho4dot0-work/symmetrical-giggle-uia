@@ -119,6 +119,49 @@ class ConversationWebSocketHandlerTest {
     }
 
     /**
+     * Responds with a generic protocol error when the command is malformed JSON.
+     *
+     * @throws Exception if WebSocket command processing fails
+     */
+    @Test
+    void rejectsMalformedJsonCommand() throws Exception {
+        handler.handleTextMessage(session, new TextMessage("{"));
+
+        verify(session).sendMessage(any(TextMessage.class));
+        verify(authorizationService, never()).requireActiveParticipant(any(), any());
+    }
+
+    /**
+     * Rejects valid JSON values that are not command objects.
+     *
+     * @throws Exception if WebSocket command processing fails
+     */
+    @Test
+    void rejectsNonObjectJsonCommand() throws Exception {
+        handler.handleTextMessage(session, new TextMessage("null"));
+
+        verify(session).sendMessage(any(TextMessage.class));
+        verify(authorizationService, never()).requireActiveParticipant(any(), any());
+    }
+
+    /**
+     * Rejects subscription attempts without an authenticated session principal.
+     *
+     * @throws Exception if WebSocket command processing fails
+     */
+    @Test
+    void rejectsSubscriptionWithoutPrincipal() throws Exception {
+        when(session.getPrincipal()).thenReturn(null);
+
+        handler.handleTextMessage(
+                session,
+                new TextMessage("{\\"type\\":\\"SUBSCRIBE\\",\\"conversationId\\":\\"conversation-1\\"}"));
+
+        verify(session).sendMessage(any(TextMessage.class));
+        verify(authorizationService, never()).requireActiveParticipant(any(), any());
+    }
+
+    /**
      * Creates a version-one message event for the fixture conversation.
      *
      * @return immutable message event
