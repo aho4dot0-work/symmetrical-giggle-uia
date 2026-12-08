@@ -46,7 +46,7 @@ class MessageApplicationServiceTest {
                 messageRepository,
                 deliveryStatusRepository,
                 conversationRepository,
-                new MessageAuthorizationService(messageRepository, conversationRepository),
+                new MessageAuthorizationService(conversationRepository, messageRepository),
                 participantRepository,
                 userAccountRepository,
                 notificationApplicationService);
