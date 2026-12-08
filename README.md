@@ -9,6 +9,7 @@ Dự án gồm máy chủ Backend sử dụng Spring Boot và ứng dụng Andro
 | `backend/` | Máy chủ Spring Boot, các miền nghiệp vụ, lưu trữ dữ liệu, migration và thành phần hạ tầng |
 | `android/` | Ứng dụng Android gốc |
 | `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
+| [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
 ## Môi trường phát triển
