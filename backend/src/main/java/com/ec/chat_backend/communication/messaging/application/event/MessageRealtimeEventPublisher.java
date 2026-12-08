@@ -1,73 +1,100 @@
 package com.ec.chat_backend.communication.messaging.application.event;
 
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
 import java.time.Instant;
 import java.util.UUID;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * Creates immutable real-time message events and hands them to Spring's event system.
+ * Creates immutable real-time message events and persists them in the transactional outbox.
  *
- * <p>Consumers must use transaction-bound listeners so events are delivered only after
- * the message transaction commits successfully.
+ * <p>Outbox persistence joins the message mutation transaction. A message and its
+ * corresponding event therefore commit or roll back together, avoiding the loss
+ * window created by publishing directly from an in-memory application event.
  */
 @Component
 public class MessageRealtimeEventPublisher {
 
-    /** Spring application event publisher. */
-    private final ApplicationEventPublisher applicationEventPublisher;
+    /** JSON serializer for the versioned event envelope. */
+    private final ObjectMapper objectMapper;
+
+    /** Durable event store participating in the message transaction. */
+    private final RealtimeOutboxJpaRepository outboxRepository;
 
     /**
-     * Creates the publisher.
+     * Creates the publisher with serialization and outbox persistence dependencies.
      *
-     * @param applicationEventPublisher Spring event publication boundary
+     * @param objectMapper configured Jackson mapper
+     * @param outboxRepository durable outbox repository
      */
-    public MessageRealtimeEventPublisher(ApplicationEventPublisher applicationEventPublisher) {
-        this.applicationEventPublisher = applicationEventPublisher;
+    public MessageRealtimeEventPublisher(
+            ObjectMapper objectMapper,
+            RealtimeOutboxJpaRepository outboxRepository) {
+        this.objectMapper = objectMapper;
+        this.outboxRepository = outboxRepository;
     }
 
     /**
-     * Publishes a message-created event candidate within the current transaction.
+     * Persists a message-created event candidate in the current transaction.
      *
      * @param message newly persisted message
      */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void publishCreated(Message message) {
         publish("MESSAGE_CREATED", message);
     }
 
     /**
-     * Publishes a message-updated event candidate within the current transaction.
+     * Persists a message-updated event candidate in the current transaction.
      *
      * @param message updated message
      */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void publishUpdated(Message message) {
         publish("MESSAGE_UPDATED", message);
     }
 
     /**
-     * Publishes a message-deleted event candidate within the current transaction.
+     * Persists a message-deleted event candidate in the current transaction.
      *
      * @param message soft-deleted message
      */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void publishDeleted(Message message) {
         publish("MESSAGE_DELETED", message);
     }
 
     /**
-     * Creates the common versioned event envelope.
+     * Serializes the common versioned event envelope and inserts its outbox record.
      *
      * @param eventType stable event type
      * @param message message aggregate after the requested operation
      */
     private void publish(String eventType, Message message) {
+        Instant occurredAt = Instant.now();
         MessageRealtimeEvent event = new MessageRealtimeEvent(
                 UUID.randomUUID().toString(),
                 eventType,
-                Instant.now(),
+                occurredAt,
                 message.getConversationId(),
                 1,
                 MessageRealtimePayload.from(message));
-        applicationEventPublisher.publishEvent(event);
+        try {
+            outboxRepository.save(new RealtimeOutboxEventEntity(
+                    event.eventId(),
+                    event.eventType(),
+                    event.conversationId(),
+                    objectMapper.writeValueAsString(event),
+                    occurredAt));
+        } catch (RuntimeException exception) {
+            throw new IllegalStateException(
+                    "Could not persist the real-time event in the transactional outbox",
+                    exception);
+        }
     }
 }

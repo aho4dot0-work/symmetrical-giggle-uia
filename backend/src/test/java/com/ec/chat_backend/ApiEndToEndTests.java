@@ -22,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.context.annotation.Import;
 import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
+import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
 
 import java.time.Instant;
 import java.net.URLEncoder;
@@ -46,6 +47,9 @@ class ApiEndToEndTests {
 
     @Autowired
     private UserAccountApplicationService userAccountApplicationService;
+
+    @Autowired
+    private RealtimeOutboxJpaRepository realtimeOutboxRepository;
     @LocalServerPort
     private int port;
 
@@ -132,16 +136,24 @@ class ApiEndToEndTests {
         heartbeat(userA.accessToken);
 
         // Messaging flows
+        long outboxCountBeforeSend = realtimeOutboxRepository.count();
         String messageId = sendMessage(userA.accessToken, groupConversationId, "Hello B", "client-msg-1");
         assertNotNull(messageId);
+        long outboxCountAfterCreate = realtimeOutboxRepository.count();
+        assertEquals(outboxCountBeforeSend + 1, outboxCountAfterCreate);
+
         String sameMessageId = sendMessage(userA.accessToken, groupConversationId, "Hello B", "client-msg-1");
         assertEquals(messageId, sameMessageId);
+        assertEquals(outboxCountAfterCreate, realtimeOutboxRepository.count(),
+                "An idempotent retry must not create another outbox event");
 
         List<Map<String, Object>> messages = getMessages(userB.accessToken, groupConversationId);
         assertTrue(messages.stream().anyMatch(msg -> messageId.equals(msg.get("id"))));
 
         editMessage(userA.accessToken, groupConversationId, messageId, "Hello B, edited");
         deleteMessage(userA.accessToken, groupConversationId, messageId, "cleanup");
+        assertEquals(outboxCountAfterCreate + 2, realtimeOutboxRepository.count(),
+                "Edit and delete operations must each persist one outbox event");
         markMessageDelivered(userB.accessToken, groupConversationId, messageId);
         markMessageRead(userB.accessToken, groupConversationId, messageId);
 

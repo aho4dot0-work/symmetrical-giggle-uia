@@ -1,6 +1,6 @@
 # Nhắn tin thời gian thực
 
-**Trạng thái:** Backend và Android đã tích hợp WebSocket; các kiểm tra đầu cuối và công việc tăng cường trước phát hành vẫn đang được thực hiện.  
+**Trạng thái:** Backend đã bổ sung transactional outbox và RabbitMQ fan-out; cần hoàn tất kiểm thử tích hợp broker, đa phiên bản và Android trước khi bật trong môi trường phát hành.  
 **Phạm vi:** Phân phối sự kiện tin nhắn từ Backend và đồng bộ hội thoại trên Android.  
 **Hiện trạng:** [Hiện trạng hệ thống](current-state.md)
 
@@ -43,11 +43,17 @@ Lệnh đăng ký và hủy đăng ký sử dụng hai giá trị `SUBSCRIBE` v�
 
 ## Giao dịch và phân phối sự kiện
 
-Backend tạo sự kiện nghiệp vụ trong luồng xử lý tin nhắn. Bộ xử lý WebSocket sử dụng `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`, vì vậy sự kiện chỉ được phân phối sau khi giao dịch lưu tin nhắn hoàn tất. Khi giao dịch bị rollback, bộ xử lý sau commit không nhận sự kiện để gửi đến người dùng.
+Backend tạo một sự kiện phiên bản 1 trong cùng giao dịch với thao tác tạo, chỉnh sửa hoặc xóa tin nhắn. `MessageRealtimeEventPublisher` tuần tự hóa envelope và ghi vào bảng `realtime_outbox_events`. Vì bản ghi outbox và thay đổi nghiệp vụ cùng tham gia một giao dịch cơ sở dữ liệu, cả hai cùng commit hoặc cùng rollback.
 
-Phiên bản hiện tại sử dụng Spring Application Event và danh sách WebSocket session lưu trong bộ nhớ của tiến trình. Cách tổ chức này phù hợp với một bản sao Backend. Khi hệ thống chạy nhiều bản sao hoặc cần phục hồi sự kiện sau sự cố tiến trình, cần bổ sung transactional outbox và cơ chế phân phối qua message broker.
+`RealtimeOutboxDispatcher` định kỳ lấy tối đa 50 sự kiện chưa phát hành bằng truy vấn PostgreSQL `FOR UPDATE SKIP LOCKED`. Cơ chế khóa hàng cho phép nhiều Backend instance xử lý các batch khác nhau. Dispatcher gửi thông điệp đến RabbitMQ fan-out exchange `chat.realtime.events` và chỉ đánh dấu đã phát hành sau publisher confirm. Khi gửi thất bại, sự kiện được giữ lại và thử lại với backoff tăng dần, tối đa 300 giây.
 
-Ứng dụng cần xử lý sự kiện trùng lặp dựa trên mã định danh sự kiện hoặc mã tin nhắn. Sau khi kết nối lại, REST là nguồn dữ liệu để đối chiếu lịch sử và khôi phục những thay đổi phát sinh khi thiết bị ngoại tuyến.
+Mỗi Backend instance tạo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Nhờ vậy mọi instance đang hoạt động đều nhận được sự kiện, sau đó chỉ gửi đến các WebSocket session đã đăng ký hội thoại và đã vượt qua kiểm tra quyền thành viên. Không dùng một shared work queue vì cách đó chỉ chuyển một sự kiện đến một instance.
+
+Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Client cần dùng `eventId` hoặc mã tin nhắn để loại trùng. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
+
+Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá trị mặc định là `false` để môi trường kiểm thử không phụ thuộc RabbitMQ. Khi bật, Backend cần kết nối RabbitMQ bằng các biến `SPRING_RABBITMQ_*`. Poll interval và routing key có thể cấu hình qua `APP_REALTIME_OUTBOX_POLL_INTERVAL` và `APP_REALTIME_OUTBOX_ROUTING_KEY`.
+
+Queue của mỗi instance là tạm thời. Instance khởi động lại hoặc offline không nhận lại các thông điệp fan-out đã phát trong thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
 
 ## Vòng đời kết nối trên Android
 
@@ -57,6 +63,6 @@ Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoả
 
 ## Giới hạn và công việc hoàn thiện
 
-Bộ quản lý session hiện lưu trong bộ nhớ nên mỗi tiến trình chỉ biết những kết nối do chính nó quản lý. Việc phân phối sự kiện giữa nhiều bản sao Backend cần một kênh sự kiện dùng chung. Các kiểm thử đầu cuối cho JWT handshake, rollback, thu hồi thành viên, khôi phục sau mất mạng và vòng đời Android cần tiếp tục được mở rộng.
+Session registry vẫn lưu trong bộ nhớ từng tiến trình; RabbitMQ fan-out chuyển sự kiện đến các tiến trình nhưng không chia sẻ WebSocket session. Cần kiểm thử tích hợp thực tế với RabbitMQ, PostgreSQL, nhiều Backend instance, publisher confirm, retry khi broker ngừng hoạt động, rollback, reconnect và khôi phục lịch sử Android. Cần kiểm tra hành vi deduplication ở tầng ứng dụng Android trước khi xác nhận bảo đảm xử lý sự kiện đầu-cuối.
 
 Backend CI đã xác nhận các kiểm thử xử lý payload sai định dạng, Principal bị thiếu và thành viên bị thu hồi quyền trên revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf`. Kết quả được ghi trong [Backend CI](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Kết quả này xác nhận bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao vẫn là công việc riêng.

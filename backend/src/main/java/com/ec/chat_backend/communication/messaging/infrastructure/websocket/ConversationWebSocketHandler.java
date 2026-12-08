@@ -10,8 +10,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -137,14 +135,10 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
     }
 
     /**
-     * Delivers a message event only after its originating transaction commits.
+     * Delivers a broker event to authorized sessions connected to this Backend instance.
      *
-     * <p>Membership is revalidated immediately before delivery. A participant who has
-     * lost access is removed from the conversation subscription.
-     *
-     * @param event committed message lifecycle event
+     * @param event committed message lifecycle event received from the fan-out exchange
      */
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onMessageEvent(MessageRealtimeEvent event) {
         Set<WebSocketSession> conversationSubscribers = subscribers.get(event.conversationId());
         if (conversationSubscribers == null || conversationSubscribers.isEmpty()) {

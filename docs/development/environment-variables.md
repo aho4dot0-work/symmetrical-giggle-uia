@@ -24,9 +24,19 @@ Mẫu cấu hình được duy trì trong [backend/.env.template](../../backend/
 
 ## Backend Spring Boot
 
-Backend nhận thông tin kết nối cơ sở dữ liệu qua `SPRING_DATASOURCE_USERNAME` và `SPRING_DATASOURCE_PASSWORD`. RabbitMQ sử dụng các biến `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_USERNAME` và `SPRING_RABBITMQ_PASSWORD`. Redis sử dụng `SPRING_REDIS_HOST` và `SPRING_REDIS_PORT`. Elasticsearch sử dụng `SPRING_ELASTICSEARCH_URIS`.
+Backend nhận thông tin kết nối cơ sở dữ liệu qua `SPRING_DATASOURCE_USERNAME` và `SPRING_DATASOURCE_PASSWORD`. RabbitMQ sử dụng các biến `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_USERNAME` và `SPRING_RABBITMQ_PASSWORD`. Redis sử dụng `SPRING_REDIS_HOST` và `SPRING_REDIS_PORT`. Elasticsearch sử dụng `SPRING_ELASTICSEARCH_URIS`. Nhắn tin thời gian thực liên tiến trình dùng RabbitMQ khi `APP_REALTIME_BROKER_ENABLED=true`; giá trị mặc định là `false` để không yêu cầu broker trong môi trường kiểm thử. Khi bật, mọi Backend instance cần truy cập cùng RabbitMQ cluster.
 
 Các biến bảo mật gồm `JWT_SECRET`, `JWT_ACCESS_TOKEN_TTL_SECONDS` và `JWT_REFRESH_TOKEN_TTL_SECONDS`. JWT secret cần được tạo ngẫu nhiên và đáp ứng độ dài tối thiểu do ứng dụng kiểm tra. Môi trường phát hành cần dùng giá trị riêng được quản lý an toàn.
+
+## Nhắn tin thời gian thực
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `APP_REALTIME_BROKER_ENABLED` | `false` | Bật RabbitMQ fan-out và outbox dispatcher; đặt `true` trong môi trường đã cấu hình RabbitMQ |
+| `APP_REALTIME_OUTBOX_POLL_INTERVAL` | `PT1S` | Khoảng nghỉ giữa các lần polling outbox, theo định dạng ISO-8601 Duration |
+| `APP_REALTIME_OUTBOX_ROUTING_KEY` | `message.lifecycle` | Routing key gửi đến fan-out exchange; fan-out không lọc theo routing key |
+
+Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ publisher confirm được bật khi broker integration hoạt động. Sự kiện được phát theo at-least-once; client cần loại trùng bằng event ID. Bản ghi đã phát hành được giữ bảy ngày. Queue của mỗi Backend instance là queue tạm thời, do đó Android vẫn phải đối chiếu lịch sử qua REST sau khi kết nối lại.
 
 ## Dịch vụ tích hợp
 

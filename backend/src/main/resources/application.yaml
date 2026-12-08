@@ -11,6 +11,7 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: simple
 
   redis:
     host: ${SPRING_REDIS_HOST:localhost}
@@ -55,6 +56,12 @@ app:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:}
   mail:
     from: ${APP_MAIL_FROM:noreply@example.com}
+  realtime:
+    broker:
+      enabled: ${APP_REALTIME_BROKER_ENABLED:false}
+    outbox:
+      poll-interval: ${APP_REALTIME_OUTBOX_POLL_INTERVAL:PT1S}
+      routing-key: ${APP_REALTIME_OUTBOX_ROUTING_KEY:message.lifecycle}
   security:
     jwt:
       secret-key: ${JWT_SECRET}
