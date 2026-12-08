@@ -1,101 +1,17 @@
-# Project Management
+# Kế hoạch và quản lý dự án
 
-Plans, roadmaps, and active initiatives.
+Thư mục này lưu kế hoạch phát triển, các mốc công việc và định hướng dài hạn. Những nội dung chưa có kế hoạch cụ thể sẽ được bổ sung khi phạm vi, thời gian và tiêu chí đánh giá đã được thống nhất.
 
-## 📋 Active Initiatives
+## Các giai đoạn đã ghi nhận
 
-*Current planning documents will be placed here*
+Repository từng trải qua các giai đoạn tổ chức lại tài liệu, bổ sung hỗ trợ Windows PowerShell, rà soát cấu trúc và cải thiện vệ sinh mã nguồn. Báo cáo theo từng giai đoạn được lưu trong [Báo cáo triển khai](../reports/implementation/) và [Báo cáo đánh giá](../reports/audits/).
 
----
+## Cách lập kế hoạch
 
-## 🗺️ Roadmap
+Một kế hoạch triển khai cần giải thích bối cảnh, mục tiêu, phạm vi, kết quả bàn giao, mốc thực hiện, điều kiện nghiệm thu và rủi ro. Lộ trình dài hạn cần nêu định hướng sản phẩm, thứ tự ưu tiên và những phụ thuộc ảnh hưởng đến thời điểm thực hiện.
 
-*Project roadmap coming soon*
+Với công việc theo chu kỳ, kế hoạch cần nêu mục tiêu của chu kỳ, nhóm nhiệm vụ, người phụ trách, thời gian và kết quả rà soát. Các nội dung này nên được ghi thành đoạn văn hoặc bảng có cột rõ ràng để người đọc hiểu mối liên hệ giữa công việc và kết quả.
 
----
+## Liên kết liên quan
 
-## 📅 Phase Planning
-
-### Completed Phases
-
-- **Phase 1:** Documentation Restructuring [Details](../reports/implementation/phase-1-documentation.md)
-- **Phase 2:** Windows PowerShell Support [Details](../reports/implementation/phase-2-windows.md)
-- **Phase 3:** Repository Hygiene Audit [Details](../reports/audits/repository-hygiene-audit.md)
-- **Phase 4:** Repository Structure Reorganization [Details](../reports/audits/repository-structure-audit.md)
-
-### Upcoming Phases
-
-*Future initiatives and phases will be documented here*
-
----
-
-## 📝 Planning Documents
-
-### Implementation Plans
-For major feature implementations:
-- Scope and objectives
-- Timeline and milestones
-- Resource requirements
-- Deliverables and success criteria
-- Risk assessment
-
-### Roadmaps
-For long-term project direction:
-- Strategic goals
-- Quarterly initiatives
-- Feature priorities
-- Technology decisions
-- Dependency timeline
-
-### Sprint Plans
-For iterative work:
-- Sprint goals
-- Task breakdown
-- Team assignments
-- Sprint timeline
-- Retrospective notes
-
----
-
-## 📊 Document Template
-
-**For Implementation Plans:**
-```markdown
-# [Feature/Phase Name] Implementation Plan
-
-## Overview
-[What and why]
-
-## Objectives
-[What needs to be accomplished]
-
-## Scope
-[In-scope and out-of-scope items]
-
-## Timeline
-[Schedule and milestones]
-
-## Deliverables
-[What will be produced]
-
-## Success Criteria
-[How we measure success]
-
-## Risks
-[Potential issues and mitigations]
-
-## Resources
-[Team, tools, dependencies]
-```
-
----
-
-## 🔗 Related
-
-- [All Documentation](../README.md)
-- [Reports & Status](../reports/)
-- [Archive](../archive/)
-
----
-
-*Last Updated: June 16, 2026*
+[Danh mục tài liệu](../README.md) dẫn đến toàn bộ tài liệu dự án. [Báo cáo](../reports/) lưu kết quả đánh giá và triển khai. [Lưu trữ](../archive/) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo.
