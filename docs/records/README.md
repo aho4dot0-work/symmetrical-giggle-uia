@@ -1,6 +1,6 @@
-# Hồ sơ theo thời gian
+# Hồ sơ diễn tiến
 
-Thư mục này lưu các bản ghi gắn với thời điểm, sự kiện hoặc giai đoạn thực hiện. Mỗi hồ sơ có phiên bản, ngày trong tên file và thời điểm cập nhật đầy đủ trong nội dung. Hồ sơ cũ được giữ nguyên để bảo toàn lịch sử; cập nhật mới tạo hồ sơ mới thay vì ghi đè.
+Đây là kho Hồ sơ diễn tiến của repository, lưu các bản ghi gắn với thời điểm, sự kiện hoặc giai đoạn thực hiện. Mỗi hồ sơ có phiên bản, ngày trong tên file và thời điểm cập nhật đầy đủ trong nội dung. Hồ sơ cũ được giữ nguyên để bảo toàn lịch sử; cập nhật mới tạo hồ sơ mới thay vì ghi đè.
 
 ## Phân loại hồ sơ
 
@@ -20,4 +20,4 @@ Tên hồ sơ có cấu trúc `<big-update>.<major-update>.<feature-module-updat
 
 Mỗi hồ sơ phải ghi thời điểm cập nhật theo định dạng `hh:mm:ss dd:mm:yyyy` và múi giờ. Nội dung cần nêu mục tiêu, nguyên nhân hoặc lý do, mô tả, phạm vi, chẩn đoán, kết quả, bằng chứng và vấn đề còn tồn tại. Những trường không áp dụng cần ghi rõ “Không áp dụng”.
 
-Hồ sơ thời gian ghi nhận sự kiện và kết quả, không thay thế tài liệu đặc tả hoặc tài liệu nền tảng. Khi một kết quả làm thay đổi kiến trúc, hợp đồng API hoặc quy tắc nghiệp vụ, cập nhật tài liệu nền tảng tương ứng và liên kết đến hồ sơ này.
+Hồ sơ diễn tiến ghi nhận sự kiện và kết quả, không thay thế tài liệu đặc tả hoặc tài liệu nền tảng. Khi một kết quả làm thay đổi kiến trúc, hợp đồng API hoặc quy tắc nghiệp vụ, cập nhật tài liệu nền tảng tương ứng và liên kết đến hồ sơ này.
