@@ -14,9 +14,7 @@ Tên gọi chính thức của nhóm tài liệu gắn với thời gian là **H
 
 Hồ sơ diễn tiến được lưu trong [thư mục Hồ sơ diễn tiến](../../docs/records/README.md), chia thành các thư mục theo loại nội dung. Tên file sử dụng chữ thường, tiếng Anh và dấu gạch ngang, theo cấu trúc:
 
-<escape>```text
-<big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md
-```</escape>
+    <big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md
 
 Bốn thành phần phiên bản là số nguyên không âm. Thành phần thứ nhất biểu thị thay đổi quy mô lớn; thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ; thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun; thành phần thứ tư biểu thị cập nhật nhỏ, sửa lỗi, tài liệu hoặc bảo trì. Phiên bản tăng theo từng chuỗi hồ sơ cùng chủ đề. Ngày trong tên file dùng định dạng ddmmyyyy và phải khớp ngày cập nhật trong nội dung.
 
