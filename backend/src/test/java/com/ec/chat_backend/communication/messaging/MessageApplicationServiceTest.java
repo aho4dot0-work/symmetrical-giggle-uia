@@ -33,6 +33,7 @@ class MessageApplicationServiceTest {
     private UserAccountRepository userAccountRepository;
     private NotificationApplicationService notificationApplicationService;
     private MessageApplicationService service;
+    private com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService pendingAttachmentService;
 
     @BeforeEach
     void setUp() {
@@ -42,11 +43,14 @@ class MessageApplicationServiceTest {
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
         notificationApplicationService = mock(NotificationApplicationService.class);
+        pendingAttachmentService = mock(
+                com.ec.chat_backend.communication.messaging.application.service.PendingAttachmentService.class);
         service = new MessageApplicationService(
                 messageRepository,
                 deliveryStatusRepository,
                 conversationRepository,
                 new MessageAuthorizationService(conversationRepository, messageRepository),
+                pendingAttachmentService,
                 participantRepository,
                 userAccountRepository,
                 notificationApplicationService);
