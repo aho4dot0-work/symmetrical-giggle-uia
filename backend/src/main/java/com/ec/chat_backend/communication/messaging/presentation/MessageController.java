@@ -1,6 +1,7 @@
 package com.ec.chat_backend.communication.messaging.presentation;
 
 import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
+import com.ec.chat_backend.communication.messaging.application.service.MessageDeliveryService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessagePage;
 import org.springframework.http.ResponseEntity;
@@ -30,12 +31,19 @@ public class MessageController {
     /** Application service that enforces message use cases and permissions. */
     private final MessageApplicationService messageService;
 
+    /** Application service that manages recipient delivery and read acknowledgements. */
+    private final MessageDeliveryService deliveryService;
+
     /**
      * Creates the controller with its message application service.
      * @param messageService service used to execute message operations
+     * @param deliveryService service used to update recipient delivery states
      */
-    public MessageController(MessageApplicationService messageService) {
+    public MessageController(
+            MessageApplicationService messageService,
+            MessageDeliveryService deliveryService) {
         this.messageService = messageService;
+        this.deliveryService = deliveryService;
     }
 
     /**
@@ -76,7 +84,7 @@ public class MessageController {
         // Auto-mark as read for the requester
         for (Message msg : pageResult.getItems()) {
             if (!msg.getSenderId().equals(userId)) {
-                messageService.markAsRead(conversationId, msg.getId(), userId);
+                deliveryService.markAsRead(conversationId, msg.getId(), userId);
             }
         }
 
@@ -168,7 +176,7 @@ public class MessageController {
             @PathVariable("conversationId") String conversationId,
             @PathVariable("messageId") String messageId) {
         String userId = jwt.getSubject();
-        messageService.markAsDelivered(conversationId, messageId, userId);
+        deliveryService.markAsDelivered(conversationId, messageId, userId);
         return ResponseEntity.ok().build();
     }
 
@@ -185,7 +193,7 @@ public class MessageController {
             @PathVariable("conversationId") String conversationId,
             @PathVariable("messageId") String messageId) {
         String userId = jwt.getSubject();
-        messageService.markAsRead(conversationId, messageId, userId);
+        deliveryService.markAsRead(conversationId, messageId, userId);
         return ResponseEntity.ok().build();
     }
 
