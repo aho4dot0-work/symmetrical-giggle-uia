@@ -36,7 +36,6 @@ public class MessageRealtimeEventMappingTest {
         assertNull(error[0]);
         assertNotNull(result[0]);
         assertEquals("message-1", result[0].getId());
-        assertEquals("conversation-1", "conversation-1");
         assertEquals("Hello", result[0].getContent());
         assertEquals("user-1", result[0].getSenderId());
         assertEquals("client-1", result[0].getClientMessageId());
