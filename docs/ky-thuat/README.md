@@ -16,6 +16,6 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Cấu hình và công cụ
 
-[Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell. Các báo cáo trong [thư mục báo cáo](../reports/) ghi lại kết quả kiểm tra theo từng revision.
+[Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell. Các báo cáo trong [thư mục báo cáo](../reports/README.md) ghi lại kết quả kiểm tra theo từng revision.
 
 Tài liệu kỹ thuật lấy mã nguồn, cấu hình, migration và kiểm thử làm căn cứ khi mô tả trạng thái hiện tại. Thiết kế đã được phê duyệt nhưng đang chờ triển khai cần được ghi rõ để người đọc phân biệt với chức năng đã hoạt động.
