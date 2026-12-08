@@ -30,7 +30,7 @@ Thư mục `flutter/` hiện là vị trí dành cho ứng dụng Flutter độc
 
 ## Kiến trúc và trạng thái triển khai
 
-Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/overview.md), [Hiện trạng triển khai](docs/architecture/current-state.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
+Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/overview.md), [Hiện trạng triển khai](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
 
 Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Backend cung cấp endpoint WebSocket có xác thực tại `/ws/conversations`, kiểm tra thành viên đang hoạt động của hội thoại và phát sự kiện vòng đời tin nhắn sau khi giao dịch dữ liệu hoàn tất. Android sử dụng OkHttp WebSocket có xác thực, kiểm tra phiên bản sự kiện và phạm vi hội thoại, kết nối lại theo khoảng chờ tăng dần, đồng thời đối chiếu lịch sử gần nhất qua REST. Cơ chế đồng bộ tin nhắn theo chu kỳ ba giây đã được gỡ khỏi luồng trò chuyện. Bộ quản lý phiên WebSocket hiện lưu trong bộ nhớ của một tiến trình, vì vậy việc chạy nhiều bản sao Backend cần bổ sung cơ chế phân phối sự kiện dùng chung. Các yêu cầu tăng cường bảo mật, theo dõi vòng đời kết nối và phục hồi dữ liệu vẫn thuộc kế hoạch hoàn thiện trước khi phát hành rộng rãi. Chi tiết được trình bày trong [Tài liệu nhắn tin thời gian thực](docs/architecture/realtime-messaging.md).
 
