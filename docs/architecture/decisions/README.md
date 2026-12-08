@@ -4,7 +4,7 @@ Hồ sơ quyết định kiến trúc ghi lại những lựa chọn ảnh hư�
 
 ## Cách hiểu trạng thái
 
-“Đề xuất” là nội dung đang được xem xét. “Đã chấp thuận” nghĩa là hướng thiết kế đã được thống nhất; phần triển khai có thể vẫn đang thực hiện. “Đã thay thế” nghĩa là một quyết định mới đã thay cho quyết định trước đó. Trạng thái quyết định cần được đọc cùng [hiện trạng triển khai](../current-state.md).
+“Đề xuất” là nội dung đang được xem xét. “Đã chấp thuận” nghĩa là hướng thiết kế đã được thống nhất; phần triển khai có thể vẫn đang thực hiện. “Đã thay thế” nghĩa là một quyết định mới đã thay cho quyết định trước đó. Trạng thái quyết định cần được đọc cùng [hiện trạng triển khai](../../status/README.md).
 
 ## Danh mục quyết định
 
