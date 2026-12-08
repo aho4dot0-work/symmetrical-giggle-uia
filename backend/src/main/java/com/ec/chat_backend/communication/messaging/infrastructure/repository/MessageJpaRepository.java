@@ -31,6 +31,15 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
     Optional<MessageEntity> findByClientMessageId(@Param("senderId") String senderId, @Param("clientMessageId") String clientMessageId);
 
     /**
+     * Finds the conversation identifier for a persisted attachment URL.
+     *
+     * @param attachmentUrl exact URL stored on an attachment row
+     * @return owning conversation identifier when the attachment belongs to an active message
+     */
+    @Query("SELECT m.conversationId FROM MessageEntity m JOIN m.attachments a WHERE a.url = :attachmentUrl AND m.deletedAt IS NULL")
+    Optional<String> findConversationIdByAttachmentUrl(@Param("attachmentUrl") String attachmentUrl);
+
+    /**
      * Retrieves non-deleted messages created after the supplied timestamp.
      * @param conversationId conversation identifier
      * @param after exclusive lower-bound timestamp
