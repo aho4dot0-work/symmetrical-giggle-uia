@@ -1,24 +1,17 @@
-# Development Requirements
+# Yêu cầu môi trường phát triển
 
 ## Backend
 
-- Java 21 or later
-- Gradle wrapper included in `backend/` (or compatible system Gradle)
-- Docker Engine/Desktop with Docker Compose plugin
-- Git
-- Network access to resolve Gradle/Maven dependencies during the first build
+Backend cần Java 21 trở lên và Gradle wrapper đi kèm trong thư mục `backend/`. Docker Engine hoặc Docker Desktop cùng Docker Compose được dùng để chạy các dịch vụ hạ tầng. Git phục vụ quản lý mã nguồn. Lần build đầu tiên cần kết nối mạng để tải dependency từ Gradle và Maven repository.
 
 ## Android
 
-- Android Studio compatible with the Android Gradle Plugin version in the repository
-- Android SDK and platform/build tools required by `android/app/build.gradle.kts`
-- JDK version supported by the Android Gradle Plugin (use Android Studio's configured Gradle JDK)
-- An emulator or physical Android device
+Phát triển Android cần Android Studio tương thích với phiên bản Android Gradle Plugin trong repository. Android SDK cùng platform tools cần đáp ứng cấu hình trong `android/app/build.gradle.kts`. JDK sử dụng khi build cần tương thích với Android Gradle Plugin; nên dùng Gradle JDK đã cấu hình trong Android Studio. Việc chạy ứng dụng và kiểm thử instrumentation cần trình giả lập hoặc thiết bị Android.
 
-## Future Flutter client
+## Flutter
 
-The `flutter/` directory is a placeholder only. Flutter SDK requirements will be documented when the application is scaffolded.
+Thư mục `flutter/` hiện dành cho ứng dụng trong tương lai. Yêu cầu Flutter SDK và Dart sẽ được bổ sung khi ứng dụng được khởi tạo.
 
-## Local configuration
+## Cấu hình cục bộ
 
-Copy `backend/.env.template` to `backend/.env` and configure local secrets/services. Configure Android-specific values through Gradle properties, environment variables, or the ignored `android/local.properties` file. Never commit credentials, private keys, service-account files, or user-uploaded runtime data.
+Sao chép `backend/.env.template` thành `backend/.env` và điền thông tin dịch vụ cùng khóa bí mật dành cho môi trường phát triển. Android nhận cấu hình riêng qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Thông tin xác thực, khóa riêng, tệp service account và dữ liệu người dùng tải lên cần được quản lý ngoài mã nguồn.
