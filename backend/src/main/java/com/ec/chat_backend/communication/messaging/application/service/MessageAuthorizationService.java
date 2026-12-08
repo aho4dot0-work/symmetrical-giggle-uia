@@ -2,6 +2,8 @@ package com.ec.chat_backend.communication.messaging.application.service;
 
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
+import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
+import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import org.springframework.stereotype.Service;
@@ -21,17 +23,23 @@ public class MessageAuthorizationService {
     /** Repository used to load messages before checking their conversation scope. */
     private final MessageRepository messageRepository;
 
+    /** Repository used to evaluate sender and active administrator permissions. */
+    private final ConversationParticipantRepository participantRepository;
+
     /**
      * Creates the authorization service with conversation and message repositories.
      *
      * @param conversationRepository repository used to load conversations
      * @param messageRepository repository used to load messages
+     * @param participantRepository repository used to evaluate participant roles
      */
     public MessageAuthorizationService(
             ConversationRepository conversationRepository,
-            MessageRepository messageRepository) {
+            MessageRepository messageRepository,
+            ConversationParticipantRepository participantRepository) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
+        this.participantRepository = participantRepository;
     }
 
     /**
@@ -95,4 +103,39 @@ public class MessageAuthorizationService {
         requireActiveParticipant(conversationId, userId);
         return message;
     }
+    /**
+     * Loads a message and verifies that the actor may edit or delete it.
+     *
+     * <p>The sender may modify their own message. Another active participant may modify
+     * it only when their conversation role is {@link ParticipantRole#ADMIN}.
+     *
+     * @param conversationId conversation identifier from the request route
+     * @param messageId message identifier
+     * @param userId authenticated actor account identifier
+     * @return message authorized for modification
+     * @throws IllegalArgumentException when the message does not exist or belongs elsewhere
+     * @throws IllegalStateException when the actor is inactive or lacks sender/admin permission
+     */
+    @Transactional(readOnly = true)
+    public Message requireMessageModificationAccess(
+            String conversationId,
+            String messageId,
+            String userId) {
+        Message message = requireMessageAccess(conversationId, messageId, userId);
+        if (message.getSenderId().equals(userId)) {
+            return message;
+        }
+
+        boolean isActiveAdministrator = participantRepository
+                .findByConversationIdAndUserId(conversationId, userId)
+                .filter(participant -> participant.isActive()
+                        && participant.getRole() == ParticipantRole.ADMIN)
+                .isPresent();
+        if (!isActiveAdministrator) {
+            throw new IllegalStateException(
+                    "Only the sender or an active conversation administrator can modify this message");
+        }
+        return message;
+    }
+
 }
