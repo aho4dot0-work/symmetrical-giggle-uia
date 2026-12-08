@@ -1,33 +1,20 @@
-# Architecture Decision Records
+# Hồ sơ quyết định kiến trúc
 
-Architecture Decision Records (ADRs) capture decisions that affect system boundaries, contracts, dependencies, or long-term operation.
+Hồ sơ quyết định kiến trúc ghi lại những lựa chọn ảnh hưởng đến ranh giới hệ thống, hợp đồng giao tiếp, quan hệ phụ thuộc và cách vận hành lâu dài. Mỗi hồ sơ tập trung vào một quyết định để người đọc hiểu bối cảnh, lý do lựa chọn và những hệ quả đi kèm.
 
-## Status vocabulary
+## Cách hiểu trạng thái
 
-- **Proposed:** Under review; not approved.
-- **Accepted:** Decision approved; implementation may still be pending.
-- **Deprecated:** No longer recommended for new work.
-- **Superseded:** Replaced by a later ADR.
+“Đề xuất” là nội dung đang được xem xét. “Đã chấp thuận” nghĩa là hướng thiết kế đã được thống nhất; phần triển khai có thể vẫn đang thực hiện. “Đã thay thế” nghĩa là một quyết định mới đã thay cho quyết định trước đó. Trạng thái quyết định cần được đọc cùng [hiện trạng triển khai](../current-state.md).
 
-An accepted ADR does not prove implementation. The current implementation status belongs in the architecture baseline and must be supported by source and tests.
+## Danh mục quyết định
 
-## Index
-
-| ID | Decision | Status |
+| Mã | Nội dung | Trạng thái |
 |---|---|---|
-| [ADR-0001](ADR-0001-modular-monolith.md) | Keep the backend as a modular monolith | Accepted |
-| [ADR-0002](ADR-0002-realtime-messaging.md) | Use authenticated WebSocket events for realtime delivery | Accepted; implementation pending |
+| [ADR-0001](ADR-0001-modular-monolith.md) | Duy trì Backend theo kiến trúc nguyên khối mô-đun | Đã chấp thuận |
+| [ADR-0002](ADR-0002-realtime-messaging.md) | Sử dụng WebSocket có xác thực để phân phối sự kiện thời gian thực | Đã chấp thuận; triển khai đang tiếp tục hoàn thiện |
 
-## ADR template
+## Cấu trúc hồ sơ mới
 
-New ADRs should include:
+Một hồ sơ mới cần có tên quyết định và trạng thái, bối cảnh dẫn đến nhu cầu lựa chọn, nội dung quyết định, các phương án đã cân nhắc, hệ quả, hướng triển khai, cách kiểm chứng và liên kết đến những hồ sơ liên quan. Mã hồ sơ được tăng tuần tự theo danh mục hiện tại.
 
-1. Title and status.
-2. Context and problem statement.
-3. Decision.
-4. Alternatives considered.
-5. Consequences and trade-offs.
-6. Implementation and verification requirements.
-7. Related decisions.
-
-Use the next sequential identifier. Do not delete or silently rewrite an accepted ADR; create a superseding ADR when a decision changes.
+Khi một quyết định đã được chấp thuận thay đổi, hãy tạo hồ sơ mới để ghi lại hướng thay thế và liên kết đến hồ sơ cũ. Cách làm này giữ được lịch sử lý do và giúp người đọc theo dõi quá trình phát triển kiến trúc.
