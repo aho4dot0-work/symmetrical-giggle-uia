@@ -84,7 +84,7 @@ The migration is not complete until all of the following are implemented and pas
 9. Socket reconnect and cleanup follow Android lifecycle transitions without leaking listeners or threads.
 10. REST history, pagination, send, edit, delete, and attachment workflows remain compatible.
 
-Backend unit coverage now exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. The following remain release gates: JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, multi-instance delivery design, Android event parsing and lifecycle tests, duplicate reconciliation, and reconnect recovery. Until these criteria are met, the three-second polling implementation must not be removed and the feature must remain labelled **migration pending**.
+Backend unit coverage now exercises authorized subscription, unauthorized subscription rejection, unsubscribe behavior, and event fan-out. These backend changes passed [Backend CI Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`. The following remain release gates: JWT handshake integration tests, explicit rollback/no-event integration coverage, removed-member delivery integration coverage, multi-instance delivery design, Android event parsing and lifecycle tests, duplicate reconciliation, and reconnect recovery. Until these criteria are met, the three-second polling implementation must not be removed and the feature must remain labelled **migration pending**.
 
 ## 8. Operational considerations
 
