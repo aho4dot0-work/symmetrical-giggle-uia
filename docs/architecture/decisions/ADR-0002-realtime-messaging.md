@@ -1,44 +1,34 @@
-# ADR-0002: Use Authenticated WebSocket Events for Real-time Messaging
+# ADR-0002: Sử dụng WebSocket có xác thực cho nhắn tin thời gian thực
 
-**Status:** Accepted; implementation pending  
-**Date:** 2026-12-08
+**Trạng thái:** Đã chấp thuận; triển khai đã tích hợp và đang tiếp tục hoàn thiện  
+**Ngày:** 2026-12-08
 
-## Context
+## Bối cảnh
 
-Android currently calls the REST message synchronization endpoint on a three-second polling schedule. This produces recurring network traffic while conversations are idle and delays delivery until the next poll.
+Trước khi triển khai WebSocket, Android gọi API đồng bộ tin nhắn theo chu kỳ ba giây. Cách làm này tạo lưu lượng mạng lặp lại khi hội thoại yên lặng và khiến tin nhắn mới phải chờ đến lần đồng bộ tiếp theo.
 
-The backend build declares the Spring WebSocket starter, but the current source does not contain an endpoint, handshake authentication, subscription authorization, or message event publisher.
+Backend và Android hiện đã có endpoint, xác thực kết nối, kiểm tra quyền đăng ký hội thoại, phát sự kiện sau khi giao dịch hoàn tất và cơ chế kết nối lại ở phía Android. Vì vậy, quyết định này đã chuyển từ giai đoạn thiết kế sang giai đoạn tích hợp và tăng cường kiểm chứng.
 
-## Decision
+## Quyết định
 
-Use an authenticated WebSocket connection for server-originated real-time events. Keep REST for message commands, initial history, pagination, attachments, and reconciliation after reconnect.
+Sử dụng kết nối WebSocket có xác thực để chuyển sự kiện thời gian thực từ Backend đến ứng dụng Android. REST tiếp tục phục vụ các thao tác gửi, chỉnh sửa, xóa tin nhắn, tải lịch sử, phân trang, tệp đính kèm và đối chiếu dữ liệu sau khi kết nối lại.
 
-The event contract must be versioned and must not expose persistence entities. A conversation subscription is permitted only after the server verifies the authenticated user's active membership.
+Sự kiện cần có phiên bản cấu trúc và dữ liệu truyền tải riêng. Backend chỉ cho phép đăng ký hội thoại sau khi xác minh người dùng đã xác thực là thành viên đang hoạt động của hội thoại đó.
 
-## Alternatives considered
+## Phương án đã cân nhắc
 
-- **Continue REST polling:** Rejected as the long-term approach because it generates repeated requests and introduces polling latency.
-- **Use Server-Sent Events:** Not selected because the client/server interaction model may later need bidirectional realtime commands; REST remains available for commands.
-- **Use a broker as the mobile transport:** Not selected. A broker may be used internally for fan-out, but mobile clients should connect through the authenticated application boundary.
+Việc tiếp tục gọi REST theo chu kỳ tạo nhiều yêu cầu khi không có thay đổi và làm tăng độ trễ nhận tin. Server-Sent Events phù hợp với luồng dữ liệu một chiều nhưng không được chọn làm kênh sự kiện chính trong định hướng giao tiếp hai chiều của ứng dụng. Message broker có thể được dùng bên trong Backend để phân phối sự kiện giữa các tiến trình, trong khi thiết bị di động vẫn kết nối qua ranh giới ứng dụng có xác thực.
 
-## Consequences
+## Hệ quả
 
-Positive:
+WebSocket giúp máy chủ gửi sự kiện ngay khi có thay đổi và giảm các yêu cầu đồng bộ lặp lại. REST vẫn giữ vai trò giao tiếp có phản hồi rõ ràng và truy vấn lịch sử.
 
-- Lower idle request volume.
-- Server-originated delivery without waiting for a polling interval.
-- REST remains the durable command/query interface and compatibility fallback.
+Đổi lại, hệ thống cần quản lý thời hạn xác thực, vòng đời kết nối, quyền truy cập, kết nối lại, sự kiện trùng lặp, thứ tự sự kiện và lưu lượng gửi đến client. Khi Backend chạy nhiều bản sao, các tiến trình cần chia sẻ sự kiện thông qua một cơ chế phân phối chung.
 
-Trade-offs:
+## Hướng triển khai và kiểm chứng
 
-- Connection lifecycle, authentication expiry, authorization, reconnect, deduplication, and backpressure must be handled.
-- Multi-instance deployment requires cross-instance event distribution.
-- Message delivery semantics and event ordering must be specified and tested.
+Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Sự kiện được xử lý sau commit thông qua Spring transaction event listener. Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
 
-## Implementation requirements
+Các kiểm thử cần tiếp tục bao phủ xác thực JWT tại handshake, giao dịch rollback, thu hồi quyền thành viên, gửi sự kiện đến đúng người nhận, xử lý trùng lặp và phục hồi sau khi thiết bị mất kết nối. Bộ quản lý session trong bộ nhớ hiện phù hợp với một tiến trình; việc chạy nhiều bản sao cần bổ sung cơ chế phân phối sự kiện dùng chung.
 
-Follow [Real-time Messaging](../realtime-messaging.md). The migration must not be marked complete until the backend and Android implementations pass the required integration and lifecycle tests. Do not remove the existing polling path until a tested replacement and REST reconciliation path are available.
-
-## Verification
-
-At the assessed repository revision, the Android polling loop remains and no backend WebSocket endpoint is present. This ADR records the approved target, not a completed feature.
+Kết quả Backend CI tại revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf` đã thành công. Kết quả được ghi tại [GitHub Actions](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Đây là bằng chứng cho bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao tiếp tục được theo dõi riêng.
