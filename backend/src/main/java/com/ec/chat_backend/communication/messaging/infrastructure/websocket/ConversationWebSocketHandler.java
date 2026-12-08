@@ -81,7 +81,11 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
         JsonNode command;
         try {
             command = objectMapper.readTree(message.getPayload());
-        } catch (RuntimeException exception) {
+        } catch (IOException | RuntimeException exception) {
+            sendProtocolError(session);
+            return;
+        }
+        if (command == null || !command.isObject()) {
             sendProtocolError(session);
             return;
         }
