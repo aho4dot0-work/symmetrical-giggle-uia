@@ -4,7 +4,6 @@ import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationParticipant;
 import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
-import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
@@ -26,7 +25,6 @@ class MessageApplicationServiceTest {
 
     private MessageRepository messageRepository;
     private ConversationRepository conversationRepository;
-    private ConversationParticipantRepository participantRepository;
     private UserAccountRepository userAccountRepository;
     private MessageRecipientNotificationService recipientNotificationService;
     private MessageApplicationService service;
@@ -36,7 +34,6 @@ class MessageApplicationServiceTest {
     void setUp() {
         messageRepository = mock(MessageRepository.class);
         conversationRepository = mock(ConversationRepository.class);
-        participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
         recipientNotificationService = mock(MessageRecipientNotificationService.class);
         pendingAttachmentService = mock(
@@ -44,9 +41,10 @@ class MessageApplicationServiceTest {
         service = new MessageApplicationService(
                 messageRepository,
                 conversationRepository,
-                new MessageAuthorizationService(conversationRepository, messageRepository),
+                new MessageAuthorizationService(
+                        conversationRepository, messageRepository,
+                        mock(com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository.class)),
                 pendingAttachmentService,
-                participantRepository,
                 userAccountRepository,
                 recipientNotificationService);
         when(pendingAttachmentService.claimForMessage(anyString(), any())).thenReturn(List.of());
