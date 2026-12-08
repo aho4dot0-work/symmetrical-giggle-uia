@@ -10,6 +10,8 @@ import com.ec.chat_backend.engagement.notification.domain.model.NotificationType
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
 import java.util.Map;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Coordinates recipient delivery-state creation and notification dispatch for new messages.
@@ -64,7 +66,9 @@ public class MessageRecipientNotificationService {
      * @param senderId authenticated sender account identifier
      * @param content message content, which may be {@code null} for attachment-only messages
      * @param originalMessage optional message being replied to
+     * @throws org.springframework.transaction.IllegalTransactionStateException when invoked without an active transaction
      */
+    @Transactional(propagation = Propagation.MANDATORY)
     public void notifyRecipients(
             Conversation conversation,
             Message message,
