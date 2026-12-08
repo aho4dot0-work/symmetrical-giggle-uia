@@ -18,14 +18,34 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+/**
+ * Coordinates the conversation list adapter presentation workflow.
+ */
 public class ConversationListAdapter extends ListAdapter<Conversation, ConversationListAdapter.ViewHolder> {
+    /**
+     * Callback for conversation row selection.
+     */
     private final OnConversationClickListener listener;
+    /**
+     * Formatter for message timestamps.
+     */
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+    /**
+     * Formatter for conversation dates.
+     */
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd", Locale.getDefault());
 
+    /**
+     * Callback contract for conversation list or message interaction events.
+     */
     public interface OnConversationClickListener {
         void onConversationClick(Conversation conversation);
     }
+    /**
+     * Handles the ConversationListAdapter presentation operation.
+     *
+     * @param listener callback invoked when the action is selected
+     */
 
     protected ConversationListAdapter(OnConversationClickListener listener) {
         super(new DiffUtil.ItemCallback<Conversation>() {
@@ -45,12 +65,28 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
         });
         this.listener = listener;
     }
+    /**
+     * Creates a RecyclerView row view holder.
+     *
+     * @param parent RecyclerView parent container
+     *
+     * @param viewType row type requested by RecyclerView
+     *
+     * @return resulting view, value, or state
+     */
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_conversation, parent, false));
     }
+    /**
+     * Binds data to the RecyclerView row view holder.
+     *
+     * @param holder row view holder to bind
+     *
+     * @param position adapter position to bind
+     */
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
@@ -58,13 +94,39 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
+        /**
+         * imgAvatar view state or UI dependency.
+         */
         private final ShapeableImageView imgAvatar;
+        /**
+         * viewOnlineStatus view state or UI dependency.
+         */
         private final ImageView viewOnlineStatus;
+        /**
+         * tvName view state or UI dependency.
+         */
         private final TextView tvName;
+        /**
+         * tvLastMessage view state or UI dependency.
+         */
         private final TextView tvLastMessage;
+        /**
+         * tvTime view state or UI dependency.
+         */
         private final TextView tvTime;
+        /**
+         * tvUnreadCount view state or UI dependency.
+         */
         private final TextView tvUnreadCount;
+        /**
+         * imgStatusTick view state or UI dependency.
+         */
         private final ImageView imgStatusTick;
+        /**
+         * Handles the ViewHolder presentation operation.
+         *
+         * @param itemView operation argument
+         */
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -76,6 +138,17 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
             tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
             imgStatusTick = itemView.findViewById(R.id.imgStatusTick);
         }
+        /**
+         * Binds message or destination data and listeners to the row views.
+         *
+         * @param conversation conversation whose metadata is being displayed
+         *
+         * @param listener callback invoked when the action is selected
+         *
+         * @param timeFormat formatter used for message times
+         *
+         * @param dateFormat formatter used for conversation dates
+         */
 
         public void bind(Conversation conversation, OnConversationClickListener listener, SimpleDateFormat timeFormat, SimpleDateFormat dateFormat) {
             String title = conversation.getTitle();
@@ -169,11 +242,29 @@ public class ConversationListAdapter extends ListAdapter<Conversation, Conversat
 
             itemView.setOnClickListener(v -> listener.onConversationClick(conversation));
         }
+        /**
+         * Determines whether two timestamps fall on the same calendar day.
+         *
+         * @param t1 first timestamp
+         *
+         * @param t2 second timestamp
+         *
+         * @return resulting view, value, or state
+         */
 
         private boolean isSameDay(long t1, long t2) {
             SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
             return dayFormat.format(new Date(t1)).equals(dayFormat.format(new Date(t2)));
         }
+        /**
+         * Determines whether a timestamp falls on the previous calendar day.
+         *
+         * @param now current timestamp
+         *
+         * @param then timestamp being compared
+         *
+         * @return resulting view, value, or state
+         */
 
         private boolean isYesterday(long now, long then) {
             return isSameDay(now - 24 * 60 * 60 * 1000L, then);

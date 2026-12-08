@@ -22,30 +22,97 @@ import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Presents the sticker picker fragment workflow.
+ */
 public class StickerPickerFragment extends BottomSheetDialogFragment {
 
+    /**
+     * Callback contract for fragment selection events.
+     */
     public interface OnStickerSelectedListener {
         void onStickerSelected(String url, String type);
     }
 
+    /**
+     * Callback invoked when a sticker is selected.
+     */
     private OnStickerSelectedListener listener;
+    /**
+     * Media provider repository used to search for stickers and GIFs.
+     */
     private MediaProviderRepository repository;
+    /**
+     * RecyclerView adapter displaying selectable destinations.
+     */
     private MediaAdapter adapter;
+    /**
+     * Currently selected media category.
+     */
     private String currentType = "STICKER";
+    /**
+     * Current media search query.
+     */
     private String currentQuery = "";
+    /**
+     * Offset of the next media page.
+     */
     private int currentOffset = 0;
+    /**
+     * Whether a media page request is in progress.
+     */
     private boolean isLoadingMore = false;
+    /**
+     * Whether the media provider has no more pages.
+     */
     private boolean isLastPage = false;
+    /**
+     * Maximum number of media items requested per page.
+     */
     private final int LIMIT = 20;
 
+    /**
+     * Main-thread handler used to debounce media search.
+     */
     private final android.os.Handler searchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    /**
+     * Pending debounced search operation.
+     */
     private Runnable searchRunnable;
-    private View loadingState, emptyState, errorState;
-    private TextView tvEmptyTitle, tvEmptySubtitle;
+    /**
+     * Loading panel shown while media results are requested.
+     */
+    private View loadingState;
+    /**
+     * Empty-result panel shown when no media items match.
+     */
+    private View emptyState;
+    /**
+     * Error panel shown when the media provider request fails.
+     */
+    private View errorState;
+    /**
+     * Title displayed in the empty-result panel.
+     */
+    private TextView tvEmptyTitle;
+    /**
+     * Supporting text displayed in the empty-result panel.
+     */
+    private TextView tvEmptySubtitle;
+    /**
+     * Registers the callback for a selected sticker.
+     *
+     * @param listener callback invoked when the action is selected
+     */
 
     public void setOnStickerSelectedListener(OnStickerSelectedListener listener) {
         this.listener = listener;
     }
+    /**
+     * Initializes fragment state and registers required launchers.
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,12 +120,30 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
         ChatApplication app = (ChatApplication) requireActivity().getApplication();
         repository = app.getAppComponent().mediaProviderRepository();
     }
+    /**
+     * Inflates the fragment layout.
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container optional parent view container
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_sticker_picker, container, false);
     }
+    /**
+     * Binds views, observers, listeners, and initial data.
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -135,6 +220,9 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
 
         loadTrending();
     }
+    /**
+     * Resets the media query and loads the first page.
+     */
 
     private void resetAndLoad() {
         currentOffset = 0;
@@ -144,6 +232,9 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
         if (currentQuery.isEmpty()) loadTrending();
         else search(currentQuery);
     }
+    /**
+     * Loads the next page of media results.
+     */
 
     private void loadMore() {
         isLoadingMore = true;
@@ -154,18 +245,29 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
             search(currentQuery);
         }
     }
+    /**
+     * Displays the requested loading, empty, or error state.
+     *
+     * @param state state panel to display
+     */
 
     private void showState(View state) {
         loadingState.setVisibility(state == loadingState ? View.VISIBLE : View.GONE);
         emptyState.setVisibility(state == emptyState ? View.VISIBLE : View.GONE);
         errorState.setVisibility(state == errorState ? View.VISIBLE : View.GONE);
     }
+    /**
+     * Hides all media status panels.
+     */
 
     private void hideStates() {
         loadingState.setVisibility(View.GONE);
         emptyState.setVisibility(View.GONE);
         errorState.setVisibility(View.GONE);
     }
+    /**
+     * Loads trending stickers from the media provider.
+     */
 
     private void loadTrending() {
         if (currentOffset == 0) showState(loadingState);
@@ -205,6 +307,11 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
             repository.getTrendingStickers(LIMIT, currentOffset, callback);
         }
     }
+    /**
+     * Searches the media provider for the supplied query.
+     *
+     * @param query media search query
+     */
 
     private void search(String query) {
         if (currentOffset == 0) showState(loadingState);
@@ -240,6 +347,11 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
             repository.searchStickers(query, LIMIT, currentOffset, callback);
         }
     }
+    /**
+     * Updates the picker state after a media-provider failure.
+     *
+     * @param error operation failure
+     */
 
     private void handleError(Throwable error) {
         if (currentOffset > 0) {
@@ -256,25 +368,55 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
         }
     }
 
+    /**
+     * RecyclerView adapter for selecting or displaying conversation media and destinations.
+     */
     private class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.ViewHolder> {
+        /**
+         * Media item URLs currently displayed.
+         */
         private final List<String> items = new ArrayList<>();
+        /**
+         * Appends new media items to the adapter.
+         *
+         * @param newItems new media URLs to append
+         */
 
         public void addItems(List<String> newItems) {
             int start = items.size();
             items.addAll(newItems);
             this.notifyItemRangeInserted(start, newItems.size());
         }
+        /**
+         * Removes all media items from the adapter.
+         */
 
         public void clear() {
             items.clear();
             this.notifyDataSetChanged();
         }
+        /**
+         * Creates a RecyclerView row view holder.
+         *
+         * @param parent RecyclerView parent container
+         *
+         * @param viewType row type requested by RecyclerView
+         *
+         * @return resulting view, value, or state
+         */
 
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_picker_media, parent, false));
         }
+        /**
+         * Binds data to the RecyclerView row view holder.
+         *
+         * @param holder row view holder to bind
+         *
+         * @param position adapter position to bind
+         */
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
@@ -284,6 +426,11 @@ public class StickerPickerFragment extends BottomSheetDialogFragment {
                 if (listener != null) listener.onStickerSelected(url, currentType);
             });
         }
+        /**
+         * Returns the number of rows in the adapter.
+         *
+         * @return resulting view, value, or state
+         */
 
         @Override
         public int getItemCount() { return items.size(); }

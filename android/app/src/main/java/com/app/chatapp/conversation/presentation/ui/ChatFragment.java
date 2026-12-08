@@ -41,27 +41,92 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
+/**
+ * Coordinates the chat fragment presentation workflow.
+ */
 public class ChatFragment extends Fragment {
+    /**
+     * ViewModel providing conversation state and operations.
+     */
     private ChatViewModel viewModel;
+    /**
+     * RecyclerView adapter rendering the current conversation.
+     */
     private MessageAdapter adapter;
+    /**
+     * Message composer input.
+     */
     private EditText etMessage;
+    /**
+     * Identifier of the active conversation.
+     */
     private String conversationId;
+    /**
+     * Display title of the active conversation.
+     */
     private String conversationTitle;
+    /**
+     * Avatar URL for the active conversation.
+     */
     private String conversationAvatar;
+    /**
+     * Identifier of the current account.
+     */
     private String currentUserId;
+    /**
+     * Identifier of the other conversation participant.
+     */
     private String participantId;
+    /**
+     * View shown when the direct-conversation relationship is restricted.
+     */
     private View cardNotFriend;
+    /**
+     * Control used to submit the current message.
+     */
     private com.google.android.material.floatingactionbutton.FloatingActionButton btnSend;
+    /**
+     * Message currently being edited, if any.
+     */
     private com.app.chatapp.conversation.domain.model.Message editingMessage = null;
+    /**
+     * Contextual action overlay for a selected message.
+     */
     private View actionOverlay;
+    /**
+     * Default reaction choices available in the message toolbar.
+     */
     private java.util.List<String> defaultReactions = new java.util.ArrayList<>();
+    /**
+     * Activity result launcher for selecting a wallpaper image.
+     */
     private ActivityResultLauncher<PickVisualMediaRequest> pickWallpaper;
+    /**
+     * Activity result launcher for selecting message media.
+     */
     private ActivityResultLauncher<PickVisualMediaRequest> pickMedia;
+    /**
+     * Activity result launcher for selecting a file attachment.
+     */
     private ActivityResultLauncher<String[]> pickFile;
 
+    /**
+     * Quoted-message preview container.
+     */
     private View llReplyPreview;
+    /**
+     * Display name in the quoted-message preview.
+     */
     private TextView tvReplyName;
+    /**
+     * Message text in the quoted-message preview.
+     */
     private TextView tvReplyMessage;
+    /**
+     * Initializes fragment state and registers required launchers.
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -89,12 +154,30 @@ public class ChatFragment extends Fragment {
             }
         });
     }
+    /**
+     * Inflates the fragment layout.
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container optional parent view container
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_chat, container, false);
     }
+    /**
+     * Binds views, observers, listeners, and initial data.
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -270,6 +353,11 @@ public class ChatFragment extends Fragment {
             viewModel.loadConversation(conversationId);
         }
     }
+    /**
+     * Updates the quoted-message preview in the composer.
+     *
+     * @param message message associated with the action
+     */
 
     private void updateReplyPreview(com.app.chatapp.conversation.domain.model.Message message) {
         if (message == null) {
@@ -353,6 +441,9 @@ public class ChatFragment extends Fragment {
             imm.showSoftInput(etMessage, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
         }
     }
+    /**
+     * Loads supported reaction choices from application configuration.
+     */
 
     private void loadReactionsConfig() {
         try {
@@ -372,6 +463,13 @@ public class ChatFragment extends Fragment {
             defaultReactions = java.util.Arrays.asList("👍", "❤️", "😂", "😮", "😢", "😡");
         }
     }
+    /**
+     * Displays contextual actions for the selected message.
+     *
+     * @param message message associated with the action
+     *
+     * @param messageView row view that owns the selected message
+     */
 
     private void showActionOverlay(com.app.chatapp.conversation.domain.model.Message message, View messageView) {
         if (messageView == null || !isAdded()) return;
@@ -541,6 +639,15 @@ public class ChatFragment extends Fragment {
             actionBar.animate().alpha(1f).setDuration(200).start();
         });
     }
+    /**
+     * Adds an action icon to the contextual message toolbar.
+     *
+     * @param container optional parent view container
+     *
+     * @param iconRes drawable resource for the action icon
+     *
+     * @param listener callback invoked when the action is selected
+     */
 
     private void addActionIcon(LinearLayout container, int iconRes, View.OnClickListener listener) {
         ImageView iv = new ImageView(requireContext());
@@ -553,10 +660,18 @@ public class ChatFragment extends Fragment {
         iv.setOnClickListener(listener);
         container.addView(iv);
     }
+    /**
+     * Dismisses the contextual message action toolbar.
+     */
 
     private void hideActionOverlay() {
         actionOverlay.animate().alpha(0f).setDuration(200).withEndAction(() -> actionOverlay.setVisibility(View.GONE)).start();
     }
+    /**
+     * Routes an attachment click to the appropriate viewer or downloader.
+     *
+     * @param attachment attachment selected by the user
+     */
 
     private void handleAttachmentClick(com.app.chatapp.conversation.domain.model.Attachment attachment) {
         String url = attachment.getUrl();
@@ -582,6 +697,13 @@ public class ChatFragment extends Fragment {
             openUrl(fullUrl);
         }
     }
+    /**
+     * Downloads an attachment and opens it with the appropriate viewer.
+     *
+     * @param a attachment to download or display
+     *
+     * @param url resource URL to open
+     */
 
     private void downloadAndOpen(com.app.chatapp.conversation.domain.model.Attachment a, String url) {
         java.io.File cacheDir = new java.io.File(requireContext().getCacheDir(), "attachments");
@@ -634,6 +756,11 @@ public class ChatFragment extends Fragment {
             }
         });
     }
+    /**
+     * Displays an image in the full-screen image viewer.
+     *
+     * @param url resource URL to open
+     */
 
     private void showFullScreenImage(String url) {
         android.app.Dialog dialog = new android.app.Dialog(requireContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
@@ -645,6 +772,11 @@ public class ChatFragment extends Fragment {
         photoView.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
+    /**
+     * Opens a resource URL using the platform intent handler.
+     *
+     * @param url resource URL to open
+     */
 
     private void openUrl(String url) {
         try {
@@ -687,6 +819,11 @@ public class ChatFragment extends Fragment {
             }
         }
     }
+    /**
+     * Downloads attachments associated with a message.
+     *
+     * @param message message associated with the action
+     */
 
     private void downloadAttachments(com.app.chatapp.conversation.domain.model.Message message) {
         if (message.getAttachments() != null) {
@@ -746,6 +883,11 @@ public class ChatFragment extends Fragment {
             }
         }
     }
+    /**
+     * Enters edit mode for the selected message.
+     *
+     * @param message message associated with the action
+     */
 
     private void startEditing(com.app.chatapp.conversation.domain.model.Message message) {
         editingMessage = message;
@@ -760,6 +902,9 @@ public class ChatFragment extends Fragment {
             imm.showSoftInput(etMessage, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
         }
     }
+    /**
+     * Leaves message edit mode without saving changes.
+     */
 
     private void cancelEditing() {
         editingMessage = null;
@@ -767,6 +912,11 @@ public class ChatFragment extends Fragment {
         etMessage.setText("");
         btnSend.setImageResource(R.drawable.ic_send);
     }
+    /**
+     * Requests confirmation before deleting a message.
+     *
+     * @param message message associated with the action
+     */
 
     private void showDeleteConfirmation(com.app.chatapp.conversation.domain.model.Message message) {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
@@ -777,6 +927,11 @@ public class ChatFragment extends Fragment {
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
+    /**
+     * Copies text to the Android clipboard.
+     *
+     * @param text text to copy to the clipboard
+     */
 
     private void copyToClipboard(String text) {
         android.content.ClipboardManager clipboard = (android.content.ClipboardManager) requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
@@ -784,6 +939,9 @@ public class ChatFragment extends Fragment {
         clipboard.setPrimaryClip(clip);
         Toast.makeText(getContext(), "Copied to clipboard", Toast.LENGTH_SHORT).show();
     }
+    /**
+     * Restarts realtime updates while the screen is visible.
+     */
 
     @Override
     public void onResume() {
@@ -792,12 +950,20 @@ public class ChatFragment extends Fragment {
             viewModel.startRealtime(conversationId);
         }
     }
+    /**
+     * Stops realtime updates while the screen is not visible.
+     */
 
     @Override
     public void onPause() {
         super.onPause();
         viewModel.stopRealtime();
     }
+    /**
+     * Uploads a selected image as the conversation wallpaper.
+     *
+     * @param uri content URI selected by the user
+     */
 
     private void uploadWallpaper(Uri uri) {
         applyWallpaper(uri.toString());
@@ -810,6 +976,11 @@ public class ChatFragment extends Fragment {
             }
         }
     }
+    /**
+     * Applies the supplied wallpaper URL to the conversation screen.
+     *
+     * @param url resource URL to open
+     */
 
     private void applyWallpaper(String url) {
         View root = getView();
@@ -832,6 +1003,9 @@ public class ChatFragment extends Fragment {
             }
         }
     }
+    /**
+     * Opens the sticker selection interface.
+     */
 
     private void showStickerPicker() {
         StickerPickerFragment picker = new StickerPickerFragment();
@@ -852,6 +1026,13 @@ public class ChatFragment extends Fragment {
         });
         picker.show(getChildFragmentManager(), "sticker_picker");
     }
+    /**
+     * Uploads a selected attachment and sends it with the current draft.
+     *
+     * @param uri content URI selected by the user
+     *
+     * @param type attachment category
+     */
 
     private void uploadAttachment(Uri uri, com.app.chatapp.conversation.domain.model.Attachment.Type type) {
         if (conversationId != null && getContext() != null) {
@@ -874,6 +1055,13 @@ public class ChatFragment extends Fragment {
             }
         }
     }
+    /**
+     * Compresses an image file before upload when appropriate.
+     *
+     * @param file local file to process
+     *
+     * @return resulting view, value, or state
+     */
 
     private java.io.File compressImage(java.io.File file) {
         try {
@@ -890,6 +1078,11 @@ public class ChatFragment extends Fragment {
             return file;
         }
     }
+    /**
+     * Applies participant and conversation metadata to the screen.
+     *
+     * @param conversation conversation whose metadata is being displayed
+     */
 
     private void onConversationLoaded(com.app.chatapp.conversation.domain.model.Conversation conversation) {
         if (conversation == null || !isAdded()) return;
@@ -964,6 +1157,11 @@ public class ChatFragment extends Fragment {
             if (tvU != null) tvU.setText(unavailableReason);
         }
     }
+    /**
+     * Displays the lightweight reaction picker for a message.
+     *
+     * @param message message associated with the action
+     */
 
     private void showLiteEmojiPicker(com.app.chatapp.conversation.domain.model.Message message) {
         final String[] extraEmojis = {"👏", "🙌", "🔥", "✨", "💯", "✅", "❌", "❓", "👀", "🎉"};
@@ -976,6 +1174,11 @@ public class ChatFragment extends Fragment {
                 })
                 .show();
     }
+    /**
+     * Scrolls the message list to the requested message.
+     *
+     * @param messageId message identifier to locate
+     */
 
     private void scrollToMessage(String messageId) {
         if (adapter == null) return;
@@ -1011,6 +1214,11 @@ public class ChatFragment extends Fragment {
             }, 300);
         }
     }
+    /**
+     * Navigates to the forwarding flow for the selected message.
+     *
+     * @param message message associated with the action
+     */
 
     private void openForwardingScreen(com.app.chatapp.conversation.domain.model.Message message) {
         Bundle args = new Bundle();

@@ -25,13 +25,39 @@ import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Presents the forward fragment workflow.
+ */
 public class ForwardFragment extends Fragment {
+    /**
+     * ViewModel supplying fragment data and actions.
+     */
     private ForwardViewModel viewModel;
+    /**
+     * RecyclerView adapter displaying selectable destinations.
+     */
     private DestinationAdapter adapter;
+    /**
+     * Identifier of the message being forwarded.
+     */
     private String messageId;
+    /**
+     * Text content of the message being forwarded.
+     */
     private String content;
+    /**
+     * Attachments associated with the forwarded message.
+     */
     private List<com.app.chatapp.conversation.domain.model.Attachment> attachments;
+    /**
+     * Loading indicator for the fragment.
+     */
     private View stateLoading;
+    /**
+     * Initializes fragment state and registers required launchers.
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     @SuppressWarnings("unchecked")
@@ -43,12 +69,30 @@ public class ForwardFragment extends Fragment {
             attachments = (List<com.app.chatapp.conversation.domain.model.Attachment>) getArguments().getSerializable("attachments");
         }
     }
+    /**
+     * Inflates the fragment layout.
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container optional parent view container
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_forward, container, false);
     }
+    /**
+     * Binds views, observers, listeners, and initial data.
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -123,24 +167,56 @@ public class ForwardFragment extends Fragment {
         viewModel.loadChats();
     }
 
+    /**
+     * RecyclerView adapter for selecting or displaying conversation media and destinations.
+     */
     private class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.ViewHolder> {
+        /**
+         * Media item URLs currently displayed.
+         */
         private List<Object> items = new ArrayList<>();
+        /**
+         * Replaces the list of conversations available as forwarding destinations.
+         *
+         * @param chats conversation destinations to display
+         */
 
         public void setChats(List<Conversation> chats) {
             this.items = new ArrayList<>(chats);
             notifyDataSetChanged();
         }
+        /**
+         * Replaces the list of friends available as forwarding destinations.
+         *
+         * @param friends friend destinations to display
+         */
 
         public void setFriends(List<Friend> friends) {
             this.items = new ArrayList<>(friends);
             notifyDataSetChanged();
         }
+        /**
+         * Creates a RecyclerView row view holder.
+         *
+         * @param parent RecyclerView parent container
+         *
+         * @param viewType row type requested by RecyclerView
+         *
+         * @return resulting view, value, or state
+         */
 
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
+        /**
+         * Binds data to the RecyclerView row view holder.
+         *
+         * @param holder row view holder to bind
+         *
+         * @param position adapter position to bind
+         */
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
@@ -167,6 +243,11 @@ public class ForwardFragment extends Fragment {
                 holder.btnAction.setOnClickListener(v -> viewModel.forwardToFriend(f, content, attachments, messageId));
             }
         }
+        /**
+         * Returns the number of rows in the adapter.
+         *
+         * @return resulting view, value, or state
+         */
 
         @Override
         public int getItemCount() { return items.size(); }

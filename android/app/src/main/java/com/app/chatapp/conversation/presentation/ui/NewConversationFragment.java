@@ -25,16 +25,50 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Presents the new conversation fragment workflow.
+ */
 public class NewConversationFragment extends Fragment {
+    /**
+     * ViewModel supplying fragment data and actions.
+     */
     private NewConversationViewModel viewModel;
+    /**
+     * RecyclerView adapter displaying selectable destinations.
+     */
     private UserAdapter adapter;
-    private View stateLoading, stateEmpty;
+    /**
+     * Loading indicator shown while friends are being loaded.
+     */
+    private View stateLoading;
+    /**
+     * Empty-state view shown when no friend destinations are available.
+     */
+    private View stateEmpty;
+    /**
+     * Inflates the fragment layout.
+     *
+     * @param inflater layout inflater used to create the view
+     *
+     * @param container optional parent view container
+     *
+     * @param savedInstanceState previously saved fragment state
+     *
+     * @return resulting view, value, or state
+     */
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_new_conversation, container, false);
     }
+    /**
+     * Binds views, observers, listeners, and initial data.
+     *
+     * @param view root view created for the fragment
+     *
+     * @param savedInstanceState previously saved fragment state
+     */
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -94,25 +128,60 @@ public class NewConversationFragment extends Fragment {
         viewModel.loadFriends();
     }
 
+    /**
+     * RecyclerView adapter for selecting or displaying conversation media and destinations.
+     */
     private class UserAdapter extends RecyclerView.Adapter<UserAdapter.ViewHolder> {
+        /**
+         * Friends displayed in the destination picker.
+         */
         private List<Friend> users = new ArrayList<>();
+        /**
+         * Existing direct conversations indexed by account identifier.
+         */
         private Map<String, Conversation> existingConversations;
+        /**
+         * Replaces the friends shown in the new-conversation picker.
+         *
+         * @param users friends displayed by the adapter
+         */
 
         public void setUsers(List<Friend> users) {
             this.users = users;
             notifyDataSetChanged();
         }
+        /**
+         * Updates existing direct conversations indexed by account identifier.
+         *
+         * @param map existing direct conversations keyed by user identifier
+         */
 
         public void setExistingConversations(Map<String, Conversation> map) {
             this.existingConversations = map;
             notifyDataSetChanged();
         }
+        /**
+         * Creates a RecyclerView row view holder.
+         *
+         * @param parent RecyclerView parent container
+         *
+         * @param viewType row type requested by RecyclerView
+         *
+         * @return resulting view, value, or state
+         */
 
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user_new_chat, parent, false));
         }
+        /**
+         * Binds data to the RecyclerView row view holder.
+         *
+         * @param holder row view holder to bind
+         *
+         * @param position adapter position to bind
+         */
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
@@ -140,6 +209,11 @@ public class NewConversationFragment extends Fragment {
                 holder.btnAction.setOnClickListener(v -> viewModel.createChat(friend.getUserId()));
             }
         }
+        /**
+         * Returns the number of rows in the adapter.
+         *
+         * @return resulting view, value, or state
+         */
 
         @Override
         public int getItemCount() { return users.size(); }
