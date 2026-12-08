@@ -2,8 +2,8 @@ package com.ec.chat_backend.communication.messaging.infrastructure.websocket;
 
 import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEvent;
 import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.security.Principal;
 import java.util.Set;
@@ -81,7 +81,7 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
         JsonNode command;
         try {
             command = objectMapper.readTree(message.getPayload());
-        } catch (IOException exception) {
+        } catch (RuntimeException exception) {
             sendProtocolError(session);
             return;
         }
@@ -150,7 +150,7 @@ public class ConversationWebSocketHandler extends TextWebSocketHandler {
         String serializedEvent;
         try {
             serializedEvent = objectMapper.writeValueAsString(event);
-        } catch (IOException exception) {
+        } catch (RuntimeException exception) {
             return;
         }
 
