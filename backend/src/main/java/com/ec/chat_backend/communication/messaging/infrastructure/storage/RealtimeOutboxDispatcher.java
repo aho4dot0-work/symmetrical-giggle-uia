@@ -64,25 +64,33 @@ public class RealtimeOutboxDispatcher {
     public void dispatchPendingEvents() {
         List<RealtimeOutboxEventEntity> pending =
                 outboxRepository.claimPending(Instant.now(), BATCH_SIZE);
-        for (RealtimeOutboxEventEntity event : pending) {
-            try {
-                rabbitTemplate.invoke(operations -> {
+        if (pending.isEmpty()) {
+            return;
+        }
+
+        try {
+            rabbitTemplate.invoke(operations -> {
+                for (RealtimeOutboxEventEntity event : pending) {
                     operations.convertAndSend(
                             RealtimeBrokerConfig.EXCHANGE_NAME,
                             routingKey,
                             event.getPayload());
-                    operations.waitForConfirmsOrDie(5_000);
-                    return null;
-                });
-                event.markPublished();
-            } catch (RuntimeException exception) {
+                }
+                operations.waitForConfirmsOrDie(5_000);
+                return null;
+            });
+            pending.forEach(RealtimeOutboxEventEntity::markPublished);
+        } catch (RuntimeException exception) {
+            Instant failedAt = Instant.now();
+            for (RealtimeOutboxEventEntity event : pending) {
                 long delay = Math.min(
                         MAX_RETRY_DELAY_SECONDS,
                         1L << Math.min(event.getAttempts(), 8));
-                event.markFailed(exception, Instant.now().plus(Duration.ofSeconds(delay)));
+                event.markFailed(exception, failedAt.plus(Duration.ofSeconds(delay)));
             }
         }
     }
+
     /**
      * Removes published event records after the operational retention window.
      *
