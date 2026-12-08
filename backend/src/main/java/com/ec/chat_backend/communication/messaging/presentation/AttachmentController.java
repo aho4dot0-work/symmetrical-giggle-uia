@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -33,6 +36,9 @@ public class AttachmentController {
     /** Absolute normalized directory in which attachment files are stored. */
     private final Path uploadDirectory;
 
+    /** Authorization policy used to verify attachment ownership and conversation membership. */
+    private final MessageAuthorizationService authorizationService;
+
     /**
      * Creates the attachment controller and ensures that its storage directory exists.
      *
@@ -40,9 +46,10 @@ public class AttachmentController {
      * @throws IOException if the storage directory cannot be created
      */
     public AttachmentController(
-            @Value("${app.storage.attachment-directory:uploads/attachments}") Path uploadDirectory)
-            throws IOException {
+            @Value("${app.storage.attachment-directory:uploads/attachments}") Path uploadDirectory,
+            MessageAuthorizationService authorizationService) throws IOException {
         this.uploadDirectory = uploadDirectory.toAbsolutePath().normalize();
+        this.authorizationService = authorizationService;
         Files.createDirectories(this.uploadDirectory);
     }
 
@@ -103,8 +110,12 @@ public class AttachmentController {
      * @throws ResponseStatusException if the supplied name is not a valid storage name
      */
     @GetMapping("/files/{fileName}")
-    public ResponseEntity<byte[]> getAttachment(@PathVariable String fileName) throws IOException {
+    public ResponseEntity<byte[]> getAttachment(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable String fileName) throws IOException {
         Path attachmentPath = resolveStoragePath(fileName);
+        String attachmentUrl = "/api/v1/communication/attachments/files/" + fileName;
+        authorizationService.requireAttachmentAccess(attachmentUrl, jwt.getSubject());
         if (!Files.isRegularFile(attachmentPath)) {
             return ResponseEntity.notFound().build();
         }
