@@ -14,4 +14,4 @@ Với công việc theo chu kỳ, kế hoạch cần nêu mục tiêu của chu 
 
 ## Liên kết liên quan
 
-[Danh mục tài liệu](../README.md) dẫn đến toàn bộ tài liệu dự án. [Báo cáo](../reports/README.md) lưu kết quả đánh giá và triển khai. [Lưu trữ](../archive/README.md) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo.
+[Danh mục tài liệu](../README.md) dẫn đến toàn bộ tài liệu dự án. [Báo cáo](../records/README.md) lưu kết quả đánh giá và triển khai. [Lưu trữ](../archive/README.md) giữ những nội dung đã được thay thế hoặc chỉ còn giá trị tham khảo.
