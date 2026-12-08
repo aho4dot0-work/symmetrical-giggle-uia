@@ -13,4 +13,4 @@ Báo cáo gốc ghi nhận cấu trúc tài liệu theo nhóm API, kiến trúc,
 
 ## Cấu trúc hiện hành
 
-Repository hiện tập trung vào Backend và Android. Tài liệu được chia thành nhóm [kỹ thuật](../../ky-thuat/README.md), nhóm [chức năng và nghiệp vụ](../../nghiep-vu/README.md), báo cáo và hồ sơ lưu trữ. Cấu trúc thư mục được mô tả trong [project-structure.md](../../architecture/project-structure.md).
+Repository hiện tập trung vào Backend và Android. Tài liệu được chia thành nhóm [kỹ thuật](../../technical/README.md), nhóm [chức năng và nghiệp vụ](../../business/README.md), báo cáo và hồ sơ lưu trữ. Cấu trúc thư mục được mô tả trong [project-structure.md](../../architecture/project-structure.md).
