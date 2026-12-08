@@ -1,156 +1,79 @@
-# Architecture Overview
+# Tổng quan kiến trúc
 
-**Architecture style:** Modular monolith  
-**Current implementation facts:** [Current Implementation Baseline](current-state.md)  
-**Approved decisions:** [Architecture Decision Records](decisions/)
+**Kiểu kiến trúc Backend:** Ứng dụng nguyên khối mô-đun  
+**Hiện trạng triển khai:** [Hiện trạng hệ thống](current-state.md)  
+**Quyết định đã thống nhất:** [Hồ sơ quyết định kiến trúc](decisions/)
 
-This document describes the repository's current backend and Android organization. Target capabilities are explicitly labelled and must not be interpreted as implemented features.
+## Hình dạng hệ thống
 
-## 1. System shape
+Repository gồm một ứng dụng Backend sử dụng Spring Boot và một ứng dụng Android gốc. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
 
-The repository contains one Spring Boot backend and a native Android application. A Flutter client is reserved as a separate top-level application. The former Web frontend is out of scope and is not present.
+Thư mục `flutter/` được dành cho một ứng dụng Flutter độc lập trong tương lai. Phần giao diện Web đã được loại khỏi phạm vi repository.
 
-The backend is deployed as one application. Its source is organized by business capability and layer rather than by independently deployed microservices.
+## Các luồng giao tiếp
 
-### Current communication paths
+Android sử dụng REST để đăng nhập, tải thông tin hội thoại, truy vấn lịch sử, phân trang, gửi tin nhắn và quản lý tệp đính kèm. Kênh WebSocket được dùng để nhận sự kiện tin nhắn do Backend phát ra. Khi kết nối được thiết lập lại, Android gọi REST để đối chiếu lịch sử gần nhất và bổ sung những thay đổi phát sinh trong thời gian mất kết nối.
 
-| Flow | Current mechanism |
+| Luồng | Cách thực hiện |
 |---|---|
-| Android to backend commands and queries | Authenticated REST API |
-| Message history and pagination | REST API |
-| New-message synchronization | REST sync endpoint called by Android polling |
-| Server-pushed message events | Target WebSocket design; not implemented |
-| Local infrastructure | Docker Compose |
+| Android gọi Backend | REST có xác thực |
+| Tải lịch sử và phân trang tin nhắn | REST |
+| Gửi, chỉnh sửa và xóa tin nhắn | REST |
+| Nhận sự kiện tin nhắn mới và thay đổi vòng đời tin nhắn | WebSocket có xác thực |
+| Đối chiếu dữ liệu sau khi kết nối lại | REST |
+| Dịch vụ hạ tầng trong môi trường phát triển | Docker Compose |
 
-The WebSocket dependency in the backend build is not evidence of a working WebSocket endpoint. See [Real-time Messaging](realtime-messaging.md).
+## Các miền nghiệp vụ Backend
 
-## 2. Backend bounded contexts
+### Danh tính
 
-The backend has three primary business contexts and a supporting notification capability.
+Miền Danh tính quản lý vòng đời tài khoản, xác thực, thông tin hồ sơ, xác minh email và phiên đăng nhập. Đây là nơi cung cấp thông tin định danh được các chức năng khác sử dụng khi kiểm tra quyền.
 
-### Identity
+### Quan hệ xã hội
 
-**Responsibility:** User account lifecycle, authentication, credentials, verification, sessions, and profile management.
+Miền Quan hệ xã hội phục vụ tìm kiếm người dùng, lời mời kết bạn, quan hệ bạn bè và các thao tác quản lý tương tác như chặn hoặc tắt tiếng.
 
-Key implementation areas:
-- \`identity/auth\`
-- \`identity/user/application\`
-- \`identity/user/domain\`
-- \`identity/user/infrastructure\`
-- \`identity/user/presentation\`
+### Giao tiếp
 
-### Social
+Miền Giao tiếp quản lý hội thoại, thành viên, tin nhắn, tệp đính kèm, trạng thái gửi và thông tin hiện diện. Đây là miền thực hiện phần lớn quy trình trao đổi giữa người dùng.
 
-**Responsibility:** User discovery and relationships, including friend requests, friendships, blocking, and muting.
+### Tương tác
 
-Key implementation area: \`social/friend\`.
+Chức năng thông báo được tổ chức trong miền Tương tác. Miền này kết nối với các quy trình tài khoản, quan hệ xã hội và giao tiếp để cung cấp thông tin đến người dùng.
 
-### Communication
+## Trách nhiệm của các lớp
 
-**Responsibility:** Conversations, messages, attachments, delivery status, reactions, and presence.
+| Lớp | Trách nhiệm |
+|---|---|
+| Trình bày | Tiếp nhận yêu cầu HTTP, kiểm tra dữ liệu đầu vào, lấy thông tin xác thực và chuyển đổi dữ liệu phản hồi |
+| Ứng dụng | Điều phối ca sử dụng, quản lý ranh giới giao dịch và phối hợp các thành phần nghiệp vụ |
+| Miền nghiệp vụ | Chứa quy tắc, điều kiện hợp lệ, mô hình nghiệp vụ và hợp đồng truy cập dữ liệu |
+| Hạ tầng | Cung cấp triển khai lưu trữ, tích hợp dịch vụ bên ngoài và thành phần phụ thuộc framework |
 
-Key implementation areas:
-- \`communication/conversation\`
-- \`communication/messaging\`
-- \`communication/presence\`
+Các lớp này là hướng tổ chức cần được duy trì trong quá trình chuẩn hóa. Một số khu vực mã nguồn vẫn cần được rà soát để xác nhận mức độ tuân thủ, vì vậy bảng trên mô tả trách nhiệm mục tiêu chứ chưa phải kết quả kiểm toán toàn bộ repository.
 
-### Engagement
+## Cấu trúc ứng dụng
 
-Notification functionality is organized under \`engagement/notification\`. It is a supporting capability that integrates with identity, social, and communication workflows.
+Thư mục `backend/` chứa ứng dụng Spring Boot, migration và kiểm thử Backend. Thư mục `android/` chứa ứng dụng Android gốc. Thư mục `docs/` chứa tài liệu kỹ thuật và nghiệp vụ. Thư mục `scripts/` chứa các công cụ hỗ trợ phát triển. Cấu trúc chi tiết được trình bày trong [Tài liệu cấu trúc repository](project-structure.md).
 
-## 3. Layer responsibilities
+## Nền tảng công nghệ
 
-Within each business context, preserve these responsibilities:
+Backend sử dụng Java 21, Gradle 9.5.1 và Spring Boot 4.0.6 theo cấu hình build hiện tại. Các thư viện được khai báo gồm Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz và WebSocket. Việc một thư viện xuất hiện trong build chưa đủ để xác nhận toàn bộ tích hợp đang được sử dụng; cần đối chiếu cấu hình và mã nguồn của từng chức năng.
 
-| Layer | Responsibility | Must not own |
-|---|---|---|
-| Presentation | HTTP binding, validation, authentication context extraction, response mapping | Core business policy or persistence logic |
-| Application | Use-case orchestration, transaction boundary, coordination of domain abstractions | HTTP-specific details or JPA mapping |
-| Domain | Business rules, invariants, domain models and repository contracts | Spring, JPA, Redis, broker or HTTP dependencies |
-| Infrastructure | Persistence adapters, external integrations and framework-specific implementations | Business decisions that belong in domain policy |
+Android sử dụng Android Gradle Plugin 9.2.1, Compile SDK 36 và Minimum SDK 24. Mã nguồn Java đặt mức tương thích 11. Retrofit và OkHttp phục vụ giao tiếp mạng.
 
-The current repository has areas that do not yet fully meet this direction. Treat this table as the target dependency rule, not as proof that every dependency has been audited.
+Tệp Docker Compose trong Backend khai báo PostgreSQL 16, RabbitMQ 3.12-management, Redis 8.2 và Elasticsearch 9.2.8 cho môi trường phát triển. Phiên bản trong cấu hình này mô tả môi trường cục bộ của dự án.
 
-## 4. Repository and platform boundaries
+## Tương tác giữa các miền
 
-- \`backend/\` contains the Spring Boot application, migrations, and backend tests.
-- \`android/\` contains the native Android application.
-- \`flutter/\` is reserved for a future independent Flutter client.
-- \`docs/\` contains architecture, API, development, standards, and project records.
-- \`scripts/\` contains local development helpers.
+Các thao tác xã hội và giao tiếp đều gắn với danh tính đã xác thực. Quy trình giao tiếp cần xét đến trạng thái tài khoản, quan hệ giữa người dùng và quyền tham gia hội thoại. Chức năng thông báo được gọi từ các ca sử dụng phù hợp để người nhận biết những hoạt động liên quan đến mình.
 
-See [Repository Structure](project-structure.md).
+Việc trao đổi giữa các miền nên thông qua những hợp đồng có phạm vi rõ ràng. Khi cần dùng dữ liệu của miền khác, lớp ứng dụng nên gọi qua dịch vụ hoặc giao diện nghiệp vụ phù hợp thay vì truy cập trực tiếp repository lưu trữ của miền đó.
 
-## 5. Technology baseline
+## Nhắn tin thời gian thực
 
-### Backend
+Khi người dùng gửi tin nhắn, Android gửi yêu cầu REST đến Backend. Backend xác thực người gửi, kiểm tra quyền tham gia hội thoại, lưu tin nhắn và tạo sự kiện nghiệp vụ trong cùng luồng xử lý. Sự kiện chỉ được chuyển đến bộ xử lý WebSocket sau khi giao dịch lưu dữ liệu hoàn tất. Backend kiểm tra lại quyền thành viên trước khi gửi sự kiện đến từng phiên đang đăng ký.
 
-- Spring Boot plugin: 4.0.6
-- Java toolchain: 21
-- Gradle wrapper: 9.5.1
-- Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz, and WebSocket dependencies are declared in the Gradle build.
-- Database migration scripts are under \`backend/src/main/resources/db/migration/\`.
+Android nhận sự kiện, kiểm tra phiên bản và hội thoại, sau đó cập nhật nội dung hiển thị. Khi kết nối lại, ứng dụng tải lịch sử gần nhất qua REST để đối chiếu dữ liệu. Cách triển khai hiện tại dùng bộ quản lý phiên trong bộ nhớ của một tiến trình; việc phân phối sự kiện giữa nhiều bản sao Backend cần một cơ chế dùng chung như transactional outbox kết hợp message broker.
 
-A declared dependency does not prove that its integration is configured, used, or tested. Consult the source and tests before relying on a capability.
-
-### Android
-
-- Android Gradle Plugin: 9.2.1
-- Compile SDK: 36
-- Minimum SDK: 24
-- Java source/target compatibility: 11
-- Retrofit and OkHttp are used for HTTP networking.
-
-### Local infrastructure declarations
-
-The checked-in Compose file declares PostgreSQL 16, RabbitMQ 3.12-management, Redis 8.2, and Elasticsearch 9.2.8. These are local development image declarations, not guaranteed production service versions.
-
-## 6. Cross-context interactions
-
-- Social and Communication workflows require an authenticated identity.
-- Communication operations must respect relevant relationship and account restrictions.
-- Notification workflows are invoked by application services where appropriate.
-
-Cross-context dependencies should be narrow and explicit. Avoid direct access to another context's persistence implementation.
-
-## 7. Message flow
-
-### Current behavior
-
-1. Android sends a message through the conversation message REST resource.
-2. The backend application service validates the conversation and sender, applies idempotency checks, and persists the message.
-3. Android updates its local message list from the REST response.
-4. Android's current chat ViewModel polls the REST sync resource every three seconds to discover messages created elsewhere.
-
-This is the checked-in behavior at the current baseline. The exact business rules and response shape are defined by the controller, DTOs, application service, and tests.
-
-### Approved target behavior
-
-1. REST remains responsible for sending messages and loading history.
-2. The backend publishes a versioned message event only after the persistence transaction commits.
-3. The authenticated WebSocket channel delivers events only to authorized conversation participants.
-4. Android merges incoming events idempotently and reconciles history through REST after reconnect.
-
-The target flow is not implemented end-to-end. See [ADR-0002](decisions/ADR-0002-realtime-messaging.md).
-
-## 8. Quality attributes
-
-The design direction prioritizes:
-
-- **Security:** validated JWT configuration, least-privilege authorization, and no secret logging.
-- **Consistency:** transaction boundaries, idempotency, and database migrations.
-- **Maintainability:** bounded contexts, clear responsibilities, and documented contracts.
-- **Testability:** isolated domain rules, adapter tests, integration tests, and end-to-end tests.
-- **Operational clarity:** reproducible local setup, health checks, and automated CI validation.
-
-These are engineering goals; their implementation status is tracked in the [current baseline](current-state.md) and validation reports.
-
-## 9. Related documentation
-
-- [Current Implementation Baseline](current-state.md)
-- [Bounded Contexts](bounded-contexts.md)
-- [Repository Structure](project-structure.md)
-- [Real-time Messaging](realtime-messaging.md)
-- [Architecture Decision Records](decisions/)
-- [API Documentation](../api/)
-- [Clean Code Standards](../standards/clean-code.md)
+Chi tiết giao thức, bảo mật và các giới hạn triển khai được trình bày trong [Tài liệu nhắn tin thời gian thực](realtime-messaging.md).
