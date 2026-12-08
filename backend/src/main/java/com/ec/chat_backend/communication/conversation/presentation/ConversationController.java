@@ -258,10 +258,18 @@ public class ConversationController {
      * @throws java.io.IOException if the file cannot be read or its media type cannot be inspected
      */
     @GetMapping("/wallpapers/{fileName}")
-    public ResponseEntity<byte[]> getWallpaper(@PathVariable String fileName) throws java.io.IOException {
+    public ResponseEntity<byte[]> getWallpaper(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable String fileName) throws java.io.IOException {
         if (fileName == null || !fileName.matches("[0-9a-fA-F-]{36}\\.img")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid wallpaper identifier");
         }
+
+        String wallpaperUrl = "/api/v1/communication/conversations/wallpapers/" + fileName;
+        Conversation owner = conversationService.findByWallpaperUrl(wallpaperUrl)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Wallpaper not found"));
+        requireActiveParticipant(owner.getId(), jwt.getSubject());
+
         Path uploadDirectory = Paths.get("uploads/wallpapers").toAbsolutePath().normalize();
         Path path = uploadDirectory.resolve(fileName).normalize();
         if (!path.startsWith(uploadDirectory) || !Files.isRegularFile(path)) {
