@@ -80,6 +80,21 @@ public class Conversation {
          */
         private final boolean friend;
 
+        /**
+         * Creates a conversation participant using the supplied values.
+         *
+         * @param userId participant account identifier
+         *
+         * @param displayName participant display name
+         *
+         * @param avatarUrl avatar URL
+         *
+         * @param online online presence state
+         *
+         * @param status membership or delivery status
+         *
+         * @param friend friend relationship state
+         */
         public Participant(String userId, String displayName, String avatarUrl, boolean online, String status, boolean friend) {
             this.userId = userId;
             this.displayName = displayName;
@@ -127,6 +142,31 @@ public class Conversation {
         public boolean isFriend() { return friend; }
     }
 
+    /**
+     * Creates a conversation model using the supplied values.
+     *
+     * @param id stable model identifier
+     *
+     * @param title conversation title
+     *
+     * @param avatarUrl avatar URL
+     *
+     * @param wallpaperUrl wallpaper URL
+     *
+     * @param lastMessage latest message preview
+     *
+     * @param updatedAt last activity timestamp
+     *
+     * @param unreadCount unread message count
+     *
+     * @param type model category
+     *
+     * @param isOnline online presence state
+     *
+     * @param lastMessageStatus latest message delivery state
+     *
+     * @param participants conversation participants
+     */
     public Conversation(String id, String title, String avatarUrl, String wallpaperUrl, String lastMessage, long updatedAt, int unreadCount, String type, boolean isOnline, String lastMessageStatus, List<Participant> participants) {
         this.id = id;
         this.title = title;
