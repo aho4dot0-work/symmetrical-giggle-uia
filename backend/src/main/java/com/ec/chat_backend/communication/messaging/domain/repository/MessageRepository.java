@@ -55,7 +55,7 @@ public interface MessageRepository {
      * @param attachmentUrl exact persisted attachment URL
      * @return owning conversation identifier when the attachment belongs to an active message
      */
-    Optional<String> findConversationIdByAttachmentUrl(String attachmentUrl);
+    List<String> findConversationIdsByAttachmentUrl(String attachmentUrl);
 
     /**
      * Finds messages in a conversation created after the supplied instant.
