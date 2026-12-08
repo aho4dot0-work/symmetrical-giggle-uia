@@ -128,7 +128,7 @@ public final class ConversationRealtimeClient {
 
         String accessToken = authPreferences.getAccessToken();
         if (accessToken == null || accessToken.isBlank()) {
-            notifyFailure(new IllegalStateException("No access token available for real-time messaging"));
+            notifyFailure(new IllegalStateException("No access token available for real-time messaging"), 401);
             scheduleReconnect();
             return;
         }
@@ -203,7 +203,7 @@ public final class ConversationRealtimeClient {
                         webSocket = null;
                     }
                     if (active) {
-                        notifyFailure(error);
+                        notifyFailure(error, response == null ? -1 : response.code());
                         scheduleReconnect();
                     }
                 }
@@ -241,10 +241,10 @@ public final class ConversationRealtimeClient {
      *
      * @param error connection failure
      */
-    private void notifyFailure(Throwable error) {
+    private void notifyFailure(Throwable error, int responseCode) {
         Listener current = listener;
         if (current != null) {
-            current.onFailure(error);
+            current.onFailure(error, responseCode);
         }
     }
 
@@ -273,6 +273,6 @@ public final class ConversationRealtimeClient {
         void onDisconnected();
 
         /** Called when a connection attempt fails. */
-        void onFailure(Throwable error);
+        void onFailure(Throwable error, int responseCode);
     }
 }
