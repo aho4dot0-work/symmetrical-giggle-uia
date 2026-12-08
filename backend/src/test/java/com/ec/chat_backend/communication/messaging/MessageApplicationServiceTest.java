@@ -7,6 +7,7 @@ import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRo
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.messaging.application.service.MessageApplicationService;
+import com.ec.chat_backend.communication.messaging.application.service.MessageAuthorizationService;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.model.MessageDeliveryStatus;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeliveryStatusRepository;
@@ -45,6 +46,7 @@ class MessageApplicationServiceTest {
                 messageRepository,
                 deliveryStatusRepository,
                 conversationRepository,
+                new MessageAuthorizationService(messageRepository, conversationRepository),
                 participantRepository,
                 userAccountRepository,
                 notificationApplicationService);
