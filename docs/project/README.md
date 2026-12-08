@@ -1,6 +1,6 @@
 # Kế hoạch và quản lý dự án
 
-Thư mục này lưu kế hoạch phát triển, các mốc công việc và định hướng dài hạn. Những nội dung chưa có kế hoạch cụ thể sẽ được bổ sung khi phạm vi, thời gian và tiêu chí đánh giá đã được thống nhất.
+Thư mục này là điểm truy cập cho kế hoạch phát triển, các mốc công việc và quyết định về phạm vi. Mỗi kế hoạch cần nêu mục tiêu, phạm vi, phụ thuộc, mốc thời gian, tiêu chí hoàn thành và trạng thái thực hiện. Các kế hoạch đã được ghi nhận hiện nằm trong [Hồ sơ kế hoạch](../records/plans/README.md); những thay đổi theo thời điểm được lưu trong [Hồ sơ diễn tiến](../records/README.md).
 
 ## Các giai đoạn đã ghi nhận
 

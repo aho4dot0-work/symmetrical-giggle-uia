@@ -94,5 +94,9 @@ class IdentityIntegrationTest {
         assertThat(refreshed).isNotNull();
         assertThat(refreshed.getAccessToken()).isNotBlank();
         assertThat(refreshed.getRefreshToken()).isNotBlank();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                restTemplate.postForEntity(refreshUrl, new HttpEntity<>(refreshReq, headers), AuthResponse.class))
+                .isInstanceOf(org.springframework.web.client.HttpClientErrorException.Unauthorized.class);
     }
 }

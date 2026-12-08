@@ -20,6 +20,17 @@ public interface RefreshTokenRepository {
      */
     Optional<RefreshToken> findById(String id);
     /**
+     * Retrieves and locks a refresh-token record for one-time rotation.
+     * @param id refresh-token identifier
+     * @return locked token when present
+     */
+    Optional<RefreshToken> findByIdForUpdate(String id);
+    /**
+     * Deletes a refresh-token record after successful rotation.
+     * @param id refresh-token identifier
+     */
+    void deleteById(String id);
+    /**
      * Deletes refresh-token records belonging to a session.
      * @param sessionId session identifier
      */

@@ -276,7 +276,7 @@ public class UserAccountApplicationService {
         String refreshTokenId = parts[0];
         String refreshTokenSecret = parts[1];
 
-        RefreshToken storedToken = refreshTokenRepository.findById(refreshTokenId)
+        RefreshToken storedToken = refreshTokenRepository.findByIdForUpdate(refreshTokenId)
                 .orElseThrow(() -> new AuthenticationFailedException("Invalid refresh token"));
 
         if (storedToken.getExpiresAt() == null || storedToken.getExpiresAt().isBefore(Instant.now())) {
@@ -314,6 +314,9 @@ public class UserAccountApplicationService {
                 .createdAt(Instant.now())
                 .rotatedFromId(storedToken.getId())
                 .build();
+        // The source token is single-use. The row lock and transaction prevent
+        // concurrent requests from rotating the same token more than once.
+        refreshTokenRepository.deleteById(storedToken.getId());
         refreshTokenRepository.save(rotatedToken);
 
         String accessToken = jwtTokenProvider.createAccessToken(userAccount);

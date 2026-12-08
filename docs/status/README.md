@@ -4,6 +4,9 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính – 09/12/2026](../records/updates/1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md)
+- [Giới hạn thử lại và lưu giữ sự kiện Realtime thất bại – 09/12/2026](../records/updates/1.0.0.7_09122026_realtime-broker-retry-and-dead-letter.md)
+- [Giai đoạn khởi tạo kiểm thử HTTP E2E cho Backend – 08/12/2026](../records/updates/1.0.0.6_08122026_backend-e2e-ci.md)
 - [Rà soát tài liệu hướng dẫn và sai lệch kiến trúc – 08/12/2026](../records/updates/1.0.0.5_08122026_onboarding-and-architecture-docs.md)
 - [Sửa lỗi tập lệnh phát triển và vòng đời E2E – 08/12/2026](../records/updates/1.0.0.4_08122026_dev-scripts-e2e-lifecycle.md)
 - [Chuẩn hóa quy trình quản lý và kiểm soát tài liệu – 08/12/2026](../records/updates/1.0.0.1_08122026_documentation-governance-lifecycle.md)

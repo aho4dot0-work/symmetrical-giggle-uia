@@ -20,15 +20,14 @@ public class IdempotencyE2ETest extends ApiTestBase {
         String password = "P@ssw0rd!23";
 
         TestUtils.registerUser(emailA, password, "Idem A");
-        TestUtils.registerUser(emailB, password, "Idem B");
+        Map<String, Object> regB = TestUtils.registerUser(emailB, password, "Idem B");
 
         Map<String,Object> loginA = TestUtils.loginUser(emailA, password);
         Map<String,Object> loginB = TestUtils.loginUser(emailB, password);
         String tokenA = (String) loginA.get("accessToken");
         String tokenB = (String) loginB.get("accessToken");
 
-        var search = given().auth().oauth2(tokenA).queryParam("q","Idem B").when().get("/api/v1/social/users/search").then().statusCode(200).extract().as(Map.class);
-        String userBId = (String)((Map)((List)search.get("items")).get(0)).get("id");
+        String userBId = (String) regB.get("userAccountId");
 
         var conv = given().auth().oauth2(tokenA).when().post("/api/v1/communication/conversations/direct?with="+userBId).then().statusCode(200).extract().as(Map.class);
         String convId = (String) conv.get("id");
@@ -43,7 +42,7 @@ public class IdempotencyE2ETest extends ApiTestBase {
 
         // Retrieve messages and ensure only one message with that clientMessageId exists
         Thread.sleep(500);
-        var messages = given().auth().oauth2(tokenA).when().get("/api/v1/communication/conversations/"+convId+"/messages").then().statusCode(200).extract().as(Map.class);
+        var messages = TestUtils.getJson("/api/v1/communication/conversations/" + convId + "/messages", tokenA);
         List items = (List) messages.get("items");
         long count = items.stream().filter(i -> clientMessageId.equals(((Map)i).get("clientMessageId"))).count();
         Assertions.assertEquals(1, count);

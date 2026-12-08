@@ -19,7 +19,7 @@ public class IdentityE2ETest extends ApiTestBase {
         Map<String, Object> regB = TestUtils.registerUser(emailB, password, "User B");
 
         Assertions.assertNotNull(regA.get("userAccountId"));
-        Assertions.assertEquals(emailA, regA.get("primaryEmail"));
+        Assertions.assertEquals(emailA.toLowerCase(java.util.Locale.ROOT), regA.get("primaryEmail"));
 
         Map<String, Object> loginA = TestUtils.loginUser(emailA, password);
         Assertions.assertTrue(loginA.containsKey("accessToken"));

@@ -53,7 +53,7 @@ Backend health nằm tại `http://localhost:8081/actuator/health`. Swagger UI n
 
 ## Chạy kiểm thử đầu cuối
 
-Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows PowerShell. Tập lệnh chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện bộ kiểm thử đầu cuối. Sau khi hoàn tất, container được dừng và dữ liệu trong Docker volume được giữ lại. Chỉ truyền `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động muốn xóa dữ liệu dịch vụ.
+Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows PowerShell. Tập lệnh chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện bộ kiểm thử đầu cuối. Sau khi hoàn tất, container được dừng và dữ liệu trong Docker volume được giữ lại. Chỉ truyền `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động muốn xóa dữ liệu dịch vụ. Profile E2E sử dụng Mailpit trong Docker Compose để nhận email xác minh; dịch vụ này được dùng riêng cho kiểm thử và không thay thế máy chủ SMTP của môi trường phát triển thông thường.
 
 ## Dừng và đặt lại môi trường
 

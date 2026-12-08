@@ -5,6 +5,7 @@ import com.ec.chat_backend.social.friend.domain.model.FriendRequestStatus;
 import com.ec.chat_backend.social.friend.domain.repository.FriendRequestRepository;
 import com.ec.chat_backend.social.friend.domain.model.Friendship;
 import com.ec.chat_backend.social.friend.domain.repository.FriendshipRepository;
+import com.ec.chat_backend.social.friend.domain.repository.BlockRelationshipRepository;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,8 @@ public class FriendRequestApplicationService {
     private final FriendRequestRepository repository;
     /** Persistence port used to prevent duplicate friendships and create accepted connections. */
     private final FriendshipRepository friendshipRepository;
+    /** Persistence port used to enforce block rules in both directions. */
+    private final BlockRelationshipRepository blockRelationshipRepository;
     /** Account lookup port used to resolve display names for notification content. */
     private final com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository;
     /** Application service that creates notifications for friend-request events. */
@@ -36,10 +39,12 @@ public class FriendRequestApplicationService {
     public FriendRequestApplicationService(
             FriendRequestRepository repository, 
             FriendshipRepository friendshipRepository,
+            BlockRelationshipRepository blockRelationshipRepository,
             com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository userAccountRepository,
             com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService notificationApplicationService) {
         this.repository = repository;
         this.friendshipRepository = friendshipRepository;
+        this.blockRelationshipRepository = blockRelationshipRepository;
         this.userAccountRepository = userAccountRepository;
         this.notificationApplicationService = notificationApplicationService;
     }
@@ -58,6 +63,8 @@ public class FriendRequestApplicationService {
         if (senderId.equals(receiverId)) {
             throw new IllegalStateException("Cannot send friend request to yourself");
         }
+
+        ensureNoBlockBetween(senderId, receiverId);
 
         // Check if already friends
         if (friendshipRepository.existsByUserPair(senderId, receiverId)) {
@@ -103,6 +110,7 @@ public class FriendRequestApplicationService {
         if (!req.getReceiverId().equals(actorId)) {
             throw new IllegalStateException("Not authorized to accept this request");
         }
+        ensureNoBlockBetween(req.getSenderId(), req.getReceiverId());
         req.setStatus(FriendRequestStatus.ACCEPTED);
         req.setUpdatedAt(Instant.now());
         FriendRequest saved = repository.save(req);
@@ -167,6 +175,20 @@ public class FriendRequestApplicationService {
         req.setStatus(FriendRequestStatus.CANCELLED);
         req.setUpdatedAt(Instant.now());
         repository.save(req);
+    }
+
+    /**
+     * Ensures neither participant has blocked the other account.
+     * @param userA first account identifier
+     * @param userB second account identifier
+     * @throws IllegalStateException when a directional block exists
+     */
+    private void ensureNoBlockBetween(String userA, String userB) {
+        boolean blockedByA = blockRelationshipRepository.findByBlockerAndBlocked(userA, userB).isPresent();
+        boolean blockedByB = blockRelationshipRepository.findByBlockerAndBlocked(userB, userA).isPresent();
+        if (blockedByA || blockedByB) {
+            throw new IllegalStateException("Friend requests are unavailable between blocked accounts");
+        }
     }
 
     /** @return a compact UUID string suitable for a new relationship identifier */

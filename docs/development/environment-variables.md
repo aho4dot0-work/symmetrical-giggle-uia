@@ -18,8 +18,10 @@ Tài liệu này giới thiệu các nhóm biến môi trường được dùng 
 | `RABBITMQ_MANAGEMENT_PORT` | Cổng giao diện quản trị RabbitMQ |
 | `REDIS_PORT` | Cổng Redis |
 | `ELASTICSEARCH_HTTP_PORT` | Cổng HTTP Elasticsearch |
+| `MAILPIT_SMTP_PORT` | Cổng SMTP Mailpit dùng trong kiểm thử E2E |
+| `MAILPIT_HTTP_PORT` | Cổng giao diện và API Mailpit dùng trong kiểm thử E2E |
 
-Mẫu cấu hình được duy trì trong [backend/.env.template](../../backend/.env.template). Khi thay đổi tên hoặc cách dùng biến, cần cập nhật cả cấu hình Docker Compose và cấu hình Spring Boot.
+Mẫu cấu hình được duy trì trong [backend/.env.template](../../backend/.env.template). Mailpit chỉ phục vụ kiểm thử E2E, nhận email qua SMTP và cung cấp API đọc email xác minh. Khi thay đổi tên hoặc cách dùng biến, cần cập nhật cả cấu hình Docker Compose và cấu hình Spring Boot.
 
 ## Kết nối dịch vụ từ Backend
 

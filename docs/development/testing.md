@@ -18,7 +18,7 @@ Chạy bộ kiểm thử đầu cuối:
 ./gradlew e2eTest
 ```
 
-Bộ kiểm thử đầu cuối sử dụng Testcontainers và cần Docker hoạt động. Khi tên tác vụ thay đổi, kiểm tra phần khai báo tác vụ trong `backend/build.gradle.kts`.
+Các kiểm thử tích hợp trong bộ `test` có thể sử dụng Testcontainers để tạo dịch vụ phụ trợ độc lập; những kiểm thử này cần Docker hoạt động. Bộ `e2eTest` là kiểm thử HTTP trên một Backend đang chạy. Các yêu cầu ghi dữ liệu sử dụng REST Assured; những truy vấn đọc dữ liệu và thao tác với Mailpit sử dụng Java HttpClient để gửi yêu cầu HTTP trực tiếp. Hai bộ kiểm thử có mục đích và cách chuẩn bị môi trường khác nhau. Khi tên tác vụ thay đổi, kiểm tra phần khai báo trong `backend/build.gradle.kts`.
 
 ## Kiểm thử Android
 
@@ -41,7 +41,7 @@ GitHub Actions chạy kiểm thử JVM và tạo debug APK khi có thay đổi t
 
 Môi trường CI sử dụng các giá trị thay thế dành cho API base URL, Google Web Client ID và khóa dịch vụ hình ảnh. Những giá trị này phục vụ quá trình build và kiểm thử, không phải thông tin xác thực dùng cho bản phát hành. Khi phát triển chức năng Firebase hoặc Google Sign-In trên máy cá nhân, lập trình viên cần cấu hình dự án Firebase của riêng mình và cung cấp Web Client ID hợp lệ.
 
-Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug APK. Kiểm thử trên trình giả lập, ký bản phát hành, kiểm tra Play Integrity và xác thực trực tiếp với Firebase cần được thực hiện trong quy trình riêng.
+Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug APK. Workflow `Backend E2E CI` chạy bộ kiểm thử HTTP trên GitHub Actions với các dịch vụ Docker Compose và lưu báo cáo kiểm thử thành artifact. Profile `e2e` sử dụng Mailpit làm máy chủ SMTP thử nghiệm. Bộ kiểm thử lấy email xác minh qua API Mailpit rồi gọi endpoint xác minh tài khoản trước khi đăng nhập; quy trình giữ nguyên yêu cầu xác minh email của Backend. Kiểm thử trên trình giả lập, ký bản phát hành, kiểm tra Play Integrity và xác thực trực tiếp với Firebase cần được thực hiện trong quy trình riêng.
 
 ## Kiểm thử chức năng nhắn tin thời gian thực
 

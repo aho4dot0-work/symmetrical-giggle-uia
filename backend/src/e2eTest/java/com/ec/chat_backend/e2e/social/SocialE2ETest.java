@@ -29,12 +29,7 @@ public class SocialE2ETest extends ApiTestBase {
         String tokenB = (String) loginB.get("accessToken");
 
         // User A searches for User B
-        var searchResp = given()
-                .auth().oauth2(tokenA)
-                .queryParam("q", "Social B")
-                .when().get("/api/v1/social/users/search")
-                .then().statusCode(200)
-                .extract().as(Map.class);
+        var searchResp = TestUtils.searchUsers(tokenA, "Social B");
 
         List items = (List) searchResp.get("items");
         Assertions.assertFalse(items.isEmpty());
@@ -54,11 +49,7 @@ public class SocialE2ETest extends ApiTestBase {
         Assertions.assertNotNull(reqId);
 
         // List incoming for B
-        var incoming = given()
-                .auth().oauth2(tokenB)
-                .when().get("/api/v1/social/friend-requests?direction=incoming")
-                .then().statusCode(200)
-                .extract().as(Map.class);
+        var incoming = TestUtils.getJson("/api/v1/social/friend-requests?direction=incoming", tokenB);
 
         Assertions.assertTrue(((List)incoming.get("items")).stream().anyMatch(i -> ((Map)i).get("id").equals(reqId)));
 
@@ -72,8 +63,8 @@ public class SocialE2ETest extends ApiTestBase {
         Assertions.assertEquals("ACCEPTED", accept.get("status"));
 
         // Verify friendship appears for both
-        var friendsA = given().auth().oauth2(tokenA).when().get("/api/v1/social/friends").then().statusCode(200).extract().as(Map.class);
-        var friendsB = given().auth().oauth2(tokenB).when().get("/api/v1/social/friends").then().statusCode(200).extract().as(Map.class);
+        var friendsA = TestUtils.getJson("/api/v1/social/friends", tokenA);
+        var friendsB = TestUtils.getJson("/api/v1/social/friends", tokenB);
 
         Assertions.assertFalse(((List)friendsA.get("items")).isEmpty());
         Assertions.assertFalse(((List)friendsB.get("items")).isEmpty());

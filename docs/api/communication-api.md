@@ -1,68 +1,70 @@
 # API Giao tiếp
 
-Tài liệu này giới thiệu các REST API phục vụ hội thoại, tin nhắn, tệp đính kèm, trạng thái gửi và hiện diện. Địa chỉ Backend trong môi trường phát triển là `http://localhost:8081`. Các endpoint cần được đối chiếu với controller, DTO, cấu hình bảo mật và OpenAPI của phiên bản đang chạy trước khi tích hợp.
-
-Các thao tác hội thoại yêu cầu JWT access token trong tiêu đề `Authorization: Bearer <access-token>`. Backend sử dụng danh tính đã xác thực để kiểm tra quyền truy cập hội thoại và tin nhắn.
+Tài liệu này mô tả các REST API phục vụ hội thoại, tin nhắn, tệp đính kèm và trạng thái hiện diện. Địa chỉ Backend trong môi trường phát triển là `http://localhost:8081`. Các thao tác yêu cầu JWT access token trong tiêu đề `Authorization: Bearer <access-token>`. Backend kiểm tra danh tính và quyền thành viên trước khi truy cập dữ liệu hội thoại.
 
 ## Quản lý hội thoại
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
-| POST | `/api/v1/communication/conversations` | Tạo hoặc lấy hội thoại trực tiếp |
-| POST | `/api/v1/communication/conversations/groups` | Tạo hội thoại nhóm |
-| GET | `/api/v1/communication/conversations?page=0&size=20&sortBy=RECENT` | Xem danh sách hội thoại |
+| POST | `/api/v1/communication/conversations/direct?with={userId}` | Tạo hoặc lấy hội thoại trực tiếp |
+| GET | `/api/v1/communication/conversations/direct/exists?with={userId}` | Kiểm tra hội thoại trực tiếp đã tồn tại |
+| POST | `/api/v1/communication/conversations/group` | Tạo hội thoại nhóm |
+| GET | `/api/v1/communication/conversations?page=0&size=20&type={type}` | Xem danh sách hội thoại, có thể lọc theo loại |
 | GET | `/api/v1/communication/conversations/{conversationId}` | Xem thông tin hội thoại |
-| PUT | `/api/v1/communication/conversations/{conversationId}` | Cập nhật thông tin hội thoại nhóm |
-| DELETE | `/api/v1/communication/conversations/{conversationId}` | Rời khỏi hội thoại nhóm |
+| POST | `/api/v1/communication/conversations/{conversationId}/members/{userId}` | Thêm thành viên vào hội thoại nhóm |
+| POST | `/api/v1/communication/conversations/{conversationId}/leave` | Rời khỏi hội thoại |
+| POST | `/api/v1/communication/conversations/{conversationId}/wallpaper` | Tải ảnh nền hội thoại lên |
+| GET | `/api/v1/communication/conversations/wallpapers/{fileName}` | Tải ảnh nền hội thoại |
 
-Hội thoại trực tiếp kết nối hai tài khoản. Hội thoại nhóm lưu tên nhóm, mô tả, người tạo và danh sách thành viên. Danh sách hội thoại hỗ trợ phân trang và sắp xếp theo dữ liệu mà API cung cấp. Quyền xem hoặc thay đổi thông tin hội thoại được xác định từ trạng thái thành viên và vai trò của người thực hiện.
+Hội thoại trực tiếp kết nối tài khoản hiện tại với tài khoản được chỉ định. Hội thoại nhóm được tạo cùng tên, mô tả, ảnh đại diện và danh sách thành viên ban đầu. Danh sách hội thoại hỗ trợ phân trang và bộ lọc loại. Việc thêm thành viên chỉ dành cho quản trị viên của nhóm; thành viên đang hoạt động mới có thể xem nội dung hội thoại.
 
 ## Tin nhắn
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
 | POST | `/api/v1/communication/conversations/{conversationId}/messages` | Gửi tin nhắn |
-| GET | `/api/v1/communication/conversations/{conversationId}/messages?page=0&size=50&sortBy=DESC` | Tải lịch sử tin nhắn |
+| GET | `/api/v1/communication/conversations/{conversationId}/messages?page=0&size=50` | Tải lịch sử tin nhắn |
+| GET | `/api/v1/communication/conversations/{conversationId}/messages/sync?after={timestamp}` | Tải tin nhắn mới hơn một thời điểm |
 | PUT | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}` | Chỉnh sửa tin nhắn |
-| DELETE | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}` | Xóa tin nhắn |
-| POST | `/api/v1/communication/conversations/{conversationId}/messages/read` | Ghi nhận tin nhắn đã đọc |
+| DELETE | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}?reason={reason}` | Xóa tin nhắn |
+| POST | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/delivered` | Xác nhận đã nhận tin nhắn |
+| POST | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/read` | Xác nhận đã đọc tin nhắn |
+| POST | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions` | Thêm hoặc cập nhật cảm xúc |
+| DELETE | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions` | Gỡ cảm xúc của tài khoản hiện tại |
 
-Mỗi tin nhắn thuộc một hội thoại và có người gửi. Khi gửi, Backend kiểm tra quyền tham gia, dữ liệu nội dung và những tệp đính kèm được liên kết. Khi chỉnh sửa hoặc xóa, Backend xác minh tin nhắn thuộc đúng hội thoại và người thực hiện có quyền tương ứng.
+Khi gửi tin nhắn, phần thân yêu cầu có nội dung, mã tin nhắn phía ứng dụng dùng để chống tạo trùng, mã tin nhắn được trả lời và danh sách tệp đính kèm tùy chọn. API đồng bộ nhận thời điểm ISO-8601 qua tham số `after`. API tải lịch sử tự ghi nhận trạng thái đã đọc cho những tin nhắn do thành viên khác gửi.
+
+Backend kiểm tra quyền thành viên và quyền sở hữu trước khi chỉnh sửa, xóa hoặc cập nhật trạng thái. Mã `clientMessageId` giúp ứng dụng gửi lại yêu cầu sau sự cố mạng mà vẫn nhận được kết quả của thao tác trước.
 
 ## Tệp đính kèm
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
-| POST | `/api/v1/communication/attachments` | Tải tệp lên |
-| GET | `/api/v1/communication/attachments/files/{fileName}` | Tải tệp theo tên được máy chủ cấp |
+| POST | `/api/v1/communication/attachments` | Tải tệp lên bằng multipart form |
+| GET | `/api/v1/communication/attachments/files/{fileName}` | Tải tệp theo tên lưu trữ do máy chủ cấp |
 
-Quy trình tải tệp tạo thông tin tạm gắn với chủ sở hữu. Khi gửi tin nhắn, ứng dụng sử dụng mã tệp do Backend cấp. Backend kiểm tra quyền sở hữu, thời hạn và metadata đã lưu trước khi gắn tệp vào tin nhắn.
-
-## Trạng thái gửi
-
-| Phương thức | Đường dẫn | Mục đích |
-|---|---|---|
-| GET | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/delivery` | Xem trạng thái gửi theo người nhận |
-
-Trạng thái gửi được quản lý theo từng người nhận để phản ánh tiến trình chuyển tin. Người dùng chỉ được xem dữ liệu trong phạm vi hội thoại mà họ có quyền tham gia.
+Khi tải tệp lên, ứng dụng gửi trường multipart `file`. Backend tạo tên lưu trữ riêng, ghi nhận chủ sở hữu và trả về metadata cùng URL truy xuất. Tệp tạm chỉ được gắn vào tin nhắn khi Backend xác nhận quyền sở hữu và thời hạn sử dụng. Khi tải xuống, Backend kiểm tra quyền truy cập tệp theo hội thoại liên quan.
 
 ## Trạng thái hiện diện
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
-| PUT | `/api/v1/communication/presence` | Cập nhật trạng thái hiện diện |
-| GET | `/api/v1/communication/presence/{userId}` | Xem trạng thái hiện diện của một người |
-| POST | `/api/v1/communication/presence/batch` | Xem trạng thái của nhiều người |
+| POST | `/api/v1/communication/presence/online` | Đánh dấu tài khoản đang trực tuyến |
+| POST | `/api/v1/communication/presence/offline` | Đánh dấu tài khoản ngoại tuyến |
+| POST | `/api/v1/communication/presence/away` | Đánh dấu tài khoản vắng mặt |
+| POST | `/api/v1/communication/presence/update` | Cập nhật trạng thái theo phần thân yêu cầu |
+| GET | `/api/v1/communication/presence/{userId}` | Xem trạng thái hiện diện của một tài khoản |
+| POST | `/api/v1/communication/presence/heartbeat` | Cập nhật thời điểm hoạt động gần nhất |
 
-Thông tin hiện diện phản ánh trạng thái kết nối do Backend ghi nhận. Giao diện cần hiển thị dữ liệu theo thời điểm và quy tắc cập nhật của dịch vụ.
+Các thao tác thay đổi hiện diện áp dụng cho tài khoản đã xác thực. API truy vấn trả về trạng thái và thời điểm hoạt động gần nhất của tài khoản được chỉ định.
 
 ## Nhắn tin thời gian thực
 
-REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và phân trang. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
+REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và đồng bộ dữ liệu theo thời điểm. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
 
 ## Mã phản hồi
 
-Các mã HTTP có thể gồm 200, 201, 204, 400, 401, 403, 404 và 409 tùy theo thao tác và điều kiện nghiệp vụ. Cấu trúc phản hồi cụ thể cần được kiểm tra từ DTO và kiểm thử của phiên bản Backend đang chạy.
+Các mã HTTP có thể gồm 200, 201, 204, 400, 401, 403, 404 và 409 tùy thao tác và điều kiện nghiệp vụ. Cấu trúc phản hồi cụ thể được xác định trong DTO của từng endpoint.
 
 ## Tài liệu liên quan
 

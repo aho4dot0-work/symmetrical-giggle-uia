@@ -1,58 +1,61 @@
 # API Quan hệ xã hội
 
-Tài liệu này mô tả các REST API phục vụ tìm kiếm người dùng và quản lý quan hệ giữa các tài khoản. Địa chỉ Backend trong môi trường phát triển là `http://localhost:8081`. Các endpoint trong tài liệu cần được đối chiếu với controller, DTO, cấu hình bảo mật và OpenAPI của phiên bản đang chạy.
-
-Các thao tác trong miền Quan hệ xã hội yêu cầu JWT access token trong tiêu đề `Authorization: Bearer <access-token>`. Backend xác định người thực hiện từ thông tin xác thực của yêu cầu.
+Tài liệu này mô tả các REST API phục vụ tìm kiếm người dùng và quản lý quan hệ giữa các tài khoản. Địa chỉ Backend trong môi trường phát triển là `http://localhost:8081`. Các thao tác yêu cầu JWT access token trong tiêu đề `Authorization: Bearer <access-token>`. Backend lấy mã tài khoản thực hiện thao tác từ thông tin xác thực của yêu cầu.
 
 ## Tìm kiếm người dùng
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
-| GET | `/api/v1/social/search?query=john&page=0&size=20` | Tìm tài khoản theo thông tin tìm kiếm và phân trang |
+| GET | `/api/v1/social/users/search?q={query}&page=0&size=20` | Tìm tài khoản theo tên hiển thị hoặc username |
 
-Kết quả tìm kiếm có thể hiển thị mã người dùng, username, tên hiển thị, ảnh đại diện và trạng thái quan hệ với tài khoản hiện tại. Thông tin quan hệ giúp giao diện thể hiện người đó đã là bạn bè, đang có lời mời hoặc đang nằm trong danh sách chặn hay tắt tiếng theo dữ liệu Backend trả về.
+Kết quả tìm kiếm có thông tin tài khoản, hồ sơ công khai và trạng thái quan hệ với tài khoản hiện tại. Backend loại tài khoản đang đăng nhập khỏi danh sách kết quả. Mỗi kết quả có thể chứa trạng thái bạn bè, lời mời đang chờ và số lượng bạn chung.
 
 ## Lời mời kết bạn
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
 | POST | `/api/v1/social/friend-requests` | Gửi lời mời kết bạn |
-| GET | `/api/v1/social/friend-requests?page=0&size=20` | Xem lời mời đang chờ xử lý |
-| POST | `/api/v1/social/friend-requests/{requestId}/accept` | Chấp nhận lời mời |
-| POST | `/api/v1/social/friend-requests/{requestId}/reject` | Từ chối lời mời |
-| DELETE | `/api/v1/social/friend-requests/{requestId}` | Hủy lời mời đã gửi |
+| GET | `/api/v1/social/friend-requests?direction=incoming&page=0&size=20` | Xem lời mời nhận được |
+| GET | `/api/v1/social/friend-requests?direction=outgoing&page=0&size=20` | Xem lời mời đã gửi |
+| POST | `/api/v1/social/friend-requests/{id}/accept` | Chấp nhận lời mời |
+| POST | `/api/v1/social/friend-requests/{id}/reject` | Từ chối lời mời |
+| DELETE | `/api/v1/social/friend-requests/{id}` | Hủy lời mời do tài khoản hiện tại gửi |
+| GET | `/api/v1/social/friend-requests/status/{userId}` | Xem trạng thái quan hệ với một tài khoản |
 
-Khi gửi lời mời, người dùng chọn tài khoản nhận. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ. Người gửi có thể hủy lời mời của mình khi quy trình chưa hoàn tất. Backend kiểm tra quan hệ hiện tại để xử lý những trường hợp gửi trùng hoặc gửi lời mời đến chính tài khoản đang đăng nhập.
+Khi gửi lời mời, phần thân yêu cầu chứa mã tài khoản nhận và lời nhắn tùy chọn. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ. Người gửi có thể hủy lời mời của mình. Backend kiểm tra quan hệ hiện tại để xử lý trường hợp gửi trùng, tự gửi lời mời hoặc thao tác với tài khoản đã có quan hệ.
 
 ## Danh sách bạn bè
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
 | GET | `/api/v1/social/friends?page=0&size=20` | Xem danh sách bạn bè |
-| DELETE | `/api/v1/social/friends/{friendId}` | Xóa quan hệ bạn bè |
-| GET | `/api/v1/social/friends/{userId}/mutual?page=0&size=20` | Xem bạn chung với một tài khoản |
+| DELETE | `/api/v1/social/friends/{userId}` | Xóa quan hệ bạn bè với tài khoản |
+| GET | `/api/v1/social/friends/{userId}/mutual` | Đếm số bạn chung |
+| GET | `/api/v1/social/friends/suggestions?limit=10` | Lấy danh sách tài khoản được gợi ý |
 
-Danh sách bạn bè hỗ trợ phân trang để giao diện tải dữ liệu theo từng phần. Thông tin bạn chung giúp người dùng hiểu thêm mối liên hệ giữa hai tài khoản.
+Danh sách bạn bè hỗ trợ phân trang. API bạn chung trả về số lượng kết nối chung giữa tài khoản hiện tại và tài khoản được chỉ định. API gợi ý trả về những tài khoản phù hợp cùng thông tin quan hệ liên quan.
 
 ## Chặn người dùng
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
 | POST | `/api/v1/social/blocks` | Chặn một tài khoản |
-| DELETE | `/api/v1/social/blocks/{blockId}` | Gỡ chặn |
-| GET | `/api/v1/social/blocks?page=0&size=20` | Xem danh sách tài khoản đã chặn |
+| DELETE | `/api/v1/social/blocks/{blockedId}` | Gỡ chặn tài khoản |
+
+Yêu cầu chặn chứa mã tài khoản bị chặn và lý do tùy chọn. Quan hệ chặn có hướng từ tài khoản thực hiện đến tài khoản đích. Khi gỡ chặn, đường dẫn nhận mã tài khoản đã bị chặn. Khi một trong hai tài khoản chặn tài khoản còn lại, Backend từ chối việc tạo lời mời kết bạn mới và chấp nhận lời mời đang chờ giữa hai bên bằng phản hồi xung đột HTTP 409. Gỡ chặn chỉ xóa quan hệ do tài khoản hiện tại tạo.
 
 ## Tắt tiếng người dùng
 
 | Phương thức | Đường dẫn | Mục đích |
 |---|---|---|
 | POST | `/api/v1/social/mutes` | Tắt tiếng một tài khoản |
-| DELETE | `/api/v1/social/mutes/{muteId}` | Bỏ tắt tiếng |
-| GET | `/api/v1/social/mutes?page=0&size=20` | Xem danh sách tài khoản đã tắt tiếng |
+| DELETE | `/api/v1/social/mutes/{mutedId}` | Bỏ tắt tiếng tài khoản |
 
-## Trạng thái và mã phản hồi
+Yêu cầu tắt tiếng có thể chứa mã tài khoản đích, lý do và thời điểm hết hạn. Quan hệ tắt tiếng được quản lý độc lập với quan hệ chặn.
 
-Trạng thái quan hệ được biểu diễn bằng các giá trị do Backend định nghĩa, chẳng hạn lời mời đang chờ, đã chấp nhận hoặc đã từ chối. Các mã HTTP thường gặp gồm 200, 201, 204, 400, 401 và 409 tùy thao tác. Cấu trúc phản hồi và mã lỗi cần được xác nhận với DTO cùng bộ kiểm thử hiện tại.
+## Mã phản hồi
+
+Các mã HTTP thường gặp gồm 200 khi truy vấn hoặc cập nhật thành công, 201 khi tạo lời mời, 204 khi hủy hoặc xóa quan hệ, 400 khi dữ liệu chưa hợp lệ, 401 khi thông tin xác thực chưa hợp lệ, 403 khi tài khoản chưa có quyền thực hiện thao tác và 409 khi thao tác xung đột với trạng thái quan hệ hiện tại.
 
 ## Tài liệu liên quan
 

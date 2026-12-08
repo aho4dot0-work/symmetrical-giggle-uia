@@ -6,6 +6,9 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính](1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md): xác minh email qua Mailpit, xử lý refresh token dùng một lần, kiểm tra quy tắc chặn và đồng bộ tài liệu API.
+- [Giới hạn thử lại và lưu giữ sự kiện Realtime thất bại](1.0.0.7_09122026_realtime-broker-retry-and-dead-letter.md): bổ sung retry hữu hạn, dead-letter queue bền vững và kiểm thử định tuyến DLQ.
+- [Giai đoạn khởi tạo kiểm thử HTTP E2E cho Backend](1.0.0.6_08122026_backend-e2e-ci.md): bản ghi phương án ban đầu, đã được thay thế bởi hồ sơ 1.0.0.8.
 - [Rà soát tài liệu hướng dẫn và sai lệch kiến trúc](1.0.0.5_08122026_onboarding-and-architecture-docs.md): đồng bộ cấu trúc repository, tài liệu Windows, công nghệ, biến môi trường và hướng dẫn bắt đầu.
 - [Sửa lỗi tập lệnh phát triển và vòng đời E2E](1.0.0.4_08122026_dev-scripts-e2e-lifecycle.md): đồng bộ Bash/PowerShell, bảo vệ Docker volume, sửa quản lý PID và bổ sung CI kiểm tra script.
 - [Chuẩn hóa quy trình quản lý và kiểm soát tài liệu](1.0.0.1_08122026_documentation-governance-lifecycle.md): chuẩn hóa hồ sơ 1.0.0.3, bổ sung quy trình vòng đời, checklist và Documentation CI.

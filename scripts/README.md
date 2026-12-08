@@ -36,10 +36,12 @@ Hai tập lệnh khởi chạy đọc cấu hình từ `backend/.env` và kiểm
 | RabbitMQ | `localhost:5672` |
 | RabbitMQ Management | `http://localhost:15672` |
 | Elasticsearch | `http://localhost:9200` |
+| Mailpit SMTP | `localhost:1025` |
+| Mailpit Web/API | `http://localhost:8025` |
 
 ## Chạy kiểm thử đầu cuối
 
-Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `./scripts/run-e2e.ps1`. Hai tập lệnh tạo `backend/.env` từ mẫu khi tệp chưa có, kiểm tra các giá trị bắt buộc, xác thực cấu hình Docker Compose, khởi chạy hạ tầng và Backend, chờ health endpoint rồi chạy `e2eTest`. Nếu kiểm thử thất bại hoặc bị ngắt, phần dọn dẹp vẫn được thực hiện. Mặc định, Docker volume được giữ lại. Dùng `--remove-volumes` hoặc `-RemoveVolumes` để xóa dữ liệu sau khi chạy. Có thể thay đổi thời gian chờ bằng `--timeout` hoặc `-TimeoutSeconds`, và địa chỉ Backend bằng `--base-url` hoặc `-BaseUrl`.
+Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `./scripts/run-e2e.ps1`. Hai tập lệnh tạo `backend/.env` từ mẫu khi tệp chưa có, kiểm tra các giá trị bắt buộc, xác thực cấu hình Docker Compose, khởi chạy hạ tầng và Backend, chờ health endpoint rồi chạy `e2eTest`. Tập lệnh dùng profile `e2e` để tách cấu hình E2E khỏi profile phát triển trong `backend/.env`; có thể chọn profile khác qua `E2E_SPRING_PROFILE` khi cần. Email xác minh được gửi đến Mailpit trong Docker Compose; bộ kiểm thử đọc thư qua API Mailpit rồi xác minh tài khoản qua API Backend trước khi đăng nhập. Broker realtime được tắt để bộ E2E tập trung kiểm tra REST API. Profile khác có thể được chọn riêng bằng biến `E2E_SPRING_PROFILE`. Nếu kiểm thử thất bại hoặc bị ngắt, phần dọn dẹp vẫn được thực hiện. Mặc định, Docker volume được giữ lại. Dùng `--remove-volumes` hoặc `-RemoveVolumes` để xóa dữ liệu sau khi chạy. Có thể thay đổi thời gian chờ bằng `--timeout` hoặc `-TimeoutSeconds`, và địa chỉ Backend bằng `--base-url` hoặc `-BaseUrl`.
 
 ## Kết nối Android với Backend
 

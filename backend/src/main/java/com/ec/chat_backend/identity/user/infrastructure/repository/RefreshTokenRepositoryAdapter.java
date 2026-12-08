@@ -64,6 +64,34 @@ public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
     }
 
     /**
+     * Retrieves a refresh-token row under a pessimistic write lock.
+     * @param id refresh-token identifier
+     * @return locked token when present
+     */
+    @Override
+    public Optional<RefreshToken> findByIdForUpdate(String id) {
+        return refreshTokenJpaRepository.findByIdForUpdate(id).map(entity -> RefreshToken.builder()
+                .id(entity.getId())
+                .sessionId(entity.getSessionId())
+                .refreshTokenHash(entity.getRefreshTokenHash())
+                .salt(entity.getSalt())
+                .algorithm(entity.getAlgorithm())
+                .expiresAt(entity.getExpiresAt())
+                .createdAt(entity.getCreatedAt())
+                .rotatedFromId(entity.getRotatedFromId())
+                .build());
+    }
+
+    /**
+     * Deletes a refresh-token row after it has been rotated.
+     * @param id refresh-token identifier
+     */
+    @Override
+    public void deleteById(String id) {
+        refreshTokenJpaRepository.deleteById(id);
+    }
+
+    /**
      * Deletes every refresh-token record associated with a session.
      * @param sessionId session identifier
      */
