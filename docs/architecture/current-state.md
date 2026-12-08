@@ -5,6 +5,21 @@
 **JWT configuration tests:** main at commit a1008919f9daf399f8556e59cfacb179bb67ec4c  
 **Assessment date:** 2026-12-08
 
+## Latest verified implementation update
+
+**Reviewed main revision:** `e1b522162a14a9b974c61a4ebbe838268128f0f6`  
+**Backend CI verification:** [Run 48011568666](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48011568666) passed for backend revision `90c2ee8843209d8a582daadc41cdd4f6067652e1`. Later commits in this update contain documentation and the Android attachment-ID compatibility correction; the Android source is not covered by the current CI workflow.
+
+### Attachment lifecycle
+
+- Authenticated uploads create owner-bound records in `pending_attachments`.
+- Message submission accepts server-issued attachment identifiers, locks and validates ownership/expiration, and consumes pending records in the message transaction.
+- Attachment metadata is taken from persistence rather than client-supplied URL, type, MIME type, file name, or size.
+- Orphan cleanup now preserves unexpired pending uploads as well as attachments referenced by persisted messages, then removes expired pending records.
+- Android message submission preserves the upload identifier returned by the backend. Existing-message attachment forwarding still requires an explicit authorized copy/re-upload flow.
+
+The backend CI passed after the pending-attachment implementation and related test updates. The repository workflow currently runs backend tests only; it does not compile or test the Android application.
+
 ## Repository scope and inventory
 
 The repository contains a Spring Boot backend and native Android application. The Web frontend is absent. flutter/ is reserved for a future independent Flutter client.
