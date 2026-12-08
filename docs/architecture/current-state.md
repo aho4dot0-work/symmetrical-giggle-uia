@@ -1,138 +1,55 @@
-# Current Implementation Baseline
+# Hiện trạng triển khai
 
-**Historical source inventory:** main at commit c13fa77685cede8696a814f37f1b517f677e36f2  
-**Configuration remediation:** main at commit b1012326dfc9458da563a70215003d75c1461001  
-**JWT configuration tests:** main at commit a1008919f9daf399f8556e59cfacb179bb67ec4c  
-**Assessment date:** 2026-12-08
+**Ngày rà soát:** 2026-12-08  
+**Nhánh được rà soát:** `main`  
+**Phạm vi:** Backend, Android, giao tiếp thời gian thực và kết quả CI đã quan sát
 
-## Latest verified implementation update
+## Revision đã kiểm chứng
 
-**Latest CI-verified backend revision:** `e52f767bf2eadff315cc8e40ea76cffd69fe8786`  
-**Latest Android CI-verified revision:** `8214ef6aa2001d7a44e721c98c23131bac260470`
+Backend CI đã hoàn thành thành công trên revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf`. Workflow đã chạy tác vụ kiểm thử Backend trên Java 21 và kết thúc với trạng thái SUCCESS. Có thể xem kết quả tại [Backend CI – Run 48056663765](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765).
 
-### CI status
+Android CI gần nhất được xác nhận thành công trong phạm vi rà soát trước đó là [Run 48040579815](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48040579815), trên revision `8214ef6aa2001d7a44e721c98c23131bac260470`. Workflow đã chạy `testDebugUnitTest assembleDebug`, bao gồm kiểm thử JVM và tạo debug APK.
 
-- **Android CI baseline:** [Run 48015031194](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015031194) passed for revision `43c7c69ec973fca618679484c09f7fc7336a1280`, including `testDebugUnitTest assembleDebug`.
-- **Backend attachment baseline:** [Run 48015060935](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48015060935) passed for revision `da29884c1adb6ac48860a00d27a1a69cb7e364ff`.
-- Recipient-notification extraction and focused tests passed in [Run 48021776978](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48021776978) for commit `80ec0ea`.
-- Delivery-state extraction, controller delegation, and focused tests passed in [Run 48033145063](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48033145063) for commit `eaab613`.
-- Sender/administrator authorization extraction passed in [Run 48034213534](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48034213534) for commit `36ae4ea`.
-- The initial authenticated WebSocket transport, after-commit event publication, and focused handler tests passed in [Run 48035794022](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48035794022) for commit `e52f767`.
-- Android WebSocket client integration and debug APK assembly passed in [Run 48039848269](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48039848269) for commit `59c90aa`.
-- Timestamp precision normalization and its JVM regression tests passed in the latest [Android CI Run 48040579815](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48040579815) for commit `8214ef6`; the job completed successfully with `testDebugUnitTest assembleDebug`.
-- Earlier rapid-push runs were cancelled by the workflow concurrency policy. Android CI Run 48039537157 failed on an intermediate revision because a call to `notifyFailure` omitted its required status-code argument; the subsequent fix and latest successful run verify that this compile failure is no longer present.
+Hai kết quả trên thuộc các revision khác nhau. Backend CI SUCCESS xác nhận revision `986c3eba`; Android CI SUCCESS xác nhận revision `8214ef6`. Cần chạy Android CI lại trên revision mới nhất khi có thay đổi ảnh hưởng đến Android hoặc khi cần xác nhận trạng thái tích hợp của toàn repository.
 
-### Attachment lifecycle and client contract
+## Backend
 
-- Authenticated uploads create owner-bound records in `pending_attachments`.
-- Message submission accepts server-issued attachment identifiers, locks and validates ownership/expiration, and consumes pending records in the message transaction.
-- Attachment metadata is read from persistence rather than trusted from client-supplied URL, type, MIME type, file name, or size.
-- Orphan cleanup preserves unexpired pending uploads as well as attachments referenced by persisted messages, then removes expired pending records.
-- Android message submission preserves the upload identifier returned by the backend.
-- Android has a dedicated DTO serialization test for the server-issued attachment ID and nested message request payload.
-- Backend pending-upload tests cover registration ownership, retention timestamps, metadata provenance, invalid owners, duplicate identifiers, and cross-account claims.
+Backend được tổ chức thành ứng dụng Spring Boot theo kiến trúc nguyên khối mô-đun. Các miền chính gồm danh tính, quan hệ xã hội, giao tiếp và tương tác. Các lớp ứng dụng, miền nghiệp vụ, trình bày và hạ tầng đang được chuẩn hóa theo trách nhiệm riêng.
 
-### Recipient notification responsibility
+### Tệp đính kèm
 
-- `MessageApplicationService` delegates recipient fan-out to `MessageRecipientNotificationService`.
-- The extracted service creates per-recipient delivery-state records and selects standard, reply, or mention notification types.
-- The extracted operation uses `Propagation.MANDATORY` so it can only execute inside the caller's message transaction; delivery-state and notification writes therefore remain part of message creation atomicity.
-- Focused unit tests cover standard notifications, reply notifications, mention notifications, and the message-service delegation boundary.
+Quy trình tải tệp tạo bản ghi chờ gắn với chủ sở hữu. Khi gửi tin nhắn, Backend kiểm tra mã tệp, quyền sở hữu và thời hạn, sau đó sử dụng metadata đã lưu ở máy chủ để gắn tệp vào tin nhắn. Công việc dọn dữ liệu tạm giữ lại những tệp còn hạn và những tệp đã được tin nhắn sử dụng.
 
-### Delivery-state responsibility
+### Thông báo người nhận
 
-- `MessageDeliveryService` owns recipient-specific delivered/read transitions and delivery-state lookup.
-- `MessageApplicationService` no longer depends on `MessageDeliveryStatusRepository` or exposes delivery-state mutation methods.
-- `MessageController` delegates explicit delivered/read acknowledgements and automatic read acknowledgements from history/sync to `MessageDeliveryService`.
-- Delivery transitions authorize the recipient against the route conversation and message before querying or updating the recipient state.
-- Focused unit tests cover delivered/read transitions, inactive-member rejection, and the default `SENT` state when no recipient record exists.
+`MessageApplicationService` giao việc tạo thông báo cho `MessageRecipientNotificationService`. Thành phần này tạo trạng thái gửi theo từng người nhận và lựa chọn loại thông báo phù hợp với tin nhắn thường, tin trả lời hoặc nội dung nhắc đến người dùng. Tác vụ được thực hiện trong giao dịch tạo tin nhắn để dữ liệu thông báo và tin nhắn giữ được tính nhất quán.
 
-### Message modification authorization
+### Trạng thái gửi và đọc
 
-- `MessageAuthorizationService` owns the shared message modification policy used by edit and delete operations.
-- A message sender may modify their own message; another actor must have an active `ADMIN` participant record in the same conversation.
-- The authorization service validates message-to-route conversation scope and active conversation membership before checking the sender/administrator rule.
-- `MessageApplicationService` delegates edit/delete authorization and no longer queries `ConversationParticipantRepository` directly.
-- Focused tests cover sender access, active administrator access, regular-member rejection, inactive administrator rejection, and message/conversation scope checks.
+`MessageDeliveryService` quản lý trạng thái đã nhận và đã đọc theo từng người nhận. Dịch vụ kiểm tra người nhận có phải thành viên phù hợp của hội thoại và tin nhắn thuộc đúng hội thoại trước khi cập nhật dữ liệu. `MessageApplicationService` tập trung vào quy trình tin nhắn thay vì trực tiếp quản lý repository trạng thái gửi.
 
-### Real-time messaging integration
+### Quyền chỉnh sửa và xóa tin nhắn
 
-- `ConversationWebSocketConfig` registers the authenticated raw WebSocket endpoint at `/ws/conversations`; the existing stateless JWT resource-server filter chain protects the HTTP upgrade request.
-- Clients authenticate with the existing bearer access token and subscribe using JSON `SUBSCRIBE` / `UNSUBSCRIBE` commands scoped to a conversation identifier.
-- `ConversationWebSocketHandler` authorizes the authenticated principal against active conversation membership before registering a subscription and rechecks membership before every event delivery.
-- `MessageRealtimeEventPublisher` creates version-one message event envelopes for message creation, editing, and deletion. `@TransactionalEventListener(AFTER_COMMIT)` prevents delivery for rolled-back transactions.
-- The event payload is an explicit transport record; domain aggregates are not serialized directly.
-- Backend unit tests cover authorized and unauthorized subscriptions, unsubscribe behavior, and event fan-out; the backend transport passed CI as recorded above.
-- Android `ConversationRealtimeClient` uses OkHttp WebSocket with a Bearer access token, bounded exponential reconnect backoff, and token refresh after HTTP 401 handshakes.
-- `ChatViewModel` subscribes while the chat screen is active, maps message lifecycle events into the local message list, and reloads the latest 50 messages through REST after each successful connection.
-- `MessageRepositoryImpl` validates event schema version and active conversation scope before mapping event payloads into `Message` domain objects.
-- `ChatFragment` now starts and stops the WebSocket connection with its visible lifecycle; the three-second message polling loop has been removed.
-- Android JVM tests cover valid event mapping, unsupported schema versions, mismatched conversation IDs, and ISO timestamp normalization for zero-, milli-, micro-, and nanosecond precision. Android unit tests and debug APK assembly passed in Run 48040579815 for commit `8214ef6`.
-- The connection registry is in-memory and supports only a single backend instance; cross-instance fan-out remains future work.
+`MessageAuthorizationService` tập trung chính sách quyền chỉnh sửa và xóa. Người gửi được thao tác trên tin nhắn của mình theo điều kiện nghiệp vụ. Người quản trị hội thoại có thể thực hiện thao tác quản lý trong phạm vi vai trò được cấp. Dịch vụ cũng kiểm tra mã hội thoại trên đường dẫn có khớp với hội thoại của tin nhắn hay không.
 
-### CI configuration
+### WebSocket Backend
 
-- `.github/workflows/backend-ci.yml` runs the backend Gradle test task for backend changes.
-- `.github/workflows/android-ci.yml` runs Android JVM unit tests and assembles a debug APK for Android changes.
-- Android CI supplies non-production placeholder values and does not require the private Firebase `google-services.json`; the Google Services plugin is applied locally only when that file exists.
-- Android CI does not currently run emulator-based instrumentation tests or release signing.
+Backend cung cấp endpoint có xác thực `/ws/conversations`. Phiên kết nối sử dụng Principal do Spring Security xác thực. Lệnh `SUBSCRIBE` chỉ được chấp nhận sau khi kiểm tra thành viên đang hoạt động. Lệnh JSON sai định dạng, dữ liệu JSON không phải object và phiên thiếu Principal được xử lý bằng phản hồi lỗi chung.
 
-## Repository scope and inventory
+Sự kiện tạo, chỉnh sửa và xóa tin nhắn được tạo trong luồng nghiệp vụ. `ConversationWebSocketHandler` nhận sự kiện sau khi giao dịch commit, kiểm tra lại quyền thành viên trước khi gửi và loại phiên khỏi danh sách khi người dùng mất quyền. Các kiểm thử mới bao phủ JSON sai định dạng, JSON null, Principal bị thiếu và trường hợp thành viên bị thu hồi quyền khi đang đăng ký.
 
-The repository contains a Spring Boot backend and native Android application. The Web frontend is absent. flutter/ is reserved for a future independent Flutter client.
+Bộ quản lý phiên hiện sử dụng cấu trúc dữ liệu trong bộ nhớ của tiến trình. Cách triển khai này phục vụ một bản sao Backend. Việc chạy nhiều bản sao cần cơ chế phân phối sự kiện chung và phương án phục hồi đáng tin cậy hơn.
 
-| Production source set | Java files |
-|---|---:|
-| Backend | 221 |
-| Android | 138 |
-| Total | 359 |
+## Android
 
-The historical Git tree contained 710 tracked files, including 54 files under docs/. Counts are Git-tree inventories, not build or test results.
+Android sử dụng OkHttp WebSocket để nhận sự kiện tin nhắn. Ứng dụng kiểm tra phiên bản sự kiện và mã hội thoại, kết nối lại với khoảng chờ tăng dần, sau đó tải lịch sử gần nhất qua REST để đối chiếu dữ liệu. Cơ chế gọi API đồng bộ tin nhắn theo chu kỳ ba giây đã được loại bỏ.
 
-## Technology declarations
+Android CI đã xác nhận kiểm thử JVM và tạo debug APK trên revision được nêu ở đầu tài liệu. Các kiểm thử instrumentation trên thiết bị, ký bản phát hành và xác thực trực tiếp với dịch vụ bên ngoài thuộc phạm vi kiểm tra riêng.
 
-- Backend Spring Boot plugin: 4.0.6; Java toolchain: 21; Gradle wrapper: 9.5.1.
-- Android Gradle Plugin: 9.2.1; compile SDK: 36; minimum SDK: 24; Java compatibility: 11.
-- Backend declares MVC, Security, JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz, and WebSocket dependencies.
-- Database migrations are under backend/src/main/resources/db/migration/.
-- Local Compose declares PostgreSQL 16, RabbitMQ 3.12-management, Redis 8.2, and Elasticsearch 9.2.8.
+## Công việc còn lại
 
-Dependency declarations do not prove that integrations are active or tested.
+Các kiểm thử cần tiếp tục mở rộng gồm JWT handshake với token hợp lệ, hết hạn và sai định dạng; hành vi phát sự kiện khi giao dịch rollback; phân phối sự kiện trong nhiều phiên; kết nối lại sau thời gian ngoại tuyến; xử lý sự kiện trùng lặp; và vòng đời kết nối theo màn hình Android.
 
-## Real-time messaging
+JavaDoc cho mọi class, field, constructor và method trong Backend cùng Android vẫn là mục tiêu chuẩn hóa đang thực hiện. Cần lập số liệu theo khai báo mã nguồn và kiểm tra chất lượng nội dung trước khi xác nhận hoàn thành.
 
-**Status: Backend and Android implementation integrated; production verification remains incomplete.**
-- Backend provides JWT-authenticated `/ws/conversations`, active-member subscription authorization, after-commit message event publication, and focused handler tests.
-- Android uses OkHttp WebSocket, subscribes to the active conversation, maps version-one message events, and reconnects with bounded exponential backoff.
-- REST remains authoritative for message commands, initial history, and reconnect reconciliation; Android reloads the latest 50 messages after reconnect.
-- The former three-second message polling loop has been removed.
-- JWT handshake integration tests, rollback/no-event integration coverage, removed-member delivery integration coverage, Android lifecycle instrumentation tests, deeper offline history recovery, and multi-instance fan-out remain open.
-
-See realtime-messaging.md and decisions/ADR-0002-realtime-messaging.md.
-
-## Configuration remediation
-
-The following source changes are present on main:
-- JWT settings are centralized in JwtProperties and require an environment-supplied secret of at least 32 UTF-8 bytes.
-- SecurityConfig and JwtTokenProvider use the same validated JWT properties; the predictable built-in JWT fallback was removed.
-- application.yaml no longer supplies a default datasource password.
-- Hibernate schema mode is validate and SQL statement logging is disabled by default.
-- CORS origins are configurable and empty by default for the Android-only repository.
-- Flyway Gradle credentials are sourced from environment variables rather than a checked-in password.
-- Bash and PowerShell startup scripts load backend/.env and validate local PostgreSQL/JWT settings.
-- Unit tests cover valid and invalid JWT configuration values.
-
-The local .env template contains placeholders, not usable credentials. Developers must set matching PostgreSQL passwords and generate a unique JWT secret before startup.
-
-## Remaining quality work
-
-- JavaDoc coverage is not complete. Production source inventory is 208 backend and 137 Android Java files.
-- Remaining high-responsibility application services still require characterization tests and incremental decomposition; recipient fan-out, delivery-state management, and sender/administrator modification authorization have been extracted.
-- WebSocket backend transport and Android client integration are implemented. Backend CI passed for the backend transport; Android CI verification of the client integration passed in Run 48039848269 for commit `59c90aa`.
-- API references and historical reports require continued reconciliation against source and tests.
-- Backend and Android CI workflows are present. Sender/administrator authorization and the initial WebSocket backend transport pass Backend CI. The latest backend transport CI-verified revision is `e52f767`; Android integration verification passed in Run 48039848269 for commit `59c90aa`.
-- Architecture, JavaDoc coverage, and Android instrumentation-test gates remain future work.
-
-## Verification limitations
-
-Changes were made through the GitHub API and reviewed through source reads. Successful GitHub Actions runs are linked above for the exact revisions they tested. The sender/administrator authorization refactor passed in Backend CI. The WebSocket backend transport changes passed Backend CI in Run 48035794022 for `e52f767`. Docker-backed end-to-end tests, emulator instrumentation tests, release signing, and runtime security behavior have not been verified by these CI workflows.
+Tài liệu API cần tiếp tục được đối chiếu với controller, DTO, cấu hình bảo mật và kiểm thử. Các báo cáo cũ trong `docs/reports/` phản ánh thời điểm đánh giá riêng; trạng thái hiện tại cần căn cứ vào mã nguồn và CI được dẫn trong tài liệu này.
