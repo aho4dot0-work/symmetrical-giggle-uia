@@ -12,6 +12,7 @@ Các lệnh dưới đây được chạy trong PowerShell tại thư mục gố
 | Đặt lại dữ liệu và kết quả build | `.\scripts\reset-dev.ps1` |
 | Đặt lại và giữ cơ sở dữ liệu | `.\scripts\reset-dev.ps1 -KeepDatabase` |
 | Chạy kiểm thử đầu cuối Backend | `.\scripts\run-e2e.ps1` |
+| Kiểm thử Realtime hai Backend process | `.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300` |
 
 ## Địa chỉ dịch vụ
 

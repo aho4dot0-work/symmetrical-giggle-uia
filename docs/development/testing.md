@@ -48,3 +48,23 @@ Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug A
 Các thay đổi liên quan đến WebSocket cần được kiểm tra từ nhiều góc độ. Backend cần xác minh JWT tại handshake, quyền đăng ký hội thoại, việc phát sự kiện sau commit, hành vi khi giao dịch rollback và việc ngừng gửi sự kiện khi thành viên mất quyền. Android cần kiểm tra kết nối theo vòng đời màn hình, kết nối lại, đăng ký lại hội thoại, xử lý sự kiện trùng lặp và đối chiếu lịch sử qua REST.
 
 Bộ kiểm thử cần phân biệt rõ kiểm thử đơn vị với kiểm thử tích hợp. Kiểm thử đơn vị xác nhận logic của từng thành phần; kiểm thử tích hợp xác nhận cách các thành phần phối hợp qua cấu hình và giao tiếp thực tế. Kết quả CI chỉ xác nhận những tác vụ được workflow thực sự chạy.
+
+## Kiểm thử Realtime giữa hai Backend process
+
+Kiểm thử `RealtimeMultiInstanceEndToEndTests` chỉ được thực thi khi có biến `REALTIME_SECOND_BASE_URL`; vì vậy bộ E2E một tiến trình tiếp tục kiểm tra các luồng HTTP thông thường, còn job nhiều tiến trình cung cấp địa chỉ Backend thứ hai để kích hoạt kịch bản này. Kiểm thử chạy hai tiến trình Backend độc lập trên hai cổng HTTP, cùng kết nối một PostgreSQL và một RabbitMQ. Mỗi tiến trình dùng `APP_REALTIME_BROKER_INSTANCE_ID` riêng. Kịch bản xác nhận một sự kiện được chuyển đến cả hai WebSocket session cùng đăng ký hội thoại, sau đó xác nhận từng tiến trình chỉ gửi sự kiện đến subscription cục bộ tương ứng.
+
+Trên Linux, macOS hoặc WSL, chạy từ thư mục gốc repository:
+
+```bash
+bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
+```
+
+Trên Windows PowerShell, chạy:
+
+```powershell
+.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300
+```
+
+Tập lệnh PowerShell sử dụng Bash của Git for Windows; máy cần có `bash.exe` trên PATH.
+
+Tập lệnh cần Docker Compose, Java 21, curl, Gradle wrapper và tệp `backend/.env` có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh kiểm tra trạng thái các dịch vụ phụ trợ, build Backend, khởi chạy hai JVM, chờ health endpoint và chạy riêng lớp kiểm thử nhiều tiến trình. Báo cáo cùng log của hai tiến trình được lưu trong `backend/build/multi-instance-e2e/`. Docker volume được giữ lại; các dịch vụ đã chạy trước khi gọi tập lệnh được giữ nguyên. Job `Backend Multi-Instance Realtime E2E` trong workflow `Backend E2E CI` thực hiện cùng kịch bản trên GitHub Actions.

@@ -20,7 +20,7 @@ symmetrical-giggle/
 
 ## Tập lệnh PowerShell
 
-Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` khởi chạy Backend và hạ tầng. `stop-dev.ps1` dừng dịch vụ. `restart-dev.ps1` thực hiện dừng và khởi chạy lại. `reset-dev.ps1` đặt lại môi trường theo các tùy chọn được cung cấp. `health-check.ps1` kiểm tra tình trạng dịch vụ. `run-e2e.ps1` điều phối kiểm thử đầu cuối.
+Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` khởi chạy Backend và hạ tầng. `stop-dev.ps1` dừng dịch vụ. `restart-dev.ps1` thực hiện dừng và khởi chạy lại. `reset-dev.ps1` đặt lại môi trường theo các tùy chọn được cung cấp. `health-check.ps1` kiểm tra tình trạng dịch vụ. `run-e2e.ps1` điều phối kiểm thử đầu cuối. `run-realtime-multi-instance-e2e.ps1` gọi tập lệnh Bash tương ứng để kiểm thử hai Backend process; lệnh này cần Git for Windows và `bash.exe` trên PATH.
 
 ## Tệp cấu hình
 

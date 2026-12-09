@@ -37,3 +37,23 @@ Chạy unit test và integration test bằng `./backend/gradlew test`. Bộ ki�
 Tập lệnh `run-e2e.sh` và `run-e2e.ps1` điều phối việc kiểm tra cấu hình, khởi chạy hạ tầng, Backend, chờ health endpoint và chạy bộ kiểm thử. Tệp `backend/.env` được chuẩn bị trước khi Docker Compose đọc biến cấu hình. Profile `e2e` gửi email xác minh đến Mailpit; bộ kiểm thử đọc thư qua API Mailpit rồi xác minh tài khoản qua API Backend trước khi kiểm tra các luồng đăng nhập. Cả hai tập lệnh đều thực hiện dọn dẹp khi kiểm thử thành công, thất bại hoặc bị ngắt; mã thoát của kiểm thử được giữ để CI nhận biết kết quả.
 
 Sau khi chạy E2E, Docker container được dừng và Docker volume được giữ lại để bảo toàn dữ liệu phát triển. Chỉ khi truyền `--remove-volumes` trên shell hoặc `-RemoveVolumes` trên PowerShell, tập lệnh mới xóa volume. Tham số `--base-url` hoặc `-BaseUrl` xác định địa chỉ Backend dùng cho kiểm tra sức khỏe và kiểm thử; `--timeout` hoặc `-TimeoutSeconds` điều chỉnh thời gian chờ.
+
+## Kiểm thử Realtime nhiều tiến trình
+
+Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` khởi chạy hai Backend JVM riêng biệt để kiểm tra RabbitMQ fan-out và WebSocket session registry ở ranh giới tiến trình. Trên Windows, có thể gọi cùng kịch bản qua `scripts/run-realtime-multi-instance-e2e.ps1`; tập lệnh PowerShell chuyển tiếp tham số đến Bash của Git for Windows. Hai ứng dụng dùng chung các dịch vụ Docker Compose, chạy trên hai cổng HTTP và sử dụng hai giá trị `APP_REALTIME_BROKER_INSTANCE_ID` khác nhau.
+
+Chạy từ thư mục gốc repository. Trên Linux, macOS hoặc WSL:
+
+```bash
+bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
+```
+
+Trên Windows PowerShell:
+
+```powershell
+.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300
+```
+
+Windows cần Git for Windows và `bash.exe` trên PATH.
+
+Tập lệnh sử dụng profile `local` để bật tích hợp RabbitMQ, cấu hình Mailpit cho email xác minh, chờ PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit sẵn sàng trước khi chạy Backend. Tập lệnh dừng hai JVM do nó khởi chạy và chỉ dừng các dịch vụ Docker Compose được khởi động trong lần chạy hiện tại. Docker volume tiếp tục được giữ lại. Nhật ký hai tiến trình và báo cáo kiểm thử nằm trong `backend/build/multi-instance-e2e/` và `backend/build/reports/tests/e2eTest/`.

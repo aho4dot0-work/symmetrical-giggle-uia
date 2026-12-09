@@ -6,6 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Bổ sung kiểm chứng Realtime giữa hai tiến trình Backend độc lập](1.0.1.6_09122026_realtime-multi-process-verification.md): tạo kiểm thử hai Backend JVM, tập lệnh điều phối môi trường và job CI xác nhận fan-out cùng subscription cục bộ; Backend, E2E, tài liệu và script CI đều thành công.
 - [Ổn định định danh queue và kiểm chứng phục hồi RabbitMQ Realtime](1.0.1.5_09122026_realtime-instance-queue-recovery.md): dùng định danh ổn định cho từng Backend instance, kiểm thử hai application context và lưu giữ DLQ qua RabbitMQ restart.
 - [Hoàn thiện kiểm chứng WebSocket handshake và phục hồi kết nối Android](1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md): xác minh JWT handshake, sửa lỗi tạo request OkHttp, kiểm thử kết nối lại Android và phục hồi outbox khi broker không khả dụng.
 - [Kiểm chứng độ tin cậy transactional outbox Realtime](1.0.1.3_09122026_realtime-outbox-reliability.md): kiểm thử rollback, publisher failure, confirmation timeout và backoff 300 giây.

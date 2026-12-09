@@ -35,6 +35,16 @@ Lệnh dừng dịch vụ giữ lại Docker volume của cơ sở dữ liệu. 
 
 Chạy `./scripts/run-e2e.ps1` để chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện kiểm thử đầu cuối. Docker volume được giữ lại sau khi chạy. Tham số `-RemoveVolumes` chỉ được dùng khi chủ động yêu cầu xóa dữ liệu; `-BaseUrl` và `-TimeoutSeconds` điều chỉnh địa chỉ cùng thời gian chờ.
 
+## Kiểm thử Realtime nhiều tiến trình
+
+Sau khi cấu hình `backend/.env`, chạy lệnh sau trong PowerShell:
+
+```powershell
+.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300
+```
+
+Tập lệnh PowerShell chuyển tiếp kịch bản đến Bash của Git for Windows. Cần bảo đảm `bash.exe` có trên PATH. Hai Backend JVM dùng chung PostgreSQL và RabbitMQ, đồng thời chạy trên hai cổng cùng hai định danh broker riêng. Docker volume được giữ lại sau khi kiểm thử.
+
 ## Cấu hình Android
 
 Mở `android/` trong Android Studio. Đặt `chatappApiBaseUrl`, `google.web_client_id` và khóa của các nhà cung cấp bên ngoài qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Android Emulator thường truy cập máy chủ trên máy tính qua địa chỉ `10.0.2.2`.

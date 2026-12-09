@@ -53,6 +53,8 @@ Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá tr
 
 Queue của mỗi instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. `APP_REALTIME_BROKER_INSTANCE_ID` giữ tên queue ổn định qua các lần khởi động lại của cùng instance; các instance chạy đồng thời cần có định danh khác nhau. Khi instance offline, queue không nhận các thông điệp fan-out phát trong khoảng thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
 
+Kiểm thử `RealtimeMultiInstanceEndToEndTests` bổ sung phép thử trên hai tiến trình Backend độc lập, thay vì chỉ tạo hai Spring application context trong cùng tiến trình. Tập lệnh `scripts/run-realtime-multi-instance-e2e.sh` khởi chạy hai JVM, cấp hai cổng HTTP và hai định danh broker riêng, rồi xác nhận sự kiện được chuyển đến cả hai WebSocket session và chỉ đến subscription cục bộ phù hợp. Kết quả chạy trên GitHub Actions được ghi trong [Hồ sơ cập nhật 1.0.1.6](../records/updates/1.0.1.6_09122026_realtime-multi-process-verification.md).
+
 ## Xử lý lỗi khi nhận sự kiện từ RabbitMQ
 
 Mỗi Backend instance xử lý sự kiện từ queue riêng. Khi payload có JSON sai định dạng hoặc envelope thiếu trường bắt buộc, listener từ chối sự kiện ngay vì việc gửi lại cùng dữ liệu không thể khắc phục lỗi. Khi quá trình chuyển sự kiện đến WebSocket session gặp lỗi tạm thời, ngoại lệ được truyền về listener container để áp dụng chính sách thử lại.
