@@ -10,7 +10,7 @@ Trong quá trình sử dụng, người dùng có thể cập nhật những th�
 
 Người dùng nhập tên hiển thị, tên tài khoản hoặc thông tin tìm kiếm phù hợp để tìm người khác. Kết quả tìm kiếm thể hiện những thông tin nhận diện cơ bản cùng trạng thái quan hệ giữa hai tài khoản. Người dùng có thể gửi lời mời kết bạn, chấp nhận lời mời đến hoặc từ chối lời mời theo nhu cầu.
 
-Khi quan hệ bạn bè được xác lập, hai người có thể tìm thấy nhau trong danh sách bạn bè và bắt đầu cuộc trò chuyện. Những thao tác chặn hoặc tắt tiếng hỗ trợ người dùng quản lý trải nghiệm tương tác trong những tình huống riêng.
+Khi quan hệ bạn bè được xác lập, hai người có thể tìm thấy nhau trong danh sách bạn bè và bắt đầu cuộc trò chuyện. Những thao tác chặn hoặc tắt tiếng hỗ trợ người dùng quản lý trải nghiệm tương tác trong những tình huống cụ thể.
 
 ## Bắt đầu cuộc trò chuyện
 
@@ -26,4 +26,4 @@ Khi có tin nhắn mới, ứng dụng nhận sự kiện qua kết nối thời
 
 Người dùng có thể xem trạng thái gửi, trạng thái đã nhận hoặc đã đọc theo dữ liệu mà hệ thống ghi nhận. Thông tin hiện diện cung cấp dấu hiệu về trạng thái kết nối của người dùng khác. Với hội thoại nhóm, thành viên có thể xem thông tin nhóm và thực hiện những thao tác quản lý được cấp quyền.
 
-Các hành trình trên mô tả luồng sử dụng ở mức sản phẩm. Điều kiện chi tiết, quyền của từng vai trò và trạng thái dữ liệu được trình bày trong [quy tắc nghiệp vụ](business-rules.md).
+Các hành trình trên mô tả luồng sử dụng ở mức sản phẩm. Điều kiện chi tiết, quyền của từng vai trò và trạng thái dữ liệu được trình bày trong [quy tắc nghiệp vụ](BUSINESS_RULES.md).

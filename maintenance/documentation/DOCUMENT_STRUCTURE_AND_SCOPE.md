@@ -16,6 +16,6 @@ Thứ tự cụ thể cần phù hợp với chủ đề. Tài liệu hướng d
 
 ## Ranh giới nội dung
 
-Một file cần giữ đúng mục đích chính. Nếu một phần phát triển thành chủ đề độc lập, có nội dung đủ lớn hoặc nhu cầu tra cứu riêng, hãy tách phần đó thành tài liệu mới. Trang tổng quan có thể giới thiệu ngắn và dẫn liên kết đến các trang chuyên biệt.
+Một file cần giữ đúng mục đích chính. Nếu một phần phát triển thành chủ đề độc lập, có nội dung đủ lớn hoặc nhu cầu tra cứu độc lập, hãy tách phần đó thành tài liệu mới. Trang tổng quan có thể giới thiệu ngắn và dẫn liên kết đến các trang chuyên biệt.
 
-Không ghép nhiều nội dung khác mục đích vào một file chỉ vì chúng có liên quan. Ví dụ, quy trình nghiệp vụ, hợp đồng API, cấu trúc dữ liệu và báo cáo kiểm thử có thể liên hệ với nhau nhưng mỗi nội dung cần có tài liệu riêng theo đúng mục đích.
+Không ghép nhiều nội dung khác mục đích vào một file chỉ vì chúng có liên quan. Ví dụ, quy trình nghiệp vụ, hợp đồng API, cấu trúc dữ liệu và báo cáo kiểm thử có thể liên hệ với nhau nhưng mỗi nội dung cần có tài liệu tương ứng với đúng mục đích.

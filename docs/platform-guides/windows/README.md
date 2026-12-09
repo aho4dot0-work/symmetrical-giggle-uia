@@ -4,7 +4,7 @@ Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng Power
 
 ## Các hướng dẫn hiện có
 
-[Tra cứu lệnh nhanh](quick-reference.md) tập hợp những lệnh thường dùng trong quá trình phát triển. [Hướng dẫn tích hợp PowerShell](integration-guide.md) giải thích cách cấu hình và chạy tập lệnh trên Windows. [Hướng dẫn cấu trúc tệp](file-structure.md) giúp tìm các thư mục và tệp quan trọng trong repository.
+[Tra cứu lệnh nhanh](QUICK_REFERENCE.md) tập hợp những lệnh thường dùng trong quá trình phát triển. [Hướng dẫn tích hợp PowerShell](INTEGRATION_GUIDE.md) giải thích cách cấu hình và chạy tập lệnh trên Windows. [Hướng dẫn cấu trúc tệp](FILE_STRUCTURE.md) giúp tìm các thư mục và tệp quan trọng trong repository.
 
 ## Bắt đầu trên Windows
 
@@ -12,8 +12,8 @@ Mở PowerShell tại thư mục gốc repository. Tạo `backend/.env` từ t�
 
 ## Các tiện ích hỗ trợ
 
-Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi động lại, đặt lại môi trường, kiểm tra tình trạng dịch vụ và chạy kiểm thử đầu cuối. Các tập lệnh giữ lại mã thoát của lệnh được gọi để kết quả có thể được sử dụng trong quy trình tự động hóa.
+Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi động lại, đặt lại môi trường, kiểm tra tình trạng dịch vụ và chạy kiểm thử đầu cuối. Các tập lệnh giữ lại mã thoát của lệnh được gọi để pipeline CI hoặc công cụ gọi có thể sử dụng kết quả.
 
 ## Liên kết liên quan
 
-[Hướng dẫn phát triển](../../development/), [Yêu cầu môi trường](../../getting-started/requirements.md), [Thiết lập môi trường](../../getting-started/setup.md) và [Danh mục hướng dẫn nền tảng](../README.md) cung cấp thêm thông tin.
+[Hướng dẫn phát triển](../../development/), [Yêu cầu môi trường](../../getting-started/REQUIREMENTS.md), [Thiết lập môi trường](../../getting-started/SETUP.md) và [Danh mục hướng dẫn nền tảng](../README.md) cung cấp thêm thông tin.

@@ -43,7 +43,7 @@ Backend kiểm tra quyền thành viên và quyền sở hữu trước khi ch�
 | POST | `/api/v1/communication/attachments` | Tải tệp lên bằng multipart form |
 | GET | `/api/v1/communication/attachments/files/{fileName}` | Tải tệp theo tên lưu trữ do máy chủ cấp |
 
-Khi tải tệp lên, ứng dụng gửi trường multipart `file`. Backend tạo tên lưu trữ riêng, ghi nhận chủ sở hữu và trả về metadata cùng URL truy xuất. Tệp tạm chỉ được gắn vào tin nhắn khi Backend xác nhận quyền sở hữu và thời hạn sử dụng. Khi tải xuống, Backend kiểm tra quyền truy cập tệp theo hội thoại liên quan.
+Khi tải tệp lên, ứng dụng gửi trường multipart `file`. Backend tạo tên lưu trữ duy nhất, ghi nhận chủ sở hữu và trả về metadata cùng URL truy xuất. Tệp tạm chỉ được gắn vào tin nhắn khi Backend xác nhận quyền sở hữu và thời hạn sử dụng. Khi tải xuống, Backend kiểm tra quyền truy cập tệp theo hội thoại liên quan.
 
 ## Trạng thái hiện diện
 
@@ -60,7 +60,7 @@ Các thao tác thay đổi hiện diện áp dụng cho tài khoản đã xác t
 
 ## Nhắn tin thời gian thực
 
-REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và đồng bộ dữ liệu theo thời điểm. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
+REST tiếp tục đảm nhiệm việc gửi tin nhắn, tải lịch sử và đồng bộ dữ liệu theo thời điểm. Android nhận sự kiện vòng đời tin nhắn qua WebSocket tại `/ws/conversations`. Sau khi kết nối lại, ứng dụng tải lịch sử qua REST để đối chiếu dữ liệu. Chi tiết xác thực, đăng ký hội thoại và cấu trúc sự kiện nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md).
 
 ## Mã phản hồi
 
@@ -68,4 +68,4 @@ Các mã HTTP có thể gồm 200, 201, 204, 400, 401, 403, 404 và 409 tùy tha
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../business/user-journey.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.
+[Danh mục API](README.md) giới thiệu các miền API. [Hành trình người dùng](../business/USER_JOURNEY.md) mô tả cách người dùng tạo hội thoại và trao đổi tin nhắn.

@@ -1,6 +1,6 @@
 # Kiến trúc phân lớp Backend
 
-Backend được tổ chức theo các lớp trách nhiệm để quy trình ứng dụng, quy tắc nghiệp vụ, giao tiếp bên ngoài và lưu trữ dữ liệu có phạm vi riêng. Các miền Danh tính, Quan hệ xã hội, Giao tiếp và Tương tác áp dụng cách phân lớp này theo nhu cầu của từng miền.
+Backend được tổ chức theo các lớp trách nhiệm để quy trình ứng dụng, quy tắc nghiệp vụ, giao tiếp bên ngoài và lưu trữ dữ liệu có phạm vi trách nhiệm được xác định. Các miền Danh tính, Quan hệ xã hội, Giao tiếp và Tương tác áp dụng cách phân lớp này theo nhu cầu của từng miền.
 
 ## Lớp trình bày
 
@@ -22,8 +22,8 @@ Lớp hạ tầng triển khai các hợp đồng cần truy cập cơ sở dữ
 
 Yêu cầu đi từ lớp trình bày đến lớp ứng dụng. Lớp ứng dụng điều phối quy tắc miền và sử dụng các hợp đồng hạ tầng khi cần lưu trữ hoặc tích hợp. Kết quả được chuyển ngược qua lớp ứng dụng để lớp trình bày tạo phản hồi.
 
-Cách phân lớp này là nguyên tắc tổ chức cần được duy trì. Mức độ tuân thủ của từng package cần được xác nhận qua việc rà soát mã nguồn và kiểm thử; tài liệu kiến trúc mô tả trách nhiệm thiết kế, còn kết quả kiểm toán cần được ghi trong báo cáo riêng.
+Cách phân lớp này là nguyên tắc tổ chức cần được duy trì. Mức độ tuân thủ của từng package cần được xác nhận qua việc rà soát mã nguồn và kiểm thử; tài liệu kiến trúc mô tả trách nhiệm thiết kế, còn kết quả kiểm toán cần được ghi trong báo cáo kiểm toán tương ứng.
 
 ## Tài liệu liên quan
 
-[Tổng quan kiến trúc](overview.md) mô tả hình dạng hệ thống. [Các miền nghiệp vụ](bounded-contexts.md) giải thích phạm vi của từng miền. [Cấu trúc repository](project-structure.md) mô tả vị trí mã nguồn theo ứng dụng và trách nhiệm.
+[Tổng quan kiến trúc](OVERVIEW.md) mô tả hình dạng hệ thống. [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md) giải thích phạm vi của từng miền. [Cấu trúc repository](PROJECT_STRUCTURE.md) mô tả vị trí mã nguồn theo ứng dụng và trách nhiệm.

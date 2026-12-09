@@ -13,7 +13,7 @@ Backend và Android hiện đã có endpoint, xác thực kết nối, kiểm tr
 
 Sử dụng kết nối WebSocket có xác thực để chuyển sự kiện thời gian thực từ Backend đến ứng dụng Android. REST tiếp tục phục vụ các thao tác gửi, chỉnh sửa, xóa tin nhắn, tải lịch sử, phân trang, tệp đính kèm và đối chiếu dữ liệu sau khi kết nối lại.
 
-Sự kiện cần có phiên bản cấu trúc và dữ liệu truyền tải riêng. Backend chỉ cho phép đăng ký hội thoại sau khi xác minh người dùng đã xác thực là thành viên đang hoạt động của hội thoại đó.
+Sự kiện cần có phiên bản cấu trúc và dữ liệu truyền tải chuyên biệt. Backend chỉ cho phép đăng ký hội thoại sau khi xác minh người dùng đã xác thực là thành viên đang hoạt động của hội thoại đó.
 
 ## Phương án đã cân nhắc
 
@@ -27,7 +27,7 @@ WebSocket giúp máy chủ gửi sự kiện ngay khi có thay đổi và giảm
 
 ## Hướng triển khai và kiểm chứng
 
-Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Việc ghi sự kiện bền vững và phân phối giữa các Backend instance được thực hiện bằng transactional outbox cùng RabbitMQ fan-out theo [ADR-0003](ADR-0003-realtime-transactional-outbox.md). Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
+Backend hiện cung cấp endpoint `/ws/conversations`, kiểm tra thành viên trước khi đăng ký và trước khi gửi sự kiện. Việc ghi sự kiện bền vững và phân phối giữa các Backend instance được thực hiện bằng transactional outbox cùng RabbitMQ fan-out theo [ADR-0003](ADR_0003_REALTIME_TRANSACTIONAL_OUTBOX.md). Android sử dụng OkHttp WebSocket, đăng ký hội thoại và đối chiếu lịch sử bằng REST sau khi kết nối lại.
 
 Kiểm thử HTTP E2E xác nhận handshake chấp nhận access token hợp lệ và trả HTTP 401 khi thiếu token, token sai định dạng hoặc token hết hạn. Kiểm thử Android với MockWebServer xác nhận client kết nối lại sau khi máy chủ đóng socket, đọc access token mới nhất ở lần thử tiếp theo, gửi lại lệnh đăng ký và dừng kết nối lại khi người dùng rời màn hình. Kiểm thử vòng đời `ChatViewModel` xác nhận callback từ hội thoại cũ và callback đến muộn sau khi dừng kết nối được bỏ qua.
 
@@ -35,6 +35,6 @@ Kiểm thử RabbitMQ Testcontainers xác nhận sự kiện được chuyển �
 
 Phạm vi kiểm chứng hai Backend process đã hoàn tất. Các công việc vận hành còn lại gồm publisher nack/timeout trên broker thực, thiết bị Android ngoại tuyến và nhận sự kiện trùng, retention trên PostgreSQL cùng giám sát backlog. Bằng chứng triển khai và trạng thái kiểm chứng nhiều tiến trình được lưu trong [Hồ sơ cập nhật 1.0.1.6](../../records/updates/1.0.1.6_09122026_realtime-multi-process-verification.md) và [Hồ sơ cập nhật 1.0.1.4](../../records/updates/1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md).
 
-Session registry vẫn được lưu trong bộ nhớ riêng của từng Backend process. RabbitMQ fan-out chuyển cùng sự kiện đến queue riêng của mỗi instance đang hoạt động, sau đó mỗi process kiểm tra quyền và phân phối đến session cục bộ. Kiểm thử nhiều tiến trình đã được bổ sung để xác nhận luồng này trên hai JVM riêng biệt; kết quả nghiệm thu được xác định theo workflow gắn với revision của Pull Request.
+Session registry vẫn được lưu trong bộ nhớ của từng Backend process. RabbitMQ fan-out chuyển cùng sự kiện đến queue của từng instance đang hoạt động, sau đó mỗi process kiểm tra quyền và phân phối đến session cục bộ. Kiểm thử nhiều tiến trình đã được bổ sung để xác nhận luồng này trên hai tiến trình JVM độc lập; kết quả nghiệm thu được xác định theo workflow gắn với revision của Pull Request.
 
-Kết quả Backend CI tại revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf` đã thành công. Kết quả được ghi tại [GitHub Actions](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Đây là bằng chứng cho bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao tiếp tục được theo dõi riêng.
+Kết quả Backend CI tại revision `986c3eba80908dd0a39e772bd9a2bdcb931351cf` đã thành công. Kết quả được ghi tại [GitHub Actions](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48056663765). Đây là bằng chứng cho bộ kiểm thử Backend của revision đó; các kiểm tra đầu cuối và vận hành nhiều bản sao tiếp tục được theo dõi trong các hồ sơ kiểm chứng tương ứng.

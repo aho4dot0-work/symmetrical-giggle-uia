@@ -9,7 +9,7 @@ Các tiêu chuẩn này định hướng quá trình cải thiện mã nguồn t
 
 Tên package, module, class, interface, enum, method, field, biến, hằng số và tham số sử dụng tiếng Anh. Tên cần thể hiện ý nghĩa kỹ thuật hoặc nghiệp vụ bằng thuật ngữ nhất quán trong toàn bộ dự án.
 
-Chú thích trong mã nguồn, JavaDoc, thông báo log, thông báo lỗi dành cho người phát triển và nội dung cấu hình được viết bằng tiếng Anh. Nội dung hiển thị cho người dùng được quản lý theo cơ chế bản địa hóa của ứng dụng; mỗi ngôn ngữ cần nằm trong tài nguyên dành riêng cho ngôn ngữ đó thay vì đặt nội dung bản địa hóa trực tiếp trong mã xử lý.
+Chú thích trong mã nguồn, JavaDoc, thông báo log, thông báo lỗi dành cho người phát triển và nội dung cấu hình được viết bằng tiếng Anh. Nội dung hiển thị cho người dùng được quản lý theo cơ chế bản địa hóa của ứng dụng; mỗi ngôn ngữ cần nằm trong tài nguyên theo từng ngôn ngữ thay vì đặt nội dung bản địa hóa trực tiếp trong mã xử lý.
 
 ## Đặt tên
 

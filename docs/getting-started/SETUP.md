@@ -9,7 +9,7 @@ git clone <repository-url>
 cd symmetrical-giggle
 ```
 
-Danh sách công cụ cần chuẩn bị được trình bày trong [Yêu cầu môi trường](requirements.md). Hướng dẫn dành cho thành viên mới nằm trong [Hướng dẫn bắt đầu dành cho thành viên mới](newcomer-guide.md).
+Danh sách công cụ cần chuẩn bị được trình bày trong [Yêu cầu môi trường](REQUIREMENTS.md). Hướng dẫn dành cho thành viên mới nằm trong [Hướng dẫn bắt đầu dành cho thành viên mới](NEWCOMER_GUIDE.md).
 
 ## Cấu hình Backend
 
@@ -25,7 +25,7 @@ Trên Windows PowerShell, chạy:
 Copy-Item backend/.env.template backend/.env
 ```
 
-Điền thông tin cơ sở dữ liệu, bộ nhớ đệm, message broker, email và JWT theo các trường trong tệp mẫu. Tệp `backend/.env` chứa cấu hình riêng của máy phát triển.
+Điền thông tin cơ sở dữ liệu, bộ nhớ đệm, message broker, email và JWT theo các trường trong tệp mẫu. Tệp `backend/.env` chứa cấu hình của máy phát triển.
 
 ## Khởi chạy hạ tầng và Backend
 
@@ -53,7 +53,7 @@ Backend health nằm tại `http://localhost:8081/actuator/health`. Swagger UI n
 
 ## Chạy kiểm thử đầu cuối
 
-Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows PowerShell. Tập lệnh chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện bộ kiểm thử đầu cuối. Sau khi hoàn tất, container được dừng và dữ liệu trong Docker volume được giữ lại. Chỉ truyền `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động muốn xóa dữ liệu dịch vụ. Profile E2E sử dụng Mailpit trong Docker Compose để nhận email xác minh; dịch vụ này được dùng riêng cho kiểm thử và không thay thế máy chủ SMTP của môi trường phát triển thông thường.
+Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows PowerShell. Tập lệnh chuẩn bị cấu hình, khởi chạy dịch vụ, chờ Backend sẵn sàng và thực hiện bộ kiểm thử đầu cuối. Sau khi hoàn tất, container được dừng và dữ liệu trong Docker volume được giữ lại. Chỉ truyền `--remove-volumes` hoặc `-RemoveVolumes` khi chủ động muốn xóa dữ liệu dịch vụ. Profile E2E sử dụng Mailpit trong Docker Compose để nhận email xác minh; dịch vụ này chỉ được dùng cho kiểm thử và không thay thế máy chủ SMTP của môi trường phát triển thông thường.
 
 ## Dừng và đặt lại môi trường
 

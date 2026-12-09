@@ -43,7 +43,7 @@ Sau khi cấu hình `backend/.env`, chạy lệnh sau trong PowerShell:
 .\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300
 ```
 
-Tập lệnh PowerShell chuyển tiếp kịch bản đến Bash của Git for Windows. Cần bảo đảm `bash.exe` có trên PATH. Hai Backend JVM dùng chung PostgreSQL và RabbitMQ, đồng thời chạy trên hai cổng cùng hai định danh broker riêng. Docker volume được giữ lại sau khi kiểm thử.
+Tập lệnh PowerShell chuyển tiếp kịch bản đến Bash của Git for Windows. Cần bảo đảm `bash.exe` có trên PATH. Hai Backend JVM dùng chung PostgreSQL và RabbitMQ, đồng thời chạy trên hai cổng cùng hai định danh broker không trùng lặp. Docker volume được giữ lại sau khi kiểm thử.
 
 ## Cấu hình Android
 

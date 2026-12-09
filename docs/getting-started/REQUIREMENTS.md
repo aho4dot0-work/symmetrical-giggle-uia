@@ -10,7 +10,7 @@ Phát triển Android cần Android Studio tương thích với phiên bản And
 
 ## Cấu hình cục bộ
 
-Sao chép `backend/.env.template` thành `backend/.env` và điền thông tin dịch vụ cùng khóa bí mật dành cho môi trường phát triển. Android nhận cấu hình riêng qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Thông tin xác thực, khóa riêng, tệp service account và dữ liệu người dùng tải lên cần được quản lý ngoài mã nguồn.
+Sao chép `backend/.env.template` thành `backend/.env` và điền thông tin dịch vụ cùng khóa bí mật dành cho môi trường phát triển. Android nhận cấu hình theo môi trường qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Thông tin xác thực, khóa riêng, tệp service account và dữ liệu người dùng tải lên cần được quản lý ngoài mã nguồn.
 
 ## Flutter
 

@@ -8,7 +8,7 @@ Nhóm tài liệu này mô tả ứng dụng từ góc nhìn người sử dụn
 
 ## Tài liệu chức năng
 
-[Tổng quan chức năng](feature-overview.md) trình bày các nhóm chức năng chính và mối liên hệ giữa chúng. [Hành trình người dùng](user-journey.md) mô tả những bước thường gặp từ khi tạo tài khoản đến khi trò chuyện với người khác. [Quy tắc nghiệp vụ](business-rules.md) tập hợp các điều kiện và kết quả cần được duy trì trong những quy trình quan trọng.
+[Tổng quan chức năng](FEATURE_OVERVIEW.md) trình bày các nhóm chức năng chính và mối liên hệ giữa chúng. [Hành trình người dùng](USER_JOURNEY.md) mô tả những bước thường gặp từ khi tạo tài khoản đến khi trò chuyện với người khác. [Quy tắc nghiệp vụ](BUSINESS_RULES.md) tập hợp các điều kiện và kết quả cần được duy trì trong những quy trình quan trọng.
 
 ## Cách đọc và cập nhật
 

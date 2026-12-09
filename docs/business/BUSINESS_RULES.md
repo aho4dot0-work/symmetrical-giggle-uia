@@ -12,7 +12,7 @@ Lời mời kết bạn thể hiện mong muốn thiết lập quan hệ giữa 
 
 ## Hội thoại và thành viên
 
-Cuộc trò chuyện trực tiếp gắn với hai người tham gia. Cuộc trò chuyện nhóm có thể chứa nhiều thành viên và có thông tin nhận diện riêng. Thành viên chỉ được đọc và gửi nội dung trong những hội thoại mà tài khoản của họ đang có quyền tham gia.
+Cuộc trò chuyện trực tiếp gắn với hai người tham gia. Cuộc trò chuyện nhóm có thể chứa nhiều thành viên và có thông tin nhận diện của nhóm. Thành viên chỉ được đọc và gửi nội dung trong những hội thoại mà tài khoản của họ đang có quyền tham gia.
 
 Vai trò trong hội thoại quyết định phạm vi quản lý nhóm và nội dung. Người gửi có quyền chỉnh sửa hoặc xóa tin nhắn của mình theo chính sách hiện hành. Người quản trị có thể thực hiện những thao tác quản lý nội dung và thành viên được giao cho vai trò đó.
 

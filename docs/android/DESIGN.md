@@ -75,8 +75,8 @@ GitHub Actions kiểm tra unit test JVM và tạo debug APK theo workflow hiện
 
 ## Cấu hình môi trường
 
-Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được cấu hình riêng theo môi trường phát triển. Tệp `local.properties` và thông tin xác thực của dự án Firebase thuộc cấu hình cục bộ. Giá trị thay thế do CI cung cấp chỉ phục vụ build và kiểm thử, không được dùng làm thông tin xác thực cho bản phát hành.
+Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được cấu hình theo từng môi trường phát triển. Tệp `local.properties` và thông tin xác thực của dự án Firebase thuộc cấu hình cục bộ. Giá trị thay thế do CI cung cấp chỉ phục vụ build và kiểm thử, không được dùng làm thông tin xác thực cho bản phát hành.
 
 ## Tài liệu liên quan
 
-[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/testing.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.
+[Tài liệu chức năng và nghiệp vụ](../business/README.md) mô tả hành vi ứng dụng từ góc nhìn người dùng. [API](../api/README.md) mô tả hợp đồng giao tiếp với Backend. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày các lệnh kiểm thử cho cả hai nền tảng.

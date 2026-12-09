@@ -10,9 +10,9 @@ Hồ sơ quyết định kiến trúc ghi lại những lựa chọn ảnh hư�
 
 | Mã | Nội dung | Trạng thái |
 |---|---|---|
-| [ADR-0001](ADR-0001-modular-monolith.md) | Duy trì Backend theo kiến trúc nguyên khối mô-đun | Đã chấp thuận |
-| [ADR-0002](ADR-0002-realtime-messaging.md) | Sử dụng WebSocket có xác thực để phân phối sự kiện thời gian thực | Đã chấp thuận; triển khai đang tiếp tục hoàn thiện |
-| [ADR-0003](ADR-0003-realtime-transactional-outbox.md) | Dùng transactional outbox và RabbitMQ fan-out cho phân phối sự kiện liên tiến trình | Đã chấp thuận; kiểm thử tự động cơ bản đã đạt, kiểm chứng production còn chờ |
+| [ADR-0001](ADR_0001_MODULAR_MONOLITH.md) | Duy trì Backend theo kiến trúc nguyên khối mô-đun | Đã chấp thuận |
+| [ADR-0002](ADR_0002_REALTIME_MESSAGING.md) | Sử dụng WebSocket có xác thực để phân phối sự kiện thời gian thực | Đã chấp thuận; triển khai đang tiếp tục hoàn thiện |
+| [ADR-0003](ADR_0003_REALTIME_TRANSACTIONAL_OUTBOX.md) | Dùng transactional outbox và RabbitMQ fan-out cho phân phối sự kiện liên tiến trình | Đã chấp thuận; kiểm thử tự động cơ bản đã đạt, kiểm chứng production còn chờ |
 
 ## Cấu trúc hồ sơ mới
 

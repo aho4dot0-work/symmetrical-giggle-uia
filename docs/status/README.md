@@ -4,6 +4,8 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Chuẩn hóa tên tài liệu nền tảng và thiết lập phát hành GitHub – 09/12/2026](../records/updates/1.0.1.1_09122026_documentation-normalization-and-github-release.md)
+
 - [Khôi phục ứng dụng Flutter và chuẩn hóa tài liệu nền tảng – 09/12/2026](../records/updates/1.0.1.0_09122026_flutter-platform-and-documentation-release.md)
 
 - [Bổ sung kiểm chứng Realtime giữa hai tiến trình Backend độc lập – 09/12/2026](../records/updates/1.0.1.6_09122026_realtime-multi-process-verification.md)

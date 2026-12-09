@@ -24,15 +24,15 @@ Nhóm [Hồ sơ diễn tiến](records/README.md) lưu kế hoạch, danh sách 
 
 ## Hướng dẫn chuẩn bị môi trường
 
-[Yêu cầu môi trường](getting-started/requirements.md) liệt kê công cụ và phiên bản cần có. [Thiết lập môi trường](getting-started/setup.md) hướng dẫn cài đặt và khởi chạy Backend cùng Android. [Hướng dẫn dành cho thành viên mới](getting-started/newcomer-guide.md) giới thiệu cấu trúc repository và quy trình làm việc.
+[Yêu cầu môi trường](getting-started/REQUIREMENTS.md) liệt kê công cụ và phiên bản cần có. [Thiết lập môi trường](getting-started/SETUP.md) hướng dẫn cài đặt và khởi chạy Backend cùng Android. [Hướng dẫn dành cho thành viên mới](getting-started/NEWCOMER_GUIDE.md) giới thiệu cấu trúc repository và quy trình làm việc.
 
 ## Hướng dẫn tham gia dự án
 
-[Hướng dẫn bắt đầu](../getting-started.md) trình bày cách chuẩn bị môi trường và chạy ứng dụng. [Hướng dẫn đóng góp](../CONTRIBUTING.md) giải thích cách đề xuất thay đổi, quy trình rà soát mã nguồn và nguyên tắc làm việc chung. [Hướng dẫn đồng bộ repository](../git-push-guide.md) mô tả quy trình kiểm tra và đẩy thay đổi.
+[Hướng dẫn bắt đầu](../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường và chạy ứng dụng. [Hướng dẫn đóng góp](../CONTRIBUTING.md) giải thích cách đề xuất thay đổi, quy trình rà soát mã nguồn và nguyên tắc làm việc chung. [Hướng dẫn đồng bộ repository](../GIT_PUSH_GUIDE.md) mô tả quy trình kiểm tra và đẩy thay đổi.
 
 ## Nguyên tắc bảo trì
 
-[Bộ nguyên tắc biên soạn và bảo trì tài liệu](../maintenance/documentation/documentation-principles.md) tập hợp các quy tắc về ngôn ngữ, cách viết, cấu trúc, phạm vi, phân nhóm và liên kết tài liệu. [Danh mục bảo trì](../maintenance/README.md) là điểm tra cứu các nhóm hướng dẫn bảo trì của repository.
+[Bộ nguyên tắc biên soạn và bảo trì tài liệu](../maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc về ngôn ngữ, cách viết, cấu trúc, phạm vi, phân nhóm và liên kết tài liệu. [Danh mục bảo trì](../maintenance/README.md) là điểm tra cứu các nhóm hướng dẫn bảo trì của repository.
 
 ## Tài liệu lưu trữ
 

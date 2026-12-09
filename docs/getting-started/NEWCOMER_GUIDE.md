@@ -13,11 +13,11 @@ Tài liệu này giúp người mới tham gia làm quen với repository, chu�
 | `scripts/` | Tập lệnh phát triển Backend và hạ tầng |
 | `maintenance/` | Quy trình và hướng dẫn bảo trì repository |
 
-Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/overview.md), [Các miền nghiệp vụ](../architecture/bounded-contexts.md) và [Cấu trúc repository](../architecture/project-structure.md). Những tài liệu này giúp hiểu cách các phần của hệ thống được phân chia và phối hợp.
+Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/OVERVIEW.md), [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) và [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md). Những tài liệu này giúp hiểu cách các phần của hệ thống được phân chia và phối hợp.
 
 ## Chuẩn bị môi trường
 
-Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](requirements.md).
+Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](REQUIREMENTS.md).
 
 ## Cấu hình và khởi chạy Backend
 
@@ -40,7 +40,7 @@ Copy-Item backend/.env.template backend/.env
 .\scripts\start-dev.ps1
 ```
 
-API mặc định được cung cấp tại `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn endpoint kiểm tra sức khỏe là `http://localhost:8081/actuator/health`.
+Backend cung cấp API tại `http://localhost:8081`. Swagger UI nằm tại `http://localhost:8081/swagger-ui/index.html`, còn endpoint kiểm tra sức khỏe là `http://localhost:8081/actuator/health`.
 
 ## Chạy Android
 
@@ -56,8 +56,8 @@ Từ thư mục `flutter/`, chạy `flutter pub get`, `flutter run`, `flutter an
 
 Có thể chạy kiểm thử đầu cuối bằng `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` trên Windows. Hai tập lệnh giữ lại Docker volume sau khi chạy; chỉ dùng tùy chọn xóa volume khi chủ động muốn loại bỏ dữ liệu phát triển. Chi tiết tham số nằm trong [Hướng dẫn sử dụng tập lệnh](../../scripts/README.md).
 
-Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/testing.md).
+Kiểm thử Backend nằm trong `backend/src/test/`; kiểm thử đầu cuối nằm trong `backend/src/e2eTest/`. Kiểm thử JVM của Android nằm trong `android/app/src/test/`, còn kiểm thử instrumentation nằm trong `android/app/src/androidTest/`. Các lệnh chạy được trình bày trong [Hướng dẫn kiểm thử](../development/TESTING.md).
 
 ## Cách hoạt động của nhắn tin
 
-Android dùng REST để gửi tin nhắn và tải lịch sử. WebSocket có xác thực chuyển sự kiện tin nhắn đến các thiết bị đang kết nối. Khi kết nối được khôi phục, ứng dụng tải lịch sử gần nhất qua REST để đối chiếu dữ liệu. Chi tiết kỹ thuật nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
+Android dùng REST để gửi tin nhắn và tải lịch sử. WebSocket có xác thực chuyển sự kiện tin nhắn đến các thiết bị đang kết nối. Khi kết nối được khôi phục, ứng dụng tải lịch sử gần nhất qua REST để đối chiếu dữ liệu. Chi tiết kỹ thuật nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md).

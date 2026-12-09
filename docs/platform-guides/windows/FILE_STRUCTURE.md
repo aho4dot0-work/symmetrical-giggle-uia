@@ -6,7 +6,7 @@ Tài liệu này hướng dẫn tìm các thành phần chính của repository 
 
 ```text
 symmetrical-giggle/
-├── .github/workflows/  # Quy trình kiểm tra tự động
+├── .github/workflows/  # Quy trình kiểm tra CI
 ├── android/            # Ứng dụng Android gốc
 ├── backend/            # Backend Spring Boot và dữ liệu
 ├── docs/               # Tài liệu kỹ thuật, nghiệp vụ và hồ sơ
@@ -14,7 +14,7 @@ symmetrical-giggle/
 ├── scripts/            # Tập lệnh shell và PowerShell
 ├── CONTRIBUTING.md
 ├── README.md
-├── getting-started.md
+├── GETTING_STARTED.md
 └── LICENSE
 ```
 
@@ -24,8 +24,8 @@ Các tập lệnh chạy trên Windows nằm trong `scripts/`. `start-dev.ps1` k
 
 ## Tệp cấu hình
 
-`backend/.env.template` là mẫu cấu hình cho Backend. `backend/.env` chứa giá trị riêng của máy phát triển. `android/local.properties` lưu cấu hình Android cục bộ. Các tệp chứa thông tin xác thực và khóa bí mật cần được giữ ngoài Git.
+`backend/.env.template` là mẫu cấu hình cho Backend. `backend/.env` chứa giá trị cấu hình của máy phát triển. `android/local.properties` lưu cấu hình Android cục bộ. Các tệp chứa thông tin xác thực và khóa bí mật cần được giữ ngoài Git.
 
 ## Tìm tài liệu theo mục đích
 
-Tài liệu kỹ thuật nằm trong [docs/technical](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/business](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](integration-guide.md) và [Tra cứu lệnh nhanh](quick-reference.md).
+Tài liệu kỹ thuật nằm trong [docs/technical](../../technical/README.md) và các thư mục chuyên môn. Mô tả chức năng và quy tắc nghiệp vụ nằm trong [docs/business](../../business/README.md). Hướng dẫn thao tác PowerShell nằm trong [Tích hợp PowerShell](INTEGRATION_GUIDE.md) và [Tra cứu lệnh nhanh](QUICK_REFERENCE.md).

@@ -7,7 +7,7 @@
 
 ## Mục đích
 
-Bộ nguyên tắc chi tiết được quản lý trong [thư mục bảo trì tài liệu](../../maintenance/documentation/README.md). Trang [tổng hợp nguyên tắc biên soạn và bảo trì tài liệu](../../maintenance/documentation/documentation-principles.md) liên kết đến từng nguyên tắc về phân nhóm nội dung, ngôn ngữ, cấu trúc, Hồ sơ diễn tiến và tham chiếu tài liệu.
+Bộ nguyên tắc chi tiết được quản lý trong [thư mục bảo trì tài liệu](../../maintenance/documentation/README.md). Trang [tổng hợp nguyên tắc biên soạn và bảo trì tài liệu](../../maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) liên kết đến từng nguyên tắc về phân nhóm nội dung, ngôn ngữ, cấu trúc, Hồ sơ diễn tiến và tham chiếu tài liệu.
 
 Tài liệu là một phần của sản phẩm. Mỗi trang cần giúp người đọc hiểu đúng một chủ đề, tìm được thông tin liên quan và nhận biết đâu là chức năng đang hoạt động, đâu là thiết kế đã được thống nhất hoặc đang được xem xét. Cấu trúc tài liệu cần phân biệt rõ góc nhìn kỹ thuật với góc nhìn chức năng và nghiệp vụ.
 
@@ -19,11 +19,11 @@ Những thành phần nằm ngoài phần diễn giải Markdown sử dụng ti�
 
 Tên riêng của công nghệ, thư viện, giao thức và sản phẩm được giữ theo cách viết chính thức. Các định danh được trích dẫn trong tài liệu Markdown phải giữ nguyên chính tả tiếng Anh để người đọc có thể tìm thấy chúng trong mã nguồn và cấu hình.
 
-Tên file và thư mục cần dùng tiếng Anh. Tài liệu nền tảng có nội dung bất biến hoặc ổn định về nguyên tắc, kiến trúc, quy chuẩn và hợp đồng sử dụng dạng `SNAKE_UPPER_CASE.md`. Tên file phải phản ánh chủ đề, không mã hóa trạng thái hoặc thời điểm. Các trang danh mục `README.md` và Hồ sơ diễn tiến tiếp tục tuân theo quy tắc tên tương ứng. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
+Tên file và thư mục cần dùng tiếng Anh. Tài liệu nền tảng có nội dung bất biến hoặc ổn định về nguyên tắc, kiến trúc, quy chuẩn và hợp đồng sử dụng dạng `SNAKE_UPPER_CASE.md`. Tên file phải phản ánh chủ đề, không mã hóa trạng thái hoặc thời điểm. Các trang danh mục `README.md` và mẫu `RECORD_TEMPLATE.md` giữ tên quy ước; Hồ sơ diễn tiến tiếp tục dùng tên phiên bản, ngày và chủ đề theo quy tắc tương ứng. ADR dùng tiền tố `ADR_` kết hợp số thứ tự và tên chủ đề viết hoa, phân tách bằng dấu gạch dưới. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
 
 ## Phân nhóm tài liệu
 
-Ranh giới giữa tài liệu kỹ thuật và tài liệu chức năng, nghiệp vụ được trình bày chi tiết trong [nguyên tắc phân tách hai nhóm tài liệu](../../maintenance/documentation/technical-and-functional-documents.md).
+Ranh giới giữa tài liệu kỹ thuật và tài liệu chức năng, nghiệp vụ được trình bày chi tiết trong [nguyên tắc phân tách hai nhóm tài liệu](../../maintenance/documentation/TECHNICAL_AND_FUNCTIONAL_DOCUMENTS.md).
 
 Tài liệu kỹ thuật được đặt trong `docs/technical/` và các thư mục chuyên môn như `architecture/`, `api/`, `android/`, `development/`, `platform-guides/` và `standards/`. Nhóm này mô tả cấu trúc phần mềm, thành phần, dữ liệu, giao tiếp, cấu hình, bảo mật, build, kiểm thử và vận hành.
 
@@ -79,7 +79,7 @@ Hồ sơ là bản ghi sự kiện và kết quả, không phải tài liệu đ
 
 ## Phạm vi và cấu trúc của từng tài liệu
 
-Mỗi file phản ánh đúng một mục đích và chủ đề. Nội dung có phạm vi độc lập cần được tách thành tài liệu riêng, tên file và tiêu đề phải khớp nội dung, các phần được sắp xếp theo trình tự hợp lý. Tham khảo [nguyên tắc cấu trúc và phạm vi tài liệu](../../maintenance/documentation/document-structure-and-scope.md).
+Mỗi file phản ánh đúng một mục đích và chủ đề. Nội dung có phạm vi độc lập cần được tách thành tài liệu riêng, tên file và tiêu đề phải khớp nội dung, các phần được sắp xếp theo trình tự hợp lý. Tham khảo [nguyên tắc cấu trúc và phạm vi tài liệu](../../maintenance/documentation/DOCUMENT_STRUCTURE_AND_SCOPE.md).
 
 Mỗi tệp Markdown cần có một chủ đề chính, một đối tượng đọc xác định và phạm vi nội dung rõ ràng. Tên tệp, tiêu đề cấp một và nội dung thực tế phải mô tả cùng một chủ đề. Một trang chỉ nên chứa những thông tin cần thiết để giải thích chủ đề đó.
 
@@ -97,7 +97,7 @@ Một thư viện được khai báo trong cấu hình build chỉ cho biết d�
 
 ## Cách diễn đạt
 
-Nội dung Markdown sử dụng tiếng Việt với giọng văn gần gũi, rõ ràng và chuyên nghiệp. Cách viết ưu tiên giải thích bằng văn xuôi, tránh khẩu ngữ và lối viết đặc tả rút gọn. Hạn chế phủ định, từ ngữ bao quát thiếu nội dung và cách dùng “mặc định” khi có thể mô tả trực tiếp hành vi. Nguyên tắc chi tiết nằm trong [tài liệu ngôn ngữ và cách diễn đạt](../../maintenance/documentation/language-and-writing.md).
+Nội dung Markdown sử dụng tiếng Việt với giọng văn gần gũi, rõ ràng và chuyên nghiệp. Cách viết ưu tiên giải thích bằng văn xuôi, tránh khẩu ngữ và lối viết đặc tả rút gọn. Hạn chế phủ định, từ ngữ bao quát thiếu nội dung và cách dùng “mặc định” khi có thể mô tả trực tiếp hành vi. Nguyên tắc chi tiết nằm trong [tài liệu ngôn ngữ và cách diễn đạt](../../maintenance/documentation/LANGUAGE_AND_WRITING.md).
 
 Câu văn cần gần gũi, rõ nghĩa và giải thích đầy đủ bối cảnh. Mỗi đoạn trình bày một ý chính có liên kết với các câu tiếp theo. Một câu độc lập chỉ nên đứng thành đoạn khi đó là tiêu đề phụ, chú thích trạng thái hoặc nội dung cần nhấn mạnh thực sự. Khi một nội dung có thể diễn đạt tự nhiên bằng văn xuôi, ưu tiên đoạn văn thay cho danh sách các câu rời.
 
@@ -115,7 +115,7 @@ Trạng thái cần gắn với revision hoặc thời điểm kiểm tra khi c�
 
 ## Liên kết và cập nhật
 
-Mọi cụm từ, câu hoặc từ khóa trong nội dung Markdown nhắc đến một tài liệu cụ thể cần có hyperlink đến đúng tài liệu đó. Tên chủ sở hữu trong nội dung dự án phải viết thống nhất là `rango-udi`, giữ chữ thường và dấu nối; không dùng biến thể `Rango Udi`. Khi nhắc đến một nhóm tài liệu, liên kết đến trang danh mục của nhóm; khi nhắc đến một file cụ thể, liên kết trực tiếp đến file. Quy tắc chi tiết được trình bày trong [nguyên tắc liên kết và tham chiếu tài liệu](../../maintenance/documentation/document-links.md).
+Mọi cụm từ, câu hoặc từ khóa trong nội dung Markdown nhắc đến một tài liệu cụ thể cần có hyperlink đến đúng tài liệu đó. Tên chủ sở hữu trong nội dung dự án phải viết thống nhất là `rango-udi`, giữ chữ thường và dấu nối; không dùng biến thể `Rango Udi`. Khi nhắc đến một nhóm tài liệu, liên kết đến trang danh mục của nhóm; khi nhắc đến một file cụ thể, liên kết trực tiếp đến file. Quy tắc chi tiết được trình bày trong [nguyên tắc liên kết và tham chiếu tài liệu](../../maintenance/documentation/DOCUMENT_LINKS.md).
 
 Dùng đường dẫn tương đối cho tài liệu trong cùng repository. Khi đổi tên hoặc di chuyển tài liệu, cập nhật tất cả liên kết trong trang danh mục và các trang có tham chiếu. Sau khi chỉnh sửa, kiểm tra đường dẫn, tiêu đề, ngôn ngữ và phạm vi nội dung.
 
@@ -123,7 +123,7 @@ Khi một tài liệu phát triển vượt ra ngoài chủ đề ban đầu, c�
 
 ## Quy trình rà soát
 
-Khi rà soát tài liệu, đối chiếu thêm [bộ nguyên tắc bảo trì tài liệu](../../maintenance/documentation/documentation-principles.md) và các nguyên tắc chuyên biệt được liên kết tại đó.
+Khi rà soát tài liệu, đối chiếu thêm [bộ nguyên tắc bảo trì tài liệu](../../maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) và các nguyên tắc chuyên biệt được liên kết tại đó.
 
 Người cập nhật cần xác định tài liệu thuộc nhóm kỹ thuật hay nghiệp vụ, kiểm tra tên file và đường dẫn theo quy tắc tiếng Anh, đối chiếu nội dung với nguồn tin cậy, biên tập phần diễn giải bằng tiếng Việt dễ hiểu và cập nhật trang danh mục.
 
@@ -132,4 +132,4 @@ Những thay đổi ảnh hưởng đến chức năng cần rà soát cả hai 
 
 ## Quy trình thực hiện và kiểm soát chất lượng
 
-Việc tạo mới, biên tập, kiểm chứng, công bố và bảo trì tài liệu được thực hiện theo [Quy trình quản lý vòng đời tài liệu](../../maintenance/documentation/documentation-lifecycle.md). Trước khi công bố, người thực hiện sử dụng [Danh sách kiểm tra chất lượng tài liệu](../../maintenance/documentation/documentation-review-checklist.md) để rà soát nội dung, ngôn ngữ, cấu trúc, hướng dẫn cài đặt, liên kết và bằng chứng. Mọi Hồ sơ diễn tiến phải tuân theo [Mẫu hồ sơ](../records/RECORD_TEMPLATE.md).
+Việc tạo mới, biên tập, kiểm chứng, công bố và bảo trì tài liệu được thực hiện theo [Quy trình quản lý vòng đời tài liệu](../../maintenance/documentation/DOCUMENTATION_LIFECYCLE.md). Trước khi công bố, người thực hiện sử dụng [Danh sách kiểm tra chất lượng tài liệu](../../maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md) để rà soát nội dung, ngôn ngữ, cấu trúc, hướng dẫn cài đặt, liên kết và bằng chứng. Mọi Hồ sơ diễn tiến phải tuân theo [Mẫu hồ sơ](../records/RECORD_TEMPLATE.md).

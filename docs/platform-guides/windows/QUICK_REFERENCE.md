@@ -20,4 +20,4 @@ Backend API sử dụng `http://localhost:8081`. Swagger UI nằm tại `http://
 
 ## Android
 
-Mở thư mục `android/` trong Android Studio và cấu hình thông tin môi trường riêng. Khi Android Emulator kết nối đến Backend đang chạy trên cùng máy tính, sử dụng `10.0.2.2` thay cho `localhost`.
+Mở thư mục `android/` trong Android Studio và cấu hình thông tin theo môi trường phát triển. Khi Android Emulator kết nối đến Backend đang chạy trên cùng máy tính, sử dụng `10.0.2.2` thay cho `localhost`.

@@ -39,9 +39,9 @@ GitHub Actions chạy kiểm thử JVM và tạo debug APK khi có thay đổi t
 ./gradlew --no-daemon testDebugUnitTest assembleDebug
 ```
 
-Môi trường CI sử dụng các giá trị thay thế dành cho API base URL, Google Web Client ID và khóa dịch vụ hình ảnh. Những giá trị này phục vụ quá trình build và kiểm thử, không phải thông tin xác thực dùng cho bản phát hành. Khi phát triển chức năng Firebase hoặc Google Sign-In trên máy cá nhân, lập trình viên cần cấu hình dự án Firebase của riêng mình và cung cấp Web Client ID hợp lệ.
+Môi trường CI sử dụng các giá trị thay thế dành cho API base URL, Google Web Client ID và khóa dịch vụ hình ảnh. Những giá trị này phục vụ quá trình build và kiểm thử, không phải thông tin xác thực dùng cho bản phát hành. Khi phát triển chức năng Firebase hoặc Google Sign-In trên máy cá nhân, lập trình viên cần cấu hình dự án Firebase được cấp cho môi trường phát triển và cung cấp Web Client ID hợp lệ.
 
-Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug APK. Workflow `Backend E2E CI` chạy bộ kiểm thử HTTP trên GitHub Actions với các dịch vụ Docker Compose và lưu báo cáo kiểm thử thành artifact. Profile `e2e` sử dụng Mailpit làm máy chủ SMTP thử nghiệm. Bộ kiểm thử lấy email xác minh qua API Mailpit rồi gọi endpoint xác minh tài khoản trước khi đăng nhập; quy trình giữ nguyên yêu cầu xác minh email của Backend. Kiểm thử trên trình giả lập, ký bản phát hành, kiểm tra Play Integrity và xác thực trực tiếp với Firebase cần được thực hiện trong quy trình riêng.
+Luồng Android CI hiện kiểm tra unit test JVM và quá trình tạo debug APK. Workflow `Backend E2E CI` chạy bộ kiểm thử HTTP trên GitHub Actions với các dịch vụ Docker Compose và lưu báo cáo kiểm thử thành artifact. Profile `e2e` sử dụng Mailpit làm máy chủ SMTP thử nghiệm. Bộ kiểm thử lấy email xác minh qua API Mailpit rồi gọi endpoint xác minh tài khoản trước khi đăng nhập; quy trình giữ nguyên yêu cầu xác minh email của Backend. Kiểm thử trên trình giả lập, ký bản phát hành, kiểm tra Play Integrity và xác thực trực tiếp với Firebase cần được thực hiện trong quy trình phát hành tương ứng.
 
 ## Kiểm thử Flutter
 
@@ -63,7 +63,7 @@ Bộ kiểm thử cần phân biệt rõ kiểm thử đơn vị với kiểm th
 
 ## Kiểm thử Realtime giữa hai Backend process
 
-Kiểm thử `RealtimeMultiInstanceEndToEndTests` chỉ được thực thi khi có biến `REALTIME_SECOND_BASE_URL`; vì vậy bộ E2E một tiến trình tiếp tục kiểm tra các luồng HTTP thông thường, còn job nhiều tiến trình cung cấp địa chỉ Backend thứ hai để kích hoạt kịch bản này. Kiểm thử chạy hai tiến trình Backend độc lập trên hai cổng HTTP, cùng kết nối một PostgreSQL và một RabbitMQ. Mỗi tiến trình dùng `APP_REALTIME_BROKER_INSTANCE_ID` riêng. Kịch bản xác nhận một sự kiện được chuyển đến cả hai WebSocket session cùng đăng ký hội thoại, sau đó xác nhận từng tiến trình chỉ gửi sự kiện đến subscription cục bộ tương ứng.
+Kiểm thử `RealtimeMultiInstanceEndToEndTests` chỉ được thực thi khi có biến `REALTIME_SECOND_BASE_URL`; vì vậy bộ E2E một tiến trình tiếp tục kiểm tra các luồng HTTP thông thường, còn job nhiều tiến trình cung cấp địa chỉ Backend thứ hai để kích hoạt kịch bản này. Kiểm thử chạy hai tiến trình Backend độc lập trên hai cổng HTTP, cùng kết nối một PostgreSQL và một RabbitMQ. Mỗi tiến trình dùng một giá trị `APP_REALTIME_BROKER_INSTANCE_ID` không trùng lặp. Kịch bản xác nhận một sự kiện được chuyển đến cả hai WebSocket session cùng đăng ký hội thoại, sau đó xác nhận từng tiến trình chỉ gửi sự kiện đến subscription cục bộ tương ứng.
 
 Trên Linux, macOS hoặc WSL, chạy từ thư mục gốc repository:
 

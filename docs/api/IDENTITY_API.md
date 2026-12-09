@@ -82,4 +82,4 @@ Các mã HTTP thường gặp gồm 200 khi thao tác thành công, 201 khi tạ
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các miền API. [Quy tắc nghiệp vụ](../business/business-rules.md) giải thích vai trò của tài khoản và phiên đăng nhập. [Hướng dẫn kiểm thử](../development/testing.md) trình bày cách chạy bộ kiểm thử Backend.
+[Danh mục API](README.md) giới thiệu các miền API. [Quy tắc nghiệp vụ](../business/BUSINESS_RULES.md) giải thích vai trò của tài khoản và phiên đăng nhập. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày cách chạy bộ kiểm thử Backend.

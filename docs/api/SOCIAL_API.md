@@ -59,4 +59,4 @@ Các mã HTTP thường gặp gồm 200 khi truy vấn hoặc cập nhật thàn
 
 ## Tài liệu liên quan
 
-[Danh mục API](README.md) giới thiệu các nhóm endpoint. [Quy tắc nghiệp vụ](../business/business-rules.md) mô tả ý nghĩa của quan hệ bạn bè, chặn và tắt tiếng.
+[Danh mục API](README.md) giới thiệu các nhóm endpoint. [Quy tắc nghiệp vụ](../business/BUSINESS_RULES.md) mô tả ý nghĩa của quan hệ bạn bè, chặn và tắt tiếng.

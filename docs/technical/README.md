@@ -4,15 +4,15 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Kiến trúc và cấu trúc hệ thống
 
-[Tổng quan kiến trúc](../architecture/overview.md) mô tả hình dạng hệ thống và trách nhiệm của các ứng dụng. [Các miền nghiệp vụ](../architecture/bounded-contexts.md) giải thích ranh giới và trách nhiệm của từng miền. [Kiến trúc phân lớp Backend](../architecture/layered-architecture.md) trình bày vai trò của các lớp xử lý. [Cấu trúc repository](../architecture/project-structure.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Nền tảng công nghệ](../architecture/technology-stack.md) tổng hợp phiên bản công nghệ trong cấu hình dự án. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
+[Tổng quan kiến trúc](../architecture/OVERVIEW.md) mô tả hình dạng hệ thống và trách nhiệm của các ứng dụng. [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) giải thích ranh giới và trách nhiệm của từng miền. [Kiến trúc phân lớp Backend](../architecture/LAYERED_ARCHITECTURE.md) trình bày vai trò của các lớp xử lý. [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Nền tảng công nghệ](../architecture/TECHNOLOGY_STACK.md) tổng hợp phiên bản công nghệ trong cấu hình dự án. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
 
 ## API và giao tiếp thời gian thực
 
-[Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/realtime-messaging.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
+[Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
 
 ## Ứng dụng Android Native
 
-[Tài liệu kỹ thuật Android](../android/DESIGN.md) mô tả cấu trúc ứng dụng, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Hướng dẫn thiết lập Android](../development/android-setup.md) trình bày các bước chuẩn bị môi trường trên máy phát triển.
+[Tài liệu kỹ thuật Android](../android/DESIGN.md) mô tả cấu trúc ứng dụng, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Hướng dẫn thiết lập Android](../development/ANDROID_SETUP.md) trình bày các bước chuẩn bị môi trường trên máy phát triển.
 
 ## Ứng dụng Flutter
 
@@ -20,11 +20,11 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Phát triển và kiểm thử
 
-[Hướng dẫn bắt đầu](../../getting-started.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/testing.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/java-documentation.md) và [tiêu chuẩn mã nguồn](../standards/clean-code.md) quy định cách mô tả và tổ chức mã.
+[Hướng dẫn bắt đầu](../../GETTING_STARTED.md) trình bày cách chuẩn bị môi trường. [Hướng dẫn kiểm thử](../development/TESTING.md) trình bày vị trí bộ kiểm thử và lệnh chạy. [Tiêu chuẩn JavaDoc](../development/JAVA_DOCUMENTATION.md) và [tiêu chuẩn mã nguồn](../standards/CLEAN_CODE.md) quy định cách mô tả và tổ chức mã.
 
 ## Cấu hình và công cụ
 
-[Hướng dẫn biến môi trường](../development/environment-variables.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
+[Hướng dẫn biến môi trường](../development/ENVIRONMENT_VARIABLES.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
 
 ## Hồ sơ kiểm chứng và trạng thái
 

@@ -19,7 +19,7 @@ Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các 
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](getting-started.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
 
 ## Chạy ứng dụng Android
 
@@ -38,13 +38,13 @@ Kiểm tra mã nguồn và widget test bằng `flutter analyze` và `flutter tes
 
 ## Kiến trúc và trạng thái triển khai
 
-Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/overview.md), [Danh mục trạng thái hệ thống](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
+Backend được tổ chức thành một ứng dụng Spring Boot duy nhất, chia theo năng lực nghiệp vụ và các lớp trách nhiệm. Có thể tìm hiểu cách tổ chức này trong [Tổng quan kiến trúc](docs/architecture/OVERVIEW.md), [Danh mục trạng thái hệ thống](docs/status/README.md) và [Các quyết định kiến trúc](docs/architecture/decisions/README.md).
 
-Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Trạng thái triển khai, giới hạn hiện tại và công việc cần hoàn thiện được ghi thành hồ sơ có phiên bản trong [Danh mục Hồ sơ diễn tiến](docs/records/README.md). Thiết kế giao thức và trình tự xử lý được trình bày trong [Kiến trúc nhắn tin thời gian thực](docs/architecture/realtime-messaging.md).
+Chức năng nhắn tin thời gian thực đã được tích hợp giữa Backend và Android. Trạng thái triển khai, giới hạn hiện tại và công việc cần hoàn thiện được ghi thành hồ sơ có phiên bản trong [Danh mục Hồ sơ diễn tiến](docs/records/README.md). Thiết kế giao thức và trình tự xử lý được trình bày trong [Kiến trúc nhắn tin thời gian thực](docs/architecture/REALTIME_MESSAGING.md).
 
 ## Tài liệu dự án
 
-[Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/documentation-principles.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
+[Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
 
 Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng Hồ sơ diễn tiến.
 

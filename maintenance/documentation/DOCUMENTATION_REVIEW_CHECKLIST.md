@@ -8,12 +8,13 @@ Danh sách này được dùng khi tạo mới, biên tập hoặc bảo trì t�
 - [ ] Kiểm tra tài liệu hiện có để tránh tạo nội dung trùng lặp.
 - [ ] Phân loại đúng tài liệu kỹ thuật, tài liệu chức năng và nghiệp vụ, tài liệu nền tảng hoặc Hồ sơ diễn tiến.
 - [ ] Xác định nguồn căn cứ: mã nguồn, cấu hình, migration, kiểm thử, quyết định đã duyệt hoặc quy trình nghiệp vụ.
-- [ ] Tách chủ đề độc lập thành tài liệu riêng và liên kết giữa các trang có liên quan.
+- [ ] Tách chủ đề độc lập thành tài liệu tương ứng và liên kết giữa các trang có liên quan.
 
 ## Ngôn ngữ và biên soạn
 
 - [ ] Nội dung diễn giải Markdown được viết bằng tiếng Việt.
 - [ ] Tên file, thư mục và định danh kỹ thuật được giữ bằng tiếng Anh theo quy ước.
+- [ ] Tài liệu nền tảng dùng `SNAKE_UPPER_CASE.md`; `README.md`, `RECORD_TEMPLATE.md` và Hồ sơ diễn tiến tuân theo quy tắc tên tương ứng.
 - [ ] Tiêu đề cấp một phản ánh đúng tên và nội dung tài liệu.
 - [ ] Văn xuôi giải thích đầy đủ chủ thể, hành động, điều kiện và kết quả.
 - [ ] Mỗi đoạn phát triển một ý; các câu cùng mạch giải thích được đặt trong cùng đoạn.

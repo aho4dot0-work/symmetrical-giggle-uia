@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RECORD_ROOT = Path("docs/records")
 RECORD_NAME = re.compile(r"^\d+\.\d+\.\d+\.\d+_\d{8}_[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+STABLE_NAME = re.compile(r"^[A-Z0-9]+(?:_[A-Z0-9]+)*\.md$")
 TIMESTAMP = re.compile(r"^\*\*Thời điểm cập nhật:\*\* \d{2}:\d{2}:\d{2} \d{2}:\d{2}:\d{4} \(UTC[+-]\d{2}:\d{2}\)[ \t]*$", re.MULTILINE)
 REQUIRED_HEADINGS = (
     "Mục tiêu cập nhật", "Nguyên nhân và lý do", "Mô tả nội dung",
@@ -23,15 +24,34 @@ def markdown_files() -> list[Path]:
     return sorted(path.relative_to(ROOT) for path in ROOT.rglob("*.md")
                   if ".git" not in path.parts and not any(part.startswith(".") for part in path.parts))
 
-def changed_files(base: str | None) -> set[Path]:
+def changed_files(base: str | None) -> dict[Path, str]:
     if not base:
-        return set(markdown_files())
-    result = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"],
+        return {path: "A" for path in markdown_files()}
+    result = subprocess.run(["git", "diff", "--name-status", f"{base}...HEAD"],
                             cwd=ROOT, check=True, capture_output=True, text=True)
-    return {Path(line) for line in result.stdout.splitlines() if line.endswith(".md")}
+    changed: dict[Path, str] = {}
+    for line in result.stdout.splitlines():
+        fields = line.split("\t")
+        status = fields[0]
+        path = Path(fields[-1])
+        if path.suffix == ".md":
+            changed[path] = status
+    return changed
 
 def remove_fenced_code(content: str) -> str:
     return re.sub(r"^\s*(\x60{3,}|~{3,}).*?^\s*\1\s*$", "", content, flags=re.MULTILINE | re.DOTALL)
+
+def validate_names(paths: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for path in paths:
+        if path.name == "README.md":
+            continue
+        if path.parts[:2] == RECORD_ROOT.parts:
+            if path.name == "RECORD_TEMPLATE.md" or RECORD_NAME.match(path.name):
+                continue
+        if not STABLE_NAME.fullmatch(path.name):
+            errors.append(f"{path}: tài liệu nền tảng phải dùng tên SNAKE_UPPER_CASE.md")
+    return errors
 
 def validate_links(paths: list[Path]) -> list[str]:
     errors: list[str] = []
@@ -73,11 +93,16 @@ def main() -> int:
     parser.add_argument("--base", help="Git ref dùng để xác định các file Markdown thay đổi")
     args = parser.parse_args()
     files = markdown_files()
-    errors = validate_links(files)
+    errors = validate_names(files) + validate_links(files)
     changed = changed_files(args.base)
-    for path in sorted(changed):
+    for path, status in sorted(changed.items()):
         if path.parts[:2] == RECORD_ROOT.parts and path.name not in {"README.md", "RECORD_TEMPLATE.md"}:
-            errors.extend(validate_record(path))
+            content = (ROOT / path).read_text(encoding="utf-8")
+            current_format = TIMESTAMP.search(content) and all(
+                f"## {heading}" in content for heading in REQUIRED_HEADINGS
+            )
+            if status.startswith("A") or current_format:
+                errors.extend(validate_record(path))
     if errors:
         print("Kiểm tra tài liệu phát hiện vấn đề:")
         for error in errors:

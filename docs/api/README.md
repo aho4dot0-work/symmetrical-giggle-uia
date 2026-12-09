@@ -25,11 +25,11 @@ Authorization: Bearer <access-token>
 
 Cấu hình `SecurityConfig` xác định những đường dẫn được truy cập công khai, những đường dẫn yêu cầu xác thực và các quy tắc áp dụng cho từng nhóm tài nguyên. Người đọc cần kiểm tra cấu hình này khi xác định một endpoint có yêu cầu token hay không. Việc endpoint nằm trong controller xác thực hoặc tài khoản chưa đủ để kết luận endpoint đó được truy cập công khai.
 
-Quy trình cấp và làm mới token được mô tả trong [API Danh tính](identity-api.md). Những đường dẫn xác minh tài khoản và làm mới phiên cần được đối chiếu với cấu hình bảo mật hiện tại trước khi tích hợp.
+Quy trình cấp và làm mới token được mô tả trong [API Danh tính](IDENTITY_API.md). Những đường dẫn xác minh tài khoản và làm mới phiên cần được đối chiếu với cấu hình bảo mật hiện tại trước khi tích hợp.
 
 ## Tài liệu theo miền
 
-[API Danh tính](identity-api.md) mô tả đăng ký, đăng nhập, xác minh, hồ sơ và phiên. [API Quan hệ xã hội](social-api.md) mô tả tìm kiếm, lời mời kết bạn, quan hệ bạn bè, chặn và tắt tiếng. [API Giao tiếp](communication-api.md) mô tả hội thoại, tin nhắn, tệp đính kèm, cảm xúc và trạng thái hiện diện.
+[API Danh tính](IDENTITY_API.md) mô tả đăng ký, đăng nhập, xác minh, hồ sơ và phiên. [API Quan hệ xã hội](SOCIAL_API.md) mô tả tìm kiếm, lời mời kết bạn, quan hệ bạn bè, chặn và tắt tiếng. [API Giao tiếp](COMMUNICATION_API.md) mô tả hội thoại, tin nhắn, tệp đính kèm, cảm xúc và trạng thái hiện diện.
 
 ## Tài liệu API tương tác
 
@@ -37,12 +37,12 @@ Khi Backend đang chạy, Swagger UI được cung cấp tại `http://localhost
 
 ## API vận hành Realtime
 
-[API vận hành Realtime](operations-api.md) mô tả các endpoint theo dõi dead-letter queue, xem metadata sự kiện và phát lại có kiểm soát. Nhóm endpoint này yêu cầu JWT access token cùng khóa vận hành riêng và chỉ được bật trong môi trường đã được bảo vệ.
+[API vận hành Realtime](OPERATIONS_API.md) mô tả các endpoint theo dõi dead-letter queue, xem metadata sự kiện và phát lại có kiểm soát. Nhóm endpoint này yêu cầu JWT access token cùng khóa vận hành riêng và chỉ được bật trong môi trường đã được bảo vệ.
 
 ## Đồng bộ tin nhắn
 
-Android nhận sự kiện tin nhắn mới qua WebSocket có xác thực. REST vẫn cung cấp lịch sử và điểm đồng bộ để ứng dụng đối chiếu dữ liệu sau khi kết nối lại. Chi tiết về handshake, đăng ký hội thoại, sự kiện và xử lý kết nối nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/realtime-messaging.md).
+Android nhận sự kiện tin nhắn mới qua WebSocket có xác thực. REST vẫn cung cấp lịch sử và điểm đồng bộ để ứng dụng đối chiếu dữ liệu sau khi kết nối lại. Chi tiết về handshake, đăng ký hội thoại, sự kiện và xử lý kết nối nằm trong [Tài liệu nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md).
 
 ## Tài liệu liên quan
 
-[Tổng quan kiến trúc](../architecture/overview.md) giải thích vị trí của API trong hệ thống. [Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ revision và kết quả kiểm thử theo từng thời điểm. [Hướng dẫn kiểm thử](../development/testing.md) mô tả cách chạy bộ kiểm thử Backend và Android.
+[Tổng quan kiến trúc](../architecture/OVERVIEW.md) giải thích vị trí của API trong hệ thống. [Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ revision và kết quả kiểm thử theo từng thời điểm. [Hướng dẫn kiểm thử](../development/TESTING.md) mô tả cách chạy bộ kiểm thử Backend và Android.

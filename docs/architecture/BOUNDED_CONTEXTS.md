@@ -1,6 +1,6 @@
 # Các miền nghiệp vụ
 
-Backend được chia thành những miền nghiệp vụ để mỗi nhóm chức năng có trách nhiệm và ngôn ngữ riêng. Các miền cùng chạy trong một ứng dụng Spring Boot và phối hợp thông qua những hợp đồng nội bộ.
+Backend được chia thành những miền nghiệp vụ để mỗi nhóm chức năng có trách nhiệm và ngôn ngữ được xác định rõ. Các miền cùng chạy trong một ứng dụng Spring Boot và phối hợp thông qua những hợp đồng nội bộ.
 
 ## Miền Danh tính
 
@@ -28,8 +28,8 @@ Miền Tương tác tập trung chức năng thông báo. Thông báo được t
 
 Danh tính cung cấp chủ thể đã xác thực cho mọi hoạt động cần kiểm tra quyền. Quan hệ xã hội cung cấp thông tin kết nối giữa người dùng. Giao tiếp sử dụng danh tính và trạng thái quan hệ để xác định phạm vi hội thoại. Tương tác tiếp nhận sự kiện từ những quy trình này để tạo thông báo.
 
-Khi một miền cần thông tin từ miền khác, việc trao đổi nên đi qua dịch vụ hoặc hợp đồng có phạm vi rõ ràng. Cách tổ chức này giúp mỗi miền duy trì trách nhiệm riêng và hạn chế phụ thuộc trực tiếp vào chi tiết lưu trữ của miền khác.
+Khi một miền cần thông tin từ miền khác, việc trao đổi nên đi qua dịch vụ hoặc hợp đồng có phạm vi rõ ràng. Cách tổ chức này giúp mỗi miền duy trì phạm vi trách nhiệm đã được xác định và hạn chế phụ thuộc trực tiếp vào chi tiết lưu trữ của miền khác.
 
 ## Tổ chức mã nguồn
 
-Mã nguồn Backend được chia theo miền và lớp trách nhiệm. Các nhóm package chính nằm dưới `identity/`, `social/`, `communication/` và `engagement/`. Trong từng miền, các thư mục application, domain, infrastructure và presentation thể hiện vai trò của thành phần. Cấu trúc thực tế được đối chiếu trong [Tổng quan kiến trúc](overview.md) và [Danh mục trạng thái hệ thống](../status/README.md).
+Mã nguồn Backend được chia theo miền và lớp trách nhiệm. Các nhóm package chính nằm dưới `identity/`, `social/`, `communication/` và `engagement/`. Trong từng miền, các thư mục application, domain, infrastructure và presentation thể hiện vai trò của thành phần. Cấu trúc thực tế được đối chiếu trong [Tổng quan kiến trúc](OVERVIEW.md) và [Danh mục trạng thái hệ thống](../status/README.md).

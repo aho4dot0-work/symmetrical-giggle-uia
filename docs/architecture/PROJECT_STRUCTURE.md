@@ -4,7 +4,7 @@ Repository gồm Backend Spring Boot, ứng dụng Android Native và ứng dụ
 
 ```text
 symmetrical-giggle/
-├── .github/workflows/  # Quy trình kiểm tra tự động
+├── .github/workflows/  # Quy trình kiểm tra CI
 ├── android/            # Ứng dụng Android Native
 ├── backend/            # Ứng dụng Spring Boot, dữ liệu và migration
 ├── flutter/            # Ứng dụng Flutter độc lập
@@ -15,8 +15,8 @@ symmetrical-giggle/
 ├── COPYRIGHT
 ├── LICENSE
 ├── README.md
-├── getting-started.md
-└── git-push-guide.md
+├── GETTING_STARTED.md
+└── GIT_PUSH_GUIDE.md
 ```
 
 ## Trách nhiệm theo nền tảng
@@ -27,8 +27,8 @@ Thư mục `docs/` chứa tài liệu nền tảng, được tổ chức theo ch
 
 ## Dữ liệu chạy và tệp được tạo
 
-Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải lên là dữ liệu phát sinh trong quá trình vận hành. Môi trường phát triển sử dụng vùng lưu trữ cục bộ được Git bỏ qua; môi trường triển khai thực tế cần dùng dịch vụ lưu trữ phù hợp. Kết quả build, bộ nhớ đệm, nhật ký, thông tin xác thực và cấu hình riêng của máy phát triển được quản lý theo quy tắc trong `.gitignore`.
+Tệp đính kèm, ảnh đại diện và hình nền do người dùng tải lên là dữ liệu phát sinh trong quá trình vận hành. Môi trường phát triển sử dụng vùng lưu trữ cục bộ được Git bỏ qua; môi trường triển khai thực tế cần dùng dịch vụ lưu trữ phù hợp. Kết quả build, bộ nhớ đệm, nhật ký, thông tin xác thực và cấu hình gắn với máy phát triển được quản lý theo quy tắc trong `.gitignore`.
 
 ## Tài liệu liên quan
 
-Cấu trúc các thành phần Backend được trình bày trong [Tổng quan kiến trúc](overview.md) và [Kiến trúc phân lớp Backend](layered-architecture.md). Thiết kế giao tiếp WebSocket được trình bày riêng trong [Kiến trúc nhắn tin thời gian thực](realtime-messaging.md). Hồ sơ trạng thái theo từng thời điểm được tra cứu trong [Danh mục trạng thái hệ thống](../status/README.md).
+Cấu trúc các thành phần Backend được trình bày trong [Tổng quan kiến trúc](OVERVIEW.md) và [Kiến trúc phân lớp Backend](LAYERED_ARCHITECTURE.md). Thiết kế giao tiếp WebSocket được mô tả trong [Kiến trúc nhắn tin thời gian thực](REALTIME_MESSAGING.md). Hồ sơ trạng thái theo từng thời điểm được tra cứu trong [Danh mục trạng thái hệ thống](../status/README.md).

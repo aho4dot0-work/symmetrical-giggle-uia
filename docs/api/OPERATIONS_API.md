@@ -4,7 +4,7 @@ Tài liệu này mô tả các endpoint hỗ trợ theo dõi và xử lý sự k
 
 ## Điều kiện truy cập
 
-Mỗi yêu cầu cần có JWT access token trong tiêu đề `Authorization: Bearer <access-token>` và khóa vận hành riêng trong tiêu đề `X-Operations-Token`. Khóa được cấu hình bằng biến `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, có độ dài tối thiểu 32 byte UTF-8 và cần được tạo ngẫu nhiên riêng cho từng môi trường.
+Mỗi yêu cầu cần có JWT access token trong tiêu đề `Authorization: Bearer <access-token>` và khóa vận hành trong tiêu đề `X-Operations-Token`. Khóa được cấu hình bằng biến `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, có độ dài tối thiểu 32 byte UTF-8 và cần được tạo độc lập cho từng môi trường.
 
 Để bật API, đặt `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true` và bảo đảm `APP_REALTIME_BROKER_ENABLED=true`. Giá trị cấu hình trong tệp `application.yaml` giữ API vận hành ở trạng thái tắt. Khóa vận hành cần được lưu trong hệ thống quản lý bí mật và chỉ cấp cho người có trách nhiệm vận hành. Mỗi Backend instance cần có `APP_REALTIME_BROKER_INSTANCE_ID` riêng biệt; cùng instance cần dùng lại giá trị này sau khi khởi động lại. Khi biến chưa được khai báo, Backend sử dụng `HOSTNAME` hoặc giá trị `local` nếu hostname chưa có.
 
@@ -19,7 +19,7 @@ Yêu cầu `GET /api/v1/operations/realtime/dead-letter` trả về số lượn
 | `queueName` | Chuỗi | Tên durable dead-letter queue |
 | `messagesReady` | Số nguyên | Số bản tin đang sẵn sàng được nhận tại thời điểm truy vấn |
 | `consumers` | Số nguyên | Số consumer đang đăng ký với DLQ |
-| `localInstanceQueueName` | Chuỗi | Tên queue Realtime riêng của instance Backend hiện tại |
+| `localInstanceQueueName` | Chuỗi | Tên queue Realtime của Backend instance hiện tại |
 
 Số lượng được lấy trực tiếp từ RabbitMQ tại thời điểm yêu cầu. Endpoint này cung cấp dữ liệu để hệ thống giám sát bên ngoài thu thập và xây dựng cảnh báo. Backend hiện chưa cung cấp dashboard hoặc cơ chế cảnh báo chủ động.
 
@@ -76,10 +76,10 @@ Phản hồi HTTP 200 có các trường `eventId`, `messageId`, `targetQueue`, 
 
 ## Giới hạn vận hành
 
-Queue của từng Backend instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. Tên queue được giữ ổn định theo `APP_REALTIME_BROKER_INSTANCE_ID`; khi cùng instance khởi động lại với định danh cũ, queue được tạo lại và có thể nhận sự kiện đang lưu trong DLQ. Các instance chạy đồng thời cần có định danh riêng. Khi instance đã bị loại bỏ hoặc định danh cũ không còn được sử dụng, sự kiện vẫn được giữ trong DLQ nhưng không thể phát lại đến một queue instance khác; REST reconciliation giúp Android khôi phục trạng thái tin nhắn sau khi kết nối lại, còn bản ghi DLQ cần được xử lý theo quy trình quản trị RabbitMQ của môi trường.
+Queue của từng Backend instance là exclusive; RabbitMQ xóa queue khi kết nối sở hữu kết thúc. Tên queue được giữ ổn định theo `APP_REALTIME_BROKER_INSTANCE_ID`; khi cùng instance khởi động lại với định danh cũ, queue được tạo lại và có thể nhận sự kiện đang lưu trong DLQ. Các instance chạy đồng thời cần có định danh không trùng lặp. Khi instance đã bị loại bỏ hoặc định danh cũ không còn được sử dụng, sự kiện vẫn được giữ trong DLQ nhưng không thể phát lại đến một queue instance khác; REST reconciliation giúp Android khôi phục trạng thái tin nhắn sau khi kết nối lại, còn bản ghi DLQ cần được xử lý theo quy trình quản trị RabbitMQ của môi trường.
 
-API hiện chỉ xem và phát lại bản tin đầu hàng đợi. API chưa cung cấp danh sách phân trang, thao tác xóa, chuyển vùng lưu trữ hoặc dashboard. Các chức năng này cần được thiết kế cùng chính sách lưu giữ và kiểm toán riêng trước khi triển khai.
+API hiện chỉ xem và phát lại bản tin đầu hàng đợi. API chưa cung cấp danh sách phân trang, thao tác xóa, chuyển vùng lưu trữ hoặc dashboard. Các chức năng này cần được thiết kế cùng chính sách lưu giữ và kiểm toán phù hợp trước khi triển khai.
 
 ## Tài liệu liên quan
 
-[Nhắn tin thời gian thực](../architecture/realtime-messaging.md) mô tả topology, giao dịch outbox, retry và dead-letter. [Tra cứu biến môi trường](../development/environment-variables.md) mô tả cấu hình bật API và cung cấp khóa vận hành. [Danh mục API](README.md) dẫn đến các nhóm endpoint theo miền chức năng.
+[Nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md) mô tả topology, giao dịch outbox, retry và dead-letter. [Tra cứu biến môi trường](../development/ENVIRONMENT_VARIABLES.md) mô tả cấu hình bật API và cung cấp khóa vận hành. [Danh mục API](README.md) dẫn đến các nhóm endpoint theo miền chức năng.

@@ -8,7 +8,7 @@ Trước khi tạo hoặc sửa tài liệu, người thực hiện cần xác �
 
 Mỗi tài liệu có một chủ đề chính và một nguồn thông tin có thẩm quyền. Mã nguồn, cấu hình build, tệp môi trường mẫu, migration, kiểm thử và workflow là căn cứ cho trạng thái triển khai. Quyết định kiến trúc được chấp thuận là căn cứ cho định hướng thiết kế. Nội dung từ báo cáo cũ cần được đối chiếu lại với revision hiện hành trước khi được dùng để mô tả trạng thái hiện tại.
 
-Trước khi tạo file mới, hãy tìm tài liệu hiện có cùng chủ đề. Nếu nội dung đã có, cập nhật đúng tài liệu đó. Nếu mục đích hoặc đối tượng đọc khác nhau, tạo tài liệu riêng và liên kết hai chiều khi cần. Tài liệu tổng quan chỉ giới thiệu và dẫn đường đến trang chuyên biệt.
+Trước khi tạo file mới, hãy tìm tài liệu hiện có cùng chủ đề. Nếu nội dung đã có, cập nhật đúng tài liệu đó. Nếu mục đích hoặc đối tượng đọc khác nhau, tạo tài liệu độc lập và liên kết hai chiều khi cần. Tài liệu tổng quan chỉ giới thiệu và dẫn đường đến trang chuyên biệt.
 
 ## Biên soạn nội dung
 
@@ -46,7 +46,7 @@ Hồ sơ diễn tiến được tạo khi công việc có nhiều bước, có 
 
 Khi phần mềm thay đổi, người thực hiện cần tìm các tài liệu chịu ảnh hưởng bằng cách tra cứu tên thành phần, API, biến cấu hình, lệnh, luồng chức năng và liên kết liên quan. Nội dung đã lỗi thời cần được cập nhật hoặc đánh dấu đã thay thế và dẫn đến nguồn hiện hành. Tài liệu chỉ còn giá trị lịch sử được chuyển vào khu vực lưu trữ theo quy tắc repository, đồng thời giữ định danh và bằng chứng.
 
-Định kỳ rà soát các nhóm tài liệu kỹ thuật, chức năng, cài đặt, môi trường, kiểm thử, vận hành và Hồ sơ diễn tiến. Kết quả rà soát được ghi thành checklist hoặc báo cáo có thời điểm. Những lỗi lặp lại trong quy trình cần dẫn đến cập nhật quy chuẩn hoặc mẫu, thay vì chỉ sửa từng hồ sơ riêng lẻ.
+Định kỳ rà soát các nhóm tài liệu kỹ thuật, chức năng, cài đặt, môi trường, kiểm thử, vận hành và Hồ sơ diễn tiến. Kết quả rà soát được ghi thành checklist hoặc báo cáo có thời điểm. Những lỗi lặp lại trong quy trình cần dẫn đến cập nhật quy chuẩn hoặc mẫu, thay vì chỉ sửa từng hồ sơ.
 
 ## Trách nhiệm và điều kiện hoàn tất
 

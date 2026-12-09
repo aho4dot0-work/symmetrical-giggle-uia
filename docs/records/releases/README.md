@@ -4,4 +4,4 @@ Lưu thông tin cho từng bản phát hành hoặc lần bàn giao, gồm phiê
 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
-- [Phát hành 1.0.1.0 – Flutter và chuẩn hóa tài liệu nền tảng](1.0.1.0_09122026_flutter-platform-release.md): khôi phục Flutter ở project root, bổ sung Flutter CI và tài liệu phát triển; đã hợp nhất và CI thành công; chờ tạo Git tag cùng GitHub Release.
+- [Phát hành 1.0.1.0 – Flutter và chuẩn hóa tài liệu nền tảng](1.0.1.0_09122026_flutter-platform-release.md): khôi phục Flutter ở project root, bổ sung Flutter CI và tài liệu phát triển; đã hợp nhất và CI thành công; release workflow sẽ tạo Git tag cùng GitHub Release sau khi các kiểm tra của revision phát hành đạt yêu cầu.

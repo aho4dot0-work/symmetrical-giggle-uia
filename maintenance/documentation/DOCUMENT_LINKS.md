@@ -18,4 +18,4 @@ Khi đổi tên, di chuyển hoặc xóa tài liệu, cần cập nhật tất c
 
 Đặt liên kết trên cụm từ mô tả tài liệu, tránh để URL thô xuất hiện trong đoạn văn. Câu văn vẫn cần tự nhiên và dễ hiểu khi đọc thành tiếng. Không gắn liên kết vào từ ngữ chung chung nếu người đọc không thể nhận biết đích đến.
 
-Ví dụ: “Cách tổ chức Backend được trình bày trong [Tổng quan kiến trúc](../../docs/architecture/overview.md).” Cụm từ có liên kết phải mô tả đúng nội dung của tài liệu đích.
+Ví dụ: “Cách tổ chức Backend được trình bày trong [Tổng quan kiến trúc](../../docs/architecture/OVERVIEW.md).” Cụm từ có liên kết phải mô tả đúng nội dung của tài liệu đích.
