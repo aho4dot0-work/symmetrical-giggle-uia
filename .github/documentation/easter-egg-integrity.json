@@ -2,7 +2,8 @@
   "schema_version": 1,
   "series": "easter.egg",
   "records": {
-    "maintenance/easter-egg/records/EASTER_EGG_1_0_0_1_09122026.md": "e9de1c7653046cbf77574142af9ea9fb22f343d8"
+    "maintenance/easter-egg/records/EASTER_EGG_1_0_0_1_09122026.md": "e9de1c7653046cbf77574142af9ea9fb22f343d8",
+    "maintenance/easter-egg/records/EASTER_EGG_1_0_0_2_09122026.md": "b718455d419fd16d5c3245a88cc95182e7dfea7e"
   },
   "sources": {
     "scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.adb": "712072fee8f1a8f0c107f33906e10025c6baa016",
