@@ -143,3 +143,7 @@ Những thay đổi ảnh hưởng đến chức năng cần rà soát cả hai 
 ## Quy trình thực hiện và kiểm soát chất lượng
 
 Việc tạo mới, biên tập, kiểm chứng, công bố và bảo trì tài liệu được thực hiện theo [Quy trình quản lý vòng đời tài liệu](../../maintenance/documentation/DOCUMENTATION_LIFECYCLE.md). Trước khi công bố, người thực hiện sử dụng [Danh sách kiểm tra chất lượng tài liệu](../../maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md) để rà soát nội dung, ngôn ngữ, cấu trúc, hướng dẫn cài đặt, liên kết và bằng chứng. Mọi Hồ sơ diễn tiến phải tuân theo [Mẫu hồ sơ](../records/RECORD_TEMPLATE.md).
+
+## Chuỗi phiên bản Easter egg
+
+Easter egg là nội dung khám phá phi chức năng, có chuỗi phiên bản và Hồ sơ diễn tiến tách khỏi phiên bản sản phẩm. Mã phiên bản sử dụng dạng `easter.egg.<big>.<major>.<feature>.<small>`; mốc đầu tiên là `easter.egg.1.0.0.1`. Không dùng chuỗi này cho Backend, Android Native, Flutter hoặc GitHub Release sản phẩm. Quy tắc nội dung, tên hồ sơ, tính bất biến và kiểm chứng được quy định trong [Quy tắc quản lý Easter egg](../../maintenance/easter-egg/EASTER_EGG_GOVERNANCE.md).

@@ -1,0 +1,1 @@
+-- putStrLn "Hello, this is Easter egg."

@@ -5,6 +5,10 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-documentation.py"
+      - "scripts/check-easter-egg.py"
+      - ".github/documentation/easter-egg-integrity.json"
+      - "maintenance/easter-egg/**"
+      - "scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/**"
       - ".github/workflows/documentation-ci.yml"
   push:
     branches:
@@ -12,6 +16,10 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-documentation.py"
+      - "scripts/check-easter-egg.py"
+      - ".github/documentation/easter-egg-integrity.json"
+      - "maintenance/easter-egg/**"
+      - "scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/**"
       - ".github/workflows/documentation-ci.yml"
 
 permissions:
@@ -33,3 +41,4 @@ jobs:
       - name: Validate Markdown links and evolution records
         run: |
           python scripts/check-documentation.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"
+          python scripts/check-easter-egg.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"

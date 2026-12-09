@@ -20,6 +20,9 @@ Thư mục này lưu các nguyên tắc áp dụng khi biên soạn và duy trì
 
 ## Tài liệu liên quan
 
+[Quy tắc quản lý Easter egg](../easter-egg/EASTER_EGG_GOVERNANCE.md) xác định chuỗi phiên bản và cách kiểm soát các mảnh chú thích khám phá tách khỏi phiên bản sản phẩm.
+
+
 [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md) là quy chuẩn đang áp dụng trong nhóm tài liệu dự án. Các nguyên tắc trong thư mục này giải thích từng chủ đề cụ thể và được dùng làm căn cứ khi cập nhật quy chuẩn đó.
 
 Kế hoạch, checklist, ghi chú, kết quả kiểm tra và báo cáo cho một đợt chỉnh sửa tài liệu được lưu trong [Hồ sơ diễn tiến](../../docs/records/README.md).

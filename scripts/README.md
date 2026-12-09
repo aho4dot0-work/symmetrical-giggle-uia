@@ -53,3 +53,8 @@ Tập lệnh sử dụng profile `local` để giữ RabbitMQ hoạt động, ch
 ## Kết nối Android với Backend
 
 Mở thư mục `android/` trong Android Studio và cấu hình API base URL phù hợp. Trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy tính.
+
+
+## Kiểm tra tài liệu và Easter egg
+
+Kiểm tra liên kết Markdown, Hồ sơ diễn tiến và manifest bằng `python scripts/check-documentation.py`. Kiểm tra chuỗi phiên bản Easter egg, các mảnh chú thích bất hoạt và manifest độc lập bằng `python scripts/check-easter-egg.py`. Hai validator được chạy trong Documentation CI; các mảnh chú thích không được nạp vào ứng dụng hoặc build.

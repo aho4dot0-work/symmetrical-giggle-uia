@@ -11,3 +11,8 @@ Thư mục này tập hợp các nguyên tắc và hướng dẫn dùng chung ch
 Trước khi thay đổi một nhóm nội dung, hãy đọc trang tổng hợp nguyên tắc của nhóm đó và các tài liệu nguyên tắc có liên quan. Khi phát sinh nguyên tắc mới, tạo tài liệu riêng trong đúng nhóm, cập nhật trang tổng hợp và bổ sung liên kết tại danh mục này.
 
 Các nguyên tắc trong thư mục bảo trì là tài liệu nền tảng. Kế hoạch thực hiện, checklist, ghi chú, kết quả rà soát và báo cáo cho từng đợt bảo trì được lưu thành [Hồ sơ diễn tiến](../docs/records/README.md).
+
+
+## Nội dung bảo trì độc lập
+
+[Quy tắc quản lý Easter egg](easter-egg/EASTER_EGG_GOVERNANCE.md) mô tả chuỗi phiên bản và hồ sơ riêng cho nội dung khám phá không tham gia chức năng sản phẩm.

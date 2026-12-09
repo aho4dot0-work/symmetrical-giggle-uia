@@ -12,3 +12,48 @@
 *.jar binary
 *.apk binary
 *.aab binary
+
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.java" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.ps1" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.sh" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.py" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.pgsql" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.dart" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.c" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.cpp" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.cs" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.go" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.rs" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.rb" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.pl" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.lua" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.r" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.jl" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.kt" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.swift" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.scala" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.groovy" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.hs" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.ex" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.erl" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.php" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.js" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.ts" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.clj" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.fs" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.ml" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.f90" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.cob" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.asm" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.vb" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.cr" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.d" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.nim" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.zig" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.v" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.tcl" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.mm" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.adb" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.pas" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.pro" linguist-detectable=true
+"scripts/internal/diagnostics/compatibility/legacy/locale/Easter egg/whisper.m" linguist-detectable=true

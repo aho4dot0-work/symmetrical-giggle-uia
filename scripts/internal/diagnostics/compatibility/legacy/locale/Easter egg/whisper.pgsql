@@ -1,0 +1,1 @@
+-- RAISE NOTICE 'Hello, this is Easter egg.';
