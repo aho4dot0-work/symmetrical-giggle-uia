@@ -93,6 +93,24 @@ jobs:
             const tagName = "v1.0.1.0";
             const targetSha = context.sha;
 
+            let existingRelease = null;
+            try {
+              const { data } = await github.rest.repos.getReleaseByTag({
+                owner,
+                repo,
+                tag: tagName
+              });
+              existingRelease = data;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+
+            if (existingRelease) {
+              core.info("GitHub Release already exists: " + existingRelease.html_url);
+              core.setOutput("release_url", existingRelease.html_url);
+              return;
+            }
+
             let tagSha;
             try {
               const { data } = await github.rest.git.getRef({
@@ -117,47 +135,34 @@ jobs:
               throw new Error("Tag " + tagName + " points to " + tagSha + ", expected " + targetSha + ".");
             }
 
-            let release;
-            try {
-              const { data } = await github.rest.repos.getReleaseByTag({
-                owner,
-                repo,
-                tag: tagName
-              });
-              release = data;
-            } catch (error) {
-              if (error.status !== 404) throw error;
-
-              const { data } = await github.rest.repos.createRelease({
-                owner,
-                repo,
-                tag_name: tagName,
-                target_commitish: targetSha,
-                name: "rango-udi 1.0.1.0",
-                body: [
-                  "## Phạm vi phát hành",
-                  "",
-                  "- Khôi phục ứng dụng Flutter độc lập tại flutter/, song song với Android Native.",
-                  "- Bổ sung Flutter scaffold, lint, widget test và Flutter CI.",
-                  "- Chuẩn hóa tên tài liệu nền tảng thành SNAKE_UPPER_CASE.md và cập nhật liên kết nội bộ.",
-                  "- Chuẩn hóa cách ghi tên chủ sở hữu thành rango-udi.",
-                  "- Bổ sung quy tắc kiểm tra tên file Markdown trong Documentation CI.",
-                  "",
-                  "## Kiểm chứng",
-                  "",
-                  "- Flutter dependency resolution, Dart analysis và widget tests đã thành công trên revision fca6437fd0eade4c894e128381bd1b36927c6555.",
-                  "- Documentation CI phải thành công trên revision được gắn tag trước khi release được tạo.",
-                  "",
-                  "## Giới hạn đã biết",
-                  "",
-                  "Flutter hiện là scaffold nền tảng; tích hợp API, xác thực, WebSocket, điều hướng và giao diện nghiệp vụ chưa thuộc phạm vi bản phát hành này."
-                ].join("\n"),
-                draft: false,
-                prerelease: false,
-                generate_release_notes: false
-              });
-              release = data;
-            }
+            const { data: release } = await github.rest.repos.createRelease({
+              owner,
+              repo,
+              tag_name: tagName,
+              target_commitish: targetSha,
+              name: "rango-udi 1.0.1.0",
+              body: [
+                "## Phạm vi phát hành",
+                "",
+                "- Khôi phục ứng dụng Flutter độc lập tại flutter/, song song với Android Native.",
+                "- Bổ sung Flutter scaffold, lint, widget test và Flutter CI.",
+                "- Chuẩn hóa tên tài liệu nền tảng thành SNAKE_UPPER_CASE.md và cập nhật liên kết nội bộ.",
+                "- Chuẩn hóa cách ghi tên chủ sở hữu thành rango-udi.",
+                "- Bổ sung quy tắc kiểm tra tên file Markdown trong Documentation CI.",
+                "",
+                "## Kiểm chứng",
+                "",
+                "- Flutter dependency resolution, Dart analysis và widget tests đã thành công trên revision fca6437fd0eade4c894e128381bd1b36927c6555.",
+                "- Documentation CI phải thành công trên revision được gắn tag trước khi release được tạo.",
+                "",
+                "## Giới hạn đã biết",
+                "",
+                "Flutter hiện là scaffold nền tảng; tích hợp API, xác thực, WebSocket, điều hướng và giao diện nghiệp vụ chưa thuộc phạm vi bản phát hành này."
+              ].join("\n"),
+              draft: false,
+              prerelease: false,
+              generate_release_notes: false
+            });
 
             core.info("GitHub Release: " + release.html_url);
             core.setOutput("release_url", release.html_url);
