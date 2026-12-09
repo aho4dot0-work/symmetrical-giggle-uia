@@ -19,7 +19,7 @@ Những thành phần nằm ngoài phần diễn giải Markdown sử dụng ti�
 
 Tên riêng của công nghệ, thư viện, giao thức và sản phẩm được giữ theo cách viết chính thức. Các định danh được trích dẫn trong tài liệu Markdown phải giữ nguyên chính tả tiếng Anh để người đọc có thể tìm thấy chúng trong mã nguồn và cấu hình.
 
-Tên file và thư mục cần dùng tiếng Anh. Tên tài liệu nền tảng dùng dạng `SNAKE_UPPER_CASE.md` khi nội dung mang tính nguyên tắc, kiến trúc, quy chuẩn hoặc tham chiếu ổn định. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
+Tên file và thư mục cần dùng tiếng Anh. Tài liệu nền tảng có nội dung bất biến hoặc ổn định về nguyên tắc, kiến trúc, quy chuẩn và hợp đồng sử dụng dạng `SNAKE_UPPER_CASE.md`. Tên file phải phản ánh chủ đề, không mã hóa trạng thái hoặc thời điểm. Các trang danh mục `README.md` và Hồ sơ diễn tiến tiếp tục tuân theo quy tắc tên tương ứng. Tên tài liệu theo thời gian dùng chữ thường, các từ được phân tách bằng dấu gạch ngang và phải có phiên bản cùng ngày ghi nhận theo quy tắc ở phần Hồ sơ diễn tiến. Tên file phải phản ánh chính xác một chủ đề và mục đích của nội dung.
 
 ## Phân nhóm tài liệu
 
@@ -36,7 +36,7 @@ Tài liệu nền tảng được lưu trong nhóm thư mục chuyên môn như 
 
 Tài liệu nền tảng ghi nhận thông tin có giá trị ổn định, không chứa trạng thái tại một thời điểm, dự kiến, kế hoạch, tiến độ, kết quả của một lần chạy hoặc báo cáo diễn biến. Các nội dung như nguyên tắc thiết kế, kiến trúc được chấp thuận, hợp đồng kỹ thuật, quy tắc nghiệp vụ ổn định và tiêu chuẩn dùng chung thuộc nhóm này. Có thể đặt tên bằng `SNAKE_UPPER_CASE.md`, ví dụ `DOCUMENTATION_GOVERNANCE.md` hoặc `API_CONVENTIONS.md`.
 
-Không đưa câu mang tính thời gian hoặc dự kiến vào tài liệu nền tảng. Ví dụ, câu “Thư mục Flutter được dành cho một ứng dụng riêng trong giai đoạn tiếp theo” là thông tin về kế hoạch, không phải thuộc tính bất biến của cấu trúc repository. Cần chuyển nội dung đó thành hồ sơ kế hoạch hoặc cập nhật có ngày tháng. Tài liệu cấu trúc repository chỉ mô tả những thư mục và thành phần đang tồn tại; nếu Flutter chưa có mã nguồn, cần ghi nhận điều đó trong hồ sơ trạng thái có thời điểm.
+Không đưa câu mang tính thời gian hoặc dự kiến vào tài liệu nền tảng. Ví dụ, câu “Thư mục Flutter được dành cho một ứng dụng trong giai đoạn tiếp theo” là thông tin về kế hoạch, không phải thuộc tính bất biến của cấu trúc repository. Cần chuyển nội dung đó thành hồ sơ kế hoạch hoặc cập nhật có ngày tháng. Tài liệu cấu trúc repository chỉ mô tả những thư mục và thành phần đang tồn tại; nếu Flutter chưa có mã nguồn, cần ghi nhận điều đó trong hồ sơ trạng thái có thời điểm.
 
 Hồ sơ diễn tiến gồm plans, checklists, notes, updates, errors, reports, releases và các bản ghi có tính diễn biến tương tự. Mỗi hồ sơ phản ánh một sự kiện, lần cập nhật, lần kiểm tra hoặc phạm vi công việc cụ thể. Hồ sơ không thay thế tài liệu nền tảng và không được dùng để lưu một đặc tả kỹ thuật lâu dài. Nếu phát sinh quyết định hoặc đặc tả ổn định, hãy cập nhật tài liệu nền tảng tương ứng và liên kết hồ sơ làm bằng chứng lịch sử.
 
@@ -103,7 +103,7 @@ Câu văn cần gần gũi, rõ nghĩa và giải thích đầy đủ bối cả
 
 Danh sách được dùng cho những mục độc lập cần tra cứu như tên thư mục, tham số, trạng thái, bước thao tác hoặc lựa chọn. Với các ý có quan hệ nguyên nhân, điều kiện và kết quả, hãy trình bày thành đoạn văn hoặc bảng có tiêu đề cột rõ nghĩa.
 
-Hạn chế cách diễn đạt dựa trên phủ định, những từ rút gọn ý nghĩa hoặc từ ngữ khiến người đọc phải tự suy luận. Thay vì viết một câu ngắn nhưng thiếu bối cảnh, hãy giải thích trực tiếp điều gì xảy ra, trong điều kiện nào và kết quả ra sao. Từ ngữ như “mặc định”, “tương ứng”, “liên quan” hoặc “hỗ trợ” chỉ nên dùng khi nội dung thực sự cần ý nghĩa đó.
+Hạn chế cách diễn đạt dựa trên phủ định, những từ rút gọn ý nghĩa hoặc từ ngữ khiến người đọc phải tự suy luận. Các từ “riêng”, “tự động”, “mặc định” và những từ tương tự cần được rà soát theo ngữ cảnh. Chỉ sử dụng khi chúng biểu thị thuộc tính kỹ thuật cần thiết; nếu có thể, hãy nêu thành phần thực hiện, điều kiện kích hoạt, giá trị cấu hình hoặc kết quả quan sát được. Không dùng “tự động suy ra” nếu chưa mô tả nguồn dữ liệu, thuật toán và điều kiện suy luận. Thay vì viết một câu ngắn nhưng thiếu bối cảnh, hãy giải thích trực tiếp điều gì xảy ra, trong điều kiện nào và kết quả ra sao. Từ ngữ như “mặc định”, “tương ứng”, “liên quan” hoặc “hỗ trợ” chỉ nên dùng khi nội dung thực sự cần ý nghĩa đó.
 
 Tiêu đề cần mô tả chính xác nội dung của phần. Đoạn văn nên tập trung vào một chủ đề. Bảng phù hợp để so sánh các lựa chọn hoặc mô tả các trường có cấu trúc. Khối mã cần ghi rõ ngôn ngữ và có ví dụ phù hợp với mã nguồn hiện tại.
 
@@ -115,7 +115,7 @@ Trạng thái cần gắn với revision hoặc thời điểm kiểm tra khi c�
 
 ## Liên kết và cập nhật
 
-Mọi cụm từ, câu hoặc từ khóa trong nội dung Markdown nhắc đến một tài liệu cụ thể cần có hyperlink đến đúng tài liệu đó. Khi nhắc đến một nhóm tài liệu, liên kết đến trang danh mục của nhóm; khi nhắc đến một file cụ thể, liên kết trực tiếp đến file. Quy tắc chi tiết được trình bày trong [nguyên tắc liên kết và tham chiếu tài liệu](../../maintenance/documentation/document-links.md).
+Mọi cụm từ, câu hoặc từ khóa trong nội dung Markdown nhắc đến một tài liệu cụ thể cần có hyperlink đến đúng tài liệu đó. Tên chủ sở hữu trong nội dung dự án phải viết thống nhất là `rango-udi`, giữ chữ thường và dấu nối; không dùng biến thể `Rango Udi`. Khi nhắc đến một nhóm tài liệu, liên kết đến trang danh mục của nhóm; khi nhắc đến một file cụ thể, liên kết trực tiếp đến file. Quy tắc chi tiết được trình bày trong [nguyên tắc liên kết và tham chiếu tài liệu](../../maintenance/documentation/document-links.md).
 
 Dùng đường dẫn tương đối cho tài liệu trong cùng repository. Khi đổi tên hoặc di chuyển tài liệu, cập nhật tất cả liên kết trong trang danh mục và các trang có tham chiếu. Sau khi chỉnh sửa, kiểm tra đường dẫn, tiêu đề, ngôn ngữ và phạm vi nội dung.
 

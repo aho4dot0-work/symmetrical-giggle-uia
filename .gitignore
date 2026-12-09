@@ -36,7 +36,7 @@ android/.cxx/
 android/captures/
 android/local.properties
 
-# Flutter / Dart (reserved until Flutter app is scaffolded)
+# Flutter / Dart
 flutter/.dart_tool/
 flutter/.flutter-plugins
 flutter/.flutter-plugins-dependencies

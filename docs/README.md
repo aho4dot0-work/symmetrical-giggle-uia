@@ -4,7 +4,11 @@ Tài liệu của dự án được chia thành tài liệu nền tảng và H�
 
 ## Tài liệu kỹ thuật
 
-Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend và Android, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, cấu hình, build, kiểm thử và tiêu chuẩn mã nguồn.
+Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend, Android Native và Flutter, ranh giới miền nghiệp vụ, hợp đồng API, cấu trúc dữ liệu, giao tiếp thời gian thực, cấu hình, build, kiểm thử và tiêu chuẩn mã nguồn.
+
+## Ứng dụng Flutter
+
+[Tài liệu kỹ thuật Flutter](flutter/FLUTTER_DESIGN.md) mô tả cấu trúc ứng dụng Dart, cấu hình, build và kiểm thử.
 
 ## Tài liệu chức năng và nghiệp vụ
 

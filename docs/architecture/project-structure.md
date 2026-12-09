@@ -1,12 +1,13 @@
 # Cấu trúc repository
 
-Repository gồm ứng dụng Backend và ứng dụng Android gốc. Hai ứng dụng được đặt ở cấp thư mục cao nhất để mỗi nền tảng có thể phát triển, build và kiểm thử theo quy trình riêng.
+Repository gồm Backend Spring Boot, ứng dụng Android Native và ứng dụng Flutter. Ba thành phần ứng dụng nằm ở cấp thư mục cao nhất; mỗi ứng dụng có mã nguồn, cấu hình build, kiểm thử và workflow CI theo nền tảng.
 
 ```text
 symmetrical-giggle/
 ├── .github/workflows/  # Quy trình kiểm tra tự động
-├── android/            # Ứng dụng Android gốc
+├── android/            # Ứng dụng Android Native
 ├── backend/            # Ứng dụng Spring Boot, dữ liệu và migration
+├── flutter/            # Ứng dụng Flutter độc lập
 ├── docs/               # Tài liệu nền tảng và Hồ sơ diễn tiến
 ├── maintenance/        # Quy trình và hướng dẫn bảo trì
 ├── scripts/            # Tập lệnh phát triển và kiểm tra
@@ -20,9 +21,9 @@ symmetrical-giggle/
 
 ## Trách nhiệm theo nền tảng
 
-Backend quản lý quy tắc nghiệp vụ, dữ liệu, REST API, xác thực và phân phối sự kiện tin nhắn thời gian thực. Android cung cấp giao diện di động, tiếp nhận thao tác của người dùng và giao tiếp với Backend qua REST cùng WebSocket.
+Backend quản lý quy tắc nghiệp vụ, dữ liệu, REST API, xác thực và phân phối sự kiện tin nhắn thời gian thực. Android Native và Flutter cung cấp hai ứng dụng di động độc lập, tiếp nhận thao tác người dùng và giao tiếp với Backend qua các hợp đồng REST cùng WebSocket dùng chung.
 
-Thư mục `docs/` chứa tài liệu nền tảng, được tổ chức theo chủ đề kỹ thuật và nghiệp vụ, cùng các hồ sơ có phiên bản trong `docs/records/`. Thư mục `scripts/` chứa các tập lệnh phục vụ phát triển và kiểm tra repository.
+Thư mục `docs/` chứa tài liệu nền tảng, được tổ chức theo chủ đề kỹ thuật và nghiệp vụ, cùng các hồ sơ có phiên bản trong `docs/records/`. Thư mục `scripts/` chứa các tập lệnh phục vụ phát triển và kiểm tra repository. Tài liệu kỹ thuật của Flutter nằm trong [FLUTTER_DESIGN.md](../flutter/FLUTTER_DESIGN.md); tài liệu Android Native nằm trong [DESIGN.md](../android/DESIGN.md).
 
 ## Dữ liệu chạy và tệp được tạo
 

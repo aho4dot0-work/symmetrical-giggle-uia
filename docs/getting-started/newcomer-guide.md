@@ -1,13 +1,14 @@
 # Hướng dẫn dành cho thành viên mới
 
-Tài liệu này giúp người mới tham gia làm quen với repository, chuẩn bị môi trường và chạy các thành phần chính. Dự án gồm Backend Spring Boot và ứng dụng Android gốc.
+Tài liệu này giúp người mới tham gia làm quen với repository, chuẩn bị môi trường và chạy các thành phần chính. Dự án gồm Backend Spring Boot, ứng dụng Android Native và ứng dụng Flutter.
 
 ## Tìm hiểu cấu trúc repository
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `backend/` | Ứng dụng Spring Boot, các miền nghiệp vụ, REST API, lưu trữ và cấu hình hạ tầng |
-| `android/` | Ứng dụng Android gốc |
+| `android/` | Ứng dụng Android Native |
+| `flutter/` | Ứng dụng Flutter độc lập |
 | `docs/` | Tài liệu kỹ thuật và nghiệp vụ |
 | `scripts/` | Tập lệnh phát triển Backend và hạ tầng |
 | `maintenance/` | Quy trình và hướng dẫn bảo trì repository |
@@ -43,9 +44,13 @@ API mặc định được cung cấp tại `http://localhost:8081`. Swagger UI 
 
 ## Chạy Android
 
-Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
+Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties` theo môi trường phát triển. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
 
 Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thuật Android](../android/DESIGN.md).
+
+## Chạy Flutter
+
+Từ thư mục `flutter/`, chạy `flutter pub get`, `flutter run`, `flutter analyze` và `flutter test`. Tham khảo [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).
 
 ## Chạy kiểm thử
 

@@ -11,3 +11,7 @@ Phát triển Android cần Android Studio tương thích với phiên bản And
 ## Cấu hình cục bộ
 
 Sao chép `backend/.env.template` thành `backend/.env` và điền thông tin dịch vụ cùng khóa bí mật dành cho môi trường phát triển. Android nhận cấu hình riêng qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Thông tin xác thực, khóa riêng, tệp service account và dữ liệu người dùng tải lên cần được quản lý ngoài mã nguồn.
+
+## Flutter
+
+Phát triển ứng dụng Flutter cần Flutter SDK stable cùng Dart SDK đi kèm. Cần có Android SDK và thiết bị Android hoặc Android Emulator để chạy ứng dụng trên Android. Kiểm tra cài đặt bằng `flutter doctor`; dependency được khai báo trong `flutter/pubspec.yaml`.

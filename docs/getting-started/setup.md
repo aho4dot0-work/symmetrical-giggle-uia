@@ -59,3 +59,17 @@ Chạy `./scripts/run-e2e.sh` trên Linux/macOS hoặc `./scripts/run-e2e.ps1` t
 
 Dùng các tập lệnh `scripts/stop-dev.*` để dừng Backend và hạ tầng trong khi vẫn giữ Docker volume chứa dữ liệu. Khi cần tạo lại dữ liệu cục bộ, sử dụng `scripts/reset-dev.*` sau khi đọc các tùy chọn của tập lệnh. Tham số `--keep-database` hoặc `-KeepDatabase` giúp giữ lại volume cơ sở dữ liệu.
 
+
+## Thiết lập Flutter
+
+Cài đặt Flutter SDK stable và xác nhận môi trường bằng `flutter doctor`. Từ project root, chạy:
+
+```bash
+cd flutter
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+Mở thư mục `flutter/` trong IDE có hỗ trợ Dart và Flutter khi phát triển giao diện. Hướng dẫn cấu trúc ứng dụng nằm trong [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).

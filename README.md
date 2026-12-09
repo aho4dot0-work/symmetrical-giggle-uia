@@ -1,28 +1,40 @@
 # Ứng dụng trò chuyện
 
-Dự án gồm máy chủ Backend sử dụng Spring Boot và ứng dụng Android viết bằng Java. Hai thành phần phục vụ chức năng tài khoản, kết nối bạn bè, hội thoại và trao đổi tin nhắn. Phần giao diện Web không thuộc phạm vi repository.
+Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viết bằng Java và ứng dụng Flutter viết bằng Dart. Hai ứng dụng di động được tổ chức song song ở project root, sử dụng chung Backend và hợp đồng giao tiếp. Phần giao diện Web không thuộc phạm vi repository.
 
 ## Cấu trúc repository
 
 | Thư mục | Nội dung |
 |---|---|
 | `backend/` | Máy chủ Spring Boot, các miền nghiệp vụ, lưu trữ dữ liệu, migration và thành phần hạ tầng |
-| `android/` | Ứng dụng Android gốc |
+| `android/` | Ứng dụng Android Native |
+| `flutter/` | Ứng dụng Flutter độc lập |
 | `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
 | [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
 ## Môi trường phát triển
 
-Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Android được xây dựng bằng Android Studio và Android SDK. Git được sử dụng để quản lý mã nguồn.
+Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Android Native được xây dựng bằng Android Studio và Android SDK. Flutter sử dụng Flutter SDK cùng Dart SDK. Git được sử dụng để quản lý mã nguồn.
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](getting-started.md). Tệp môi trường chứa thông tin riêng của từng máy và cần được giữ ngoài lịch sử Git.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](getting-started.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
 
 ## Chạy ứng dụng Android
 
 Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để kết nối đến dịch vụ đang chạy trên máy chủ phát triển.
+
+## Chạy ứng dụng Flutter
+
+Chạy các lệnh sau từ thư mục `flutter/`:
+
+```bash
+flutter pub get
+flutter run
+```
+
+Kiểm tra mã nguồn và widget test bằng `flutter analyze` và `flutter test`. Chi tiết kiến trúc nằm trong [Tài liệu kỹ thuật Flutter](docs/flutter/FLUTTER_DESIGN.md).
 
 ## Kiến trúc và trạng thái triển khai
 
@@ -38,4 +50,4 @@ Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](doc
 
 ## Bản quyền và giấy phép
 
-Dự án được Rango Udi quản lý tại [GitHub](https://github.com/rango-udi). Thông tin quyền tác giả đối với những nội dung do Rango Udi tạo ra hoặc sở hữu hợp pháp được ghi trong tệp [COPYRIGHT](COPYRIGHT). Dự án được phân phối theo GNU GPL phiên bản 3; điều khoản được trình bày trong [LICENSE](LICENSE). Các thư viện và đóng góp của bên thứ ba tiếp tục tuân theo quyền và thông báo bản quyền tương ứng.
+Dự án được rango-udi quản lý tại [GitHub](https://github.com/rango-udi). Thông tin quyền tác giả đối với những nội dung do rango-udi tạo ra hoặc sở hữu hợp pháp được ghi trong tệp [COPYRIGHT](COPYRIGHT). Dự án được phân phối theo GNU GPL phiên bản 3; điều khoản được trình bày trong [LICENSE](LICENSE). Các thư viện và đóng góp của bên thứ ba tiếp tục tuân theo quyền và thông báo bản quyền tương ứng.

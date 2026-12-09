@@ -8,7 +8,7 @@ Các nội dung nằm ngoài phần diễn giải Markdown sử dụng tiếng A
 
 Cách viết cần gần gũi, rõ ràng và dễ hiểu, đồng thời giữ sự chính xác và chuyên nghiệp. Tránh khẩu ngữ, cách nói suồng sã và cách diễn đạt mang tính đối thoại. Mỗi thuật ngữ cần được giải thích khi người đọc có thể chưa biết ý nghĩa của nó.
 
-Nội dung cần giải thích đầy đủ chủ thể, hành động, điều kiện và kết quả. Hạn chế các từ hoặc vế phủ định khi có thể diễn đạt trực tiếp điều cần thực hiện. Hạn chế dùng từ như “mặc định” khi trạng thái hoặc hành vi thực tế có thể được mô tả cụ thể hơn. Tránh những từ mang ý nghĩa bao quát nhưng thiếu thông tin, khiến người đọc phải tự suy luận.
+Nội dung cần giải thích đầy đủ chủ thể, hành động, điều kiện và kết quả. Hạn chế các từ hoặc vế phủ định khi có thể diễn đạt trực tiếp điều cần thực hiện. Rà soát các từ “riêng”, “tự động”, “mặc định” và những từ có chức năng khái quát tương tự. Chỉ giữ lại khi chúng mang ý nghĩa kỹ thuật cần thiết. Thay “tự động suy ra” bằng mô tả nguồn dữ liệu, điều kiện, thuật toán và kết quả; thay “mặc định” bằng giá trị hoặc hành vi cụ thể; thay “riêng” bằng tên phạm vi hoặc chủ thể được phân biệt. Khi thuật ngữ xuất hiện trong tên API, cấu hình hoặc mã nguồn, giữ nguyên định danh chính thức. Tránh những từ mang ý nghĩa bao quát nhưng thiếu thông tin, khiến người đọc phải tự suy luận. Tên chủ sở hữu được viết thống nhất là `rango-udi`, không viết hoa và không bỏ dấu nối.
 
 ## Cách viết đoạn văn
 

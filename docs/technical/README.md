@@ -10,9 +10,13 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 [Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/realtime-messaging.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
 
-## Ứng dụng Android
+## Ứng dụng Android Native
 
 [Tài liệu kỹ thuật Android](../android/DESIGN.md) mô tả cấu trúc ứng dụng, thư viện, điều hướng, cấu hình môi trường và kết nối Backend. [Hướng dẫn thiết lập Android](../development/android-setup.md) trình bày các bước chuẩn bị môi trường trên máy phát triển.
+
+## Ứng dụng Flutter
+
+[Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) mô tả scaffold, cấu trúc Dart, cấu hình môi trường, phân tích mã nguồn, widget test và build ứng dụng.
 
 ## Phát triển và kiểm thử
 
