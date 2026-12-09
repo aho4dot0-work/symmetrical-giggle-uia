@@ -9,6 +9,7 @@ Tài liệu này giới thiệu các nhóm REST API của ứng dụng theo mi�
 | Danh tính | `/api/v1/auth/`, `/api/v1/users/` | Xác thực, tài khoản, hồ sơ và phiên đăng nhập |
 | Quan hệ xã hội | `/api/v1/social/` | Tìm kiếm người dùng, quan hệ bạn bè và quản lý tương tác |
 | Giao tiếp | `/api/v1/communication/` | Hội thoại, tin nhắn, tệp đính kèm và hiện diện |
+| Vận hành | `/api/v1/operations/realtime/dead-letter` | Theo dõi, xem metadata và phát lại sự kiện Realtime lỗi |
 
 ## Địa chỉ môi trường phát triển
 
@@ -33,6 +34,10 @@ Quy trình cấp và làm mới token được mô tả trong [API Danh tính](i
 ## Tài liệu API tương tác
 
 Khi Backend đang chạy, Swagger UI được cung cấp tại `http://localhost:8081/swagger-ui/index.html`, còn tài liệu OpenAPI dạng JSON nằm tại `http://localhost:8081/v3/api-docs`. Tài liệu được tạo từ ứng dụng đang chạy là ảnh chụp máy đọc được của các endpoint đã khai báo. Khi tích hợp, cần xem thêm quy tắc phân quyền và kiểm thử hành vi để hiểu đầy đủ cách endpoint hoạt động.
+
+## API vận hành Realtime
+
+[API vận hành Realtime](operations-api.md) mô tả các endpoint theo dõi dead-letter queue, xem metadata sự kiện và phát lại có kiểm soát. Nhóm endpoint này yêu cầu JWT access token cùng khóa vận hành riêng và chỉ được bật trong môi trường đã được bảo vệ.
 
 ## Đồng bộ tin nhắn
 

@@ -6,12 +6,12 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.AnonymousQueue;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 
 /**
  * Declares the fan-out and dead-letter topology for real-time event delivery.
@@ -55,9 +55,30 @@ public class RealtimeBrokerConfig {
      * @return exclusive, auto-delete queue with dead-letter routing configured
      */
     @Bean
-    public Queue realtimeEventsQueue() {
+    public Queue realtimeEventsQueue(
+            @Value("${app.realtime.broker.instance-id}") String instanceId) {
+        return createInstanceQueue(instanceId);
+    }
+
+    /**
+     * Creates the exclusive queue for a named Backend instance.
+     *
+     * <p>The queue name remains stable when the same instance restarts. RabbitMQ
+     * removes the exclusive queue with its owning connection, while the durable
+     * dead-letter queue retains the original queue name for a later replay.
+     *
+     * @param instanceId stable identifier unique to one concurrently running Backend instance
+     * @return exclusive, auto-delete queue with dead-letter routing configured
+     */
+    public Queue createInstanceQueue(String instanceId) {
+        String normalizedInstanceId = instanceId == null ? "" : instanceId.trim();
+        if (!normalizedInstanceId.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")) {
+            throw new IllegalArgumentException(
+                    "The Realtime broker instance ID must contain 1 to 128 letters, digits, dots, underscores or hyphens");
+        }
+
         return new Queue(
-                "",
+                "chat.realtime.events.instance." + normalizedInstanceId,
                 false,
                 true,
                 true,

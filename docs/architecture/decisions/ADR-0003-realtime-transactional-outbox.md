@@ -13,7 +13,7 @@ Dùng transactional outbox trong PostgreSQL làm nguồn sự kiện bền vữn
 
 Một dispatcher định kỳ lấy batch bằng `FOR UPDATE SKIP LOCKED`, gửi đến RabbitMQ fan-out exchange `chat.realtime.events`, đợi publisher confirm rồi mới đánh dấu outbox record đã phát hành. Khi gửi thất bại, record được giữ lại và retry theo backoff có giới hạn.
 
-Mỗi Backend instance khai báo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Mỗi instance nhận được sự kiện để phân phối cho các WebSocket session cục bộ đã đăng ký và còn quyền truy cập.
+Mỗi Backend instance khai báo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Tên queue được tạo từ định danh `APP_REALTIME_BROKER_INSTANCE_ID`, riêng biệt giữa các instance đang chạy đồng thời và ổn định qua lần khởi động lại của cùng instance. Khi kết nối sở hữu kết thúc, RabbitMQ xóa queue tạm thời; instance có thể khai báo lại queue với tên cũ để tiếp nhận sự kiện được phát lại từ DLQ. Mỗi instance nhận được sự kiện để phân phối cho các WebSocket session cục bộ đã đăng ký và còn quyền truy cập.
 
 ## Phương án đã cân nhắc
 
@@ -26,25 +26,26 @@ Spring Application Event không đáp ứng phân phối liên tiến trình. Sh
 - Publisher confirm giảm nguy cơ đánh dấu đã phát hành trước khi broker nhận thông điệp.
 - Giao nhận là at-least-once. Tiến trình có thể phát lại sự kiện nếu dừng sau broker confirm nhưng trước khi transaction đánh dấu record đã phát hành commit.
 - Consumer và Android client phải loại trùng bằng `eventId` hoặc message ID. Không tuyên bố exactly-once.
-- Queue riêng của instance là tạm thời. Instance offline không nhận lại các thông điệp đã fan-out trong thời gian vắng mặt; REST vẫn là nguồn dữ liệu chuẩn để đồng bộ lại.
+- Queue riêng của instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. Định danh ổn định cho phép cùng instance khai báo lại queue với tên cũ để nhận sự kiện còn trong DLQ; sự kiện fan-out phát trong thời gian instance offline vẫn cần REST đồng bộ lại.
 - Bản ghi đã phát hành được giữ bảy ngày. Bản ghi pending hoặc lỗi không bị dọn tự động.
 - Khi `APP_REALTIME_BROKER_ENABLED=false`, dispatcher và listener không được khởi tạo. Giá trị mặc định của ứng dụng là `true`; test profile đặt `false` để không phụ thuộc broker. Môi trường triển khai cần RabbitMQ hoạt động và cấu hình các biến kết nối tương ứng.
 
 ## Trạng thái kiểm chứng
 
-Đã được kiểm chứng tự động trong Backend CI:
-- Migration V34 và persistence outbox trên PostgreSQL qua E2E test.
-- Sự kiện tạo tin nhắn được ghi vào outbox; chỉnh sửa và xóa cũng tạo event tương ứng.
-- Gửi lại yêu cầu tạo tin nhắn idempotent không tạo thêm outbox event.
-- RabbitMQ fan-out chuyển một thông điệp đến hai queue độc lập đại diện cho hai Backend instance.
+### Đã kiểm chứng tự động
 
-Các kiểm chứng vẫn cần thực hiện trước khi bật trong môi trường production:
-1. Transaction rollback không để lại outbox record.
-2. Broker outage, publisher nack/timeout và retry.
-3. Hai Backend process thực tế cùng nhận một event, không bỏ lỡ session cục bộ.
-4. Client deduplication và REST reconciliation sau reconnect.
-5. Thu hồi membership và xác thực JWT trên mọi instance.
-6. Retention chỉ xóa record đã publish quá hạn.
-7. Giám sát backlog và xử lý bản ghi lỗi kéo dài.
+Backend CI và các kiểm thử tích hợp bao phủ migration V34, lưu outbox trên PostgreSQL, sự kiện tạo/chỉnh sửa/xóa, yêu cầu gửi tin nhắn idempotent và fan-out đến hai queue độc lập. `ApiEndToEndTests.realtimeOutboxEventRollsBackWithOwningTransaction` xác nhận outbox record cùng rollback với transaction sở hữu. `RealtimeOutboxDispatcherTest` xác nhận dispatcher chờ publisher confirm, ghi nhận lỗi broker, lên lịch retry theo backoff, xử lý publisher confirmation timeout và giới hạn thời gian chờ ở 300 giây.
 
-Backend CI thành công trên PR revision `1ee866278e90ba59fd632a0aa90b163ccf43efe3` tại [Run 48078614773](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48078614773), trên merge commit `746fcf806f5e894db569d536b0a0591e95ea0447` tại [Run 48079120233](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48079120233), và trên revision cuối cùng có batch publisher confirms `fd5ad7d0e66d54fa5103f1caa9b4d794d4ad954c` tại [Run 48080480864](https://github.com/rango-udi/symmetrical-giggle/actions/runs/48080480864). Việc mã nguồn và kiểm thử tự động cơ bản đã hoàn tất không đồng nghĩa việc triển khai production nhiều instance đã được nghiệm thu.
+`RealtimeBrokerFanoutIntegrationTest` sử dụng RabbitMQ Testcontainers và hai `AnnotationConfigApplicationContext` độc lập. Mỗi context có connection factory, định danh instance, queue và listener container riêng; kiểm thử xác nhận một sự kiện đến hai queue và được hai `ConversationWebSocketHandler` cục bộ tiếp nhận. Phép thử này xác nhận cấu hình của hai Backend application context độc lập; nó chưa khởi chạy hai tiến trình Backend đầy đủ. Kiểm thử `deadLetterDeliverySurvivesBrokerRestartAndReachesRecreatedInstanceQueue` dùng `rabbitmqctl stop_app` và `start_app` để khởi động lại RabbitMQ. Kiểm thử xác nhận bản tin persistent tiếp tục nằm trong durable DLQ, metadata `x-first-death-queue` giữ tên queue nguồn và queue được tạo lại với cùng định danh có thể tiếp nhận bản tin phát lại. Cùng bộ kiểm thử này mô phỏng kết nối đến endpoint broker không khả dụng, xác nhận outbox ghi nhận lần thất bại và giữ bản ghi; sau khi dùng kết nối đến RabbitMQ kiểm thử, dispatcher phát hành thành công sự kiện còn lại. `RealtimeDeadLetterOperationsIntegrationTest` tiếp tục xác nhận listener adapter, hàng đợi lỗi và thao tác phát lại có kiểm soát. `ApiEndToEndTests.realtimeOutboxRetentionDeletesExpiredPublishedRecordsOnly` chạy trên PostgreSQL Testcontainers, xác nhận bản ghi đã phát hành quá bảy ngày được xóa trong khi bản ghi mới hơn và bản ghi pending tiếp tục được giữ.
+
+`ApiEndToEndTests.webSocketHandshakeRequiresValidAccessToken` kiểm tra HTTP upgrade thực tế: token hợp lệ được chấp nhận, yêu cầu thiếu token, token sai định dạng và token hết hạn bị từ chối. `ConversationWebSocketHandlerTest` xác nhận quyền thành viên được kiểm tra khi đăng ký và trước khi gửi. Android có kiểm thử ánh xạ envelope, từ chối schema không hỗ trợ, thay đổi subscription, callback cũ và kết nối lại bằng MockWebServer. Các kiểm thử này xác nhận hành vi transport và thành phần độc lập, chưa thay thế cho nghiệm thu trên thiết bị thật hoặc nhiều Backend process.
+
+### Phạm vi còn cần kiểm chứng trước khi nghiệm thu production
+
+Cần thử nghiệm publisher nack và publisher confirmation timeout trực tiếp trên broker thực. Kiểm thử hiện tại đã xác nhận kết nối broker không khả dụng, RabbitMQ restart và publisher confirmation timeout ở tầng dispatcher; tình huống nack và timeout trên broker thực vẫn cần nghiệm thu.
+
+Cần khởi chạy hai tiến trình Backend đầy đủ cùng kết nối một broker để xác nhận mỗi tiến trình nhận sự kiện và chỉ phân phối đến session cục bộ của mình. Kiểm thử hiện tại sử dụng hai Spring application context và hai listener container độc lập, chưa khởi chạy hai tiến trình Backend.
+3. Kiểm thử Android trên thiết bị hoặc trình giả lập khi mất mạng, nhận sự kiện trùng và đối chiếu dữ liệu REST sau nhiều lần kết nối lại.
+4. Bổ sung giám sát backlog, tuổi bản ghi lỗi lâu nhất và quy trình xử lý khi số lần retry kéo dài.
+
+Backend CI – Run #305, Backend HTTP E2E CI – Run #154, Android CI – Run #103 và Documentation CI – Run #181 đã thành công trên revision PR `818f335b9690ac187892ed8ddbaa63d896ac2ba4`. Kết quả kiểm thử và trạng thái nghiệm thu theo phạm vi được lưu trong [Hồ sơ cập nhật 1.0.1.4](../../records/updates/1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md). Việc các workflow tự động thành công không đồng nghĩa triển khai production nhiều tiến trình đã được nghiệm thu.

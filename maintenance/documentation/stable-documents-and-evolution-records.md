@@ -16,7 +16,7 @@ Hồ sơ diễn tiến được lưu trong [thư mục Hồ sơ diễn tiến](.
 
     <big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md
 
-Bốn thành phần phiên bản là số nguyên không âm. Thành phần thứ nhất biểu thị thay đổi quy mô lớn; thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ; thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun; thành phần thứ tư biểu thị cập nhật nhỏ, sửa lỗi, tài liệu hoặc bảo trì. Phiên bản tăng theo từng chuỗi hồ sơ cùng chủ đề. Ngày trong tên file dùng định dạng ddmmyyyy và phải khớp ngày cập nhật trong nội dung.
+Bốn thành phần phiên bản là số nguyên không âm. Thành phần thứ nhất biểu thị thay đổi quy mô lớn; thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ; thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun; thành phần thứ tư biểu thị cập nhật nhỏ, sửa lỗi, tài liệu hoặc bảo trì. Phiên bản tăng theo từng chuỗi hồ sơ cùng chủ đề và cấp tăng được chọn theo bản chất thay đổi. Thành phần thứ tư có thể vượt quá 9: cập nhật nhỏ từ `1.0.0.9` tăng thành `1.0.0.10`. Khi thay đổi thuộc cấp chức năng hoặc mô-đun, thành phần thứ ba tăng một đơn vị và thành phần thứ tư trở về 0: `1.0.0.14` tăng thành `1.0.1.0`. Việc đạt đến 9 hoặc 10 không tự làm thay đổi cấp phiên bản. Ngày trong tên file dùng định dạng ddmmyyyy và phải khớp ngày cập nhật trong nội dung. Tham khảo quy tắc đầy đủ trong [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md).
 
 ## Nội dung của Hồ sơ diễn tiến
 

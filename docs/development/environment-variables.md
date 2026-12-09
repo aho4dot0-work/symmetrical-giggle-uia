@@ -72,10 +72,18 @@ Các biến bảo mật gồm `JWT_SECRET`, `JWT_ACCESS_TOKEN_TTL_SECONDS` và `
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `APP_REALTIME_BROKER_ENABLED` | `true` | Bật RabbitMQ fan-out và outbox dispatcher; đặt `true` trong môi trường đã cấu hình RabbitMQ |
+| `APP_REALTIME_BROKER_INSTANCE_ID` | `HOSTNAME` hoặc `local` | Định danh ổn định và riêng biệt cho từng Backend instance đang chạy đồng thời |
 | `APP_REALTIME_OUTBOX_POLL_INTERVAL` | `PT1S` | Khoảng nghỉ giữa các lần polling outbox, theo định dạng ISO-8601 Duration |
 | `APP_REALTIME_OUTBOX_ROUTING_KEY` | `message.lifecycle` | Routing key gửi đến fan-out exchange; fan-out không lọc theo routing key |
 
-Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ publisher confirm được bật khi broker integration hoạt động. Sự kiện được phát theo at-least-once; client cần loại trùng bằng event ID. Bản ghi đã phát hành được giữ bảy ngày. Queue của mỗi Backend instance là queue tạm thời, do đó Android vẫn phải đối chiếu lịch sử qua REST sau khi kết nối lại.
+Outbox được ghi cùng transaction với thay đổi tin nhắn. RabbitMQ publisher confirm được bật khi broker integration hoạt động. Sự kiện được phát theo at-least-once; Android đối chiếu tin nhắn theo message ID và client message ID, còn cơ chế lưu dấu event ID riêng chưa được triển khai. Bản ghi đã phát hành được giữ bảy ngày. Queue của mỗi Backend instance là queue tạm thời và tự xóa khi kết nối sở hữu kết thúc. Tên queue được tạo từ `APP_REALTIME_BROKER_INSTANCE_ID`; nếu biến này chưa được khai báo, Backend dùng `HOSTNAME`, sau đó dùng `local` khi môi trường chưa cung cấp hostname. Các instance chạy đồng thời cần có định danh riêng, còn lần khởi động lại của cùng một instance cần dùng lại định danh trước đó. Nhờ vậy, queue có thể được tạo lại với cùng tên để thao tác phát lại sự kiện đã vào DLQ trước khi tiến trình dừng. Sự kiện fan-out phát sinh trong thời gian instance offline vẫn cần được đối chiếu qua REST sau khi kết nối lại.
+
+| Biến | Giá trị | Ý nghĩa |
+|---|---|---|
+| `APP_REALTIME_DLQ_OPERATIONS_ENABLED` | `false` | Bật API theo dõi, xem metadata và phát lại sự kiện trong DLQ |
+| `APP_REALTIME_DLQ_OPERATIONS_TOKEN` | Rỗng | Khóa vận hành riêng, bắt buộc khi bật API DLQ |
+
+API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token`. Khóa vận hành cần có ít nhất 32 byte UTF-8, được tạo ngẫu nhiên riêng cho từng môi trường và lưu trong hệ thống quản lý bí mật. Chỉ bật API trong môi trường được bảo vệ. API xem số lượng message và metadata; thao tác phát lại bị giới hạn ba lần cho mỗi delivery, chỉ gửi đến queue gốc còn hoạt động và yêu cầu payload khớp trạng thái message hiện tại. Nếu instance khởi động lại với cùng `APP_REALTIME_BROKER_INSTANCE_ID`, queue gốc được tạo lại và có thể nhận sự kiện phát lại. Khi instance gốc đã bị loại bỏ hoặc trạng thái message thay đổi, cần dùng REST reconciliation.
 
 ## Dịch vụ tích hợp
 

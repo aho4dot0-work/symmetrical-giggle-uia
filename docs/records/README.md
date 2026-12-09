@@ -14,7 +14,7 @@
 
 ## Quy tắc tên
 
-Tên hồ sơ có cấu trúc `<big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md`. Phiên bản được tăng độc lập theo từng chuỗi hồ sơ cùng chủ đề. Phần ngày dùng định dạng `ddmmyyyy`; tên mô tả dùng tiếng Anh, chữ thường và dấu gạch ngang.
+Tên hồ sơ có cấu trúc `<big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md`. Phiên bản được tăng độc lập theo từng chuỗi hồ sơ cùng chủ đề và cấp tăng được chọn theo bản chất thay đổi. Thành phần thứ tư có thể vượt quá 9; ví dụ, cập nhật nhỏ từ `1.0.0.9` tăng thành `1.0.0.10`. Khi thay đổi thuộc cấp chức năng hoặc mô-đun, thành phần thứ ba tăng một đơn vị và thành phần thứ tư trở về 0; ví dụ, `1.0.0.14` tăng thành `1.0.1.0`. Số lượng hồ sơ hoặc việc thành phần cuối đạt đến 9 không tự quyết định cấp tăng. Phần ngày dùng định dạng `ddmmyyyy`; tên mô tả dùng tiếng Anh, chữ thường và dấu gạch ngang. Quy tắc đầy đủ nằm trong [Quy chuẩn biên soạn và quản lý tài liệu](../standards/DOCUMENTATION_GOVERNANCE.md).
 
 ## Thời điểm và nội dung
 

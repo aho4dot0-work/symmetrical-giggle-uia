@@ -52,15 +52,17 @@ Tên hồ sơ tuân theo cấu trúc:
 <big-update>.<major-update>.<feature-module-update>.<small-update>_ddmmyyyy_<document-name>.md
 ```
 
-Bốn thành phần phiên bản là số nguyên không âm và được phân tách bằng dấu chấm. Thành phần thứ nhất biểu thị thay đổi ở quy mô lớn hoặc mốc tái cấu trúc tổng thể. Thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ. Thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun. Thành phần thứ tư biểu thị thay đổi nhỏ, sửa lỗi, cập nhật tài liệu hoặc bảo trì. Khi tăng một thành phần, các thành phần phía sau được đặt lại về 0 nếu không còn ý nghĩa trong nhánh phiên bản mới.
+Bốn thành phần phiên bản là số nguyên không âm và được phân tách bằng dấu chấm. Thành phần thứ nhất biểu thị thay đổi ở quy mô lớn hoặc mốc tái cấu trúc tổng thể. Thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ. Thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun. Thành phần thứ tư biểu thị thay đổi nhỏ, sửa lỗi, cập nhật tài liệu hoặc bảo trì. Mỗi thành phần có thể tăng vượt quá 9; việc đạt đến 9 hoặc 10 không tự làm thay đổi cấp phiên bản. Người thực hiện chọn thành phần cần tăng theo bản chất và phạm vi thay đổi, không dựa trên số lượng hồ sơ, số file, số commit hoặc số lần cập nhật. Khi tăng một thành phần, các thành phần phía sau được đặt lại về 0.
 
 Ngày dùng định dạng `ddmmyyyy`, ví dụ `08122026`. Phần `document-name` dùng tiếng Anh, chữ thường và dấu gạch ngang. Phiên bản được quản lý theo từng chuỗi hồ sơ cùng chủ đề, không tăng chung cho mọi tài liệu trong repository. Một hồ sơ mới phải có phiên bản cao hơn hồ sơ trước trong cùng chuỗi. Ngày trong tên file phải khớp ngày cập nhật được ghi trong nội dung.
 
-Ví dụ:
+Ví dụ về cập nhật nhỏ: thành phần thứ tư tiếp tục tăng khi đạt đến 9. Ví dụ, `1.0.0.9` được tăng thành `1.0.0.10`. Ví dụ về cập nhật chức năng hoặc mô-đun: tăng thành phần thứ ba và đặt thành phần thứ tư về 0. Ví dụ, `1.0.0.14` được tăng thành `1.0.1.0`.
 
 ```text
-1.0.0.1_08122026_documentation-governance-rollout.md
-1.0.1.0_09122026_android-realtime-update.md
+1.0.0.9_09122026_small-update.md
+1.0.0.10_09122026_small-update.md
+1.0.0.14_09122026_before-feature-update.md
+1.0.1.0_09122026_feature-module-update.md
 1.1.0.0_10122026_backend-module-plan.md
 2.0.0.0_15122026_repository-restructure-report.md
 ```

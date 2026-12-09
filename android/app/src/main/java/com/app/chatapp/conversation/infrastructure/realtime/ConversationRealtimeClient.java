@@ -39,6 +39,9 @@ public final class ConversationRealtimeClient {
     /** Token storage used to authenticate each handshake. */
     private final AuthPreferences authPreferences;
 
+    /** API base URL used to derive the WebSocket endpoint. */
+    private final String apiBaseUrl;
+
     /** Serial scheduler for reconnect attempts. */
     private final ScheduledExecutorService reconnectExecutor =
             Executors.newSingleThreadScheduledExecutor();
@@ -70,8 +73,23 @@ public final class ConversationRealtimeClient {
     public ConversationRealtimeClient(
             OkHttpClient okHttpClient,
             AuthPreferences authPreferences) {
+        this(okHttpClient, authPreferences, BuildConfig.API_BASE_URL);
+    }
+
+    /**
+     * Creates the client with an explicit API base URL for isolated transport tests.
+     *
+     * @param okHttpClient application OkHttp client
+     * @param authPreferences access-token storage
+     * @param apiBaseUrl HTTP API base URL
+     */
+    ConversationRealtimeClient(
+            OkHttpClient okHttpClient,
+            AuthPreferences authPreferences,
+            String apiBaseUrl) {
         this.okHttpClient = okHttpClient;
         this.authPreferences = authPreferences;
+        this.apiBaseUrl = apiBaseUrl;
     }
 
     /**
@@ -133,15 +151,15 @@ public final class ConversationRealtimeClient {
             return;
         }
 
-        HttpUrl baseUrl = HttpUrl.parse(BuildConfig.API_BASE_URL);
+        HttpUrl baseUrl = HttpUrl.parse(apiBaseUrl);
         if (baseUrl == null) {
             notifyFailure(new IllegalStateException("Invalid API base URL"), -1);
             return;
         }
 
-        String scheme = "https".equalsIgnoreCase(baseUrl.scheme()) ? "wss" : "ws";
+        // OkHttp represents WebSocket upgrade requests with their HTTP(S) URL.
+        // newWebSocket performs the protocol upgrade after the HTTP request is built.
         HttpUrl socketUrl = baseUrl.newBuilder()
-                .scheme(scheme)
                 .encodedPath("/ws/conversations")
                 .query(null)
                 .fragment(null)

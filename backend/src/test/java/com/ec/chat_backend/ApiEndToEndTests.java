@@ -22,7 +22,28 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.context.annotation.Import;
 import com.ec.chat_backend.identity.user.application.service.UserAccountApplicationService;
+import com.ec.chat_backend.config.JwtProperties;
+import com.nimbusds.jose.JOSEException;
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
+import java.net.http.WebSocket;
+import java.net.http.WebSocketHandshakeException;
+import java.util.Date;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import com.ec.chat_backend.communication.messaging.infrastructure.repository.RealtimeOutboxJpaRepository;
+import com.ec.chat_backend.communication.messaging.infrastructure.persistence.RealtimeOutboxEventEntity;
+import com.ec.chat_backend.communication.messaging.infrastructure.storage.RealtimeOutboxDispatcher;
+import com.ec.chat_backend.communication.messaging.application.event.MessageRealtimeEventPublisher;
+import com.ec.chat_backend.communication.messaging.domain.model.Message;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.time.Instant;
 import java.net.URLEncoder;
@@ -32,6 +53,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.flyway.enabled=true",
@@ -49,7 +71,17 @@ class ApiEndToEndTests {
     private UserAccountApplicationService userAccountApplicationService;
 
     @Autowired
+    private JwtProperties jwtProperties;
+
+    @Autowired
     private RealtimeOutboxJpaRepository realtimeOutboxRepository;
+
+    @Autowired
+    private MessageRealtimeEventPublisher realtimeEventPublisher;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @LocalServerPort
     private int port;
 
@@ -60,6 +92,165 @@ class ApiEndToEndTests {
     @BeforeEach
     void initClient() {
         this.restTemplate = new TestRestTemplateCompat("http://localhost:" + port, objectMapper);
+    }
+
+    /**
+     * Verifies that the WebSocket HTTP upgrade requires a valid, unexpired access token.
+     *
+     * @throws Exception when account registration or WebSocket handshake fails unexpectedly
+     */
+    @Test
+    void webSocketHandshakeRequiresValidAccessToken() throws Exception {
+        UserSession user = registerAndLogin(
+                "WebSocket User",
+                "websocket-" + UUID.randomUUID() + "@example.com",
+                "P@ssw0rd!",
+                "websocket-device");
+
+        URI endpoint = URI.create("ws://localhost:" + port + "/ws/conversations");
+        WebSocket.Listener listener = new WebSocket.Listener() {
+            @Override
+            public void onOpen(WebSocket webSocket) {
+                webSocket.request(1);
+            }
+        };
+
+        WebSocket authenticatedSocket = HttpClient.newHttpClient()
+                .newWebSocketBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .header("Authorization", "Bearer " + user.accessToken)
+                .buildAsync(endpoint, listener)
+                .get(10, TimeUnit.SECONDS);
+        assertNotNull(authenticatedSocket);
+        authenticatedSocket.sendClose(WebSocket.NORMAL_CLOSURE, "handshake test")
+                .get(5, TimeUnit.SECONDS);
+
+        assertWebSocketHandshakeRejected(endpoint, null);
+        assertWebSocketHandshakeRejected(endpoint, "not-a-valid-jwt");
+        assertWebSocketHandshakeRejected(endpoint, createExpiredAccessToken(user.userId));
+    }
+
+    /**
+     * Confirms that an unauthenticated or invalid WebSocket upgrade is rejected with HTTP 401.
+     *
+     * @param endpoint WebSocket endpoint under test
+     * @param accessToken bearer token, or null when the Authorization header is absent
+     * @throws Exception when the handshake response cannot be read
+     */
+    private void assertWebSocketHandshakeRejected(URI endpoint, String accessToken) throws Exception {
+        WebSocket.Builder builder = HttpClient.newHttpClient()
+                .newWebSocketBuilder()
+                .connectTimeout(Duration.ofSeconds(5));
+        if (accessToken != null) {
+            builder.header("Authorization", "Bearer " + accessToken);
+        }
+
+        ExecutionException failure = assertThrows(
+                ExecutionException.class,
+                () -> builder.buildAsync(endpoint, new WebSocket.Listener() {
+                    @Override
+                    public void onOpen(WebSocket webSocket) {
+                        webSocket.request(1);
+                    }
+                }).get(10, TimeUnit.SECONDS));
+        assertInstanceOf(WebSocketHandshakeException.class, failure.getCause());
+        WebSocketHandshakeException handshakeFailure =
+                (WebSocketHandshakeException) failure.getCause();
+        assertEquals(401, handshakeFailure.getResponse().statusCode());
+    }
+
+    /**
+     * Creates a correctly signed access token whose expiration time is in the past.
+     *
+     * @param subject authenticated account identifier
+     * @return compact HS256 JWT with an expired timestamp
+     * @throws JOSEException when the test token cannot be signed
+     */
+    private String createExpiredAccessToken(String subject) throws JOSEException {
+        Instant now = Instant.now();
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .subject(subject)
+                .jwtID(UUID.randomUUID().toString())
+                .issueTime(Date.from(now.minusSeconds(120)))
+                .expirationTime(Date.from(now.minusSeconds(60)))
+                .build();
+        SignedJWT token = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.HS256).type(JOSEObjectType.JWT).build(),
+                claims);
+        token.sign(new MACSigner(jwtProperties.secretKey().getBytes(StandardCharsets.UTF_8)));
+        return token.serialize();
+    }
+
+    /**
+     * Removes only published outbox records older than seven days from PostgreSQL.
+     */
+    @Test
+    void realtimeOutboxRetentionDeletesExpiredPublishedRecordsOnly() {
+        Instant now = Instant.now();
+        String expiredId = UUID.randomUUID().toString();
+        String recentId = UUID.randomUUID().toString();
+        String pendingId = UUID.randomUUID().toString();
+
+        RealtimeOutboxEventEntity expiredPublished = new RealtimeOutboxEventEntity(
+                expiredId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(8)));
+        expiredPublished.markPublished();
+        ReflectionTestUtils.setField(
+                expiredPublished,
+                "publishedAt",
+                now.minus(Duration.ofDays(8)));
+
+        RealtimeOutboxEventEntity recentPublished = new RealtimeOutboxEventEntity(
+                recentId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(1)));
+        recentPublished.markPublished();
+
+        RealtimeOutboxEventEntity pending = new RealtimeOutboxEventEntity(
+                pendingId,
+                "MESSAGE_CREATED",
+                "conversation-retention",
+                "{}",
+                now.minus(Duration.ofDays(8)));
+
+        realtimeOutboxRepository.saveAllAndFlush(
+                List.of(expiredPublished, recentPublished, pending));
+
+        RealtimeOutboxDispatcher dispatcher = new RealtimeOutboxDispatcher(
+                realtimeOutboxRepository,
+                mock(RabbitTemplate.class),
+                "message.lifecycle");
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> dispatcher.cleanupPublishedEvents());
+
+        assertFalse(realtimeOutboxRepository.existsById(expiredId));
+        assertTrue(realtimeOutboxRepository.existsById(recentId));
+        assertTrue(realtimeOutboxRepository.existsById(pendingId));
+    }
+
+    /**
+     * Confirms that an outbox event participates in and rolls back with its owning transaction.
+     */
+    @Test
+    void realtimeOutboxEventRollsBackWithOwningTransaction() {
+        long countBefore = realtimeOutboxRepository.count();
+        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+
+        assertThrows(IllegalStateException.class, () -> transactionTemplate.execute(status -> {
+            realtimeEventPublisher.publishCreated(new Message(
+                    "conversation-rollback",
+                    "sender-rollback",
+                    "This event must be rolled back",
+                    "client-rollback"));
+            throw new IllegalStateException("force transaction rollback");
+        }));
+
+        assertEquals(countBefore, realtimeOutboxRepository.count());
     }
 
     @Test

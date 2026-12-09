@@ -85,7 +85,7 @@ public class RealtimeOutboxDispatcher {
             for (RealtimeOutboxEventEntity event : pending) {
                 long delay = Math.min(
                         MAX_RETRY_DELAY_SECONDS,
-                        1L << Math.min(event.getAttempts(), 8));
+                        1L << Math.min(event.getAttempts(), 9));
                 event.markFailed(exception, failedAt.plus(Duration.ofSeconds(delay)));
             }
         }

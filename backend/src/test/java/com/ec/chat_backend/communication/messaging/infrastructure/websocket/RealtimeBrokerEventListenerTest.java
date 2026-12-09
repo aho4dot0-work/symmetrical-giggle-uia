@@ -72,6 +72,99 @@ class RealtimeBrokerEventListenerTest {
     }
 
     /**
+     * Rejects a schema version that the Android event consumer cannot process.
+     *
+     * @throws Exception when the test mapper cannot deserialize the event
+     */
+    @Test
+    void unsupportedSchemaVersionIsRejectedWithoutDispatch() throws Exception {
+        MessageRealtimeEvent supportedEvent = createEvent();
+        MessageRealtimeEvent unsupportedEvent = new MessageRealtimeEvent(
+                supportedEvent.eventId(),
+                supportedEvent.eventType(),
+                supportedEvent.occurredAt(),
+                supportedEvent.conversationId(),
+                2,
+                supportedEvent.payload());
+        when(objectMapper.readValue("future", MessageRealtimeEvent.class))
+                .thenReturn(unsupportedEvent);
+
+        assertThrows(
+                AmqpRejectAndDontRequeueException.class,
+                () -> listener.onRealtimeEvent("future"));
+
+        verify(webSocketHandler, never()).onMessageEvent(
+                org.mockito.ArgumentMatchers.any(MessageRealtimeEvent.class));
+    }
+
+    /**
+     * Rejects event types that the Android message consumer does not support.
+     *
+     * @throws Exception when the test mapper cannot deserialize the event
+     */
+    @Test
+    void unsupportedEventTypeIsRejectedWithoutDispatch() throws Exception {
+        MessageRealtimeEvent supportedEvent = createEvent();
+        MessageRealtimeEvent unsupportedEvent = new MessageRealtimeEvent(
+                supportedEvent.eventId(),
+                "MESSAGE_RESTORED",
+                supportedEvent.occurredAt(),
+                supportedEvent.conversationId(),
+                1,
+                supportedEvent.payload());
+        when(objectMapper.readValue("future-type", MessageRealtimeEvent.class))
+                .thenReturn(unsupportedEvent);
+
+        assertThrows(
+                AmqpRejectAndDontRequeueException.class,
+                () -> listener.onRealtimeEvent("future-type"));
+
+        verify(webSocketHandler, never()).onMessageEvent(
+                org.mockito.ArgumentMatchers.any(MessageRealtimeEvent.class));
+    }
+
+    /**
+     * Rejects payloads whose conversation identity differs from the event envelope.
+     *
+     * @throws Exception when the test mapper cannot deserialize the event
+     */
+    @Test
+    void mismatchedPayloadConversationIsRejectedWithoutDispatch() throws Exception {
+        MessageRealtimeEvent supportedEvent = createEvent();
+        MessageRealtimePayload mismatchedPayload = new MessageRealtimePayload(
+                "message-1",
+                "another-conversation",
+                "sender-1",
+                "Hello",
+                "client-message-1",
+                "SENT",
+                Instant.parse("2026-12-08T10:00:00Z"),
+                null,
+                null,
+                null,
+                null,
+                null,
+                0,
+                List.of());
+        MessageRealtimeEvent mismatchedEvent = new MessageRealtimeEvent(
+                supportedEvent.eventId(),
+                supportedEvent.eventType(),
+                supportedEvent.occurredAt(),
+                supportedEvent.conversationId(),
+                1,
+                mismatchedPayload);
+        when(objectMapper.readValue("mismatched", MessageRealtimeEvent.class))
+                .thenReturn(mismatchedEvent);
+
+        assertThrows(
+                AmqpRejectAndDontRequeueException.class,
+                () -> listener.onRealtimeEvent("mismatched"));
+
+        verify(webSocketHandler, never()).onMessageEvent(
+                org.mockito.ArgumentMatchers.any(MessageRealtimeEvent.class));
+    }
+
+    /**
      * Propagates dispatch failures so the RabbitMQ listener container can retry delivery.
      *
      * @throws Exception when the test mapper cannot deserialize the event

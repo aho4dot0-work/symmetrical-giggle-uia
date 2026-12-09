@@ -6,6 +6,12 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Ổn định định danh queue và kiểm chứng phục hồi RabbitMQ Realtime](1.0.1.5_09122026_realtime-instance-queue-recovery.md): dùng định danh ổn định cho từng Backend instance, kiểm thử hai application context và lưu giữ DLQ qua RabbitMQ restart.
+- [Hoàn thiện kiểm chứng WebSocket handshake và phục hồi kết nối Android](1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md): xác minh JWT handshake, sửa lỗi tạo request OkHttp, kiểm thử kết nối lại Android và phục hồi outbox khi broker không khả dụng.
+- [Kiểm chứng độ tin cậy transactional outbox Realtime](1.0.1.3_09122026_realtime-outbox-reliability.md): kiểm thử rollback, publisher failure, confirmation timeout và backoff 300 giây.
+- [Chuẩn hóa kiểm tra envelope sự kiện Realtime](1.0.1.2_09122026_realtime-event-envelope-validation.md): đồng bộ schema và event type giữa Backend, Android; bổ sung kiểm thử listener và RabbitMQ.
+- [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime](1.0.1.1_09122026_realtime-dlq-operations-validation.md): hoàn tất API vận hành, kiểm thử RabbitMQ thực tế và ba workflow CI.
+- [Công cụ vận hành dead-letter queue cho Realtime](1.0.1.0_09122026_realtime-dlq-operations.md): ghi nhận giai đoạn triển khai chức năng ban đầu; kết quả kiểm chứng được ghi trong hồ sơ 1.0.1.1.
 - [Kiểm thử đồng thời cho vòng đời refresh token](1.0.0.9_09122026_refresh-token-concurrency.md): xác nhận hai yêu cầu cùng đổi một token chỉ tạo ra một lần đổi thành công.
 - [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính](1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md): xác minh email qua Mailpit, xử lý refresh token dùng một lần, kiểm tra quy tắc chặn và đồng bộ tài liệu API.
 - [Giới hạn thử lại và lưu giữ sự kiện Realtime thất bại](1.0.0.7_09122026_realtime-broker-retry-and-dead-letter.md): bổ sung retry hữu hạn, dead-letter queue bền vững và kiểm thử định tuyến DLQ.

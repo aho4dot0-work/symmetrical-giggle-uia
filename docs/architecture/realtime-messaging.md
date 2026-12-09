@@ -45,21 +45,33 @@ Backend tạo một sự kiện phiên bản 1 trong cùng giao dịch với tha
 
 `RealtimeOutboxDispatcher` định kỳ lấy tối đa 50 sự kiện chưa phát hành bằng truy vấn PostgreSQL `FOR UPDATE SKIP LOCKED`. Cơ chế khóa hàng cho phép nhiều Backend instance xử lý các batch khác nhau. Dispatcher gửi thông điệp đến RabbitMQ fan-out exchange `chat.realtime.events` và chỉ đánh dấu đã phát hành sau publisher confirm. Khi gửi thất bại, sự kiện được giữ lại và thử lại với backoff tăng dần, tối đa 300 giây.
 
-Mỗi Backend instance tạo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Nhờ vậy mọi instance đang hoạt động đều nhận được sự kiện, sau đó chỉ gửi đến các WebSocket session đã đăng ký hội thoại và đã vượt qua kiểm tra quyền thành viên. Không dùng một shared work queue vì cách đó chỉ chuyển một sự kiện đến một instance.
+Mỗi Backend instance tạo một exclusive auto-delete queue riêng và bind vào fan-out exchange. Tên queue được tạo từ `APP_REALTIME_BROKER_INSTANCE_ID`, là định danh riêng cho từng instance đang chạy đồng thời. Khi một instance khởi động lại với cùng định danh, RabbitMQ tạo lại queue với tên cũ; bản tin đã chuyển vào DLQ trước khi tiến trình dừng vì vậy vẫn có thể được phát lại đến queue vừa tạo lại. Mọi instance đang hoạt động đều nhận được sự kiện, sau đó chỉ gửi đến các WebSocket session đã đăng ký hội thoại và đã vượt qua kiểm tra quyền thành viên. Không dùng một shared work queue vì cách đó chỉ chuyển một sự kiện đến một instance.
 
-Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Android hiện merge theo message ID và client message ID để tránh tạo bản tin trùng; việc lưu dấu `eventId` ở tầng client chưa được triển khai. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
+Cơ chế giao nhận là at-least-once, không phải exactly-once. Nếu tiến trình dừng sau khi RabbitMQ xác nhận nhưng trước khi transaction đánh dấu outbox commit, sự kiện có thể được phát lại. Android hiện đối chiếu và hợp nhất tin nhắn theo message ID cùng client message ID. Cơ chế lưu dấu `eventId` riêng ở tầng client chưa được triển khai, vì vậy không xem việc nhận sự kiện WebSocket là xử lý exactly-once. Bản ghi đã phát hành được giữ bảy ngày rồi dọn tự động; bản ghi chưa phát hành không bị tác vụ dọn dẹp xóa.
 
 Bật topology và dispatcher bằng `APP_REALTIME_BROKER_ENABLED=true`. Giá trị mặc định của ứng dụng là `true`; test profile đặt `false` để không phụ thuộc RabbitMQ. Khi bật, Backend cần kết nối RabbitMQ bằng các biến `SPRING_RABBITMQ_*`. Poll interval và routing key có thể cấu hình qua `APP_REALTIME_OUTBOX_POLL_INTERVAL` và `APP_REALTIME_OUTBOX_ROUTING_KEY`.
 
-Queue của mỗi instance là tạm thời. Instance khởi động lại hoặc offline không nhận lại các thông điệp fan-out đã phát trong thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
+Queue của mỗi instance là exclusive và tự xóa khi kết nối sở hữu kết thúc. `APP_REALTIME_BROKER_INSTANCE_ID` giữ tên queue ổn định qua các lần khởi động lại của cùng instance; các instance chạy đồng thời cần có định danh khác nhau. Khi instance offline, queue không nhận các thông điệp fan-out phát trong khoảng thời gian vắng mặt. Vì vậy REST vẫn là nguồn dữ liệu chuẩn; Android phải đối chiếu lịch sử sau khi kết nối lại để khôi phục các sự kiện đã bỏ lỡ.
 
 ## Xử lý lỗi khi nhận sự kiện từ RabbitMQ
 
 Mỗi Backend instance xử lý sự kiện từ queue riêng. Khi payload có JSON sai định dạng hoặc envelope thiếu trường bắt buộc, listener từ chối sự kiện ngay vì việc gửi lại cùng dữ liệu không thể khắc phục lỗi. Khi quá trình chuyển sự kiện đến WebSocket session gặp lỗi tạm thời, ngoại lệ được truyền về listener container để áp dụng chính sách thử lại.
 
+Trước khi phân phối, listener xác minh envelope dùng `schemaVersion = 1`, `eventType` thuộc ba loại `MESSAGE_CREATED`, `MESSAGE_UPDATED` hoặc `MESSAGE_DELETED`, mã tin nhắn có giá trị, mã hội thoại trong payload trùng với envelope và phiên bản tin nhắn là số không âm. Envelope có phiên bản, loại sự kiện hoặc dữ liệu payload chưa được hỗ trợ sẽ bị reject và chuyển vào DLQ. Android áp dụng cùng giới hạn phiên bản và loại sự kiện trước khi ánh xạ dữ liệu.
+
 Listener container thực hiện tối đa năm lần xử lý cho một lần nhận, với khoảng chờ tăng dần từ một giây, hệ số nhân hai và giới hạn mười giây. Khi hết số lần thử, RabbitMQ nhận lệnh reject không requeue và chuyển bản tin sang durable dead-letter exchange `chat.realtime.events.dlx`, sau đó lưu trong queue `chat.realtime.events.dead`. Queue này giữ lại sự kiện để vận hành viên kiểm tra nguyên nhân và quyết định cách phát lại.
 
 Sự kiện ở dead-letter queue cần được đối chiếu với trạng thái message và event ID trước khi phát lại, vì một số Backend instance khác có thể đã xử lý thành công cùng sự kiện. Cơ chế này giới hạn vòng lặp nhận lại liên tục và giữ bằng chứng cho các trường hợp phân phối chưa thành công.
+
+## Công cụ vận hành dead-letter queue
+
+Backend có thể cung cấp API vận hành tại `/api/v1/operations/realtime/dead-letter` khi `APP_REALTIME_DLQ_OPERATIONS_ENABLED=true`. Các endpoint này tiếp tục yêu cầu JWT access token theo cấu hình Spring Security và một khóa vận hành riêng trong tiêu đề `X-Operations-Token`. Khóa vận hành được cấu hình qua `APP_REALTIME_DLQ_OPERATIONS_TOKEN`, cần có ít nhất 32 byte UTF-8, được tạo ngẫu nhiên riêng cho môi trường và lưu trong hệ thống quản lý bí mật. Chỉ bật API trong môi trường vận hành được bảo vệ.
+
+Yêu cầu GET tại đường dẫn gốc trả về số lượng bản tin đang chờ, số consumer và tên queue của instance hiện tại. GET `/peek` xem metadata của bản tin đầu hàng đợi mà vẫn giữ bản tin trong DLQ. Nội dung tin nhắn và payload đầy đủ không được trả về API vận hành.
+
+POST `/replay` yêu cầu cung cấp `eventId` đã xem qua thao tác peek. Backend xác minh envelope, queue nguồn, số lần phát lại và đối chiếu toàn bộ payload với trạng thái message hiện tại. Khi trạng thái đã thay đổi, message đã bị xóa hoặc queue nguồn thuộc instance khác, thao tác phát lại bị từ chối và bản tin vẫn được giữ trong DLQ. Mỗi bản tin có giới hạn ba lần phát lại thủ công. Khi hợp lệ, Backend gửi đến queue gốc của instance, chờ publisher confirm rồi mới xác nhận bản tin đã được xử lý khỏi DLQ.
+
+Cơ chế này hỗ trợ phát lại có kiểm soát cho queue của instance đang hoạt động. Queue instance là exclusive và tự xóa khi kết nối chủ sở hữu kết thúc, nhưng tên queue được giữ theo `APP_REALTIME_BROKER_INSTANCE_ID`. Khi cùng instance khởi động lại với định danh cũ, queue được tạo lại và có thể nhận bản tin còn trong DLQ. Nếu instance đã bị loại bỏ hoặc không còn được khởi động lại với định danh đó, sự kiện cần được xử lý bằng REST reconciliation thay vì chuyển tùy tiện sang instance khác. Số lượng bản tin trong DLQ có thể được dùng để xây dựng cảnh báo bên ngoài; API hiện cung cấp số lượng tại thời điểm truy vấn, chưa cung cấp dashboard hoặc hệ thống cảnh báo chủ động. Cấu trúc request, response và mã HTTP được mô tả trong [API vận hành Realtime](../api/operations-api.md).
 
 ## Vòng đời kết nối trên Android
 
@@ -67,7 +79,9 @@ Android tách riêng mã hội thoại đang hiển thị và mã hội thoại 
 
 Android tạo kết nối khi màn hình hội thoại cần nhận sự kiện và đăng ký mã hội thoại đang mở. Khi màn hình rời khỏi phạm vi sử dụng hoặc phiên đăng nhập thay đổi, ứng dụng cần hủy đăng ký và giải phóng tài nguyên kết nối phù hợp với vòng đời thành phần giao diện.
 
-Khi kết nối gián đoạn, ứng dụng thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST. Cơ chế này giúp giao diện đồng bộ lại với dữ liệu đã lưu ở Backend.
+Khi kết nối gián đoạn, `ConversationRealtimeClient` thử kết nối lại với khoảng chờ tăng dần từ một giây và giới hạn ở 30 giây. Mỗi lần thử đọc access token mới nhất từ `AuthPreferences` rồi gửi trong tiêu đề `Authorization: Bearer` của yêu cầu nâng cấp kết nối. OkHttp tạo yêu cầu WebSocket từ URL HTTP hoặc HTTPS và thực hiện bước nâng cấp giao thức trong transport.
+
+Sau khi handshake thành công, client gửi lại lệnh `SUBSCRIBE` cho hội thoại đang hoạt động. `ChatViewModel` kiểm tra danh tính subscription trước khi xử lý callback và tải lại lịch sử gần nhất qua REST để đối chiếu những thay đổi xảy ra trong thời gian mất kết nối. Khi màn hình dừng nhận sự kiện, client hủy tác vụ kết nối lại và đóng WebSocket hiện tại.
 
 ## Giới hạn thiết kế
 

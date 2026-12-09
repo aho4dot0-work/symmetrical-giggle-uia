@@ -4,6 +4,12 @@ Thư mục này là điểm tra cứu các Hồ sơ diễn tiến. Mỗi hồ s�
 
 ## Hồ sơ cập nhật gần nhất
 
+- [Ổn định định danh queue và kiểm chứng phục hồi RabbitMQ Realtime – 09/12/2026](../records/updates/1.0.1.5_09122026_realtime-instance-queue-recovery.md)
+- [Hoàn thiện kiểm chứng WebSocket handshake và phục hồi kết nối Android – 09/12/2026](../records/updates/1.0.1.4_09122026_realtime-websocket-handshake-and-android-reconnect.md)
+- [Kiểm chứng độ tin cậy transactional outbox Realtime – 09/12/2026](../records/updates/1.0.1.3_09122026_realtime-outbox-reliability.md)
+- [Chuẩn hóa kiểm tra envelope sự kiện Realtime – 09/12/2026](../records/updates/1.0.1.2_09122026_realtime-event-envelope-validation.md)
+- [Hoàn thiện và kiểm chứng công cụ vận hành dead-letter queue Realtime – 09/12/2026](../records/updates/1.0.1.1_09122026_realtime-dlq-operations-validation.md)
+- [Công cụ vận hành dead-letter queue cho Realtime – 09/12/2026](../records/updates/1.0.1.0_09122026_realtime-dlq-operations.md)
 - [Kiểm thử đồng thời cho vòng đời refresh token – 09/12/2026](../records/updates/1.0.0.9_09122026_refresh-token-concurrency.md)
 - [Hoàn thiện kiểm thử HTTP E2E và vòng đời danh tính – 09/12/2026](../records/updates/1.0.0.8_09122026_backend-e2e-and-identity-lifecycle.md)
 - [Giới hạn thử lại và lưu giữ sự kiện Realtime thất bại – 09/12/2026](../records/updates/1.0.0.7_09122026_realtime-broker-retry-and-dead-letter.md)
