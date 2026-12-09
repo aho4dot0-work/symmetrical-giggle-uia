@@ -15,6 +15,24 @@ Tài liệu này giúp người mới tham gia làm quen với repository, chu�
 
 Nên bắt đầu từ [Tổng quan kiến trúc](../architecture/OVERVIEW.md), [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) và [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md). Những tài liệu này giúp hiểu cách các phần của hệ thống được phân chia và phối hợp.
 
+## Tra cứu ngôn ngữ mã nguồn
+
+Để xem những ngôn ngữ GitHub nhận diện trong repository, mở [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). Endpoint trả về một JSON object; mỗi khóa là tên ngôn ngữ và giá trị là số byte mã nguồn được GitHub phân loại cho ngôn ngữ đó. Vì vậy, đây là dữ liệu thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà Backend, Android Native hoặc Flutter hỗ trợ trong sản phẩm.
+
+Có thể truy vấn từ terminal bằng cURL:
+
+```bash
+curl -L -H "Accept: application/vnd.github+json" "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages"
+```
+
+Trên Windows PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri "https://api.github.com/repos/rango-udi/symmetrical-giggle/languages" -Headers @{ Accept = "application/vnd.github+json" }
+```
+
+Repository công khai có thể truy vấn endpoint này mà không cần access token. Giá trị trả về là số byte, không phải phần trăm; GitHub dùng dữ liệu phân loại mã nguồn của repository để tạo thống kê Languages.
+
 ## Chuẩn bị môi trường
 
 Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](REQUIREMENTS.md).

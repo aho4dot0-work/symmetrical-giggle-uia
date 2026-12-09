@@ -26,6 +26,10 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 [Hướng dẫn biến môi trường](../development/ENVIRONMENT_VARIABLES.md) mô tả các nhóm cấu hình được dùng trong môi trường phát triển. [Hướng dẫn scripts](../../scripts/README.md) mô tả các lệnh hỗ trợ phát triển. [Hướng dẫn Windows](../platform-guides/windows/README.md) tập hợp cách làm việc trên Windows PowerShell.
 
+## Ngôn ngữ mã nguồn trong repository
+
+Danh sách ngôn ngữ được GitHub nhận diện trong repository có tại [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). Phản hồi là JSON object: khóa là tên ngôn ngữ, giá trị là số byte mã nguồn GitHub tính cho ngôn ngữ đó. Dữ liệu được GitHub phân loại từ repository và có thể thay đổi khi mã nguồn thay đổi. Số byte không phải tỷ lệ phần trăm và cũng không khẳng định một ngôn ngữ được dùng trong ứng dụng ở thời gian chạy.
+
 ## Hồ sơ kiểm chứng và trạng thái
 
 [Danh mục trạng thái hệ thống](../status/README.md) dẫn đến các hồ sơ cập nhật theo thời điểm. [Danh mục hồ sơ](../records/README.md) phân loại kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành. Các hồ sơ CI phải ghi revision, workflow run và kết quả thực tế.

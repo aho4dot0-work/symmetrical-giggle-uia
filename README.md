@@ -13,6 +13,10 @@ Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viế
 | [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
+## Ngôn ngữ mã nguồn
+
+Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem trực tiếp qua [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). API trả về JSON gồm tên ngôn ngữ và số byte mã nguồn được phân loại cho từng ngôn ngữ. Đây là thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà các ứng dụng tuyên bố hỗ trợ. Cách đọc và truy vấn dữ liệu được trình bày trong [Hướng dẫn dành cho thành viên mới](docs/getting-started/NEWCOMER_GUIDE.md).
+
 ## Môi trường phát triển
 
 Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. Android Native được xây dựng bằng Android Studio và Android SDK. Flutter sử dụng Flutter SDK cùng Dart SDK. Git được sử dụng để quản lý mã nguồn.

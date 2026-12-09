@@ -6,12 +6,14 @@ on:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
       - "docs/records/releases/1.0.2.0_09122026_flutter-platform-correction-release.md"
+      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
   push:
     branches:
       - main
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
+      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
 
 permissions:
   contents: read

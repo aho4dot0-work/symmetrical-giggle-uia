@@ -6,6 +6,9 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Bổ sung hướng dẫn tra cứu ngôn ngữ mã nguồn](1.0.2.2_09122026_repository-language-catalog.md): thêm liên kết GitHub Languages API vào README, tài liệu kỹ thuật và hướng dẫn thành viên mới; chuẩn bị phát hành 1.0.2.2.
+
+
 - [Xác nhận phát hành Flutter 1.0.2.0](1.0.2.1_09122026_flutter-platform-release-confirmation.md): ghi nhận tag, GitHub Release, merge commit và toàn bộ CI đều thành công; hồ sơ phát hành 1.0.2.0 được giữ nguyên theo snapshot tại thời điểm tạo tag.
 
 - [Khôi phục tính bất biến hồ sơ và hiệu chỉnh phát hành Flutter](1.0.2.0_09122026_version-history-restoration-and-flutter-release-correction.md): sửa sai lệch phiên bản sau mốc Realtime 1.0.1.6, khôi phục 36 hồ sơ bị PR#18 chỉnh sửa, bổ sung đường dẫn tương thích, manifest toàn vẹn và quy trình phát hành v1.0.2.0.
