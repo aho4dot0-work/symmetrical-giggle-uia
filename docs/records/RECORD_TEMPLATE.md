@@ -5,6 +5,8 @@
 **Loại hồ sơ:** <plan | checklist | note | update | error | report | release>  
 **Trạng thái:** <proposed | in-progress | completed | blocked | superseded>
 
+Sau khi hồ sơ được hợp nhất vào `main`, không sửa nội dung hoặc tên file. Mọi diễn biến mới và đính chính phải được ghi bằng hồ sơ mới có liên kết đến hồ sơ trước đó.
+
 ## Mục tiêu cập nhật
 
 Nêu mục tiêu cụ thể của hồ sơ và kết quả cần đạt trong phạm vi ghi nhận.

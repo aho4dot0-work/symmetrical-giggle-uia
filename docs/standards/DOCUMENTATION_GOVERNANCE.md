@@ -40,6 +40,16 @@ Không đưa câu mang tính thời gian hoặc dự kiến vào tài liệu n�
 
 Hồ sơ diễn tiến gồm plans, checklists, notes, updates, errors, reports, releases và các bản ghi có tính diễn biến tương tự. Mỗi hồ sơ phản ánh một sự kiện, lần cập nhật, lần kiểm tra hoặc phạm vi công việc cụ thể. Hồ sơ không thay thế tài liệu nền tảng và không được dùng để lưu một đặc tả kỹ thuật lâu dài. Nếu phát sinh quyết định hoặc đặc tả ổn định, hãy cập nhật tài liệu nền tảng tương ứng và liên kết hồ sơ làm bằng chứng lịch sử.
 
+## Tính bất biến của Hồ sơ diễn tiến
+
+Khi một Hồ sơ diễn tiến đã được hợp nhất vào `main`, nội dung, tên file, phiên bản, ngày ghi nhận, trạng thái và bằng chứng của hồ sơ trở thành bất biến. Không sửa hồ sơ cũ để cập nhật trạng thái, thay đường dẫn, bổ sung kết quả hoặc điều chỉnh câu chữ. Mọi diễn biến mới, kể cả đính chính, phải được ghi trong một hồ sơ mới có phiên bản tiếp theo và liên kết đến hồ sơ được đính chính.
+
+Khi tài liệu nền tảng được đổi tên hoặc di chuyển, giữ đường dẫn cũ bằng một trang tương thích ngắn dẫn đến tài liệu chính thức. Các trang này không thay thế tài liệu nền tảng và được khai báo trong `.github/documentation/legacy-paths.json`. Không sửa các liên kết đã ghi trong hồ sơ lịch sử chỉ để phản ánh tên file mới.
+
+Tính toàn vẹn của từng hồ sơ được kiểm soát bằng blob SHA trong `.github/documentation/record-integrity.json`. Validator kiểm tra nội dung hiện tại khớp dấu vân tay đã ghi nhận, không cho phép thay đổi hoặc xóa mục đã có trong manifest và chỉ chấp nhận bổ sung hồ sơ mới. Mọi PR thêm hồ sơ phải bổ sung dấu vân tay tương ứng.
+
+Git tag và GitHub Release đã công bố cũng được giữ nguyên. Khi phát hiện sai phiên bản hoặc phạm vi phát hành, tạo bản phát hành ở phiên bản kế tiếp, ghi hồ sơ đính chính và đánh dấu bản cũ đã được thay thế trong danh mục. Không di chuyển tag đã công bố để làm thay đổi lịch sử.
+
 ## Quy tắc thư mục hồ sơ
 
 Hồ sơ diễn tiến được lưu riêng trong `docs/records/`, chia theo loại: `plans/`, `checklists/`, `notes/`, `updates/`, `errors/`, `reports/` và `releases/`. Mỗi thư mục có `README.md` mô tả phạm vi, quy tắc ghi nhận và liên kết đến các hồ sơ thuộc loại đó. Không lưu kế hoạch hoặc báo cáo mới trong thư mục tài liệu nền tảng.

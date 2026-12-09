@@ -18,6 +18,14 @@ Hồ sơ diễn tiến được lưu trong [thư mục Hồ sơ diễn tiến](.
 
 Bốn thành phần phiên bản là số nguyên không âm. Thành phần thứ nhất biểu thị thay đổi quy mô lớn; thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ; thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun; thành phần thứ tư biểu thị cập nhật nhỏ, sửa lỗi, tài liệu hoặc bảo trì. Phiên bản tăng theo từng chuỗi hồ sơ cùng chủ đề và cấp tăng được chọn theo bản chất thay đổi. Thành phần thứ tư có thể vượt quá 9: cập nhật nhỏ từ `1.0.0.9` tăng thành `1.0.0.10`. Khi thay đổi thuộc cấp chức năng hoặc mô-đun, thành phần thứ ba tăng một đơn vị và thành phần thứ tư trở về 0: `1.0.0.14` tăng thành `1.0.1.0`. Việc đạt đến 9 hoặc 10 không tự làm thay đổi cấp phiên bản. Ngày trong tên file dùng định dạng ddmmyyyy và phải khớp ngày cập nhật trong nội dung. Tham khảo quy tắc đầy đủ trong [Quy chuẩn biên soạn và quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md).
 
+## Tính bất biến và đính chính
+
+Sau khi hồ sơ được hợp nhất vào `main`, giữ nguyên toàn bộ nội dung và đường dẫn của hồ sơ đó. Không chỉnh sửa hồ sơ cũ để cập nhật trạng thái, sửa liên kết, bổ sung bằng chứng hoặc làm cho nội dung phù hợp với tài liệu hiện hành. Một sự kiện mới hoặc một đính chính phải được ghi thành hồ sơ mới, nêu rõ hồ sơ trước đó và lý do cần bổ sung.
+
+Khi đổi tên tài liệu nền tảng, tạo trang tương thích tại đường dẫn cũ và dẫn đến file chính thức mới. Cách này giữ cho liên kết đã ghi trong hồ sơ lịch sử tiếp tục hoạt động mà không cần sửa hồ sơ. Danh sách các đường dẫn tương thích nằm trong `.github/documentation/legacy-paths.json`.
+
+Mỗi hồ sơ được đăng ký bằng Git blob SHA trong `.github/documentation/record-integrity.json`. Validator xác nhận dấu vân tay nội dung và ngăn việc thay đổi hoặc xóa hồ sơ đã đăng ký. Manifest chỉ được bổ sung mục cho hồ sơ mới; các mục cũ không được thay thế.
+
 ## Nội dung của Hồ sơ diễn tiến
 
 Mỗi hồ sơ ghi thời điểm cập nhật theo định dạng 24 giờ hh:mm:ss dd:mm:yyyy, kèm múi giờ. Nội dung trình bày mục tiêu cập nhật, nguyên nhân hoặc lý do, mô tả nội dung, phạm vi thực hiện, chẩn đoán hoặc đánh giá, kết quả, bằng chứng kiểm chứng và vấn đề còn tồn tại. Trường không áp dụng được ghi rõ để người đọc hiểu phạm vi ghi nhận.

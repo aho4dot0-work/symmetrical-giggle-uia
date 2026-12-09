@@ -1,6 +1,8 @@
 # Hồ sơ diễn tiến
 
-Đây là kho Hồ sơ diễn tiến của repository, lưu các bản ghi gắn với thời điểm, sự kiện hoặc giai đoạn thực hiện. Mỗi hồ sơ có phiên bản, ngày trong tên file và thời điểm cập nhật đầy đủ trong nội dung. Hồ sơ cũ được giữ nguyên để bảo toàn lịch sử; cập nhật mới tạo hồ sơ mới thay vì ghi đè.
+Đây là kho Hồ sơ diễn tiến của repository, lưu các bản ghi gắn với thời điểm, sự kiện hoặc giai đoạn thực hiện. Mỗi hồ sơ có phiên bản, ngày trong tên file và thời điểm cập nhật đầy đủ trong nội dung. Hồ sơ cũ được giữ nguyên để bảo toàn lịch sử; cập nhật mới tạo hồ sơ mới thay vì ghi đè. Sau khi hợp nhất vào `main`, không sửa, đổi tên hoặc xóa hồ sơ. Đính chính được ghi trong hồ sơ mới, liên kết đến hồ sơ gốc và nêu rõ nội dung cần hiệu chỉnh. Khi đổi tên tài liệu nền tảng, giữ đường dẫn cũ bằng trang tương thích để liên kết lịch sử tiếp tục hoạt động.
+
+Tính toàn vẹn của hồ sơ được kiểm tra bằng [manifest record-integrity.json](../../.github/documentation/record-integrity.json) và [validator tài liệu](../../scripts/check-documentation.py). Manifest chỉ nhận mục mới; Git blob SHA của hồ sơ đã đăng ký không được thay đổi hoặc xóa.
 
 ## Phân loại hồ sơ
 

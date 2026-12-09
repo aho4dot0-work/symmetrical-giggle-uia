@@ -16,7 +16,7 @@ Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu
 
 [Tài liệu nền tảng và Hồ sơ diễn tiến](STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md) quy định cách phân biệt tài liệu ổn định với kế hoạch, checklist, ghi chú, cập nhật, lỗi, báo cáo và phát hành gắn với thời điểm.
 
-[Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó.
+[Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó. Hồ sơ diễn tiến sau khi hợp nhất vào `main` là bất biến; đính chính được ghi bằng hồ sơ mới và việc đổi tên tài liệu nền tảng phải giữ đường dẫn tương thích cho liên kết lịch sử.
 
 ## Quy trình áp dụng và kiểm tra
 

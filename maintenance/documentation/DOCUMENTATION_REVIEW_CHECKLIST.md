@@ -62,6 +62,12 @@ Danh sách này được dùng khi tạo mới, biên tập hoặc bảo trì t�
 - [ ] Tạo hồ sơ diễn tiến theo [mẫu hồ sơ](../../docs/records/RECORD_TEMPLATE.md) khi công việc cần lưu tiến độ hoặc bằng chứng.
 - [ ] Chỉ ghi hoàn thành cho phạm vi đã đạt đủ tiêu chí và có bằng chứng.
 
+- [ ] Hồ sơ đã hợp nhất được giữ nguyên nội dung, tên file, phiên bản, thời điểm, trạng thái và bằng chứng.
+- [ ] Đính chính hoặc diễn biến mới được ghi thành hồ sơ mới và liên kết đến hồ sơ trước đó.
+- [ ] Đường dẫn tài liệu nền tảng đã đổi tên được giữ bằng trang tương thích; hồ sơ lịch sử không bị sửa liên kết.
+- [ ] Manifest tính toàn vẹn chỉ bổ sung dấu vân tay cho hồ sơ mới, không thay đổi hoặc xóa mục đã có.
+- [ ] Tag và GitHub Release đã công bố được giữ nguyên; bản phát hành sửa sai sử dụng phiên bản kế tiếp.
+
 ## Ghi nhận kết quả
 
 Khi dùng danh sách này trong một đợt rà soát, ghi trạng thái từng mục là đạt, chưa đạt, không áp dụng hoặc chưa kiểm chứng. Với mục chưa đạt, nêu file và vị trí liên quan, nguyên nhân, hướng xử lý và hồ sơ theo dõi. Với mục chưa kiểm chứng, ghi môi trường hoặc điều kiện còn thiếu.

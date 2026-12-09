@@ -5,6 +5,7 @@ on:
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
+      - "docs/records/releases/1.0.2.0_09122026_flutter-platform-correction-release.md"
   push:
     branches:
       - main

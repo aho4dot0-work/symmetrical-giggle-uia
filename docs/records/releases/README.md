@@ -4,4 +4,6 @@ Lưu thông tin cho từng bản phát hành hoặc lần bàn giao, gồm phiê
 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
-- [Phát hành 1.0.1.0 – Flutter và chuẩn hóa tài liệu nền tảng](1.0.1.0_09122026_flutter-platform-release.md): khôi phục Flutter ở project root, bổ sung Flutter CI và tài liệu phát triển; đã phát hành thành công tại [GitHub Release v1.0.1.0](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.1.0).
+- [Phát hành 1.0.2.0 – Flutter và hiệu chỉnh lịch sử phiên bản](1.0.2.0_09122026_flutter-platform-correction-release.md): bản phát hành kế tiếp, chờ CI trên revision phát hành và workflow tạo tag cùng GitHub Release.
+
+- [Phát hành 1.0.1.0 – Flutter và chuẩn hóa tài liệu nền tảng](1.0.1.0_09122026_flutter-platform-release.md): bản phát hành lịch sử tại [GitHub Release v1.0.1.0](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.1.0), hiện được thay thế bởi 1.0.2.0 do gán sai phiên bản và chứa hồ sơ có số phiên bản sau 1.0.1.0. Tag và release cũ được giữ nguyên để bảo toàn lịch sử.

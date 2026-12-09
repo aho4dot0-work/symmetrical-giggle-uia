@@ -40,7 +40,7 @@ Kết quả chỉ được ghi là thành công khi có bằng chứng. Bằng c
 
 Sau khi rà soát, cập nhật trang danh mục của nhóm tài liệu, trang tổng quan liên quan và các liên kết từ tài liệu khác. Thay đổi tài liệu nền tảng được đưa vào cùng Pull Request với thay đổi mã nguồn hoặc cấu hình có liên quan khi nội dung cần đồng bộ.
 
-Hồ sơ diễn tiến được tạo khi công việc có nhiều bước, có kết quả kiểm tra, có thay đổi trạng thái hoặc cần lưu bằng chứng. Hồ sơ phải dùng đúng [mẫu hồ sơ](../../docs/records/RECORD_TEMPLATE.md), tên file và phiên bản theo [quy chuẩn quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Hồ sơ cũ được giữ để bảo toàn lịch sử; lần cập nhật mới tạo hồ sơ mới trong cùng chuỗi.
+Hồ sơ diễn tiến được tạo khi công việc có nhiều bước, có kết quả kiểm tra, có thay đổi trạng thái hoặc cần lưu bằng chứng. Hồ sơ phải dùng đúng [mẫu hồ sơ](../../docs/records/RECORD_TEMPLATE.md), tên file và phiên bản theo [quy chuẩn quản lý tài liệu](../../docs/standards/DOCUMENTATION_GOVERNANCE.md). Hồ sơ cũ được giữ để bảo toàn lịch sử; lần cập nhật mới tạo hồ sơ mới trong cùng chuỗi. Sau khi hợp nhất vào `main`, không sửa nội dung, tên file, trạng thái hoặc bằng chứng của hồ sơ. Đính chính được ghi bằng hồ sơ mới. Khi đổi tên tài liệu nền tảng, giữ đường dẫn cũ bằng trang tương thích thay vì sửa liên kết trong hồ sơ lịch sử. Manifest tính toàn vẹn tại `.github/documentation/record-integrity.json` ghi nhận Git blob SHA của từng hồ sơ và được validator kiểm tra trong CI.
 
 ## Bảo trì và lưu trữ
 
