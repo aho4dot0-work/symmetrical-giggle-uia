@@ -6,6 +6,9 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Xác nhận phát hành danh mục ngôn ngữ repository 1.0.2.2](1.0.2.3_09122026_repository-language-catalog-release-confirmation.md): PR#23 đã hợp nhất, tag và GitHub Release v1.0.2.2 cùng trỏ đến merge commit; Documentation CI, Flutter CI và Publish GitHub Release đều thành công.
+
+
 - [Bổ sung hướng dẫn tra cứu ngôn ngữ mã nguồn](1.0.2.2_09122026_repository-language-catalog.md): thêm liên kết GitHub Languages API vào README, tài liệu kỹ thuật và hướng dẫn thành viên mới; chuẩn bị phát hành 1.0.2.2.
 
 

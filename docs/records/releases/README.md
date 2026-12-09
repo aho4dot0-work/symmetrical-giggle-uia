@@ -4,7 +4,7 @@ Lưu thông tin cho từng bản phát hành hoặc lần bàn giao, gồm phiê
 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
-- [Phát hành 1.0.2.2 – Tra cứu ngôn ngữ mã nguồn của repository](1.0.2.2_09122026_repository-language-catalog-release.md): đang chờ PR, CI và GitHub Release hoàn tất.
+- [Phát hành 1.0.2.2 – Tra cứu ngôn ngữ mã nguồn của repository](1.0.2.2_09122026_repository-language-catalog-release.md): đã xuất bản tại [GitHub Release v1.0.2.2](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.2.2); tag trỏ đến merge commit `0b09742ceadbdfcd69e74c870aea67ee746703cf`. Bằng chứng CI và xuất bản được ghi trong [hồ sơ cập nhật 1.0.2.3](../updates/1.0.2.3_09122026_repository-language-catalog-release-confirmation.md).
 
 - [Phát hành 1.0.2.0 – Flutter và hiệu chỉnh lịch sử phiên bản](1.0.2.0_09122026_flutter-platform-correction-release.md): đã xuất bản tại [GitHub Release v1.0.2.0](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.2.0); tag trỏ đến merge commit `119612125481b17c4e1eb98e831e3e1be65dae90`. Bằng chứng CI và xuất bản được ghi trong [hồ sơ cập nhật 1.0.2.1](../updates/1.0.2.1_09122026_flutter-platform-release-confirmation.md).
 
