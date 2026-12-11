@@ -77,6 +77,12 @@ Không sao chép quy tắc bảo mật và permission của Backend thành cơ c
 
 Data chứa DTO, datasource và repository implementation. Việc ánh xạ JSON sang model và model sang entity nằm trong data layer. Không để DTO của API trở thành kiểu dữ liệu xuyên suốt presentation và domain nếu hai mô hình có mục đích khác nhau.
 
+## Design system dependencies
+
+Ứng dụng dùng Material UI qua package standalone material_ui. Không thêm import package:flutter/material.dart vào mã nguồn mới; Flutter 3.50 đã deprecate thư viện Material nằm trong framework. Khi nâng phiên bản material_ui, kiểm tra changelog, API thay đổi, dependency graph, license và chạy đầy đủ phân tích, kiểm thử, build Web cùng nghiệm thu runtime.
+
+Các kiểu giao diện như Color, ThemeData và Widget không được đưa vào domain. Token và cách ánh xạ màu nằm trong presentation/design system; domain chỉ lưu dữ liệu trung lập với nền tảng.
+
 ## Widget và composition
 
 - Ưu tiên widget nhỏ, bất biến và có constructor rõ ràng.
