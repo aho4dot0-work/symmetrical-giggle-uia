@@ -6,6 +6,8 @@ on:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
       - "docs/flutter/**"
+      - "docs/records/checklists/**"
+      - "scripts/flutter/**"
   push:
     branches:
       - main
@@ -13,6 +15,8 @@ on:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
       - "docs/flutter/**"
+      - "docs/records/checklists/**"
+      - "scripts/flutter/**"
 
 permissions:
   contents: write
@@ -113,3 +117,91 @@ jobs:
           path: flutter/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: warn
           retention-days: 14
+
+
+  runtime-acceptance:
+    name: Runtime screenshots for mobile and desktop
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out latest pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/${{ github.head_ref }}
+          fetch-depth: 0
+      - name: Check whether this revision already has runtime evidence
+        id: evidence
+        run: |
+          HEAD_MESSAGE="$(git log -1 --pretty=%s)"
+          if [[ "$HEAD_MESSAGE" == *"runtime UI acceptance evidence"* ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download desktop Web build
+        if: steps.evidence.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-web-release
+          path: flutter/build/web
+      - name: Download Android debug APK
+        if: steps.evidence.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-android-debug-apk
+          path: flutter/build/app/outputs/flutter-apk
+      - name: Set up Chrome
+        if: steps.evidence.outputs.skip != 'true'
+        uses: browser-actions/setup-chrome@v1
+      - name: Capture desktop runtime screens
+        if: steps.evidence.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p flutter/build/evidence/desktop
+          python3 -m http.server 8765 --directory flutter/build/web >/tmp/flutter-web-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/messaging-inbox.png http://127.0.0.1:8765/
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/workspace-overview.png 'http://127.0.0.1:8765/?preview=workspaces'
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-directory.png 'http://127.0.0.1:8765/?preview=people'
+          google-chrome --version > flutter/build/evidence/desktop-environment.txt
+          echo "Viewport: 1440x960; devicePixelRatio: 1; target: Flutter Web release" >> flutter/build/evidence/desktop-environment.txt
+      - name: Capture mobile runtime screens
+        if: steps.evidence.outputs.skip != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 scripts/flutter/capture_mobile_runtime.py
+      - name: Upload runtime screenshot evidence
+        if: steps.evidence.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-runtime-evidence
+          path: flutter/build/evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit runtime acceptance evidence
+        if: steps.evidence.outputs.skip != 'true'
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$GITHUB_BASE_REF"
+          python3 scripts/flutter/commit_ui_evidence.py
+          git add docs/records/checklists/evidence/flutter docs/records/checklists/README.md docs/records/checklists/*_flutter-initial-ui-acceptance.md .github/documentation/record-integrity.json
+          git commit -m "docs(flutter): add runtime UI acceptance evidence"
+          git push origin "HEAD:$GITHUB_HEAD_REF"
