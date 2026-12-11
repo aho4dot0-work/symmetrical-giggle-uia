@@ -406,16 +406,20 @@ class _MessageComposer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: TextField(
-              controller: controller,
-              minLines: 1,
-              maxLines: 4,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              decoration: const InputDecoration(
-                hintText: 'Viết tin nhắn',
-                fillColor: AppColors.canvas,
+            child: Semantics(
+              label: 'Viết tin nhắn',
+              textField: true,
+              child: TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
+                decoration: const InputDecoration(
+                  hintText: 'Viết tin nhắn',
+                  fillColor: AppColors.canvas,
+                ),
               ),
             ),
           ),
@@ -472,14 +476,16 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
-      ),
-      color: AppColors.accentSoft,
-      child: Row(
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
+        color: AppColors.accentSoft,
+        child: Row(
         children: [
           Expanded(
             child: Text(
@@ -492,7 +498,8 @@ class _InlineError extends StatelessWidget {
             icon: const Icon(Icons.close, size: 17),
             tooltip: 'Đóng thông báo',
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
