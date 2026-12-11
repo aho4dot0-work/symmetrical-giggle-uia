@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/adaptive_page_route.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/preview_notice.dart';
 import '../application/inbox_controller.dart';
@@ -27,8 +28,9 @@ class InboxPage extends StatelessWidget {
 
     unawaited(
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (context) => ConversationPage(controller: controller),
+        adaptivePageRoute<void>(
+          context,
+          (context) => ConversationPage(controller: controller),
         ),
       ),
     );
