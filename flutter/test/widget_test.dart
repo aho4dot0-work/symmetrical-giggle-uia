@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
 
 void main() {
@@ -88,6 +89,21 @@ void main() {
 
     expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
     expect(find.text('Engineering'), findsOneWidget);
+  });
+
+  testWidgets('opens the requested preview section', (tester) async {
+    tester.view.physicalSize = const Size(1440, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const RangoApp(initialSection: AppSection.workspaces),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
   });
 
   testWidgets('filters the people directory', (tester) async {
