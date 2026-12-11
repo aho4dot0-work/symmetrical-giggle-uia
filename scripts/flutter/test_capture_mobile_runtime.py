@@ -103,6 +103,48 @@ class AccessibilityTreeTests(unittest.TestCase):
                 )
 
 
+class EditableFieldTests(unittest.TestCase):
+    def test_accepts_enabled_focusable_native_edit_text(self) -> None:
+        nodes = [
+            ET.Element(
+                "node",
+                **{
+                    "class": "android.widget.EditText",
+                    "enabled": "true",
+                    "focusable": "true",
+                    "bounds": "[42,398][1038,524]",
+                },
+            )
+        ]
+
+        with patch.object(
+            capture_mobile_runtime,
+            "screen_hierarchy",
+            return_value=("<hierarchy />", nodes),
+        ):
+            capture_mobile_runtime.require_editable_field()
+
+    def test_rejects_missing_or_non_focusable_native_edit_text(self) -> None:
+        nodes = [
+            ET.Element(
+                "node",
+                **{
+                    "class": "android.widget.EditText",
+                    "enabled": "true",
+                    "focusable": "false",
+                    "bounds": "[42,398][1038,524]",
+                },
+            )
+        ]
+
+        with patch.object(
+            capture_mobile_runtime,
+            "screen_hierarchy",
+            return_value=("<hierarchy />", nodes),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "enabled, focusable text field"):
+                capture_mobile_runtime.require_editable_field()
+
 class ResponsiveViewportTests(unittest.TestCase):
     def test_configures_display_density_and_rotation(self) -> None:
         with (
