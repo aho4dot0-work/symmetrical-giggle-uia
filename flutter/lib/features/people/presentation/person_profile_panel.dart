@@ -134,7 +134,6 @@ class _PersonProfilePanelState extends State<PersonProfilePanel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 AppAvatar(
                   initials: person.initials,
