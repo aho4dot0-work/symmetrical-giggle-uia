@@ -23,10 +23,6 @@ def screen_hierarchy() -> tuple[str, list[ET.Element]]:
     return hierarchy, list(ET.fromstring(hierarchy).iter("node"))
 
 
-def screen_nodes() -> list[ET.Element]:
-    return screen_hierarchy()[1]
-
-
 def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
     return [
         node
@@ -55,7 +51,7 @@ def wait_for_nodes(label: str, timeout: float = 45) -> list[ET.Element]:
             last_hierarchy, encoding="utf-8"
         )
     screenshot = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
-    if screenshot.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if screenshot.startswith(b"\x89PNG\r\n\x1a\n"):
         (OUTPUT / "diagnostic-screen.png").write_bytes(screenshot)
     available_labels = sorted({
         value
