@@ -85,13 +85,19 @@ class _ConversationListState extends State<ConversationList> {
                 const SizedBox(height: AppSpacing.md),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm hội thoại',
-                    prefixIcon: Icon(Icons.search, size: 19),
-                    isDense: true,
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: 'Tìm hội thoại',
+                    textField: true,
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (value) => setState(() => _query = value),
+                      decoration: const InputDecoration(
+                        hintText: 'Nhập tên hoặc nội dung',
+                        prefixIcon: Icon(Icons.search, size: 19),
+                        isDense: true,
+                      ),
+                    ),
                   ),
                 ),
               ),
