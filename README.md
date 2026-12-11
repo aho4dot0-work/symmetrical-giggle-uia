@@ -1,6 +1,6 @@
 # Ứng dụng trò chuyện
 
-Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viết bằng Java và ứng dụng Flutter viết bằng Dart. Hai ứng dụng di động được tổ chức song song ở project root, sử dụng chung Backend và hợp đồng giao tiếp. Phần giao diện Web không thuộc phạm vi repository.
+Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viết bằng Java và ứng dụng Flutter viết bằng Dart. Android Native và Flutter là hai client độc lập, sử dụng chung Backend và hợp đồng giao tiếp. Flutter Web được dùng làm desktop target của ứng dụng Flutter; repository không bao gồm một website độc lập.
 
 ## Cấu trúc repository
 
