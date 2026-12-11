@@ -93,6 +93,35 @@ class _PersonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final avatar = AppAvatar(
+      initials: person.initials,
+      color: AppColors.avatar(person.avatarTone),
+      isOnline: person.isOnline,
+      size: 44,
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          person.name,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(person.role, style: Theme.of(context).textTheme.bodySmall),
+        if (person.mutualConnections > 0) ...[
+          const SizedBox(height: 3),
+          Text(
+            '${person.mutualConnections} bạn chung',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ],
+    );
+    const status = Text(
+      'Đang hoạt động',
+      style: TextStyle(color: AppColors.positive, fontSize: 11),
+    );
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -103,41 +132,42 @@ class _PersonRow extends StatelessWidget {
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        children: [
-          AppAvatar(
-            initials: person.initials,
-            color: AppColors.avatar(person.avatarTone),
-            isOnline: person.isOnline,
-            size: 44,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(1);
+          final useStackedLayout =
+              constraints.maxWidth < 260 || textScale > 1.3;
+
+          if (useStackedLayout) {
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  person.name,
-                  style: Theme.of(context).textTheme.titleMedium,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    avatar,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: details),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(person.role, style: Theme.of(context).textTheme.bodySmall),
-                if (person.mutualConnections > 0) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    '${person.mutualConnections} bạn chung',
-                    style: Theme.of(context).textTheme.bodySmall,
+                if (person.isOnline)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 60),
+                    child: status,
                   ),
-                ],
               ],
-            ),
-          ),
-          if (person.isOnline)
-            const Text(
-              'Đang hoạt động',
-              style: TextStyle(color: AppColors.positive, fontSize: 11),
-            ),
-        ],
+            );
+          }
+
+          return Row(
+            children: [
+              avatar,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: details),
+              if (person.isOnline) status,
+            ],
+          );
+        },
       ),
     );
   }
