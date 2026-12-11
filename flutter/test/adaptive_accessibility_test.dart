@@ -59,8 +59,10 @@ void main() {
     expect(tester.getRect(send).bottom, lessThanOrEqualTo(544));
     expect(tester.getSize(send).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(send).width, greaterThanOrEqualTo(48));
-    expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode
-        .hasFocus, isTrue);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
     await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
 
