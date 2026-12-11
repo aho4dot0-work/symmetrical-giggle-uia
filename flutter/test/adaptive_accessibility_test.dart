@@ -188,6 +188,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Danh sách công việc'), findsOneWidget);
+      final taskList = find.byType(ListView).last;
+      await tester.drag(taskList, const Offset(0, -400));
+      await tester.pumpAndSettle();
+
       final checkboxes = find.byType(Checkbox);
       expect(checkboxes, findsWidgets);
       expect(tester.getSize(checkboxes.first).height, greaterThanOrEqualTo(48));
