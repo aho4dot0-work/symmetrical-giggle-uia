@@ -29,3 +29,4 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.0.11_11122026_flutter-final-head-ci-runtime-review.md](1.0.0.11_11122026_flutter-final-head-ci-runtime-review.md) — xác minh 3/3 CI trên final head 2e25eda, rà soát và đối chiếu pixel 19 ảnh runtime.
 - [1.0.0.12_11122026_flutter-current-head-ci-runtime-review.md](1.0.0.12_11122026_flutter-current-head-ci-runtime-review.md) — xác minh 3/3 CI, 32 Flutter tests và đối chiếu pixel 19 ảnh runtime trên PR head 9f407b2.
 - [1.0.0.13_11122026_flutter-runtime-revalidation-after-record-update.md](1.0.0.13_11122026_flutter-runtime-revalidation-after-record-update.md) — xác minh 3/3 CI, 32 Flutter tests và đối chiếu pixel 19 ảnh runtime trên PR head 2311b31.
+- [1.0.0.14_11122026_flutter-final-ci-runtime-evidence-review.md](1.0.0.14_11122026_flutter-final-ci-runtime-evidence-review.md) — xác minh 3/3 CI, 33 Flutter tests và rà soát pixel 19 ảnh runtime trên PR head c46e9f0.
