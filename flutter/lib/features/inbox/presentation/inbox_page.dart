@@ -17,15 +17,21 @@ class InboxPage extends StatelessWidget {
 
   final InboxController controller;
 
-  void _openConversation(BuildContext context, String conversationId) {
+  void _openConversation(
+    BuildContext context,
+    String conversationId, {
+    required bool isCompact,
+  }) {
     unawaited(controller.selectConversation(conversationId));
-    if (MediaQuery.sizeOf(context).width >= AppBreakpoints.inboxSplit) {
+    if (!isCompact) {
       return;
     }
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => ConversationPage(controller: controller),
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (context) => ConversationPage(controller: controller),
+        ),
       ),
     );
   }
@@ -55,8 +61,11 @@ class InboxPage extends StatelessWidget {
                     child: ConversationList(
                       controller: controller,
                       showPageTitle: true,
-                      onOpenConversation: (id) =>
-                          _openConversation(context, id),
+                      onOpenConversation: (id) => _openConversation(
+                        context,
+                        id,
+                        isCompact: isCompact,
+                      ),
                     ),
                   ),
                 ],
@@ -67,7 +76,7 @@ class InboxPage extends StatelessWidget {
               Expanded(
                 child: ConversationView(controller: controller),
               ),
-              if (showDetails) const _ConversationDetails(),
+              if (showDetails) _ConversationDetails(controller: controller),
             ],
           ],
         );
@@ -100,61 +109,70 @@ class ConversationPage extends StatelessWidget {
 }
 
 class _ConversationDetails extends StatelessWidget {
-  const _ConversationDetails();
+  const _ConversationDetails({required this.controller});
+
+  final InboxController controller;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 260,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(left: BorderSide(color: AppColors.line)),
-      ),
-      child: Column(
-        children: [
-          const SizedBox(height: 30),
-          const CircleAvatar(
-            radius: 35,
-            backgroundColor: AppColors.avatarRose,
-            child: Text(
-              'MA',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) {
+        final conversation = controller.selectedConversation;
+        if (conversation == null) {
+          return const SizedBox(width: 260);
+        }
+
+        return Container(
+          width: 260,
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(left: BorderSide(color: AppColors.line)),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 30),
+              AppAvatar(
+                initials: conversation.initials,
+                color: conversation.avatarColor,
+                isOnline: conversation.isOnline,
+                size: 70,
               ),
-            ),
+              const SizedBox(height: 12),
+              Text(
+                conversation.name,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                conversation.subtitle,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 22),
+              const Divider(color: AppColors.line),
+              const _DetailRow(
+                icon: Icons.notifications_none,
+                label: 'Thông báo',
+                value: 'Bật',
+              ),
+              const _DetailRow(
+                icon: Icons.search,
+                label: 'Tìm trong hội thoại',
+              ),
+              const _DetailRow(
+                icon: Icons.photo_library_outlined,
+                label: 'Tệp và hình ảnh',
+                value: '12',
+              ),
+              const _DetailRow(
+                icon: Icons.push_pin_outlined,
+                label: 'Tin đã ghim',
+                value: '2',
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text('Mai Anh', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            'Đang hoạt động',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 22),
-          const Divider(color: AppColors.line),
-          const _DetailRow(
-            icon: Icons.notifications_none,
-            label: 'Thông báo',
-            value: 'Bật',
-          ),
-          const _DetailRow(
-            icon: Icons.search,
-            label: 'Tìm trong hội thoại',
-          ),
-          const _DetailRow(
-            icon: Icons.photo_library_outlined,
-            label: 'Tệp và hình ảnh',
-            value: '12',
-          ),
-          const _DetailRow(
-            icon: Icons.push_pin_outlined,
-            label: 'Tin đã ghim',
-            value: '2',
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

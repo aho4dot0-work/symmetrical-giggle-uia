@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_breakpoints.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
 import '../core/widgets/app_avatar.dart';
 import '../features/inbox/application/inbox_controller.dart';
 import '../features/inbox/data/preview_inbox_repository.dart';
@@ -54,10 +55,11 @@ class _AppShellState extends State<AppShell> {
           body: SafeArea(
             child: Row(
               children: [
-                if (!isCompact) _AppNavigationRail(
-                  selectedSection: _section,
-                  onSelected: _selectSection,
-                ),
+                if (!isCompact)
+                  _AppNavigationRail(
+                    selectedSection: _section,
+                    onSelected: _selectSection,
+                  ),
                 Expanded(
                   child: IndexedStack(
                     index: AppSection.values.indexOf(_section),
@@ -173,20 +175,23 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    return const Tooltip(
       message: 'rango-udi',
-      child: Container(
-        width: 36,
-        height: 36,
+      child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.accent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
-        alignment: Alignment.center,
-        child: const Icon(
-          Icons.forum_outlined,
-          color: Colors.white,
-          size: 20,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Center(
+            child: Icon(
+              Icons.forum_outlined,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
         ),
       ),
     );
