@@ -31,6 +31,16 @@ def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
     ]
 
 
+def require_accessibility_labels(labels: list[str]) -> None:
+    _, nodes = screen_hierarchy()
+    missing = [label for label in labels if not matching_nodes(nodes, label)]
+    if missing:
+        raise RuntimeError(
+            "Accessibility labels are missing from the Android UI tree: "
+            + ", ".join(missing)
+        )
+
+
 def dismiss_launcher_anr_dialog(nodes: list[ET.Element]) -> bool:
     launcher_is_unresponsive = any(
         "pixel launcher isn't responding" in node.get(attribute, "").lower()
@@ -211,12 +221,16 @@ def capture_responsive_variant(
     variant_output = OUTPUT / name
 
     capture("messaging-inbox.png", "Tin nhắn", output_directory=variant_output)
+    require_accessibility_labels(["Tìm hội thoại", "2 tin nhắn chưa đọc"])
     if compact:
         tap_label("Mai Anh")
         capture(
             "messaging-conversation.png",
             "Mình đã rà lại luồng tạo Workspace",
             output_directory=variant_output,
+        )
+        require_accessibility_labels(
+            ["Viết tin nhắn", "Gửi tin nhắn", "Quay lại danh sách"]
         )
         adb("shell", "input", "keyevent", "4")
         wait_for_nodes("Tin nhắn")
@@ -232,6 +246,7 @@ def capture_responsive_variant(
             "Công việc gần đây",
             output_directory=variant_output,
         )
+        require_accessibility_labels(["Tổng quan", "Công việc", "Thành viên"])
         adb("shell", "input", "keyevent", "4")
         wait_for_nodes("Không gian cộng tác của bạn")
         tap_label("Mọi người", bottom_navigation=True)
@@ -248,6 +263,7 @@ def capture_responsive_variant(
         "Những người bạn có thể kết nối",
         output_directory=variant_output,
     )
+    require_accessibility_labels(["Tìm theo tên hoặc vai trò"])
 
 
 def main() -> None:
@@ -268,8 +284,12 @@ def main() -> None:
 
     try:
         capture("messaging-inbox.png", "Tin nhắn")
+        require_accessibility_labels(["Tìm hội thoại", "2 tin nhắn chưa đọc"])
         tap_label("Mai Anh")
         capture("messaging-conversation.png", "Mình đã rà lại luồng tạo Workspace")
+        require_accessibility_labels(
+            ["Viết tin nhắn", "Gửi tin nhắn", "Quay lại danh sách"]
+        )
 
         adb("shell", "input", "keyevent", "4")
         wait_for_nodes("Tin nhắn")
@@ -277,11 +297,13 @@ def main() -> None:
         capture("workspace-list.png", "Không gian cộng tác của bạn")
         tap_label("Sản phẩm")
         capture("workspace-detail.png", "Công việc gần đây")
+        require_accessibility_labels(["Tổng quan", "Công việc", "Thành viên"])
 
         adb("shell", "input", "keyevent", "4")
         wait_for_nodes("Không gian cộng tác của bạn")
         tap_label("Mọi người", bottom_navigation=True)
         capture("people-directory.png", "Những người bạn có thể kết nối")
+        require_accessibility_labels(["Tìm theo tên hoặc vai trò"])
 
         capture_responsive_variant(
             "landscape",
