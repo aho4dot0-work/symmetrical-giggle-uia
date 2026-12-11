@@ -9,3 +9,14 @@ Khi đã có kết nối phù hợp, người dùng có thể mở cuộc trò c
 Các nhóm chức năng có mối liên hệ với nhau thông qua tài khoản và quyền tham gia. Danh tính xác định người đang sử dụng ứng dụng; quan hệ xã hội cung cấp thông tin về kết nối giữa các tài khoản; hội thoại xác định phạm vi trao đổi; còn tin nhắn lưu lại nội dung và trạng thái của hoạt động giao tiếp.
 
 Nội dung trong tài liệu này mô tả mục tiêu và hành vi sản phẩm ở mức tổng quan. Trạng thái triển khai cụ thể của từng chức năng được đối chiếu với [hiện trạng hệ thống](../status/README.md), còn đường dẫn và cấu trúc dữ liệu trao đổi được trình bày trong [tài liệu API](../api/README.md).
+
+
+## Không gian cộng tác (Workspace)
+
+Workspace là không gian cộng tác có danh tính, thành viên, quyền hạn và vòng đời độc lập với hội thoại nhóm. Người tạo Workspace trở thành Owner; các thành viên có thể được mời trực tiếp hoặc tham gia bằng liên kết. Workspace có thể yêu cầu phê duyệt trước khi thành viên được truy cập chat. Người có quyền phù hợp có thể quản lý thành viên, ban, role và permission.
+
+Workspace hỗ trợ tùy chọn nhận diện gồm tên, mô tả, ảnh đại diện, ảnh bìa, bộ nguyên tắc, thông tin liên hệ, danh sách quản trị và hình nền chat. Thành viên có quyền quản lý có thể tải sticker riêng lên Workspace.
+
+Không gian làm việc hỗ trợ task giao cho một hoặc nhiều thành viên, role hoặc toàn bộ thành viên; task có lịch bắt đầu, hạn hoàn thành, thời lượng làm việc, checklist, ghi chú, task liên quan và quan hệ phụ thuộc. Thành viên có quyền có thể tạo poll với các lựa chọn và biểu quyết, cũng như thiết lập reminder theo thành viên, role hoặc toàn bộ Workspace. Chat Workspace hỗ trợ mention thành viên, role và toàn bộ thành viên theo permission được cấp.
+
+Backend là nơi thực thi quyền và lưu trữ các tài nguyên Workspace. Việc tích hợp đầy đủ màn hình, luồng tương tác và đồng bộ trạng thái trên Android Native và Flutter là phần triển khai ứng dụng tiếp theo; không được suy ra từ việc API Backend đã tồn tại.

@@ -6,17 +6,17 @@
 
 ## Hình dạng hệ thống
 
-Repository gồm một ứng dụng Backend sử dụng Spring Boot và một ứng dụng Android gốc. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
+Repository gồm một ứng dụng Backend sử dụng Spring Boot, một ứng dụng Android Native và một ứng dụng Flutter độc lập. Backend được triển khai như một ứng dụng duy nhất. Mã nguồn được chia theo năng lực nghiệp vụ và lớp trách nhiệm, giúp các phần của hệ thống có phạm vi rõ ràng trong khi vẫn dùng chung tiến trình và cơ sở dữ liệu.
 
-Phần giao diện Web đã được loại khỏi phạm vi repository. Cấu trúc hiện hành tập trung vào Backend Spring Boot, ứng dụng Android gốc và các thư mục hỗ trợ phát triển, tài liệu, bảo trì.
+Phần giao diện Web đã được loại khỏi phạm vi repository. Cấu trúc hiện hành tập trung vào Backend Spring Boot, hai ứng dụng di động độc lập Android Native và Flutter cùng các thư mục hỗ trợ phát triển, tài liệu và bảo trì.
 
 ## Trách nhiệm của các ứng dụng
 
-Backend cung cấp API, xác thực, xử lý quy tắc nghiệp vụ, lưu trữ dữ liệu và phát sự kiện cho các ứng dụng kết nối. Android cung cấp giao diện di động, quản lý trạng thái hiển thị và thực hiện các thao tác của người dùng thông qua Backend.
+Backend cung cấp API, xác thực, xử lý quy tắc nghiệp vụ, lưu trữ dữ liệu và phát sự kiện cho các ứng dụng kết nối. Android Native và Flutter cung cấp hai giao diện di động độc lập, quản lý trạng thái hiển thị và thực hiện các thao tác của người dùng thông qua Backend.
 
 ## Các miền nghiệp vụ
 
-Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp và Tương tác. Mỗi miền tập trung vào một nhóm năng lực của sản phẩm và phối hợp với các miền khác thông qua những hợp đồng ứng dụng có phạm vi rõ ràng. Chi tiết trách nhiệm và mối quan hệ giữa các miền được trình bày trong [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md).
+Backend được chia thành miền Danh tính, Quan hệ xã hội, Giao tiếp, Tương tác và Không gian cộng tác (Workspace). Workspace quản lý thành viên, role, permission, chat, task, poll, reminder và tài nguyên tùy biến; miền Giao tiếp cung cấp hội thoại loại WORKSPACE và đồng bộ thành viên. Mỗi miền tập trung vào một nhóm năng lực của sản phẩm và phối hợp với các miền khác thông qua những hợp đồng ứng dụng có phạm vi rõ ràng. Chi tiết trách nhiệm và mối quan hệ giữa các miền được trình bày trong [Các miền nghiệp vụ](BOUNDED_CONTEXTS.md).
 
 ## Cách tổ chức mã nguồn
 

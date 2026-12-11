@@ -85,3 +85,14 @@ Tập lệnh cần Docker Compose, Java 21, curl, Gradle wrapper và tệp `back
 ## Kiểm thử quan hệ xã hội
 
 Kiểm thử Android `SocialRepositoryImplTest` xác nhận ánh xạ trạng thái chặn/tắt tiếng và hợp đồng HTTP của các thao tác chặn, gỡ chặn, tắt tiếng và bỏ tắt tiếng. Kiểm thử Backend xác nhận trạng thái chặn theo hai hướng, thời hạn tắt tiếng và việc bỏ qua thông báo tin nhắn cho người nhận đã tắt tiếng người gửi.
+
+## Kiểm thử Workspace và phân quyền thông báo
+
+Các kiểm thử Workspace được bổ sung theo nhiều lớp:
+
+- NotificationOwnershipE2ETest xác nhận tài khoản khác không thể đánh dấu đã đọc hoặc xóa thông báo của chủ sở hữu; chủ sở hữu vẫn thực hiện được các thao tác hợp lệ.
+- WorkspaceE2ETest xác nhận tạo Workspace, role tùy chỉnh, mời thành viên, gán role, tạo task/checklist, poll/vote, reminder, mention theo role và luồng join link có phê duyệt.
+- WorkspaceMessageAuthorizationTest xác nhận permission MANAGE_MESSAGES của role Workspace cho phép kiểm duyệt tin nhắn trong chat Workspace.
+- MessageRecipientNotificationServiceTest xác nhận fan-out thông báo vẫn giữ hành vi cho hội thoại thường sau khi bổ sung bộ phân giải mention Workspace.
+
+Các kiểm thử E2E này sử dụng PostgreSQL Testcontainers và cấu hình email thử nghiệm. Kiểm thử media upload cần bổ sung trên môi trường lưu trữ tệp riêng trước khi phát hành ứng dụng di động.

@@ -1,12 +1,16 @@
 package com.ec.chat_backend.communication.messaging.application.service;
 
 import com.ec.chat_backend.communication.conversation.domain.model.Conversation;
+import com.ec.chat_backend.communication.conversation.domain.model.ConversationType;
+import com.ec.chat_backend.collaboration.workspace.application.WorkspaceAuthorizationService;
+import com.ec.chat_backend.collaboration.workspace.domain.model.WorkspacePermission;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationRepository;
 import com.ec.chat_backend.communication.conversation.domain.repository.ConversationParticipantRepository;
 import com.ec.chat_backend.communication.conversation.domain.model.ParticipantRole;
 import com.ec.chat_backend.communication.messaging.domain.model.Message;
 import com.ec.chat_backend.communication.messaging.domain.repository.MessageRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -26,6 +30,9 @@ public class MessageAuthorizationService {
     /** Repository used to evaluate sender and active administrator permissions. */
     private final ConversationParticipantRepository participantRepository;
 
+    /** Workspace role policy used to authorize workspace-chat moderation actions. */
+    private final WorkspaceAuthorizationService workspaceAuthorizationService;
+
     /**
      * Creates the authorization service with conversation and message repositories.
      *
@@ -33,13 +40,24 @@ public class MessageAuthorizationService {
      * @param messageRepository repository used to load messages
      * @param participantRepository repository used to evaluate participant roles
      */
+    @Autowired
+    public MessageAuthorizationService(
+            ConversationRepository conversationRepository,
+            MessageRepository messageRepository,
+            ConversationParticipantRepository participantRepository,
+            WorkspaceAuthorizationService workspaceAuthorizationService) {
+        this.conversationRepository = conversationRepository;
+        this.messageRepository = messageRepository;
+        this.participantRepository = participantRepository;
+        this.workspaceAuthorizationService = workspaceAuthorizationService;
+    }
+
+    /** Compatibility constructor for conversation-only unit tests. */
     public MessageAuthorizationService(
             ConversationRepository conversationRepository,
             MessageRepository messageRepository,
             ConversationParticipantRepository participantRepository) {
-        this.conversationRepository = conversationRepository;
-        this.messageRepository = messageRepository;
-        this.participantRepository = participantRepository;
+        this(conversationRepository, messageRepository, participantRepository, null);
     }
 
     /**
@@ -58,7 +76,30 @@ public class MessageAuthorizationService {
         if (!conversation.isCurrentlyParticipant(userId)) {
             throw new IllegalStateException("Active conversation membership is required");
         }
+        if (conversation.getType() == ConversationType.WORKSPACE
+                && workspaceAuthorizationService != null
+                && !workspaceAuthorizationService.hasPermissionForConversation(
+                        conversationId, userId, WorkspacePermission.VIEW_WORKSPACE)) {
+            throw new IllegalStateException("Workspace VIEW_WORKSPACE permission is required");
+        }
         return conversation;
+    }
+
+
+    /**
+     * Verifies the additional permission required to send into a workspace chat.
+     * @param conversationId conversation identifier
+     * @param userId authenticated sender
+     */
+    @Transactional(readOnly = true)
+    public void requireCanSendMessage(String conversationId, String userId) {
+        Conversation conversation = requireActiveParticipant(conversationId, userId);
+        if (conversation.getType() == ConversationType.WORKSPACE
+                && workspaceAuthorizationService != null
+                && !workspaceAuthorizationService.hasPermissionForConversation(
+                        conversationId, userId, WorkspacePermission.SEND_MESSAGES)) {
+            throw new IllegalStateException("Workspace SEND_MESSAGES permission is required");
+        }
     }
 
     /**
@@ -126,12 +167,18 @@ public class MessageAuthorizationService {
             return message;
         }
 
+        Conversation conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+        boolean hasWorkspaceModerationPermission = conversation.getType() == ConversationType.WORKSPACE
+                && workspaceAuthorizationService != null
+                && workspaceAuthorizationService.hasPermissionForConversation(
+                        conversationId, userId, WorkspacePermission.MANAGE_MESSAGES);
         boolean isActiveAdministrator = participantRepository
                 .findByConversationIdAndUserId(conversationId, userId)
                 .filter(participant -> participant.isActive()
                         && participant.getRole() == ParticipantRole.ADMIN)
                 .isPresent();
-        if (!isActiveAdministrator) {
+        if (!isActiveAdministrator && !hasWorkspaceModerationPermission) {
             throw new IllegalStateException(
                     "Only the sender or an active conversation administrator can modify this message");
         }

@@ -49,7 +49,10 @@ public class ConversationRepositoryAdapter implements ConversationRepository {
     @Override
     public Conversation save(Conversation conversation) {
         ConversationEntity entity = mapToEntity(conversation);
-        ConversationEntity saved = jpa.save(entity);
+        // Flush the parent row before a caller persists dependent participant rows.
+        // Keep this ordering guarantee inside the persistence adapter rather than exposing
+        // EntityManager or flush semantics to application services.
+        ConversationEntity saved = jpa.saveAndFlush(entity);
         conversation.setId(saved.getId());
         return conversation;
     }

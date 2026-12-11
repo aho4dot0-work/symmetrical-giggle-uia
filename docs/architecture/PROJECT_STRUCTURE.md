@@ -7,6 +7,16 @@ symmetrical-giggle/
 ├── .github/workflows/  # Quy trình kiểm tra CI
 ├── android/            # Ứng dụng Android Native
 ├── backend/            # Ứng dụng Spring Boot, dữ liệu và migration
+│   └── src/main/java/com/ec/chat_backend/
+│       ├── collaboration/workspace/ # Bounded Context Workspace
+│       │   ├── application/         # Điều phối nghiệp vụ và giao dịch
+│       │   ├── domain/
+│       │   │   ├── model/           # Permission và mô hình miền
+│       │   │   └── repository/      # Persistence ports
+│       │   ├── infrastructure/
+│       │   │   └── repository/      # JDBC persistence adapters
+│       │   └── presentation/        # REST controllers và request contracts
+│       └── communication/           # Hội thoại, tin nhắn và chat Workspace
 ├── flutter/            # Ứng dụng Flutter độc lập
 ├── docs/               # Tài liệu nền tảng và Hồ sơ diễn tiến
 ├── maintenance/        # Quy trình và hướng dẫn bảo trì
@@ -18,6 +28,10 @@ symmetrical-giggle/
 ├── GETTING_STARTED.md
 └── GIT_PUSH_GUIDE.md
 ```
+
+## Ranh giới kiến trúc Workspace
+
+Application services phụ thuộc vào hợp đồng repository trong domain; SQL và JDBC chỉ nằm trong infrastructure adapters. Tương tác với bounded context Conversation sử dụng các repository ports của Conversation, không truy cập trực tiếp persistence API từ application layer.
 
 ## Trách nhiệm theo nền tảng
 

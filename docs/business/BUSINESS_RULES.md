@@ -27,3 +27,35 @@ Trạng thái gửi, đã nhận và đã đọc phản ánh tiến trình xử 
 Thông báo giúp người dùng nhận biết hoạt động có liên quan đến tài khoản của họ. Trạng thái hiện diện phản ánh thông tin kết nối được hệ thống ghi nhận tại thời điểm xử lý. Các chức năng này bổ trợ cho quy trình giao tiếp và cần sử dụng cùng danh tính, quyền truy cập và phạm vi hội thoại tương ứng.
 
 Các quy tắc trong tài liệu này được mô tả ở mức nghiệp vụ. Cách hệ thống kiểm tra quyền, lưu trữ dữ liệu và trao đổi sự kiện được trình bày trong nhóm [tài liệu kỹ thuật](../technical/README.md).
+
+## Workspace và membership
+
+Workspace có một Owner duy nhất được ghi nhận trong thuộc tính owner. Owner không thể bị xóa khỏi Workspace hoặc bị ban bằng các thao tác quản trị thành viên thông thường. Một Workspace liên kết với một hội thoại loại WORKSPACE; quyền tham gia hội thoại được đồng bộ với membership đang hoạt động.
+
+Membership có các trạng thái PENDING, ACTIVE, SUSPENDED, BANNED và LEFT. Workspace có thể yêu cầu phê duyệt thành viên. Chỉ thành viên ACTIVE được truy cập nội dung Workspace và chat. Người có permission phù hợp có thể mời tài khoản, phê duyệt thành viên đang chờ, xóa thành viên hoặc ban thành viên. Ban có thể không thời hạn hoặc có thời hạn; tài khoản đang bị ban không thể tham gia Workspace.
+
+Liên kết tham gia dùng token ngẫu nhiên. Backend chỉ lưu hash của token, kiểm tra trạng thái thu hồi, thời hạn và số lượt sử dụng trước khi chấp nhận. Liên kết có thể yêu cầu phê duyệt và giới hạn số lần sử dụng.
+
+## Role và permission
+
+Role thuộc về đúng một Workspace và có tập permission. Workspace tạo sẵn Owner, Admin và Member. Role hệ thống được bảo vệ khỏi thao tác sửa/xóa tùy ý. Người quản trị chỉ có thể cấp cho role những permission mà chính họ đang sở hữu; việc gán role chỉ áp dụng cho thành viên ACTIVE. Owner có toàn quyền trong phạm vi Workspace.
+
+## Tùy chọn và tài nguyên Workspace
+
+Tên, mô tả, ảnh đại diện, ảnh bìa, nguyên tắc, thông tin liên hệ, chính sách phê duyệt và hình nền chat thuộc cấu hình Workspace. Ảnh Workspace chỉ được truy cập bởi thành viên ACTIVE. Sticker riêng là tài nguyên có metadata và tệp ảnh thuộc Workspace; chỉ người có permission quản lý sticker mới được tải lên hoặc xóa.
+
+## Task và quan hệ công việc
+
+Task thuộc một Workspace. Người tạo hoặc người có permission quản lý task có thể cập nhật task. Đối tượng được giao có thể là một người dùng ACTIVE, một role trong Workspace hoặc toàn bộ thành viên. Task có trạng thái, độ ưu tiên, thời điểm bắt đầu, hạn hoàn thành và thời lượng làm việc. Checklist và ghi chú gắn với task. Quan hệ task hỗ trợ RELATED và DEPENDS_ON; quan hệ phụ thuộc không được tạo chu trình.
+
+## Poll, reminder và mention
+
+Poll thuộc một Workspace và có ít nhất hai lựa chọn phân biệt. Poll có thể cho phép chọn nhiều phương án hoặc chỉ một phương án, có thể ẩn danh và có thời điểm đóng. Chỉ thành viên ACTIVE có permission biểu quyết mới được gửi phiếu.
+
+Reminder có thời điểm gửi trong tương lai và có thể hướng đến một thành viên, một role hoặc toàn bộ thành viên. Bộ xử lý reminder dùng khóa hàng SKIP LOCKED để tránh nhiều Backend instance cùng phát một reminder. Việc tạo notification và chuyển trạng thái reminder được thực hiện trong cùng giao dịch.
+
+Mention hỗ trợ @user:<userId>, @role:<roleId>, @all và @everyone. Mention role yêu cầu permission MENTION_ROLES; mention toàn bộ thành viên yêu cầu MENTION_EVERYONE. Backend xác thực người nhận phải là thành viên ACTIVE và chỉ phát thông báo cho những thành viên có quyền tham gia Workspace.
+
+## Audit
+
+Các thao tác quản trị quan trọng như tạo Workspace, cập nhật cấu hình, mời/phê duyệt/xóa/ban thành viên, tạo hoặc gán role, tạo task, poll và reminder được ghi vào audit events của Workspace. Việc đọc audit log yêu cầu permission VIEW_AUDIT_LOG.

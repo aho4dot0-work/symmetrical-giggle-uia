@@ -84,6 +84,7 @@ public class MessageApplicationService {
 
         // Validate membership before returning an idempotent result.
         Conversation conversation = authorizationService.requireActiveParticipant(conversationId, senderId);
+        authorizationService.requireCanSendMessage(conversationId, senderId);
 
         // Check idempotency: if the same sender-scoped key exists, return its message.
         Optional<Message> existing = messageRepository.findByClientMessageId(senderId, clientMessageId);

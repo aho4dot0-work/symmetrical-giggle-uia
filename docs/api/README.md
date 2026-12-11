@@ -9,6 +9,7 @@ Tài liệu này giới thiệu các nhóm REST API của ứng dụng theo mi�
 | Danh tính | `/api/v1/auth/`, `/api/v1/users/` | Xác thực, tài khoản, hồ sơ và phiên đăng nhập |
 | Quan hệ xã hội | `/api/v1/social/` | Tìm kiếm người dùng, quan hệ bạn bè và quản lý tương tác |
 | Giao tiếp | `/api/v1/communication/` | Hội thoại, tin nhắn, tệp đính kèm và hiện diện |
+| Workspace | `/api/v1/workspaces/` | Không gian cộng tác, membership, role, task, poll, reminder, sticker và mention |
 | Vận hành | `/api/v1/operations/realtime/dead-letter` | Theo dõi, xem metadata và phát lại sự kiện Realtime lỗi |
 
 ## Địa chỉ môi trường phát triển
@@ -29,7 +30,7 @@ Quy trình cấp và làm mới token được mô tả trong [API Danh tính](I
 
 ## Tài liệu theo miền
 
-[API Danh tính](IDENTITY_API.md) mô tả đăng ký, đăng nhập, xác minh, hồ sơ và phiên. [API Quan hệ xã hội](SOCIAL_API.md) mô tả tìm kiếm, lời mời kết bạn, quan hệ bạn bè, chặn và tắt tiếng. [API Giao tiếp](COMMUNICATION_API.md) mô tả hội thoại, tin nhắn, tệp đính kèm, cảm xúc và trạng thái hiện diện.
+[API Danh tính](IDENTITY_API.md) mô tả đăng ký, đăng nhập, xác minh, hồ sơ và phiên. [API Quan hệ xã hội](SOCIAL_API.md) mô tả tìm kiếm, lời mời kết bạn, quan hệ bạn bè, chặn và tắt tiếng. [API Giao tiếp](COMMUNICATION_API.md) mô tả hội thoại, tin nhắn, tệp đính kèm, cảm xúc và trạng thái hiện diện. [API Workspace](WORKSPACE_API.md) mô tả quản lý không gian cộng tác, phân quyền, thành viên, task, poll, reminder, sticker và mention.
 
 ## Tài liệu API tương tác
 

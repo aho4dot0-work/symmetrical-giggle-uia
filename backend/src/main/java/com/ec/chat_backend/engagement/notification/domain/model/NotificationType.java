@@ -45,5 +45,17 @@ public enum NotificationType {
     CONNECTION_REMOVED,
 
     /** A system-generated message is available to the recipient. */
-    SYSTEM_MESSAGE
+    SYSTEM_MESSAGE,
+    /** The recipient has been invited to a workspace. */
+    WORKSPACE_INVITATION,
+    /** A pending workspace membership has been approved. */
+    WORKSPACE_MEMBER_APPROVAL,
+    /** A workspace membership request has been declined. */
+    WORKSPACE_MEMBER_REJECTED,
+    /** The recipient has been assigned a workspace task. */
+    WORKSPACE_TASK_ASSIGNED,
+    /** A scheduled workspace reminder is due. */
+    WORKSPACE_REMINDER,
+    /** The recipient was mentioned in a workspace chat. */
+    WORKSPACE_MENTION
 }
