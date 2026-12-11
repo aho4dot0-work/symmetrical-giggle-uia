@@ -121,7 +121,7 @@ def main() -> None:
     time.sleep(2)
     find_and_tap(
         "Workspace",
-        (width // 2, height - 110),
+        (width // 2, height - 190),
         bottom_navigation=True,
         screen_height=height,
     )
