@@ -207,7 +207,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Những người bạn có thể kết nối'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      final peopleLayoutException = tester.takeException();
+      expect(
+        peopleLayoutException,
+        isNull,
+        reason: peopleLayoutException is FlutterError
+            ? peopleLayoutException.toStringDeep()
+            : '$peopleLayoutException',
+      );
     } finally {
       semantics.dispose();
     }
