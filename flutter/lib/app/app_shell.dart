@@ -14,7 +14,11 @@ import '../features/workspaces/presentation/workspaces_page.dart';
 import 'app_section.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.initialSection = AppSection.messages, this.initialPersonId});
+  const AppShell({
+    super.key,
+    this.initialSection = AppSection.messages,
+    this.initialPersonId,
+  });
 
   final AppSection initialSection;
   final String? initialPersonId;
@@ -78,7 +82,9 @@ class _AppShellState extends State<AppShell> {
                       ),
                       ExcludeFocus(
                         excluding: _section != AppSection.people,
-                        child: PeoplePage(initialPersonId: widget.initialPersonId),
+                        child: PeoplePage(
+                          initialPersonId: widget.initialPersonId,
+                        ),
                       ),
                     ],
                   ),
