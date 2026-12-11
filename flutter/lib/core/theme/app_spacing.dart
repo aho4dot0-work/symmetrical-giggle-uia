@@ -9,9 +9,3 @@ abstract final class AppSpacing {
   static const double section = 40;
   static const double page = 28;
 }
-
-abstract final class AppBreakpoints {
-  static const double compact = 600;
-  static const double expanded = 1024;
-  static const double wide = 1440;
-}

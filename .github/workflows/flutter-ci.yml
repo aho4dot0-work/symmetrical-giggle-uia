@@ -5,28 +5,27 @@ on:
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
-      - "docs/records/releases/1.0.2.0_09122026_flutter-platform-correction-release.md"
-      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
+      - "docs/flutter/**"
   push:
     branches:
       - main
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
-      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
+      - "docs/flutter/**"
 
 permissions:
   contents: read
 
 concurrency:
-  group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
+  group: flutter-ci-\${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   flutter:
-    name: Flutter analyze and test
+    name: Flutter analyze, tests and Web build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: flutter
@@ -40,7 +39,19 @@ jobs:
           cache: true
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed .
       - name: Analyze Dart source
         run: flutter analyze
       - name: Run Flutter tests
         run: flutter test
+      - name: Build desktop Web
+        run: flutter build web --release
+      - name: Upload desktop Web build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-web-release
+          path: flutter/build/web/
+          if-no-files-found: warn
+          retention-days: 14

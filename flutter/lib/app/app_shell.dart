@@ -1,0 +1,194 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../core/theme/app_breakpoints.dart';
+import '../core/theme/app_colors.dart';
+import '../core/widgets/app_avatar.dart';
+import '../features/inbox/application/inbox_controller.dart';
+import '../features/inbox/data/preview_inbox_repository.dart';
+import '../features/inbox/presentation/inbox_page.dart';
+import '../features/people/presentation/people_page.dart';
+import '../features/workspaces/presentation/workspaces_page.dart';
+import 'app_section.dart';
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  late final InboxController _inboxController;
+  AppSection _section = AppSection.messages;
+
+  @override
+  void initState() {
+    super.initState();
+    _inboxController = InboxController(
+      repository: PreviewInboxRepository(),
+    );
+    unawaited(_inboxController.load());
+  }
+
+  @override
+  void dispose() {
+    _inboxController.dispose();
+    super.dispose();
+  }
+
+  void _selectSection(int index) {
+    setState(() {
+      _section = AppSection.values[index];
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < AppBreakpoints.compact;
+        return Scaffold(
+          backgroundColor: AppColors.canvas,
+          body: SafeArea(
+            child: Row(
+              children: [
+                if (!isCompact) _AppNavigationRail(
+                  selectedSection: _section,
+                  onSelected: _selectSection,
+                ),
+                Expanded(
+                  child: IndexedStack(
+                    index: AppSection.values.indexOf(_section),
+                    children: [
+                      InboxPage(controller: _inboxController),
+                      const WorkspacesPage(),
+                      const PeoplePage(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          bottomNavigationBar: isCompact
+              ? NavigationBar(
+                  selectedIndex: AppSection.values.indexOf(_section),
+                  onDestinationSelected: _selectSection,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.chat_bubble_outline),
+                      selectedIcon: Icon(Icons.chat_bubble),
+                      label: 'Tin nhắn',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.workspaces_outline),
+                      selectedIcon: Icon(Icons.workspaces),
+                      label: 'Workspace',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.people_outline),
+                      selectedIcon: Icon(Icons.people),
+                      label: 'Mọi người',
+                    ),
+                  ],
+                )
+              : null,
+        );
+      },
+    );
+  }
+}
+
+class _AppNavigationRail extends StatelessWidget {
+  const _AppNavigationRail({
+    required this.selectedSection,
+    required this.onSelected,
+  });
+
+  final AppSection selectedSection;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 76,
+      color: AppColors.rail,
+      child: Column(
+        children: [
+          const SizedBox(height: AppSpacing.md),
+          const _BrandMark(),
+          const SizedBox(height: AppSpacing.xxl),
+          Expanded(
+            child: NavigationRail(
+              backgroundColor: AppColors.rail,
+              selectedIndex: AppSection.values.indexOf(selectedSection),
+              onDestinationSelected: onSelected,
+              labelType: NavigationRailLabelType.none,
+              minWidth: 76,
+              indicatorColor: AppColors.railSelected,
+              selectedIconTheme: const IconThemeData(
+                color: Colors.white,
+                size: 21,
+              ),
+              unselectedIconTheme: const IconThemeData(
+                color: Color(0xFFB9BAB1),
+                size: 21,
+              ),
+              destinations: const [
+                NavigationRailDestination(
+                  icon: Icon(Icons.chat_bubble_outline),
+                  selectedIcon: Icon(Icons.chat_bubble),
+                  label: Text('Tin nhắn'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.workspaces_outline),
+                  selectedIcon: Icon(Icons.workspaces),
+                  label: Text('Workspace'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.people_outline),
+                  selectedIcon: Icon(Icons.people),
+                  label: Text('Mọi người'),
+                ),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: AppAvatar(
+              initials: 'JD',
+              color: Color(0xFFD9D0C2),
+              size: 38,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'rango-udi',
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        alignment: Alignment.center,
+        child: const Icon(
+          Icons.forum_outlined,
+          color: Colors.white,
+          size: 20,
+        ),
+      ),
+    );
+  }
+}

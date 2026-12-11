@@ -19,7 +19,7 @@ class InboxPage extends StatelessWidget {
 
   void _openConversation(BuildContext context, String conversationId) {
     unawaited(controller.selectConversation(conversationId));
-    if (MediaQuery.sizeOf(context).width >= AppBreakpoints.compact) {
+    if (MediaQuery.sizeOf(context).width >= AppBreakpoints.inboxSplit) {
       return;
     }
 
@@ -35,7 +35,7 @@ class InboxPage extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final isCompact = width < 760;
+        final isCompact = width < AppBreakpoints.inboxSplit;
         final showDetails = width >= AppBreakpoints.wide;
 
         return Row(

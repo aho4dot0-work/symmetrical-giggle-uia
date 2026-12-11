@@ -42,4 +42,4 @@ Mỗi màn hình hoàn thành cần có ảnh chụp runtime trên mobile và de
 
 Địa chỉ Backend được cung cấp qua cấu hình build theo môi trường; không lưu token, mật khẩu hoặc khóa dịch vụ trong Git. Hợp đồng API và quy tắc nghiệp vụ được dùng chung với Backend, không sao chép logic nghiệp vụ máy chủ vào ứng dụng.
 
-Dữ liệu preview chỉ phục vụ kiểm tra giao diện. Trạng thái gửi tin nhắn, membership, permission và đồng bộ chỉ được thể hiện là dữ liệu thật sau khi có phản hồi hoặc sự kiện hợp lệ từ Backend.
+Bản giao diện đầu tiên dùng repository dữ liệu xem trước để kiểm tra bố cục và tương tác cục bộ. Dữ liệu này không kết nối Backend; trạng thái gửi tin nhắn, membership, permission và đồng bộ chỉ được thể hiện là dữ liệu thật sau khi có phản hồi hoặc sự kiện hợp lệ từ Backend.
