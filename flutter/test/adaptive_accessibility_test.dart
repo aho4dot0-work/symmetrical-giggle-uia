@@ -278,9 +278,7 @@ void main() {
         find.byType(NavigationRail),
         compact ? findsNothing : findsOneWidget,
       );
-      final navigation = find.byType(
-        compact ? NavigationBar : NavigationRail,
-      );
+      final navigation = find.byType(compact ? NavigationBar : NavigationRail);
 
       for (final (icon, heading) in [
         (Icons.workspaces_outline, 'Không gian cộng tác của bạn'),
