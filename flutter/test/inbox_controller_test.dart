@@ -81,7 +81,9 @@ void main() {
     expect(inbox.messages.last.text, 'Original conversation');
   });
 
-  test('allows sends in different conversations to proceed independently', () async {
+  test(
+    'allows sends in different conversations to proceed independently',
+    () async {
     final repository = DelayedPreviewRepository();
     final inbox = InboxController(repository: repository);
     addTearDown(inbox.dispose);
@@ -103,8 +105,9 @@ void main() {
     expect(inbox.messages.last.text, 'Message for Minh');
     expect(inbox.draftFor('mai'), isEmpty);
     expect(inbox.draftFor('minh'), isEmpty);
-    expect(inbox.isSending, isFalse);
-  });
+      expect(inbox.isSending, isFalse);
+    },
+  );
 
   test('preserves text entered while a send is pending', () async {
     final repository = DelayedPreviewRepository();
