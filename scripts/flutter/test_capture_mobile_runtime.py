@@ -62,5 +62,53 @@ class LauncherAnrRecoveryTests(unittest.TestCase):
         adb.assert_not_called()
 
 
+
+
+
+class ResponsiveViewportTests(unittest.TestCase):
+    def test_configures_display_density_and_rotation(self) -> None:
+        with (
+            patch.object(capture_mobile_runtime, "adb") as adb,
+            patch.object(capture_mobile_runtime.time, "sleep") as sleep,
+        ):
+            capture_mobile_runtime.configure_viewport(960, 1600, 160, 1)
+
+        self.assertEqual(
+            adb.call_args_list,
+            [
+                call("shell", "wm", "size", "960x1600"),
+                call("shell", "wm", "density", "160"),
+                call("shell", "settings", "put", "system", "accelerometer_rotation", "0"),
+                call("shell", "settings", "put", "system", "user_rotation", "1"),
+            ],
+        )
+        sleep.assert_called_once_with(3)
+
+    def test_rejects_invalid_viewport_before_running_adb(self) -> None:
+        with patch.object(capture_mobile_runtime, "adb") as adb:
+            with self.assertRaises(ValueError):
+                capture_mobile_runtime.configure_viewport(0, 1600, 160, 1)
+
+        adb.assert_not_called()
+
+    def test_resets_display_overrides_after_runtime_capture(self) -> None:
+        with (
+            patch.object(capture_mobile_runtime, "adb") as adb,
+            patch.object(capture_mobile_runtime.time, "sleep") as sleep,
+        ):
+            capture_mobile_runtime.reset_viewport()
+
+        self.assertEqual(
+            adb.call_args_list,
+            [
+                call("shell", "wm", "size", "reset"),
+                call("shell", "wm", "density", "reset"),
+                call("shell", "settings", "put", "system", "user_rotation", "0"),
+                call("shell", "settings", "put", "system", "accelerometer_rotation", "1"),
+            ],
+        )
+        sleep.assert_called_once_with(2)
+
+
 if __name__ == "__main__":
     unittest.main()
