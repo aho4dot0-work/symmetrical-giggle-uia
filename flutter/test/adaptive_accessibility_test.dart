@@ -1,7 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
+import 'package:symmetrical_giggle/core/design/avatar_tone.dart';
+import 'package:symmetrical_giggle/core/theme/app_theme.dart';
+import 'package:symmetrical_giggle/features/inbox/application/inbox_controller.dart';
+import 'package:symmetrical_giggle/features/inbox/domain/conversation.dart';
+import 'package:symmetrical_giggle/features/inbox/domain/inbox_repository.dart';
+import 'package:symmetrical_giggle/features/inbox/presentation/conversation_view.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/inbox_page.dart';
+import 'package:symmetrical_giggle/features/workspaces/presentation/workspaces_page.dart';
 
 void setViewport(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;
@@ -16,6 +25,34 @@ Future<void> openMobileConversation(WidgetTester tester) async {
   await tester.tap(find.text('Mai Anh').first);
   await tester.pumpAndSettle();
   expect(find.byType(ConversationPage), findsOneWidget);
+}
+
+
+class _FailingInboxRepository implements InboxRepository {
+  @override
+  Future<List<Conversation>> loadConversations() async => const [
+    Conversation(
+      id: 'conversation',
+      name: 'Mai Anh',
+      initials: 'MA',
+      preview: 'Tin nhắn xem trước',
+      updatedAt: '09:42',
+      subtitle: 'Đang hoạt động',
+      avatarTone: AvatarTone.rose,
+    ),
+  ];
+
+  @override
+  Future<List<ChatMessage>> loadMessages(String conversationId) async =>
+      const [];
+
+  @override
+  Future<ChatMessage> sendMessage({
+    required String conversationId,
+    required String text,
+  }) async {
+    throw StateError('Preview send failure');
+  }
 }
 
 void main() {
@@ -111,4 +148,102 @@ void main() {
           : '$layoutException',
     );
   });
+  testWidgets('supports keyboard traversal between desktop sections', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(1440, 960));
+    await tester.pumpWidget(const RangoApp());
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps workspace and people usable at 200 percent text scale', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(360, 800));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final semantics = tester.ensureSemantics();
+
+    try {
+      await tester.pumpWidget(
+        const RangoApp(initialSection: AppSection.workspaces),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sản phẩm').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkspaceDetailPage), findsOneWidget);
+
+      await tester.tap(find.text('Công việc').first);
+      await tester.pumpAndSettle();
+
+      final checkboxes = find.byType(Checkbox);
+      expect(checkboxes, findsWidgets);
+      expect(
+        tester.getSize(checkboxes.first).height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        find.bySemanticsLabel('Hoàn thiện luồng tạo Workspace'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mọi người').hitTestable().first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Những người bạn có thể kết nối'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('keeps conversation icon actions at least 48 logical pixels', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(390, 844));
+    final controller = InboxController(
+      repository: _FailingInboxRepository(),
+    );
+    addTearDown(controller.dispose);
+    await controller.load();
+    expect(await controller.sendMessage('Tin nhắn cần báo lỗi'), isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ConversationView(
+            controller: controller,
+            showBackButton: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Đóng thông báo'), findsOneWidget);
+    final iconButtons = find.byType(IconButton);
+    expect(iconButtons, findsNWidgets(2));
+
+    for (final element in iconButtons.evaluate()) {
+      final button = find.byWidget(element.widget);
+      final size = tester.getSize(button);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
 }
