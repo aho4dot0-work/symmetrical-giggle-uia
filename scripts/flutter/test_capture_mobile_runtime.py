@@ -65,6 +65,39 @@ class LauncherAnrRecoveryTests(unittest.TestCase):
 
 
 
+class AccessibilityTreeTests(unittest.TestCase):
+    def test_accepts_visible_text_and_content_description_labels(self) -> None:
+        nodes = [
+            ET.Element("node", text="Tìm hội thoại"),
+            ET.Element("node", **{"content-desc": "2 tin nhắn chưa đọc"}),
+        ]
+
+        with patch.object(
+            capture_mobile_runtime,
+            "screen_hierarchy",
+            return_value=("<hierarchy />", nodes),
+        ):
+            capture_mobile_runtime.require_accessibility_labels(
+                ["Tìm hội thoại", "2 tin nhắn chưa đọc"]
+            )
+
+    def test_reports_missing_accessibility_labels(self) -> None:
+        nodes = [ET.Element("node", text="Tin nhắn")]
+
+        with patch.object(
+            capture_mobile_runtime,
+            "screen_hierarchy",
+            return_value=("<hierarchy />", nodes),
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "Accessibility labels are missing.*Gửi tin nhắn",
+            ):
+                capture_mobile_runtime.require_accessibility_labels(
+                    ["Gửi tin nhắn"]
+                )
+
+
 class ResponsiveViewportTests(unittest.TestCase):
     def test_configures_display_density_and_rotation(self) -> None:
         with (
