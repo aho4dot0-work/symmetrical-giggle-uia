@@ -482,6 +482,48 @@ class _TaskRow extends StatelessWidget {
       WorkspaceTaskStatus.blocked => AppColors.warning,
       WorkspaceTaskStatus.completed => AppColors.positive,
     };
+    final controlWidth = onChanged == null ? 19.0 : 48.0;
+    final control = onChanged == null
+        ? Icon(
+            completed ? Icons.check_circle : Icons.circle_outlined,
+            color: completed ? AppColors.positive : AppColors.mutedText,
+            size: 19,
+          )
+        : Semantics(
+            label: task.title,
+            child: Checkbox(
+              value: completed,
+              onChanged: (value) => onChanged!(value ?? false),
+              activeColor: AppColors.positive,
+            ),
+          );
+    final description = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          task.title,
+          style: TextStyle(
+            color: AppColors.text,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            decoration: completed ? TextDecoration.lineThrough : null,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          '${task.assignee} · ${task.dueLabel} · Ưu tiên ${task.priority}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+    final status = Text(
+      completed ? 'Hoàn thành' : statusLabel,
+      style: TextStyle(
+        color: completed ? AppColors.positive : statusColor,
+        fontSize: 11,
+        fontWeight: FontWeight.w500,
+      ),
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -494,53 +536,47 @@ class _TaskRow extends StatelessWidget {
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(11),
       ),
-      child: Row(
-        children: [
-          if (onChanged != null)
-            Checkbox(
-              value: completed,
-              onChanged: (value) => onChanged!(value ?? false),
-              activeColor: AppColors.positive,
-              semanticLabel: task.title,
-            )
-          else
-            Icon(
-              completed ? Icons.check_circle : Icons.circle_outlined,
-              color: completed ? AppColors.positive : AppColors.mutedText,
-              size: 19,
-            ),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    decoration: completed ? TextDecoration.lineThrough : null,
+      child: MergeSemantics(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1);
+            final useStackedLayout =
+                constraints.maxWidth < AppBreakpoints.inboxSplit ||
+                textScale > 1.3;
+
+            if (useStackedLayout) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      control,
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(child: description),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  '${task.assignee} · ${task.dueLabel} · Ưu tiên ${task.priority}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: controlWidth + AppSpacing.xs,
+                    ),
+                    child: status,
+                  ),
+                ],
+              );
+            }
+
+            return Row(
+              children: [
+                control,
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(child: description),
+                const SizedBox(width: AppSpacing.xs),
+                status,
               ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            completed ? 'Hoàn thành' : statusLabel,
-            style: TextStyle(
-              color: completed ? AppColors.positive : statusColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
