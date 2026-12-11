@@ -304,6 +304,7 @@ class WorkspaceDetailContent extends StatelessWidget {
       },
     );
   }
+}
 
 class _WorkspaceOverview extends StatelessWidget {
   const _WorkspaceOverview({required this.workspace});
