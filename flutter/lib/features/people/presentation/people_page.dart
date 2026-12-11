@@ -185,10 +185,18 @@ class _PersonRow extends StatelessWidget {
       'Đang hoạt động',
       style: TextStyle(color: AppColors.positive, fontSize: 11),
     );
+    final semanticLabel = [
+      'Mở hồ sơ của ${person.name}',
+      person.role,
+      if (person.mutualConnections > 0)
+        '${person.mutualConnections} bạn chung',
+      if (person.isOnline) 'Đang hoạt động',
+    ].join(', ');
 
     return Semantics(
-      label: 'Mở hồ sơ của ${person.name}',
+      label: semanticLabel,
       button: true,
+      onTap: onTap,
       child: Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
@@ -197,6 +205,7 @@ class _PersonRow extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
+          excludeFromSemantics: true,
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.symmetric(
