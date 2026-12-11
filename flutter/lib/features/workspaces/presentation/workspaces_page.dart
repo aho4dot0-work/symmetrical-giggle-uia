@@ -624,9 +624,7 @@ class _WorkspaceMembers extends StatelessWidget {
               initials: member.initials,
               color: AppColors.avatar(member.avatarTone),
               isOnline: member.isOnline,
-              semanticStatusLabel: member.isOnline
-                  ? 'Đang hoạt động'
-                  : null,
+              semanticStatusLabel: member.isOnline ? 'Đang hoạt động' : null,
             ),
             title: Text(
               member.name,
