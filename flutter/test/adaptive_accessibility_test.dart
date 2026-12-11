@@ -196,7 +196,7 @@ void main() {
       expect(checkboxes, findsWidgets);
       expect(tester.getSize(checkboxes.first).height, greaterThanOrEqualTo(48));
       expect(
-        find.bySemanticsLabel(RegExp(r'Hoàn thiện\\s+luồng tạo Workspace')),
+        find.bySemanticsLabel(RegExp(r'Hoàn thiện\s+luồng tạo Workspace')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
