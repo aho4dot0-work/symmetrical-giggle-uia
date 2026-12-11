@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/page_heading.dart';
 import '../data/preview_people.dart';
 import '../domain/person.dart';
+import 'person_profile_panel.dart';
 
 class PeoplePage extends StatefulWidget {
-  const PeoplePage({super.key});
+  const PeoplePage({super.key, this.initialPersonId});
+
+  final String? initialPersonId;
 
   @override
   State<PeoplePage> createState() => _PeoplePageState();
@@ -17,6 +23,25 @@ class PeoplePage extends StatefulWidget {
 class _PeoplePageState extends State<PeoplePage> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final initialPersonId = widget.initialPersonId;
+    if (initialPersonId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        final person = PreviewPeople.all.where(
+          (candidate) => candidate.id == initialPersonId,
+        );
+        if (person.isNotEmpty) {
+          _openProfile(person.first);
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -31,8 +56,40 @@ class _PeoplePageState extends State<PeoplePage> {
     }
 
     return PreviewPeople.all.where((person) {
-      return ('${person.name} ${person.role}').toLowerCase().contains(query);
+      return ('\${person.name} \${person.role}').toLowerCase().contains(query);
     }).toList();
+  }
+
+  void _openProfile(Person person) {
+    final isCompact =
+        MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
+    if (isCompact) {
+      unawaited(
+        showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          backgroundColor: AppColors.surface,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+          ),
+          builder: (_) => PersonProfilePanel(person: person),
+        ),
+      );
+      return;
+    }
+
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: PersonProfilePanel(person: person),
+        ),
+      ),
+    );
   }
 
   @override
@@ -81,7 +138,11 @@ class _PeoplePageState extends State<PeoplePage> {
                       separatorBuilder: (context, index) =>
                           const SizedBox(height: AppSpacing.xs),
                       itemBuilder: (context, index) {
-                        return _PersonRow(person: _filteredPeople[index]);
+                        final person = _filteredPeople[index];
+                        return _PersonRow(
+                          person: person,
+                          onTap: () => _openProfile(person),
+                        );
                       },
                     ),
             ),
@@ -93,9 +154,10 @@ class _PeoplePageState extends State<PeoplePage> {
 }
 
 class _PersonRow extends StatelessWidget {
-  const _PersonRow({required this.person});
+  const _PersonRow({required this.person, required this.onTap});
 
   final Person person;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +176,7 @@ class _PersonRow extends StatelessWidget {
         if (person.mutualConnections > 0) ...[
           const SizedBox(height: 3),
           Text(
-            '${person.mutualConnections} bạn chung',
+            '\${person.mutualConnections} bạn chung',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -125,52 +187,62 @@ class _PersonRow extends StatelessWidget {
       style: TextStyle(color: AppColors.positive, fontSize: 11),
     );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
+    return Semantics(
+      label: 'Mở hồ sơ của \${person.name}',
+      button: true,
+      child: Material(
         color: AppColors.surface,
-        border: Border.all(color: AppColors.line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final textScale = MediaQuery.textScalerOf(context).scale(1);
-          final useStackedLayout =
-              constraints.maxWidth < 260 || textScale > 1.3;
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: AppColors.line),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale = MediaQuery.textScalerOf(context).scale(1);
+                final useStackedLayout =
+                    constraints.maxWidth < 260 || textScale > 1.3;
 
-          if (useStackedLayout) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                if (useStackedLayout) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          avatar,
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(child: details),
+                        ],
+                      ),
+                      if (person.isOnline)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 60),
+                          child: status,
+                        ),
+                    ],
+                  );
+                }
+
+                return Row(
                   children: [
                     avatar,
                     const SizedBox(width: AppSpacing.md),
                     Expanded(child: details),
+                    if (person.isOnline) status,
                   ],
-                ),
-                if (person.isOnline)
-                  const Padding(
-                    padding: EdgeInsets.only(left: 60),
-                    child: status,
-                  ),
-              ],
-            );
-          }
-
-          return Row(
-            children: [
-              avatar,
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: details),
-              if (person.isOnline) status,
-            ],
-          );
-        },
+                );
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
