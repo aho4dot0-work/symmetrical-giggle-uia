@@ -251,4 +251,51 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('keeps feature navigation usable across tablet window sizes', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(768, 1024));
+    await tester.pumpWidget(const RangoApp());
+    await tester.pumpAndSettle();
+
+    for (final size in [
+      const Size(768, 1024),
+      const Size(1024, 768),
+      const Size(480, 700),
+      const Size(844, 390),
+      const Size(1440, 960),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+
+      final compact = size.width < 600;
+      expect(
+        find.byType(NavigationBar),
+        compact ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(NavigationRail),
+        compact ? findsNothing : findsOneWidget,
+      );
+      final navigation = find.byType(
+        compact ? NavigationBar : NavigationRail,
+      );
+
+      for (final (icon, heading) in [
+        (Icons.workspaces_outline, 'Không gian cộng tác của bạn'),
+        (Icons.people_outline, 'Những người bạn có thể kết nối'),
+        (Icons.chat_bubble_outline, 'Tìm hội thoại'),
+      ]) {
+        final destination = find.descendant(
+          of: navigation,
+          matching: find.byIcon(icon),
+        );
+        await tester.tap(destination);
+        await tester.pumpAndSettle();
+        expect(find.text(heading), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$heading at $size');
+      }
+    }
+  });
 }
