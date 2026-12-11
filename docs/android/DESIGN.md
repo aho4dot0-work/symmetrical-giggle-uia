@@ -47,6 +47,8 @@ Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API đượ
 
 Các yêu cầu cần mang access token theo cơ chế xác thực mà Backend cung cấp. Việc làm mới token và xử lý phiên hết hạn cần được tập trung để các màn hình dùng chung một quy trình xác thực.
 
+Miền Quan hệ xã hội sử dụng `SocialService` cho REST API và `SocialRepository` làm hợp đồng dữ liệu của ứng dụng. Màn hình hồ sơ tải trạng thái kết bạn, chặn theo hai hướng và tắt tiếng theo tài khoản đang xác thực. Người dùng có thể chặn hoặc gỡ chặn, tắt tiếng theo khoảng thời gian lựa chọn hoặc bỏ tắt tiếng. Trạng thái được tải lại từ API sau thao tác để giao diện phản ánh kết quả đã lưu ở Backend.
+
 ## Nhận tin nhắn thời gian thực
 
 Ứng dụng sử dụng OkHttp WebSocket để kết nối đến endpoint `/ws/conversations`. Access token được gửi trong tiêu đề Authorization của yêu cầu nâng cấp kết nối. Khi mở hội thoại, ứng dụng gửi lệnh đăng ký với mã hội thoại; Backend kiểm tra quyền thành viên dựa trên Principal đã xác thực.

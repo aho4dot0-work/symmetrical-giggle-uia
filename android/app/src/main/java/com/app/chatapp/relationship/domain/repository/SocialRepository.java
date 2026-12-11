@@ -39,4 +39,15 @@ public interface SocialRepository {
     void searchUsers(String query, int page, int size, Callback<List<UserSearchResult>> callback);
     
     void sendFriendRequest(String userId, String message, Callback<Void> callback);
+    /** Creates a block owned by the authenticated account. */
+    void blockUser(String userId, String reason, Callback<Void> callback);
+
+    /** Removes a block owned by the authenticated account. */
+    void unblockUser(String userId, Callback<Void> callback);
+
+    /** Mutes a user until the supplied ISO-8601 instant, or indefinitely when it is null. */
+    void muteUser(String userId, String mutedUntil, Callback<Void> callback);
+
+    /** Removes a mute owned by the authenticated account. */
+    void unmuteUser(String userId, Callback<Void> callback);
 }

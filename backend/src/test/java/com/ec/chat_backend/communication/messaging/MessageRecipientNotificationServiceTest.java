@@ -3,6 +3,7 @@ package com.ec.chat_backend.communication.messaging;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +21,7 @@ import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeli
 import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
 import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
+import com.ec.chat_backend.social.friend.application.service.MutingService;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +44,9 @@ class MessageRecipientNotificationServiceTest {
     /** Mock notification application service. */
     private NotificationApplicationService notificationApplicationService;
 
+    /** Mock service used to determine whether a recipient muted the sender. */
+    private MutingService mutingService;
+
     /** Service under test. */
     private MessageRecipientNotificationService service;
 
@@ -54,11 +59,13 @@ class MessageRecipientNotificationServiceTest {
         participantRepository = mock(ConversationParticipantRepository.class);
         userAccountRepository = mock(UserAccountRepository.class);
         notificationApplicationService = mock(NotificationApplicationService.class);
+        mutingService = mock(MutingService.class);
         service = new MessageRecipientNotificationService(
                 deliveryStatusRepository,
                 participantRepository,
                 userAccountRepository,
-                notificationApplicationService);
+                notificationApplicationService,
+                mutingService);
     }
 
     /**
@@ -131,6 +138,25 @@ class MessageRecipientNotificationServiceTest {
                 eq("Hello @recipient-1"),
                 eq(null),
                 anyMap());
+    }
+
+    /**
+     * Keeps message delivery state while suppressing the notification for a muted sender.
+     */
+    @Test
+    void notifyRecipientsDoesNotCreateNotificationWhenRecipientMutedSender() {
+        Conversation conversation = createConversation();
+        Message message = createMessage();
+        when(participantRepository.findActiveByConversationId("conversation-1"))
+                .thenReturn(conversation.getParticipants());
+        when(userAccountRepository.findById("sender-1")).thenReturn(Optional.empty());
+        when(mutingService.isMuted("recipient-1", "sender-1")).thenReturn(true);
+
+        service.notifyRecipients(conversation, message, "sender-1", "Muted message", null);
+
+        verify(deliveryStatusRepository).save(any(MessageDeliveryStatus.class));
+        verify(notificationApplicationService, never()).createNotification(
+                any(), any(), any(), any(), isNull(), anyMap());
     }
 
     /**

@@ -152,6 +152,31 @@ public class TestUtils {
         return authentication;
     }
 
+    public static void delete(String path, String accessToken, int expectedStatus) {
+        String url = path.startsWith("http://") || path.startsWith("https://")
+                ? path
+                : ApiTestBase.baseUrl + path;
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .header("Authorization", "Bearer " + accessToken)
+                .DELETE()
+                .build();
+        try {
+            HttpResponse<String> response = HTTP_CLIENT.send(
+                    request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != expectedStatus) {
+                throw new AssertionError("DELETE " + path + " returned HTTP "
+                        + response.statusCode() + ": " + response.body());
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new AssertionError("DELETE " + path + " was interrupted", exception);
+        } catch (Exception exception) {
+            throw new AssertionError("DELETE " + path + " failed", exception);
+        }
+    }
+
     public static Map<String, Object> refreshToken(String refreshToken) {
         Response response = given()
                 .contentType(ContentType.JSON)

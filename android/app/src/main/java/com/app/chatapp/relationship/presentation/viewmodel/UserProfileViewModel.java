@@ -14,6 +14,7 @@ import com.app.chatapp.relationship.domain.repository.SocialRepository;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/** Coordinates profile loading and social relationship actions for the profile screen. */
 public class UserProfileViewModel extends ViewModel {
     private final AuthRepository authRepository;
     private final SocialRepository socialRepository;
@@ -25,27 +26,46 @@ public class UserProfileViewModel extends ViewModel {
     private final MutableLiveData<String> friendshipStatus = new MutableLiveData<>();
     private final MutableLiveData<String> requestId = new MutableLiveData<>();
     private final MutableLiveData<Boolean> isFriend = new MutableLiveData<>(false);
-    
+    private final MutableLiveData<Boolean> blockedByCurrentUser = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> blockedByOtherUser = new MutableLiveData<>(false);
+    private final MutableLiveData<Boolean> mutedByCurrentUser = new MutableLiveData<>(false);
+    private final MutableLiveData<String> mutedUntil = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> relationshipStatusLoaded = new MutableLiveData<>(false);
+
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
     private final MutableLiveData<String> error = new MutableLiveData<>();
     private final MutableLiveData<Conversation> navigateToChat = new MutableLiveData<>();
     private final MutableLiveData<Boolean> friendRemoved = new MutableLiveData<>(false);
 
-    public UserProfileViewModel(AuthRepository authRepository, SocialRepository socialRepository, ConversationRepository conversationRepository) {
+    public UserProfileViewModel(
+            AuthRepository authRepository,
+            SocialRepository socialRepository,
+            ConversationRepository conversationRepository) {
         this.authRepository = authRepository;
         this.socialRepository = socialRepository;
         this.conversationRepository = conversationRepository;
-        this.socialRepository.addRelationshipListener(relationshipListener);
+        socialRepository.addRelationshipListener(relationshipListener);
     }
 
     private void handleRelationshipUpdate(RelationshipStatusUpdate update) {
         UserProfile current = profile.getValue();
-        if (current != null && update != null && update.getUserId().equals(current.getUserId())) {
-            friendshipStatus.postValue(update.getStatus());
-            isFriend.postValue(update.isFriend());
-            if (update.getRequestId() != null) {
-                requestId.postValue(update.getRequestId());
-            }
+        if (current == null || update == null || !update.getUserId().equals(current.getUserId())) {
+            return;
+        }
+        friendshipStatus.postValue(update.getStatus());
+        isFriend.postValue(update.isFriend());
+        if (update.getRequestId() != null || !"PENDING".equalsIgnoreCase(update.getStatus())) {
+            requestId.postValue(update.getRequestId());
+        }
+        if (update.getBlockedByCurrentUser() != null) {
+            blockedByCurrentUser.postValue(update.getBlockedByCurrentUser());
+        }
+        if (update.getBlockedByOtherUser() != null) {
+            blockedByOtherUser.postValue(update.getBlockedByOtherUser());
+        }
+        if (update.getMutedByCurrentUser() != null) {
+            mutedByCurrentUser.postValue(update.getMutedByCurrentUser());
+            mutedUntil.postValue(update.getMutedUntil());
         }
     }
 
@@ -53,6 +73,11 @@ public class UserProfileViewModel extends ViewModel {
     public LiveData<String> getFriendshipStatus() { return friendshipStatus; }
     public LiveData<String> getRequestId() { return requestId; }
     public LiveData<Boolean> getIsFriend() { return isFriend; }
+    public LiveData<Boolean> getBlockedByCurrentUser() { return blockedByCurrentUser; }
+    public LiveData<Boolean> getBlockedByOtherUser() { return blockedByOtherUser; }
+    public LiveData<Boolean> getMutedByCurrentUser() { return mutedByCurrentUser; }
+    public LiveData<String> getMutedUntil() { return mutedUntil; }
+    public LiveData<Boolean> getRelationshipStatusLoaded() { return relationshipStatusLoaded; }
     public LiveData<Boolean> getLoading() { return loading; }
     public LiveData<String> getError() { return error; }
     public LiveData<Conversation> getNavigateToChat() { return navigateToChat; }
@@ -60,29 +85,94 @@ public class UserProfileViewModel extends ViewModel {
 
     public void loadProfile(String userId) {
         loading.setValue(true);
+        relationshipStatusLoaded.setValue(false);
         executor.execute(() -> {
             try {
-                UserProfile up = authRepository.getUserProfile(userId);
-                profile.postValue(up);
-                
-                // Also load relationship status
-                socialRepository.getRelationshipStatus(userId, new SocialRepository.Callback<RelationshipStatusUpdate>() {
-                    @Override
-                    public void onSuccess(RelationshipStatusUpdate result, long total) {
-                        friendshipStatus.postValue(result.getStatus());
-                        isFriend.postValue(result.isFriend());
-                        requestId.postValue(result.getRequestId());
-                    }
-                    @Override
-                    public void onError(Throwable t) { /* Ignore status load error */ }
-                });
-
-            } catch (Exception e) {
-                error.postValue("Failed to load profile: " + e.getMessage());
+                profile.postValue(authRepository.getUserProfile(userId));
+                loadRelationshipStatus(userId, null);
+            } catch (Exception exception) {
+                error.postValue("Failed to load profile: " + exception.getMessage());
             } finally {
                 loading.postValue(false);
             }
         });
+    }
+
+    private void loadRelationshipStatus(String userId, Runnable onComplete) {
+        socialRepository.getRelationshipStatus(userId, new SocialRepository.Callback<RelationshipStatusUpdate>() {
+            @Override
+            public void onSuccess(RelationshipStatusUpdate result, long total) {
+                applyRelationshipStatus(result);
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                relationshipStatusLoaded.postValue(false);
+                error.postValue("Failed to load relationship status: " + throwable.getMessage());
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            }
+        });
+    }
+
+    private void applyRelationshipStatus(RelationshipStatusUpdate update) {
+        friendshipStatus.postValue(update.getStatus());
+        requestId.postValue(update.getRequestId());
+        isFriend.postValue(update.isFriend());
+        blockedByCurrentUser.postValue(Boolean.TRUE.equals(update.getBlockedByCurrentUser()));
+        blockedByOtherUser.postValue(Boolean.TRUE.equals(update.getBlockedByOtherUser()));
+        mutedByCurrentUser.postValue(Boolean.TRUE.equals(update.getMutedByCurrentUser()));
+        mutedUntil.postValue(update.getMutedUntil());
+        relationshipStatusLoaded.postValue(true);
+    }
+
+    private interface SocialCommand {
+        void execute(SocialRepository.Callback<Void> callback);
+    }
+
+    private void executeModerationCommand(
+            String userId, String errorMessage, SocialCommand command) {
+        loading.postValue(true);
+        command.execute(new SocialRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result, long total) {
+                loadRelationshipStatus(userId, () -> loading.postValue(false));
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                error.postValue(errorMessage + ": " + throwable.getMessage());
+                loading.postValue(false);
+            }
+        });
+    }
+
+    public void blockUser(String userId) {
+        executeModerationCommand(
+                userId, "Failed to block user",
+                callback -> socialRepository.blockUser(userId, null, callback));
+    }
+
+    public void unblockUser(String userId) {
+        executeModerationCommand(
+                userId, "Failed to unblock user",
+                callback -> socialRepository.unblockUser(userId, callback));
+    }
+
+    public void muteUser(String userId, String mutedUntilValue) {
+        executeModerationCommand(
+                userId, "Failed to mute user",
+                callback -> socialRepository.muteUser(userId, mutedUntilValue, callback));
+    }
+
+    public void unmuteUser(String userId) {
+        executeModerationCommand(
+                userId, "Failed to unmute user",
+                callback -> socialRepository.unmuteUser(userId, callback));
     }
 
     public void sendRequest(String userId, String message) {
@@ -92,30 +182,31 @@ public class UserProfileViewModel extends ViewModel {
             public void onSuccess(Void result, long total) {
                 loading.postValue(false);
             }
+
             @Override
-            public void onError(Throwable t) {
-                error.postValue("Failed to send request: " + t.getMessage());
+            public void onError(Throwable throwable) {
+                error.postValue("Failed to send request: " + throwable.getMessage());
                 loading.postValue(false);
             }
         });
     }
 
     public void cancelRequest(String userId) {
-        String reqId = requestId.getValue();
-        if (reqId == null) {
-            // If we don't have it, fetch it first or handle error
+        String currentRequestId = requestId.getValue();
+        if (currentRequestId == null) {
             error.setValue("No pending request to cancel");
             return;
         }
         loading.setValue(true);
-        socialRepository.cancelFriendRequest(userId, reqId, new SocialRepository.Callback<Void>() {
+        socialRepository.cancelFriendRequest(userId, currentRequestId, new SocialRepository.Callback<Void>() {
             @Override
             public void onSuccess(Void result, long total) {
                 loading.postValue(false);
             }
+
             @Override
-            public void onError(Throwable t) {
-                error.postValue("Failed to cancel: " + t.getMessage());
+            public void onError(Throwable throwable) {
+                error.postValue("Failed to cancel: " + throwable.getMessage());
                 loading.postValue(false);
             }
         });
@@ -131,8 +222,8 @@ public class UserProfileViewModel extends ViewModel {
             }
 
             @Override
-            public void onError(Throwable t) {
-                error.postValue("Failed to start chat: " + t.getMessage());
+            public void onError(Throwable throwable) {
+                error.postValue("Failed to start chat: " + throwable.getMessage());
                 loading.postValue(false);
             }
         });
@@ -152,8 +243,8 @@ public class UserProfileViewModel extends ViewModel {
             }
 
             @Override
-            public void onError(Throwable t) {
-                error.postValue("Failed to remove friend: " + t.getMessage());
+            public void onError(Throwable throwable) {
+                error.postValue("Failed to remove friend: " + throwable.getMessage());
                 loading.postValue(false);
             }
         });
@@ -171,7 +262,10 @@ public class UserProfileViewModel extends ViewModel {
         private final SocialRepository socialRepository;
         private final ConversationRepository conversationRepository;
 
-        public Factory(AuthRepository authRepository, SocialRepository socialRepository, ConversationRepository conversationRepository) {
+        public Factory(
+                AuthRepository authRepository,
+                SocialRepository socialRepository,
+                ConversationRepository conversationRepository) {
             this.authRepository = authRepository;
             this.socialRepository = socialRepository;
             this.conversationRepository = conversationRepository;
@@ -179,6 +273,7 @@ public class UserProfileViewModel extends ViewModel {
 
         @NonNull
         @Override
+        @SuppressWarnings("unchecked")
         public <T extends ViewModel> T create(@NonNull Class<T> modelClass) {
             return (T) new UserProfileViewModel(authRepository, socialRepository, conversationRepository);
         }

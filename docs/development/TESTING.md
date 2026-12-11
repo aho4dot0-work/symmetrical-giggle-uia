@@ -80,3 +80,8 @@ Trên Windows PowerShell, chạy:
 Tập lệnh PowerShell sử dụng Bash của Git for Windows; máy cần có `bash.exe` trên PATH.
 
 Tập lệnh cần Docker Compose, Java 21, curl, Gradle wrapper và tệp `backend/.env` có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh kiểm tra trạng thái các dịch vụ phụ trợ, build Backend, khởi chạy hai JVM, chờ health endpoint và chạy riêng lớp kiểm thử nhiều tiến trình. Báo cáo cùng log của hai tiến trình được lưu trong `backend/build/multi-instance-e2e/`. Docker volume được giữ lại; các dịch vụ đã chạy trước khi gọi tập lệnh được giữ nguyên. Job `Backend Multi-Instance Realtime E2E` trong workflow `Backend E2E CI` thực hiện cùng kịch bản trên GitHub Actions.
+
+
+## Kiểm thử quan hệ xã hội
+
+Kiểm thử Android `SocialRepositoryImplTest` xác nhận ánh xạ trạng thái chặn/tắt tiếng và hợp đồng HTTP của các thao tác chặn, gỡ chặn, tắt tiếng và bỏ tắt tiếng. Kiểm thử Backend xác nhận trạng thái chặn theo hai hướng, thời hạn tắt tiếng và việc bỏ qua thông báo tin nhắn cho người nhận đã tắt tiếng người gửi.

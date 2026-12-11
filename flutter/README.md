@@ -26,6 +26,10 @@ flutter analyze
 flutter test
 ```
 
+## Nghiệm thu giao diện
+
+Mỗi màn hình hoàn thành cần có ảnh chụp runtime trên mobile và desktop. Lưu ảnh theo quy tắc tại [Thiết kế kỹ thuật ứng dụng Flutter](../docs/flutter/FLUTTER_DESIGN.md), liên kết ảnh trong Hồ sơ diễn tiến và ghi nhận commit SHA cùng môi trường chụp.
+
 ## Kiến trúc và tích hợp
 
 Tài liệu kiến trúc nằm trong [FLUTTER_DESIGN.md](../docs/flutter/FLUTTER_DESIGN.md). Địa chỉ Backend được cung cấp qua cấu hình build theo môi trường; không lưu token, mật khẩu hoặc khóa dịch vụ trong Git. Hợp đồng API và quy tắc nghiệp vụ được dùng chung với Backend, không sao chép logic nghiệp vụ máy chủ vào ứng dụng.

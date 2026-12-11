@@ -24,6 +24,19 @@ Kết quả tìm kiếm có thông tin tài khoản, hồ sơ công khai và tr�
 
 Khi gửi lời mời, phần thân yêu cầu chứa mã tài khoản nhận và lời nhắn tùy chọn. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ. Người gửi có thể hủy lời mời của mình. Backend kiểm tra quan hệ hiện tại để xử lý trường hợp gửi trùng, tự gửi lời mời hoặc thao tác với tài khoản đã có quan hệ.
 
+API trạng thái quan hệ trả về các trường sau theo góc nhìn của tài khoản đang xác thực:
+
+| Trường | Ý nghĩa |
+|---|---|
+| `isFriend` | Hai tài khoản đã kết bạn |
+| `requestStatus`, `requestId` | Trạng thái và mã lời mời đang chờ, nếu có |
+| `blockedByCurrentUser` | Tài khoản đang xác thực đã chặn tài khoản đích |
+| `blockedByOtherUser` | Tài khoản đích đã chặn tài khoản đang xác thực |
+| `mutedByCurrentUser` | Tài khoản đang xác thực đang tắt tiếng tài khoản đích |
+| `mutedUntil` | Thời điểm hết hạn theo ISO-8601; `null` biểu thị tắt tiếng không thời hạn hoặc không có quan hệ tắt tiếng đang hoạt động |
+
+Trạng thái chặn được trả về theo cả hai hướng. Trạng thái tắt tiếng chỉ được xem là đang hoạt động khi không có thời điểm hết hạn hoặc thời điểm hết hạn nằm trong tương lai.
+
 ## Danh sách bạn bè
 
 | Phương thức | Đường dẫn | Mục đích |
@@ -51,7 +64,7 @@ Yêu cầu chặn chứa mã tài khoản bị chặn và lý do tùy chọn. Qu
 | POST | `/api/v1/social/mutes` | Tắt tiếng một tài khoản |
 | DELETE | `/api/v1/social/mutes/{mutedId}` | Bỏ tắt tiếng tài khoản |
 
-Yêu cầu tắt tiếng có thể chứa mã tài khoản đích, lý do và thời điểm hết hạn. Quan hệ tắt tiếng được quản lý độc lập với quan hệ chặn.
+Yêu cầu tắt tiếng có thể chứa mã tài khoản đích, lý do và thời điểm hết hạn. Quan hệ tắt tiếng được quản lý độc lập với quan hệ chặn. Khi người nhận tắt tiếng người gửi, Backend vẫn lưu trạng thái giao tin nhắn nhưng không tạo thông báo tin nhắn cho người nhận đó; nội dung tin nhắn vẫn được lưu và hiển thị trong hội thoại.
 
 ## Mã phản hồi
 

@@ -36,18 +36,23 @@ public class MutingService {
      */
     @Transactional
     public MuteRelationship muteUser(String muterId, String mutedId, String reason, Instant mutedUntil) {
-        // Check if already muted
+        Instant now = Instant.now();
         repository.findByMuterAndMuted(muterId, mutedId).ifPresent(existing -> {
-            throw new IllegalStateException("User is already muted");
+            boolean active = existing.getMutedUntil() == null
+                    || existing.getMutedUntil().isAfter(now);
+            if (active) {
+                throw new IllegalStateException("User is already muted");
+            }
+            repository.deleteById(existing.getId());
         });
-        
+
         MuteRelationship relationship = MuteRelationship.builder()
                 .id(UUID.randomUUID().toString().replace("-", ""))
                 .muterId(muterId)
                 .mutedId(mutedId)
                 .reason(reason)
                 .mutedUntil(mutedUntil)
-                .createdAt(Instant.now())
+                .createdAt(now)
                 .build();
         
         return repository.save(relationship);

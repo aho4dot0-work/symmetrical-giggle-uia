@@ -8,6 +8,7 @@ import com.ec.chat_backend.communication.messaging.domain.repository.MessageDeli
 import com.ec.chat_backend.engagement.notification.application.service.NotificationApplicationService;
 import com.ec.chat_backend.engagement.notification.domain.model.NotificationType;
 import com.ec.chat_backend.identity.user.domain.repository.UserAccountRepository;
+import com.ec.chat_backend.social.friend.application.service.MutingService;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,6 +35,7 @@ public class MessageRecipientNotificationService {
 
     /** Application service used to persist recipient notifications. */
     private final NotificationApplicationService notificationApplicationService;
+    private final MutingService mutingService;
 
     /**
      * Creates the recipient notification coordinator.
@@ -42,16 +44,19 @@ public class MessageRecipientNotificationService {
      * @param participantRepository persistence port for active conversation membership
      * @param userAccountRepository persistence port for sender account details
      * @param notificationApplicationService application service for notification creation
+     * @param mutingService service that checks recipient-owned mute relationships
      */
     public MessageRecipientNotificationService(
             MessageDeliveryStatusRepository deliveryStatusRepository,
             ConversationParticipantRepository participantRepository,
             UserAccountRepository userAccountRepository,
-            NotificationApplicationService notificationApplicationService) {
+            NotificationApplicationService notificationApplicationService,
+            MutingService mutingService) {
         this.deliveryStatusRepository = deliveryStatusRepository;
         this.participantRepository = participantRepository;
         this.userAccountRepository = userAccountRepository;
         this.notificationApplicationService = notificationApplicationService;
+        this.mutingService = mutingService;
     }
 
     /**
@@ -87,6 +92,9 @@ public class MessageRecipientNotificationService {
             }
 
             deliveryStatusRepository.save(new MessageDeliveryStatus(message.getId(), recipientId));
+            if (mutingService.isMuted(recipientId, senderId)) {
+                continue;
+            }
 
             NotificationType notificationType = NotificationType.NEW_MESSAGE;
             String notificationTitle = "New message from " + senderName;

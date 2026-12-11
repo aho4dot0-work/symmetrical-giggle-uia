@@ -14,4 +14,4 @@ Sao chép `backend/.env.template` thành `backend/.env` và điền thông tin d
 
 ## Flutter
 
-Phát triển ứng dụng Flutter cần Flutter SDK stable cùng Dart SDK đi kèm. Cần có Android SDK và thiết bị Android hoặc Android Emulator để chạy ứng dụng trên Android. Kiểm tra cài đặt bằng `flutter doctor`; dependency được khai báo trong `flutter/pubspec.yaml`.
+Phát triển ứng dụng Flutter cần Flutter SDK stable cùng Dart SDK đi kèm. Cần có Android SDK và thiết bị Android hoặc Android Emulator để chạy ứng dụng trên Android. Nghiệm thu giao diện desktop cần một target đã được tạo trong project: Chrome và web scaffold cho Flutter Web, hoặc toolchain tương ứng với runner native Windows, macOS hay Linux. Kiểm tra môi trường và target bằng `flutter doctor -v` và `flutter devices`; dependency được khai báo trong `flutter/pubspec.yaml`.

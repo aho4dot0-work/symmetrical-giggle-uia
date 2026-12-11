@@ -72,4 +72,12 @@ flutter test
 flutter run
 ```
 
-Mở thư mục `flutter/` trong IDE có hỗ trợ Dart và Flutter khi phát triển giao diện. Hướng dẫn cấu trúc ứng dụng nằm trong [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).
+Mở thư mục `flutter/` trong IDE có hỗ trợ Dart và Flutter khi phát triển giao diện. Trước khi phát triển màn hình sản phẩm, chọn desktop target và tạo platform scaffold từ thư mục `flutter/`. Ví dụ, với Flutter Web chạy:
+
+```bash
+flutter create --platforms=web .
+flutter devices
+flutter run -d chrome
+```
+
+Với runner native, thay `web` bằng `windows`, `macos` hoặc `linux` phù hợp với hệ điều hành build. Kiểm tra `flutter devices` và khởi chạy target trước khi bắt đầu nghiệm thu. Hướng dẫn kiến trúc và bằng chứng giao diện nằm trong [Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md).

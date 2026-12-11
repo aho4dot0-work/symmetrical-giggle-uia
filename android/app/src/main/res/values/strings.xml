@@ -111,4 +111,29 @@
     <string name="social_search_hint">Search users…</string>
     <string name="social_add_friend">Add friend</string>
     <string name="social_request_sent">Request sent</string>
+
+    <string name="social_block_user">Block</string>
+    <string name="social_unblock_user">Unblock</string>
+    <string name="social_blocked_by_user">Blocked you</string>
+    <string name="social_block_title">Block user</string>
+    <string name="social_unblock_title">Unblock user</string>
+    <string name="social_block_confirmation">Block %1$s? New friend requests between your accounts will be unavailable.</string>
+    <string name="social_unblock_confirmation">Allow %1$s to send or accept friend requests with you again?</string>
+    <string name="social_mute_user">Mute</string>
+    <string name="social_unmute_user">Unmute</string>
+    <string name="social_mute_duration_title">Mute for</string>
+    <string name="social_unmute_title">Unmute user</string>
+    <string name="social_unmute_confirmation">Remove the mute relationship for this user?</string>
+    <string name="social_mute_duration_one_hour">1 hour</string>
+    <string name="social_mute_duration_eight_hours">8 hours</string>
+    <string name="social_mute_duration_one_day">24 hours</string>
+    <string name="social_mute_duration_seven_days">7 days</string>
+    <string name="social_mute_duration_indefinitely">Until I unmute</string>
+    <string-array name="social_mute_durations">
+        <item>@string/social_mute_duration_one_hour</item>
+        <item>@string/social_mute_duration_eight_hours</item>
+        <item>@string/social_mute_duration_one_day</item>
+        <item>@string/social_mute_duration_seven_days</item>
+        <item>@string/social_mute_duration_indefinitely</item>
+    </string-array>
 </resources>

@@ -8,7 +8,7 @@ Việc đăng ký, xác minh email, đăng nhập, làm mới phiên và khôi p
 
 ## Quan hệ xã hội
 
-Lời mời kết bạn thể hiện mong muốn thiết lập quan hệ giữa hai tài khoản. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ xử lý. Người gửi có thể hủy lời mời của mình khi quan hệ chưa được xác lập. Một tài khoản có thể quản lý những người khác thông qua các thao tác chặn hoặc tắt tiếng theo phạm vi chức năng được cung cấp. Khi một trong hai tài khoản chặn tài khoản còn lại, hai bên không thể tạo lời mời kết bạn mới hoặc chấp nhận lời mời đang chờ giữa họ. Gỡ chặn chỉ xóa quan hệ chặn do tài khoản hiện tại tạo.
+Lời mời kết bạn thể hiện mong muốn thiết lập quan hệ giữa hai tài khoản. Người nhận có thể chấp nhận hoặc từ chối lời mời đang chờ xử lý. Người gửi có thể hủy lời mời của mình khi quan hệ chưa được xác lập. Một tài khoản có thể quản lý người khác thông qua thao tác chặn hoặc tắt tiếng. Quan hệ chặn có hướng từ tài khoản thực hiện đến tài khoản đích. Khi một trong hai tài khoản chặn tài khoản còn lại, hai bên không thể tạo lời mời kết bạn mới hoặc chấp nhận lời mời đang chờ giữa họ. Gỡ chặn chỉ xóa quan hệ do tài khoản hiện tại tạo; thao tác chặn không xóa quan hệ bạn bè hoặc hội thoại đã tồn tại. Tắt tiếng có thể có thời hạn hoặc kéo dài đến khi tài khoản thực hiện bỏ tắt tiếng. Khi người nhận đã tắt tiếng người gửi, hệ thống vẫn lưu trạng thái gửi tin nhắn nhưng không tạo thông báo tin nhắn cho người nhận đó.
 
 ## Hội thoại và thành viên
 
