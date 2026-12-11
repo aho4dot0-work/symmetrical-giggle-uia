@@ -248,9 +248,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const RangoApp(initialSection: AppSection.people),
-    );
+    await tester.pumpWidget(const RangoApp(initialSection: AppSection.people));
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Mở hồ sơ của Mai Anh'));
@@ -289,10 +287,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const RangoApp(
-        initialSection: AppSection.people,
-        initialPersonId: 'mai',
-      ),
+      const RangoApp(initialSection: AppSection.people, initialPersonId: 'mai'),
     );
     await tester.pumpAndSettle();
 
