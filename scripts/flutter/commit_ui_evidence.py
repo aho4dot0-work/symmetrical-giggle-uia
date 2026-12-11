@@ -52,6 +52,8 @@ def next_version() -> str:
 
 def main() -> None:
     source_sha = git_output("rev-parse", "HEAD")
+    base_ref = os.environ.get("GITHUB_BASE_REF", "main")
+    base_sha = git_output("rev-parse", f"origin/{base_ref}")
     now = datetime.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     date_stamp = now.strftime("%d%m%Y")
     timestamp = now.strftime("%H:%M:%S %d:%m:%Y")
@@ -108,6 +110,7 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - **Màn hình:** Inbox, conversation, Workspace overview/list/detail, People directory.
 - **Pull Request:** [#29](https://github.com/rango-udi/symmetrical-giggle/pull/29).
 - **Commit SHA được nghiệm thu:** {source_sha}.
+- **Base branch revision:** {base_sha}.
 - **Thời điểm chụp:** {timestamp} (UTC+07:00).
 - **Trạng thái giao diện:** populated và interaction.
 
@@ -139,11 +142,12 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - [x] Đã rà soát gradient trang trí, glow, thẻ lồng không cần thiết, emoji thay icon, chữ in hoa trang trí và khoảng cách tùy tiện.
 - [x] Ảnh chỉ sử dụng dữ liệu xem trước, không chứa thông tin xác thực.
 - [x] Flutter analyze, widget tests, Web build và Android APK build đạt.
-- [x] Flutter CI và Documentation CI đã được kiểm tra.
+- [x] Flutter CI đã đạt trên source revision.
+- [ ] Documentation CI xác minh manifest và liên kết của hồ sơ mới sau khi commit.
 
 ## Phạm vi thực hiện
 
-Repository rango-udi/symmetrical-giggle, thư mục flutter/, Flutter SDK 3.50.3, Android Emulator API 35 và Flutter Web trên Chrome. Revision {source_sha} là mã nguồn được chụp ảnh. Hồ sơ này nghiệm thu giao diện và responsive behavior, không nghiệm thu tích hợp Backend.
+Repository rango-udi/symmetrical-giggle, thư mục flutter/, Flutter SDK 3.50.3, Android Emulator API 35 và Flutter Web trên Chrome. Revision {source_sha} kết hợp base revision {base_sha} là mã nguồn được chụp ảnh trong PR merge context. Hồ sơ này nghiệm thu giao diện và responsive behavior, không nghiệm thu tích hợp Backend.
 
 ## Chẩn đoán và đánh giá
 
@@ -181,6 +185,7 @@ Các màn hình sử dụng dữ liệu preview có nhãn nhận biết. UI stat
 ## Bằng chứng kiểm chứng
 
 - Source revision: {source_sha}.
+- Base revision: {base_sha}.
 - Pull Request: [#29](https://github.com/rango-udi/symmetrical-giggle/pull/29).
 - Ảnh runtime đã được commit tại docs/records/checklists/evidence/flutter/.
 - Môi trường chụp được ghi trong metadata của hồ sơ và artifact flutter-runtime-evidence.
