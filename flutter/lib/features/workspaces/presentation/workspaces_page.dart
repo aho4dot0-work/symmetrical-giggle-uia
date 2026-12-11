@@ -290,8 +290,8 @@ class WorkspaceDetailContent extends StatelessWidget {
                 indicatorColor: AppColors.accent,
                 tabs: [
                   Tab(text: 'Tổng quan', height: 48),
-                Tab(text: 'Công việc', height: 48),
-                Tab(text: 'Thành viên', height: 48),
+                  Tab(text: 'Công việc', height: 48),
+                  Tab(text: 'Thành viên', height: 48),
                 ],
               ),
               Expanded(
