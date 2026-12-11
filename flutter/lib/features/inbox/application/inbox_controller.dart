@@ -6,7 +6,8 @@ import '../domain/inbox_repository.dart';
 enum InboxStatus { initial, loading, ready, failed }
 
 class InboxController extends ChangeNotifier {
-  InboxController({required this._repository});
+  InboxController({required InboxRepository repository})
+    : _repository = repository;
 
   final InboxRepository _repository;
 
@@ -17,6 +18,18 @@ class InboxController extends ChangeNotifier {
   bool _isLoadingMessages = false;
   bool _isSending = false;
   String? _errorMessage;
+  final Map<String, String> _drafts = {};
+
+  String draftFor(String conversationId) => _drafts[conversationId] ?? '';
+
+  void updateDraft(String conversationId, String text) {
+    if (_disposed) return;
+    if (text.isEmpty) {
+      _drafts.remove(conversationId);
+    } else {
+      _drafts[conversationId] = text;
+    }
+  }
   int _requestGeneration = 0;
   bool _disposed = false;
 
@@ -122,6 +135,7 @@ class InboxController extends ChangeNotifier {
     }
 
     final generation = _requestGeneration;
+    final submittedDraft = draftFor(conversationId);
     _isSending = true;
     _errorMessage = null;
     notifyListeners();
@@ -132,6 +146,10 @@ class InboxController extends ChangeNotifier {
         text: text,
       );
       if (_disposed) return false;
+      if (submittedDraft.trim() == text &&
+          draftFor(conversationId) == submittedDraft) {
+        _drafts.remove(conversationId);
+      }
       if (_isCurrent(generation)) {
         _messages = [..._messages, message];
       } else if (_selectedConversationId == conversationId) {

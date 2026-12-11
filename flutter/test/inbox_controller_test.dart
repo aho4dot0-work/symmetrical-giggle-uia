@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/features/inbox/application/inbox_controller.dart';
 import 'package:symmetrical_giggle/features/inbox/data/preview_inbox_repository.dart';
+import 'package:symmetrical_giggle/features/inbox/domain/conversation.dart';
 
 void main() {
   late InboxController controller;
@@ -41,4 +44,88 @@ void main() {
 
     expect(controller.messages.length, initialCount);
   });
+
+  test('ignores a delayed history response after switching conversations', () async {
+    final repository = DelayedPreviewRepository();
+    final inbox = InboxController(repository: repository);
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    final pending = inbox.selectConversation('product');
+    await inbox.selectConversation('minh');
+    repository.productHistory.complete(await repository.originalProductHistory());
+    await pending;
+
+    expect(inbox.selectedConversationId, 'minh');
+    expect(inbox.messages.single.author, 'Minh Nguyễn');
+  });
+
+  test('isolates a delayed send and preserves the other draft', () async {
+    final repository = DelayedPreviewRepository();
+    final inbox = InboxController(repository: repository);
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    inbox.updateDraft('mai', 'Original conversation');
+    final sending = inbox.sendMessage('Original conversation');
+    await inbox.selectConversation('minh');
+    inbox.updateDraft('minh', 'Another draft');
+    repository.sendGate.complete();
+
+    expect(await sending, isTrue);
+    expect(inbox.messages.single.author, 'Minh Nguyễn');
+    expect(inbox.draftFor('minh'), 'Another draft');
+    expect(inbox.draftFor('mai'), isEmpty);
+    await inbox.selectConversation('mai');
+    expect(inbox.messages.last.text, 'Original conversation');
+  });
+
+  test('preserves text entered while a send is pending', () async {
+    final repository = DelayedPreviewRepository();
+    final inbox = InboxController(repository: repository);
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    inbox.updateDraft('mai', 'First message');
+    final sending = inbox.sendMessage('First message');
+    inbox.updateDraft('mai', 'Next draft');
+    repository.sendGate.complete();
+
+    expect(await sending, isTrue);
+    expect(inbox.draftFor('mai'), 'Next draft');
+  });
+
+  test('ignores a history response after disposal', () async {
+    final repository = DelayedPreviewRepository();
+    final inbox = InboxController(repository: repository);
+    await inbox.load();
+
+    final pending = inbox.selectConversation('product');
+    inbox.dispose();
+    repository.productHistory.complete(await repository.originalProductHistory());
+    await pending;
+  });
+}
+
+class DelayedPreviewRepository extends PreviewInboxRepository {
+  final productHistory = Completer<List<ChatMessage>>();
+  final sendGate = Completer<void>();
+
+  Future<List<ChatMessage>> originalProductHistory() =>
+      super.loadMessages('product');
+
+  @override
+  Future<List<ChatMessage>> loadMessages(String conversationId) {
+    if (conversationId == 'product') return productHistory.future;
+    return super.loadMessages(conversationId);
+  }
+
+  @override
+  Future<ChatMessage> sendMessage({
+    required String conversationId,
+    required String text,
+  }) async {
+    await sendGate.future;
+    return super.sendMessage(conversationId: conversationId, text: text);
+  }
 }

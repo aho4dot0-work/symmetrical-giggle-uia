@@ -30,9 +30,58 @@ class _ConversationViewState extends State<ConversationView> {
   final ScrollController _messageScrollController = ScrollController();
   String? _lastConversationId;
   int _lastMessageCount = -1;
+  String? _draftConversationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _draftConversationId = widget.controller.selectedConversationId;
+    final id = _draftConversationId;
+    if (id != null) {
+      _composerController.text = widget.controller.draftFor(id);
+    }
+    _composerController.addListener(_storeDraft);
+    widget.controller.addListener(_onInboxChanged);
+    _onInboxChanged();
+  }
+
+  @override
+  void didUpdateWidget(covariant ConversationView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onInboxChanged);
+      _draftConversationId = null;
+      _lastConversationId = null;
+      _lastMessageCount = -1;
+      widget.controller.addListener(_onInboxChanged);
+      _onInboxChanged();
+    }
+  }
+
+  void _storeDraft() {
+    final id = _draftConversationId;
+    if (id != null) {
+      widget.controller.updateDraft(id, _composerController.text);
+    }
+  }
+
+  void _onInboxChanged() {
+    final id = widget.controller.selectedConversationId;
+    final draft = id == null ? '' : widget.controller.draftFor(id);
+    if (id != _draftConversationId || _composerController.text != draft) {
+      _draftConversationId = id;
+      _composerController.value = TextEditingValue(
+        text: draft,
+        selection: TextSelection.collapsed(offset: draft.length),
+      );
+    }
+    _scrollToLatestMessage(id, widget.controller.messages.length);
+  }
 
   @override
   void dispose() {
+    widget.controller.removeListener(_onInboxChanged);
+    _composerController.removeListener(_storeDraft);
     _composerController.dispose();
     _messageScrollController.dispose();
     super.dispose();
@@ -40,20 +89,13 @@ class _ConversationViewState extends State<ConversationView> {
 
   Future<void> _sendMessage() async {
     final text = _composerController.text.trim();
-    if (text.isEmpty || widget.controller.isSending) {
+    if (text.isEmpty ||
+        widget.controller.isSending ||
+        widget.controller.isLoadingMessages) {
       return;
     }
 
-    final conversationId = widget.controller.selectedConversationId;
-    final sent = await widget.controller.sendMessage(text);
-    if (!mounted) {
-      return;
-    }
-    if (sent &&
-        widget.controller.selectedConversationId == conversationId &&
-        _composerController.text.trim() == text) {
-      _composerController.clear();
-    }
+    await widget.controller.sendMessage(text);
   }
 
   void _scrollToLatestMessage(String? conversationId, int messageCount) {
@@ -81,10 +123,6 @@ class _ConversationViewState extends State<ConversationView> {
       listenable: widget.controller,
       builder: (context, child) {
         final conversation = widget.controller.selectedConversation;
-        _scrollToLatestMessage(
-          widget.controller.selectedConversationId,
-          widget.controller.messages.length,
-        );
 
         if (conversation == null) {
           return const Center(child: Text('Chọn một hội thoại để bắt đầu'));
@@ -126,6 +164,7 @@ class _ConversationViewState extends State<ConversationView> {
             _MessageComposer(
               controller: _composerController,
               isSending: widget.controller.isSending,
+              isLoading: widget.controller.isLoadingMessages,
               onSend: () => unawaited(_sendMessage()),
             ),
           ],
@@ -343,11 +382,13 @@ class _MessageComposer extends StatelessWidget {
   const _MessageComposer({
     required this.controller,
     required this.isSending,
+    required this.isLoading,
     required this.onSend,
   });
 
   final TextEditingController controller;
   final bool isSending;
+  final bool isLoading;
   final VoidCallback onSend;
 
   @override
@@ -378,7 +419,7 @@ class _MessageComposer extends StatelessWidget {
           SizedBox(
             height: 48,
             child: FilledButton(
-              onPressed: isSending ? null : onSend,
+              onPressed: isSending || isLoading ? null : onSend,
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: Colors.white,

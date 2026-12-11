@@ -87,17 +87,10 @@ class ConversationPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
-        child: Column(
-          children: [
-            const Padding(padding: EdgeInsets.all(12), child: PreviewNotice()),
-            Expanded(
-              child: ConversationView(
-                controller: controller,
-                showBackButton: true,
-                onBack: () => Navigator.of(context).pop(),
-              ),
-            ),
-          ],
+        child: ConversationView(
+          controller: controller,
+          showBackButton: true,
+          onBack: () => Navigator.of(context).pop(),
         ),
       ),
     );
