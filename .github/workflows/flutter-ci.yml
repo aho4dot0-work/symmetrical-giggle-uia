@@ -40,6 +40,14 @@ jobs:
         with:
           flutter-version: 3.50.3
           cache: true
+      - name: Generate Android platform scaffold
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.app.chatapp --project-name symmetrical_giggle .
+          fi
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            sed -i 's#<string name="app_name">.*</string>#<string name="app_name">rango-udi</string>#' android/app/src/main/res/values/strings.xml
+          fi
       - name: Resolve dependencies
         run: flutter pub get
       - name: Migrate standalone design widgets
@@ -87,11 +95,21 @@ jobs:
         run: flutter test
       - name: Build desktop Web
         run: flutter build web --release
+      - name: Build Android debug APK
+        run: flutter build apk --debug
       - name: Upload desktop Web build
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: flutter-web-release
           path: flutter/build/web/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Android debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-android-debug-apk
+          path: flutter/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: warn
           retention-days: 14
