@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -20,8 +20,8 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
   String _selectedWorkspaceId = 'product';
 
   Workspace get _selectedWorkspace => PreviewWorkspaces.all.firstWhere(
-        (workspace) => workspace.id == _selectedWorkspaceId,
-      );
+    (workspace) => workspace.id == _selectedWorkspaceId,
+  );
 
   void _openWorkspace(
     BuildContext context,
@@ -51,19 +51,14 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
               width: compact ? constraints.maxWidth : 318,
               child: _WorkspaceList(
                 selectedId: _selectedWorkspaceId,
-                onSelected: (workspace) => _openWorkspace(
-                  context,
-                  workspace,
-                  isCompact: compact,
-                ),
+                onSelected: (workspace) =>
+                    _openWorkspace(context, workspace, isCompact: compact),
               ),
             ),
             if (!compact) ...[
               const VerticalDivider(width: 1, color: AppColors.line),
               Expanded(
-                child: WorkspaceDetailContent(
-                  workspace: _selectedWorkspace,
-                ),
+                child: WorkspaceDetailContent(workspace: _selectedWorkspace),
               ),
             ],
           ],
@@ -74,10 +69,7 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
 }
 
 class _WorkspaceList extends StatelessWidget {
-  const _WorkspaceList({
-    required this.selectedId,
-    required this.onSelected,
-  });
+  const _WorkspaceList({required this.selectedId, required this.onSelected});
 
   final String selectedId;
   final ValueChanged<Workspace> onSelected;
@@ -168,10 +160,7 @@ class _WorkspaceListTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      workspace.members.length.toString() +
-                          ' thành viên · ' +
-                          workspace.openTaskCount.toString() +
-                          ' việc đang mở',
+                      '${workspace.members.length} thành viên · ${workspace.openTaskCount} việc đang mở',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -195,10 +184,7 @@ class _WorkspaceListTile extends StatelessWidget {
 }
 
 class WorkspaceDetailPage extends StatelessWidget {
-  const WorkspaceDetailPage({
-    super.key,
-    required this.workspace,
-  });
+  const WorkspaceDetailPage({super.key, required this.workspace});
 
   final Workspace workspace;
 
@@ -220,10 +206,7 @@ class WorkspaceDetailPage extends StatelessWidget {
 }
 
 class WorkspaceDetailContent extends StatelessWidget {
-  const WorkspaceDetailContent({
-    super.key,
-    required this.workspace,
-  });
+  const WorkspaceDetailContent({super.key, required this.workspace});
 
   final Workspace workspace;
 
@@ -343,14 +326,17 @@ class _WorkspaceOverview extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xxl),
-        Text('Công việc gần đây',
-            style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          'Công việc gần đây',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpacing.sm),
-        for (final task in workspace.tasks.take(3))
-          _TaskRow(task: task),
+        for (final task in workspace.tasks.take(3)) _TaskRow(task: task),
         const SizedBox(height: AppSpacing.xl),
-        Text('Thành viên hoạt động',
-            style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          'Thành viên hoạt động',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.md,
@@ -381,10 +367,7 @@ class _WorkspaceOverview extends StatelessWidget {
 }
 
 class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.label,
-    required this.value,
-  });
+  const _SummaryMetric({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -517,17 +500,12 @@ class _TaskRow extends StatelessWidget {
                     color: AppColors.text,
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
-                    decoration:
-                        completed ? TextDecoration.lineThrough : null,
+                    decoration: completed ? TextDecoration.lineThrough : null,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  task.assignee +
-                      ' · ' +
-                      task.dueLabel +
-                      ' · Ưu tiên ' +
-                      task.priority,
+                  '${task.assignee} · ${task.dueLabel} · Ưu tiên ${task.priority}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -567,7 +545,7 @@ class _WorkspaceMembers extends StatelessWidget {
               ),
             ),
             Text(
-              workspace.members.length.toString() + ' người',
+              '${workspace.members.length} người',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -593,12 +571,8 @@ class _WorkspaceMembers extends StatelessWidget {
         if (workspace.pendingMembers > 0) ...[
           const SizedBox(height: AppSpacing.lg),
           Text(
-            'Đang chờ phê duyệt: ' +
-                workspace.pendingMembers.toString(),
-            style: const TextStyle(
-              color: AppColors.warning,
-              fontSize: 13,
-            ),
+            'Đang chờ phê duyệt: ${workspace.pendingMembers}',
+            style: const TextStyle(color: AppColors.warning, fontSize: 13),
           ),
         ],
       ],

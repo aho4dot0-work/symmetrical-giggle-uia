@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -31,7 +31,7 @@ class _PeoplePageState extends State<PeoplePage> {
     }
 
     return PreviewPeople.all.where((person) {
-      return (person.name + ' ' + person.role).toLowerCase().contains(query);
+      return ('${person.name} ${person.role}').toLowerCase().contains(query);
     }).toList();
   }
 
@@ -115,14 +115,11 @@ class _PersonRow extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  person.role,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                Text(person.role, style: Theme.of(context).textTheme.bodySmall),
                 if (person.mutualConnections > 0) ...[
                   const SizedBox(height: 3),
                   Text(
-                    person.mutualConnections.toString() + ' bạn chung',
+                    '${person.mutualConnections} bạn chung',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -132,10 +129,7 @@ class _PersonRow extends StatelessWidget {
           if (person.isOnline)
             const Text(
               'Đang hoạt động',
-              style: TextStyle(
-                color: AppColors.positive,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: AppColors.positive, fontSize: 11),
             ),
         ],
       ),

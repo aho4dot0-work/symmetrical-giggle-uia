@@ -6,9 +6,7 @@ void main() {
   late InboxController controller;
 
   setUp(() {
-    controller = InboxController(
-      repository: PreviewInboxRepository(),
-    );
+    controller = InboxController(repository: PreviewInboxRepository());
   });
 
   tearDown(() {

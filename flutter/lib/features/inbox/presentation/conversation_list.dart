@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -39,8 +39,8 @@ class _ConversationListState extends State<ConversationList> {
     }
 
     return conversations.where((conversation) {
-      final searchableText =
-          (conversation.name + ' ' + conversation.preview).toLowerCase();
+      final searchableText = ('${conversation.name} ${conversation.preview}')
+          .toLowerCase();
       return searchableText.contains(query);
     }).toList();
   }
@@ -106,30 +106,29 @@ class _ConversationListState extends State<ConversationList> {
                     ),
                   )
                 : widget.controller.status == InboxStatus.failed
-                    ? _ListMessage(
-                        message: widget.controller.errorMessage ??
-                            'Không thể tải hội thoại',
-                        actionLabel: 'Thử lại',
-                        onAction: widget.controller.load,
-                      )
-                    : conversations.isEmpty
-                        ? const _ListMessage(
-                            message: 'Không tìm thấy hội thoại phù hợp',
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                            itemCount: conversations.length,
-                            itemBuilder: (context, index) {
-                              final conversation = conversations[index];
-                              return ConversationTile(
-                                conversation: conversation,
-                                isSelected: conversation.id == selectedId,
-                                onTap: () => widget.onOpenConversation(
-                                  conversation.id,
-                                ),
-                              );
-                            },
-                          ),
+                ? _ListMessage(
+                    message:
+                        widget.controller.errorMessage ??
+                        'Không thể tải hội thoại',
+                    actionLabel: 'Thử lại',
+                    onAction: widget.controller.load,
+                  )
+                : conversations.isEmpty
+                ? const _ListMessage(
+                    message: 'Không tìm thấy hội thoại phù hợp',
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                    itemCount: conversations.length,
+                    itemBuilder: (context, index) {
+                      final conversation = conversations[index];
+                      return ConversationTile(
+                        conversation: conversation,
+                        isSelected: conversation.id == selectedId,
+                        onTap: () => widget.onOpenConversation(conversation.id),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
@@ -226,11 +225,7 @@ class ConversationTile extends StatelessWidget {
 }
 
 class _ListMessage extends StatelessWidget {
-  const _ListMessage({
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
+  const _ListMessage({required this.message, this.actionLabel, this.onAction});
 
   final String message;
   final String? actionLabel;
@@ -251,10 +246,7 @@ class _ListMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              TextButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),

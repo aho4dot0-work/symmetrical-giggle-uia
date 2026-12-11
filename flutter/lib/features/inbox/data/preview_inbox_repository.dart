@@ -113,7 +113,8 @@ class PreviewInboxRepository implements InboxRepository {
         id: 'product-3',
         author: 'Linh',
         initials: 'L',
-        text: 'Phần công việc và bình chọn đã có dữ liệu mẫu để kiểm tra bố cục.',
+        text:
+            'Phần công việc và bình chọn đã có dữ liệu mẫu để kiểm tra bố cục.',
         createdAt: '09:18',
         isMine: false,
       ),
@@ -168,11 +169,10 @@ class PreviewInboxRepository implements InboxRepository {
   }) async {
     _messageSequence++;
     final now = DateTime.now();
-    final timestamp = now.hour.toString().padLeft(2, '0') +
-        ':' +
-        now.minute.toString().padLeft(2, '0');
+    final timestamp =
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
     final message = ChatMessage(
-      id: 'preview-' + _messageSequence.toString(),
+      id: 'preview-$_messageSequence',
       author: 'Bạn',
       initials: 'B',
       text: text,

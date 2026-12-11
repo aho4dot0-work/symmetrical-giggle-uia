@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -87,9 +87,7 @@ class _ConversationViewState extends State<ConversationView> {
         );
 
         if (conversation == null) {
-          return const Center(
-            child: Text('Chọn một hội thoại để bắt đầu'),
-          );
+          return const Center(child: Text('Chọn một hội thoại để bắt đầu'));
         }
 
         return Column(
@@ -184,16 +182,9 @@ class _ConversationHeader extends StatelessWidget {
             ),
           ),
           if (conversation.isGroup)
-            Text(
-              'Nhóm',
-              style: Theme.of(context).textTheme.bodySmall,
-            )
+            Text('Nhóm', style: Theme.of(context).textTheme.bodySmall)
           else
-            const Icon(
-              Icons.circle,
-              size: 7,
-              color: AppColors.positive,
-            ),
+            const Icon(Icons.circle, size: 7, color: AppColors.positive),
         ],
       ),
     );
@@ -201,10 +192,7 @@ class _ConversationHeader extends StatelessWidget {
 }
 
 class _MessageHistory extends StatelessWidget {
-  const _MessageHistory({
-    required this.messages,
-    required this.controller,
-  });
+  const _MessageHistory({required this.messages, required this.controller});
 
   final List<ChatMessage> messages;
   final ScrollController controller;
@@ -248,10 +236,7 @@ class _DateSeparator extends StatelessWidget {
           const Expanded(child: Divider(color: AppColors.line)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),
           const Expanded(child: Divider(color: AppColors.line)),
         ],
@@ -271,8 +256,9 @@ class _MessageBubble extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: Row(
-        mainAxisAlignment:
-            isMine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMine
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMine) ...[
@@ -285,8 +271,9 @@ class _MessageBubble extends StatelessWidget {
           ],
           Flexible(
             child: Column(
-              crossAxisAlignment:
-                  isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: isMine
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
               children: [
                 if (!isMine)
                   Padding(
@@ -295,7 +282,7 @@ class _MessageBubble extends StatelessWidget {
                       bottom: AppSpacing.xs,
                     ),
                     child: Text(
-                      message.author + ' · ' + message.createdAt,
+                      '${message.author} · ${message.createdAt}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -413,10 +400,7 @@ class _MessageComposer extends StatelessWidget {
 }
 
 class _InlineError extends StatelessWidget {
-  const _InlineError({
-    required this.message,
-    required this.onDismiss,
-  });
+  const _InlineError({required this.message, required this.onDismiss});
 
   final String message;
   final VoidCallback onDismiss;
@@ -435,10 +419,7 @@ class _InlineError extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: AppColors.accent,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: AppColors.accent, fontSize: 12),
             ),
           ),
           IconButton(

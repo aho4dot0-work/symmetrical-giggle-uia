@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/preview_notice.dart';
 import '../application/inbox_controller.dart';
@@ -12,10 +11,7 @@ import 'conversation_list.dart';
 import 'conversation_view.dart';
 
 class InboxPage extends StatelessWidget {
-  const InboxPage({
-    super.key,
-    required this.controller,
-  });
+  const InboxPage({super.key, required this.controller});
 
   final InboxController controller;
 
@@ -62,12 +58,8 @@ class InboxPage extends StatelessWidget {
                   Expanded(
                     child: ConversationList(
                       controller: controller,
-                      showPageTitle: true,
-                      onOpenConversation: (id) => _openConversation(
-                        context,
-                        id,
-                        isCompact: isCompact,
-                      ),
+                      onOpenConversation: (id) =>
+                          _openConversation(context, id, isCompact: isCompact),
                     ),
                   ),
                 ],
@@ -75,9 +67,7 @@ class InboxPage extends StatelessWidget {
             ),
             if (!isCompact) ...[
               const VerticalDivider(width: 1, color: AppColors.line),
-              Expanded(
-                child: ConversationView(controller: controller),
-              ),
+              Expanded(child: ConversationView(controller: controller)),
               if (showDetails) _ConversationDetails(controller: controller),
             ],
           ],
@@ -88,10 +78,7 @@ class InboxPage extends StatelessWidget {
 }
 
 class ConversationPage extends StatelessWidget {
-  const ConversationPage({
-    super.key,
-    required this.controller,
-  });
+  const ConversationPage({super.key, required this.controller});
 
   final InboxController controller;
 
@@ -180,11 +167,7 @@ class _ConversationDetails extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({
-    required this.icon,
-    required this.label,
-    this.value = '',
-  });
+  const _DetailRow({required this.icon, required this.label, this.value = ''});
 
   final IconData icon;
   final String label;

@@ -1,7 +1,1 @@
-enum AvatarTone {
-  rose,
-  sage,
-  blue,
-  sand,
-  lilac,
-}
+enum AvatarTone { rose, sage, blue, sand, lilac }

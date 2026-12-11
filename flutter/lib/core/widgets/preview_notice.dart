@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -14,10 +14,7 @@ class PreviewNotice extends StatelessWidget {
         SizedBox(width: 6),
         Text(
           'Dữ liệu xem trước',
-          style: TextStyle(
-            color: AppColors.mutedText,
-            fontSize: 11,
-          ),
+          style: TextStyle(color: AppColors.mutedText, fontSize: 11),
         ),
       ],
     );

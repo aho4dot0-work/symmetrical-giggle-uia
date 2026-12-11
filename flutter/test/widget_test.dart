@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
 
@@ -32,7 +32,9 @@ void main() {
     expect(find.text('Tin nhắn'), findsWidgets);
   });
 
-  testWidgets('opens a conversation as a focused mobile screen', (tester) async {
+  testWidgets('opens a conversation as a focused mobile screen', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

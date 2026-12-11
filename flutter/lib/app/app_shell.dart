@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_breakpoints.dart';
 import '../core/theme/app_colors.dart';
@@ -27,9 +27,7 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _inboxController = InboxController(
-      repository: PreviewInboxRepository(),
-    );
+    _inboxController = InboxController(repository: PreviewInboxRepository());
     unawaited(_inboxController.load());
   }
 
@@ -186,11 +184,7 @@ class _BrandMark extends StatelessWidget {
           width: 36,
           height: 36,
           child: Center(
-            child: Icon(
-              Icons.forum_outlined,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: Icon(Icons.forum_outlined, color: Colors.white, size: 20),
           ),
         ),
       ),

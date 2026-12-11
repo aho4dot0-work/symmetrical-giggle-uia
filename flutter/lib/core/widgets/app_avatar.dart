@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -46,10 +46,7 @@ class AppAvatar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.positive,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppColors.surface,
-                    width: 2,
-                  ),
+                  border: Border.all(color: AppColors.surface, width: 2),
                 ),
               ),
             ),

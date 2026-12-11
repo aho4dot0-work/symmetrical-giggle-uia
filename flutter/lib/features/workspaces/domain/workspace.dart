@@ -1,11 +1,6 @@
 import '../../../core/design/avatar_tone.dart';
 
-enum WorkspaceTaskStatus {
-  open,
-  inProgress,
-  blocked,
-  completed,
-}
+enum WorkspaceTaskStatus { open, inProgress, blocked, completed }
 
 class WorkspaceTask {
   const WorkspaceTask({

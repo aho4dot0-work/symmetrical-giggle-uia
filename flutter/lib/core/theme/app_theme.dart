@@ -1,22 +1,20 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
 abstract final class AppTheme {
   static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.accent,
-      onPrimary: Colors.white,
-      secondary: AppColors.rail,
-      onSecondary: Colors.white,
-      surface: AppColors.surface,
-      onSurface: AppColors.text,
-      error: AppColors.negative,
-      onError: Colors.white,
-    );
+    final colorScheme = ColorScheme.fromSeed(seedColor: AppColors.accent)
+        .copyWith(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          secondary: AppColors.rail,
+          onSecondary: Colors.white,
+          surface: AppColors.surface,
+          onSurface: AppColors.text,
+          error: AppColors.negative,
+          onError: Colors.white,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -24,10 +22,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.canvas,
       dividerColor: AppColors.line,
       splashFactory: InkSparkle.splashFactory,
-      iconTheme: const IconThemeData(
-        color: AppColors.secondaryText,
-        size: 20,
-      ),
+      iconTheme: const IconThemeData(color: AppColors.secondaryText, size: 20),
       textTheme: const TextTheme(
         headlineSmall: TextStyle(
           color: AppColors.text,
@@ -47,11 +42,7 @@ abstract final class AppTheme {
           height: 1.3,
           fontWeight: FontWeight.w500,
         ),
-        bodyLarge: TextStyle(
-          color: AppColors.text,
-          fontSize: 14,
-          height: 1.5,
-        ),
+        bodyLarge: TextStyle(color: AppColors.text, fontSize: 14, height: 1.5),
         bodyMedium: TextStyle(
           color: AppColors.secondaryText,
           fontSize: 13,
@@ -71,14 +62,8 @@ abstract final class AppTheme {
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceRaised,
-        hintStyle: TextStyle(
-          color: AppColors.mutedText,
-          fontSize: 14,
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
+        hintStyle: TextStyle(color: AppColors.mutedText, fontSize: 14),
+        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
           borderSide: BorderSide.none,
           borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -88,10 +73,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            color: AppColors.accent,
-            width: 1,
-          ),
+          borderSide: BorderSide(color: AppColors.accent, width: 1),
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
       ),
