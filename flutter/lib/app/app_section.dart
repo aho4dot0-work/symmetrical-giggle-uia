@@ -3,6 +3,14 @@ enum AppSection {
   workspaces,
   people;
 
+  static AppSection fromPreview(String? value) {
+    return switch (value) {
+      'workspaces' => AppSection.workspaces,
+      'people' => AppSection.people,
+      _ => AppSection.messages,
+    };
+  }
+
   String get label {
     switch (this) {
       case AppSection.messages:
