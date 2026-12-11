@@ -347,7 +347,7 @@ void main() {
     expect(conversationRoute.reverseTransitionDuration, Duration.zero);
     expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Quay lại danh sách'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.workspaces_outline));
     await tester.pumpAndSettle();
