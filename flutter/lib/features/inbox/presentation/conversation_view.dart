@@ -417,9 +417,16 @@ class _MessageComposer extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Tooltip(
-            message: 'Gửi tin nhắn',
-            child: SizedBox(
+          Semantics(
+            container: true,
+            label: 'Gửi tin nhắn',
+            button: true,
+            enabled: !isSending && !isLoading,
+            onTap: isSending || isLoading ? null : onSend,
+            child: ExcludeSemantics(
+              child: Tooltip(
+                message: 'Gửi tin nhắn',
+                child: SizedBox(
               height: 48,
               child: FilledButton(
                 onPressed: isSending || isLoading ? null : onSend,
@@ -443,6 +450,7 @@ class _MessageComposer extends StatelessWidget {
                         ),
                       )
                     : const Icon(Icons.arrow_upward, size: 18),
+                ),
               ),
             ),
           ),

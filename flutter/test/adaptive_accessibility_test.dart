@@ -91,6 +91,13 @@ void main() {
     await openMobileConversation(tester);
     expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
     expect(find.text('Dữ liệu xem trước'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final layoutException = tester.takeException();
+    expect(
+      layoutException,
+      isNull,
+      reason: layoutException is FlutterError
+          ? layoutException.toStringDeep()
+          : '$layoutException',
+    );
   });
 }
