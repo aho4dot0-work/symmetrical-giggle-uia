@@ -65,9 +65,7 @@ void main() {
     );
   });
 
-  testWidgets('shows conversation presence only on the avatar', (
-    tester,
-  ) async {
+  testWidgets('shows conversation presence only on the avatar', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
