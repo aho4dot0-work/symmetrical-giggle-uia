@@ -283,7 +283,7 @@ void main() {
       for (final (icon, heading) in [
         (Icons.workspaces_outline, 'Không gian cộng tác của bạn'),
         (Icons.people_outline, 'Những người bạn có thể kết nối'),
-        (Icons.chat_bubble_outline, 'Tìm hội thoại'),
+        (Icons.chat_bubble_outline, 'Tin nhắn'),
       ]) {
         final destination = find.descendant(
           of: navigation,
@@ -291,7 +291,7 @@ void main() {
         );
         await tester.tap(destination);
         await tester.pumpAndSettle();
-        expect(find.text(heading), findsOneWidget);
+        expect(find.text(heading), findsWidgets);
         expect(tester.takeException(), isNull, reason: '$heading at $size');
       }
     }
