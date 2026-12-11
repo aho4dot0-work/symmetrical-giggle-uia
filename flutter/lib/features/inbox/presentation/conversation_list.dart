@@ -47,10 +47,14 @@ class _ConversationListState extends State<ConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    final conversations = _filterConversations(widget.controller.conversations);
-    final selectedId = widget.controller.selectedConversationId;
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, child) {
+        final conversations =
+            _filterConversations(widget.controller.conversations);
+        final selectedId = widget.controller.selectedConversationId;
 
-    return DecoratedBox(
+        return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(right: BorderSide(color: AppColors.line)),
@@ -132,6 +136,8 @@ class _ConversationListState extends State<ConversationList> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }
