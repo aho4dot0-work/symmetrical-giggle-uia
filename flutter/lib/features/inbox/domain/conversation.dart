@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/design/avatar_tone.dart';
 
 class Conversation {
   const Conversation({
@@ -8,7 +8,7 @@ class Conversation {
     required this.preview,
     required this.updatedAt,
     required this.subtitle,
-    required this.avatarColor,
+    required this.avatarTone,
     this.unreadCount = 0,
     this.isGroup = false,
     this.isOnline = false,
@@ -20,7 +20,7 @@ class Conversation {
   final String preview;
   final String updatedAt;
   final String subtitle;
-  final Color avatarColor;
+  final AvatarTone avatarTone;
   final int unreadCount;
   final bool isGroup;
   final bool isOnline;

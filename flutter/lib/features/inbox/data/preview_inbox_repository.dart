@@ -1,4 +1,4 @@
-import '../../../core/theme/app_colors.dart';
+import '../../../core/design/avatar_tone.dart';
 import '../domain/conversation.dart';
 import '../domain/inbox_repository.dart';
 
@@ -11,7 +11,7 @@ class PreviewInboxRepository implements InboxRepository {
       preview: 'Mình đã cập nhật luồng trên tài liệu thiết kế',
       updatedAt: '09:42',
       subtitle: 'Đang hoạt động',
-      avatarColor: AppColors.avatarRose,
+      avatarTone: AvatarTone.rose,
       unreadCount: 2,
       isOnline: true,
     ),
@@ -22,7 +22,7 @@ class PreviewInboxRepository implements InboxRepository {
       preview: 'Huy: Mình đã gửi checklist nghiệm thu',
       updatedAt: '09:18',
       subtitle: '4 thành viên',
-      avatarColor: AppColors.avatarSage,
+      avatarTone: AvatarTone.sage,
       isGroup: true,
     ),
     Conversation(
@@ -32,7 +32,7 @@ class PreviewInboxRepository implements InboxRepository {
       preview: 'Linh: Bản build đã sẵn sàng để kiểm tra',
       updatedAt: 'Hôm qua',
       subtitle: '6 thành viên',
-      avatarColor: AppColors.avatarSand,
+      avatarTone: AvatarTone.sand,
       isGroup: true,
     ),
     Conversation(
@@ -42,7 +42,7 @@ class PreviewInboxRepository implements InboxRepository {
       preview: 'Cảm ơn, mình sẽ kiểm tra lại phần này',
       updatedAt: 'T2',
       subtitle: 'Hoạt động 15 phút trước',
-      avatarColor: AppColors.avatarBlue,
+      avatarTone: AvatarTone.blue,
     ),
   ];
 

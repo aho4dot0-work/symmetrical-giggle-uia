@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../design/avatar_tone.dart';
+
 abstract final class AppColors {
   static const Color canvas = Color(0xFFF5F4F0);
   static const Color surface = Color(0xFFFFFEFC);
@@ -24,4 +26,14 @@ abstract final class AppColors {
   static const Color avatarBlue = Color(0xFFC9D0E1);
   static const Color avatarSand = Color(0xFFD5D0C1);
   static const Color avatarLilac = Color(0xFFE7DDE3);
+
+  static Color avatar(AvatarTone tone) {
+    return switch (tone) {
+      AvatarTone.rose => avatarRose,
+      AvatarTone.sage => avatarSage,
+      AvatarTone.blue => avatarBlue,
+      AvatarTone.sand => avatarSand,
+      AvatarTone.lilac => avatarLilac,
+    };
+  }
 }

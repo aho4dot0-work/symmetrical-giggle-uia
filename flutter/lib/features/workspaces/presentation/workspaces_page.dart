@@ -146,7 +146,7 @@ class _WorkspaceListTile extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: workspace.color,
+                  color: AppColors.avatar(workspace.avatarTone),
                   borderRadius: BorderRadius.circular(11),
                 ),
                 alignment: Alignment.center,
@@ -191,6 +191,418 @@ class _WorkspaceListTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class WorkspaceDetailPage extends StatelessWidget {
+  const WorkspaceDetailPage({
+    super.key,
+    required this.workspace,
+  });
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.canvas,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        title: Text(workspace.name),
+      ),
+      body: SafeArea(
+        top: false,
+        child: WorkspaceDetailContent(workspace: workspace),
+      ),
+    );
+  }
+}
+
+class WorkspaceDetailContent extends StatelessWidget {
+  const WorkspaceDetailContent({
+    super.key,
+    required this.workspace,
+  });
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 28, 28, 20),
+            child: Row(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: AppColors.avatar(workspace.avatarTone),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    workspace.initials,
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        workspace.name,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        workspace.description,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Dữ liệu xem trước',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelColor: AppColors.accent,
+            unselectedLabelColor: AppColors.secondaryText,
+            indicatorColor: AppColors.accent,
+            tabs: [
+              Tab(text: 'Tổng quan'),
+              Tab(text: 'Công việc'),
+              Tab(text: 'Thành viên'),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _WorkspaceOverview(workspace: workspace),
+                _WorkspaceTasks(workspace: workspace),
+                _WorkspaceMembers(workspace: workspace),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkspaceOverview extends StatelessWidget {
+  const _WorkspaceOverview({required this.workspace});
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final completed = workspace.tasks.length - workspace.openTaskCount;
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _SummaryMetric(
+                label: 'Thành viên',
+                value: workspace.members.length.toString(),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _SummaryMetric(
+                label: 'Công việc đang mở',
+                value: workspace.openTaskCount.toString(),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _SummaryMetric(
+                label: 'Đã hoàn thành',
+                value: completed.toString(),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        Text('Công việc gần đây',
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: AppSpacing.sm),
+        for (final task in workspace.tasks.take(3))
+          _TaskRow(task: task),
+        const SizedBox(height: AppSpacing.xl),
+        Text('Thành viên hoạt động',
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.md,
+          children: [
+            for (final member in workspace.members.take(4))
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppAvatar(
+                    initials: member.initials,
+                    color: AppColors.avatar(member.avatarTone),
+                    isOnline: member.isOnline,
+                    size: 42,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    member.name.split(' ').first,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 5),
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkspaceTasks extends StatefulWidget {
+  const _WorkspaceTasks({required this.workspace});
+
+  final Workspace workspace;
+
+  @override
+  State<_WorkspaceTasks> createState() => _WorkspaceTasksState();
+}
+
+class _WorkspaceTasksState extends State<_WorkspaceTasks> {
+  final Set<String> _completedTaskIds = {};
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        Text(
+          'Danh sách công việc',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final task in widget.workspace.tasks)
+          _TaskRow(
+            task: task,
+            isCompleted: _completedTaskIds.contains(task.id),
+            onChanged: task.status == WorkspaceTaskStatus.completed
+                ? null
+                : (value) {
+                    setState(() {
+                      if (value) {
+                        _completedTaskIds.add(task.id);
+                      } else {
+                        _completedTaskIds.remove(task.id);
+                      }
+                    });
+                  },
+          ),
+      ],
+    );
+  }
+}
+
+class _TaskRow extends StatelessWidget {
+  const _TaskRow({
+    required this.task,
+    this.isCompleted = false,
+    this.onChanged,
+  });
+
+  final WorkspaceTask task;
+  final bool isCompleted;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final completed =
+        isCompleted || task.status == WorkspaceTaskStatus.completed;
+    final statusLabel = switch (task.status) {
+      WorkspaceTaskStatus.open => 'Chưa bắt đầu',
+      WorkspaceTaskStatus.inProgress => 'Đang thực hiện',
+      WorkspaceTaskStatus.blocked => 'Đang bị chặn',
+      WorkspaceTaskStatus.completed => 'Hoàn thành',
+    };
+    final statusColor = switch (task.status) {
+      WorkspaceTaskStatus.open => AppColors.secondaryText,
+      WorkspaceTaskStatus.inProgress => AppColors.accent,
+      WorkspaceTaskStatus.blocked => AppColors.warning,
+      WorkspaceTaskStatus.completed => AppColors.positive,
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Row(
+        children: [
+          if (onChanged != null)
+            Checkbox(
+              value: completed,
+              onChanged: (value) => onChanged!(value ?? false),
+              activeColor: AppColors.positive,
+            )
+          else
+            Icon(
+              completed ? Icons.check_circle : Icons.circle_outlined,
+              color: completed ? AppColors.positive : AppColors.mutedText,
+              size: 19,
+            ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    decoration:
+                        completed ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  task.assignee +
+                      ' · ' +
+                      task.dueLabel +
+                      ' · Ưu tiên ' +
+                      task.priority,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            completed ? 'Hoàn thành' : statusLabel,
+            style: TextStyle(
+              color: completed ? AppColors.positive : statusColor,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkspaceMembers extends StatelessWidget {
+  const _WorkspaceMembers({required this.workspace});
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Thành viên',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            Text(
+              workspace.members.length.toString() + ' người',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        for (final member in workspace.members)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: AppAvatar(
+              initials: member.initials,
+              color: AppColors.avatar(member.avatarTone),
+              isOnline: member.isOnline,
+            ),
+            title: Text(
+              member.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            subtitle: Text(
+              member.role,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        if (workspace.pendingMembers > 0) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Đang chờ phê duyệt: ' +
+                workspace.pendingMembers.toString(),
+            style: const TextStyle(
+              color: AppColors.warning,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

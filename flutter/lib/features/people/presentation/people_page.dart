@@ -101,7 +101,7 @@ class _PersonRow extends StatelessWidget {
         children: [
           AppAvatar(
             initials: person.initials,
-            color: person.avatarColor,
+            color: AppColors.avatar(person.avatarTone),
             isOnline: person.isOnline,
             size: 44,
           ),

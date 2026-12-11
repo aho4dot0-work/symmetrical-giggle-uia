@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/design/avatar_tone.dart';
 
 class Person {
   const Person({
@@ -6,7 +6,7 @@ class Person {
     required this.name,
     required this.initials,
     required this.role,
-    required this.avatarColor,
+    required this.avatarTone,
     this.isOnline = false,
     this.mutualConnections = 0,
   });
@@ -15,7 +15,7 @@ class Person {
   final String name;
   final String initials;
   final String role;
-  final Color avatarColor;
+  final AvatarTone avatarTone;
   final bool isOnline;
   final int mutualConnections;
 }

@@ -1,4 +1,4 @@
-import '../../../core/theme/app_colors.dart';
+import '../../../core/design/avatar_tone.dart';
 import '../domain/person.dart';
 
 abstract final class PreviewPeople {
@@ -8,7 +8,7 @@ abstract final class PreviewPeople {
       name: 'Mai Anh',
       initials: 'MA',
       role: 'Product designer',
-      avatarColor: AppColors.avatarRose,
+      avatarTone: AvatarTone.rose,
       isOnline: true,
       mutualConnections: 8,
     ),
@@ -17,7 +17,7 @@ abstract final class PreviewPeople {
       name: 'Minh Nguyễn',
       initials: 'MN',
       role: 'Backend engineer',
-      avatarColor: AppColors.avatarBlue,
+      avatarTone: AvatarTone.blue,
       isOnline: true,
       mutualConnections: 5,
     ),
@@ -26,7 +26,7 @@ abstract final class PreviewPeople {
       name: 'Huy Lê',
       initials: 'HL',
       role: 'Product manager',
-      avatarColor: AppColors.avatarSage,
+      avatarTone: AvatarTone.sage,
       mutualConnections: 4,
     ),
     Person(
@@ -34,7 +34,7 @@ abstract final class PreviewPeople {
       name: 'Thảo Nguyễn',
       initials: 'TN',
       role: 'UX researcher',
-      avatarColor: AppColors.avatarLilac,
+      avatarTone: AvatarTone.lilac,
       isOnline: true,
       mutualConnections: 3,
     ),
@@ -43,7 +43,7 @@ abstract final class PreviewPeople {
       name: 'Linh Phạm',
       initials: 'LP',
       role: 'Mobile engineer',
-      avatarColor: AppColors.avatarSand,
+      avatarTone: AvatarTone.sand,
       mutualConnections: 2,
     ),
   ];

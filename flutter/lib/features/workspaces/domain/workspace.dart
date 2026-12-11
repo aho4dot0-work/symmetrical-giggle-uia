@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/design/avatar_tone.dart';
 
 enum WorkspaceTaskStatus {
   open,
@@ -30,14 +30,14 @@ class WorkspaceMember {
     required this.name,
     required this.initials,
     required this.role,
-    required this.avatarColor,
+    required this.avatarTone,
     this.isOnline = false,
   });
 
   final String name;
   final String initials;
   final String role;
-  final Color avatarColor;
+  final AvatarTone avatarTone;
   final bool isOnline;
 }
 
@@ -47,7 +47,7 @@ class Workspace {
     required this.name,
     required this.description,
     required this.initials,
-    required this.color,
+    required this.avatarTone,
     required this.members,
     required this.tasks,
     required this.pendingMembers,
@@ -57,7 +57,7 @@ class Workspace {
   final String name;
   final String description;
   final String initials;
-  final Color color;
+  final AvatarTone avatarTone;
   final List<WorkspaceMember> members;
   final List<WorkspaceTask> tasks;
   final int pendingMembers;

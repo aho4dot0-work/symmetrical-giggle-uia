@@ -1,4 +1,4 @@
-import '../../../core/theme/app_colors.dart';
+import '../../../core/design/avatar_tone.dart';
 import '../domain/workspace.dart';
 
 abstract final class PreviewWorkspaces {
@@ -8,34 +8,34 @@ abstract final class PreviewWorkspaces {
       name: 'Sản phẩm',
       description: 'Thiết kế, nghiên cứu và phát triển sản phẩm',
       initials: 'SP',
-      color: AppColors.avatarSand,
+      avatarTone: AvatarTone.sand,
       pendingMembers: 2,
       members: [
         WorkspaceMember(
           name: 'Mai Anh',
           initials: 'MA',
           role: 'Product designer',
-          avatarColor: AppColors.avatarRose,
+          avatarTone: AvatarTone.rose,
           isOnline: true,
         ),
         WorkspaceMember(
           name: 'Huy Lê',
           initials: 'HL',
           role: 'Product manager',
-          avatarColor: AppColors.avatarSage,
+          avatarTone: AvatarTone.sage,
         ),
         WorkspaceMember(
           name: 'Thảo Nguyễn',
           initials: 'TN',
           role: 'UX researcher',
-          avatarColor: AppColors.avatarLilac,
+          avatarTone: AvatarTone.lilac,
           isOnline: true,
         ),
         WorkspaceMember(
           name: 'Minh Nguyễn',
           initials: 'MN',
           role: 'Backend engineer',
-          avatarColor: AppColors.avatarBlue,
+          avatarTone: AvatarTone.blue,
         ),
       ],
       tasks: [
@@ -70,27 +70,27 @@ abstract final class PreviewWorkspaces {
       name: 'Engineering',
       description: 'Kỹ thuật nền tảng và ứng dụng',
       initials: 'EN',
-      color: AppColors.avatarSage,
+      avatarTone: AvatarTone.sage,
       pendingMembers: 0,
       members: [
         WorkspaceMember(
           name: 'Minh Nguyễn',
           initials: 'MN',
           role: 'Backend engineer',
-          avatarColor: AppColors.avatarBlue,
+          avatarTone: AvatarTone.blue,
           isOnline: true,
         ),
         WorkspaceMember(
           name: 'Linh Phạm',
           initials: 'LP',
           role: 'Mobile engineer',
-          avatarColor: AppColors.avatarRose,
+          avatarTone: AvatarTone.rose,
         ),
         WorkspaceMember(
           name: 'Quang Trần',
           initials: 'QT',
           role: 'Platform engineer',
-          avatarColor: AppColors.avatarSand,
+          avatarTone: AvatarTone.sand,
         ),
       ],
       tasks: [
@@ -117,21 +117,21 @@ abstract final class PreviewWorkspaces {
       name: 'Design studio',
       description: 'Hệ thống thiết kế và trải nghiệm người dùng',
       initials: 'DS',
-      color: AppColors.avatarLilac,
+      avatarTone: AvatarTone.lilac,
       pendingMembers: 1,
       members: [
         WorkspaceMember(
           name: 'Mai Anh',
           initials: 'MA',
           role: 'Product designer',
-          avatarColor: AppColors.avatarRose,
+          avatarTone: AvatarTone.rose,
           isOnline: true,
         ),
         WorkspaceMember(
           name: 'Thảo Nguyễn',
           initials: 'TN',
           role: 'UX researcher',
-          avatarColor: AppColors.avatarLilac,
+          avatarTone: AvatarTone.lilac,
         ),
       ],
       tasks: [

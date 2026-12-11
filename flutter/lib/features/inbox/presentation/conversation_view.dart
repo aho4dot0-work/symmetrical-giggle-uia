@@ -161,7 +161,7 @@ class _ConversationHeader extends StatelessWidget {
           ],
           AppAvatar(
             initials: conversation.initials,
-            color: conversation.avatarColor,
+            color: AppColors.avatar(conversation.avatarTone),
             isOnline: conversation.isOnline,
             size: 39,
           ),

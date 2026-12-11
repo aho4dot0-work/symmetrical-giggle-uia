@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/preview_notice.dart';
 import '../application/inbox_controller.dart';
 import 'conversation_list.dart';
@@ -134,7 +136,7 @@ class _ConversationDetails extends StatelessWidget {
               const SizedBox(height: 30),
               AppAvatar(
                 initials: conversation.initials,
-                color: conversation.avatarColor,
+                color: AppColors.avatar(conversation.avatarTone),
                 isOnline: conversation.isOnline,
                 size: 70,
               ),

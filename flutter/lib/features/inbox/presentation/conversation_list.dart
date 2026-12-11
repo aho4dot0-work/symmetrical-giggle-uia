@@ -165,7 +165,7 @@ class ConversationTile extends StatelessWidget {
               children: [
                 AppAvatar(
                   initials: conversation.initials,
-                  color: conversation.avatarColor,
+                  color: AppColors.avatar(conversation.avatarTone),
                   isOnline: conversation.isOnline,
                   size: 43,
                 ),
