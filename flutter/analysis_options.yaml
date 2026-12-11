@@ -2,5 +2,16 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    always_declare_return_types: true
+    avoid_dynamic_calls: true
     avoid_print: true
+    avoid_redundant_argument_values: true
+    avoid_unnecessary_containers: true
+    cancel_subscriptions: true
+    discarded_futures: true
     prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    unawaited_futures: true
+    use_build_context_synchronously: true
