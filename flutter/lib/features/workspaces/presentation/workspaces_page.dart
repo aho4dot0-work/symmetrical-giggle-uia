@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/adaptive_page_route.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/page_heading.dart';
 import '../../../core/widgets/preview_notice.dart';
@@ -34,8 +35,9 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
     if (isCompact) {
       unawaited(
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (context) => WorkspaceDetailPage(workspace: workspace),
+          adaptivePageRoute<void>(
+            context,
+            (context) => WorkspaceDetailPage(workspace: workspace),
           ),
         ),
       );
