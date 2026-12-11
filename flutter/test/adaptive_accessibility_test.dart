@@ -94,10 +94,7 @@ void main() {
     await openMobileConversation(tester);
     expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
     expect(find.text('Dữ liệu xem trước'), findsOneWidget);
-    expect(
-      tester.getSize(find.byType(NavigationBar)).height,
-      greaterThan(80),
-    );
+    expect(tester.getSize(find.byType(NavigationBar)).height, greaterThan(80));
     final layoutException = tester.takeException();
     expect(
       layoutException,
