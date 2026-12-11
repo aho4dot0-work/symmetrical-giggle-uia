@@ -27,7 +27,6 @@ Future<void> openMobileConversation(WidgetTester tester) async {
   expect(find.byType(ConversationPage), findsOneWidget);
 }
 
-
 class _FailingInboxRepository implements InboxRepository {
   @override
   Future<List<Conversation>> loadConversations() async => const [
@@ -245,5 +244,4 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
-
 }
