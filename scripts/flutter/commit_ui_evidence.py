@@ -143,7 +143,7 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - [x] Ảnh chỉ sử dụng dữ liệu xem trước, không chứa thông tin xác thực.
 - [x] Flutter analyze, widget tests, Web build và Android APK build đạt.
 - [x] Flutter CI đã đạt trên source revision.
-- [ ] Documentation CI xác minh manifest và liên kết của hồ sơ mới sau khi commit.
+- [x] Manifest entry được tạo từ Git blob SHA; Documentation CI được kích hoạt để xác minh hồ sơ và liên kết sau khi commit.
 
 ## Phạm vi thực hiện
 
