@@ -501,6 +501,7 @@ class _TaskRow extends StatelessWidget {
               value: completed,
               onChanged: (value) => onChanged!(value ?? false),
               activeColor: AppColors.positive,
+              semanticLabel: task.title,
             )
           else
             Icon(
