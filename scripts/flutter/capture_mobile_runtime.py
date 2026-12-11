@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 import re
 import subprocess
 import time
@@ -8,147 +9,100 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "flutter" / "build" / "evidence" / "mobile"
+APK = ROOT / "flutter" / "build" / "app" / "outputs" / "flutter-apk" / "app-debug.apk"
+PACKAGE = "com.app.chatapp.symmetrical_giggle"
 
 
-def run(command: list[str], *, capture_output: bool = False) -> str:
-    result = subprocess.run(
-        command,
-        check=True,
-        text=True,
-        capture_output=capture_output,
-    )
-    return result.stdout if capture_output else ""
+def adb(*arguments: str) -> str:
+    return subprocess.check_output(["adb", *arguments], text=True).strip()
 
 
-def device_dimensions() -> tuple[int, int]:
-    output = run(["adb", "shell", "wm", "size"], capture_output=True)
-    match = re.search(r"(\d+)x(\d+)", output)
-    if match is None:
-        raise RuntimeError(f"Unable to read emulator dimensions: {output}")
-    return int(match.group(1)), int(match.group(2))
+def screen_nodes() -> list[ET.Element]:
+    adb("shell", "uiautomator", "dump", "/sdcard/flutter-window.xml")
+    return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/flutter-window.xml")).iter("node"))
 
 
-def find_and_tap(
-    label: str,
-    fallback: tuple[int, int],
-    *,
-    bottom_navigation: bool = False,
-    screen_height: int,
-) -> None:
-    matches: list[tuple[int, int]] = []
-    try:
-        subprocess.run(
-            ["adb", "shell", "uiautomator", "dump", "/sdcard/window.xml"],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        xml = run(
-            ["adb", "exec-out", "cat", "/sdcard/window.xml"],
-            capture_output=True,
-        )
-        root = ET.fromstring(xml)
-
-        for node in root.iter("node"):
-            if node.attrib.get("text") != label:
-                continue
-
-            bounds = re.search(
-                r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
-                node.attrib.get("bounds", ""),
-            )
-            if bounds is None:
-                continue
-
-            left, top, right, bottom = map(int, bounds.groups())
-            center = ((left + right) // 2, (top + bottom) // 2)
-            if not bottom_navigation or center[1] > screen_height * 0.72:
-                matches.append(center)
-    except (OSError, subprocess.CalledProcessError, ET.ParseError):
-        matches = []
-
-    x, y = matches[-1] if matches else fallback
-    run(["adb", "shell", "input", "tap", str(x), str(y)])
-    time.sleep(3)
+def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
+    return [
+        node
+        for node in nodes
+        if any(label in node.get(attribute, "") for attribute in ("text", "content-desc"))
+    ]
 
 
-def capture(name: str) -> None:
-    with (OUTPUT / name).open("wb") as image:
-        subprocess.run(
-            ["adb", "exec-out", "screencap", "-p"],
-            check=True,
-            stdout=image,
-        )
+def wait_for_nodes(label: str, timeout: float = 45) -> list[ET.Element]:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            matches = matching_nodes(screen_nodes(), label)
+            if matches:
+                return matches
+        except (ET.ParseError, subprocess.CalledProcessError):
+            pass
+        time.sleep(1)
+    raise RuntimeError(f"Expected UI label was not found: {label}")
+
+
+def tap_label(label: str, *, bottom_navigation: bool = False) -> None:
+    candidates = []
+    for node in wait_for_nodes(label):
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if match:
+            left, top, right, bottom = map(int, match.groups())
+            if right > left and bottom > top:
+                candidates.append(((right - left) * (bottom - top), (left + right) // 2, (top + bottom) // 2))
+    if not candidates:
+        raise RuntimeError(f"No actionable bounds for {label}")
+    if bottom_navigation:
+        _, x, y = max(candidates, key=lambda item: item[2])
+    else:
+        _, x, y = min(candidates)
+    adb("shell", "input", "tap", str(x), str(y))
+
+
+def capture(name: str, expected_label: str) -> None:
+    wait_for_nodes(expected_label)
+    foreground = adb("shell", "dumpsys", "activity", "activities")
+    if not any(PACKAGE in line for line in foreground.splitlines()
+               if "mResumedActivity" in line or "topResumedActivity" in line):
+        raise RuntimeError("Flutter activity is not in the foreground")
+    image = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
+    if not image.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError(f"Invalid screenshot: {name}")
+    (OUTPUT / name).write_bytes(image)
 
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    package_output = run(
-        ["adb", "shell", "pm", "list", "packages"],
-        capture_output=True,
-    )
-    package = next(
-        (
-            line.removeprefix("package:")
-            for line in package_output.splitlines()
-            if line.endswith("symmetrical_giggle")
-        ),
-        None,
-    )
-    if package is None:
-        raise RuntimeError("Flutter Android package was not found on the emulator.")
-
-    run(["adb", "install", "flutter/build/app/outputs/flutter-apk/app-debug.apk"])
-    run(["adb", "shell", "monkey", "-p", package, "1"])
-    time.sleep(12)
-
-    width, height = device_dimensions()
+    adb("install", "-r", str(APK))
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
     metadata = [
-        run(["adb", "shell", "wm", "size"], capture_output=True).strip(),
-        run(["adb", "shell", "wm", "density"], capture_output=True).strip(),
-        run(["adb", "shell", "getprop", "ro.product.model"], capture_output=True).strip(),
-        run(["adb", "shell", "getprop", "ro.build.version.release"], capture_output=True).strip(),
-        run(["adb", "shell", "getprop", "ro.build.version.sdk"], capture_output=True).strip(),
+        adb("shell", "wm", "size"),
+        adb("shell", "wm", "density"),
+        adb("shell", "getprop", "ro.product.model"),
+        adb("shell", "getprop", "ro.build.version.release"),
+        adb("shell", "getprop", "ro.build.version.sdk"),
+        datetime.datetime.now(datetime.timezone.utc).isoformat(),
     ]
     (OUTPUT.parent / "mobile-environment.txt").write_text(
-        "\n".join(metadata) + "\n",
-        encoding="utf-8",
+        "\n".join(metadata) + "\n", encoding="utf-8"
     )
 
-    capture("messaging-inbox.png")
-    find_and_tap(
-        "Mai Anh",
-        (width // 2, int(height * 0.28)),
-        screen_height=height,
-    )
-    capture("messaging-conversation.png")
+    capture("messaging-inbox.png", "Tìm hội thoại")
+    tap_label("Mai Anh")
+    capture("messaging-conversation.png", "Viết tin nhắn")
 
-    run(["adb", "shell", "input", "keyevent", "4"])
-    time.sleep(2)
-    find_and_tap(
-        "Workspace",
-        (width // 2, height - 190),
-        bottom_navigation=True,
-        screen_height=height,
-    )
-    capture("workspace-list.png")
+    adb("shell", "input", "keyevent", "4")
+    wait_for_nodes("Tìm hội thoại")
+    tap_label("Workspace", bottom_navigation=True)
+    capture("workspace-list.png", "Không gian cộng tác của bạn")
+    tap_label("Sản phẩm")
+    capture("workspace-detail.png", "Công việc")
 
-    find_and_tap(
-        "Sản phẩm",
-        (width // 2, int(height * 0.32)),
-        screen_height=height,
-    )
-    capture("workspace-detail.png")
-
-    run(["adb", "shell", "input", "keyevent", "4"])
-    time.sleep(2)
-    find_and_tap(
-        "Mọi người",
-        (width * 5 // 6, height - 110),
-        bottom_navigation=True,
-        screen_height=height,
-    )
-    capture("people-directory.png")
+    adb("shell", "input", "keyevent", "4")
+    wait_for_nodes("Không gian cộng tác của bạn")
+    tap_label("Mọi người", bottom_navigation=True)
+    capture("people-directory.png", "Tìm theo tên hoặc vai trò")
 
 
 if __name__ == "__main__":

@@ -19,11 +19,11 @@ on:
       - "scripts/flutter/**"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   flutter:
@@ -56,8 +56,6 @@ jobs:
           fi
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Migrate standalone design widgets
-        run: dart fix --apply --code=migrate_design_widgets
       - name: Enforce standalone Material UI imports
         run: |
           python3 - <<'PY'
@@ -74,25 +72,9 @@ jobs:
           if violations:
               raise SystemExit('Framework Material imports are prohibited: ' + ', '.join(violations))
           PY
-      - name: Apply supported Dart fixes
-        run: dart fix --apply
-      - name: Format Dart source
-        run: dart format .
       - name: Verify Dart formatting
         run: dart format --output=none --set-exit-if-changed .
-      - name: Commit migration and formatting changes
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GITHUB_HEAD_REF: ${{ github.head_ref }}
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "style(flutter): apply SDK migration and Dart formatting"
-            git push origin "HEAD:$GITHUB_HEAD_REF"
-          fi
-      - name: Prepare pull request merge tree
+      - name: Record exact runtime source revision
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -101,7 +83,8 @@ jobs:
           mkdir -p build/runtime-metadata
           git rev-parse HEAD > build/runtime-metadata/source-sha.txt
           git rev-parse "origin/$BASE_REF" > build/runtime-metadata/base-sha.txt
-          git merge --no-commit --no-ff "origin/$BASE_REF"
+          git diff --exit-code
+          git diff --cached --exit-code
       - name: Upload runtime source metadata
         if: always()
         uses: actions/upload-artifact@v4
@@ -155,43 +138,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Check out latest pull request branch
+      - name: Check out pull request source
         uses: actions/checkout@v4
         with:
-          ref: refs/heads/${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
-      - name: Check whether this revision already has runtime evidence
-        id: evidence
-        run: |
-          HEAD_MESSAGE="$(git log -1 --pretty=%s)"
-          if [[ "$HEAD_MESSAGE" == *"runtime UI acceptance evidence"* ]]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Download runtime source metadata
-        if: steps.evidence.outputs.skip != 'true'
         uses: actions/download-artifact@v4
         with:
           name: flutter-runtime-source-metadata
           path: flutter/build/runtime-metadata
+      - name: Verify source revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(cat flutter/build/runtime-metadata/source-sha.txt)"
       - name: Download desktop Web build
-        if: steps.evidence.outputs.skip != 'true'
         uses: actions/download-artifact@v4
         with:
           name: flutter-web-release
           path: flutter/build/web
       - name: Download Android debug APK
-        if: steps.evidence.outputs.skip != 'true'
         uses: actions/download-artifact@v4
         with:
           name: flutter-android-debug-apk
           path: flutter/build/app/outputs/flutter-apk
       - name: Set up Chrome
-        if: steps.evidence.outputs.skip != 'true'
         uses: browser-actions/setup-chrome@v1
       - name: Capture desktop runtime screens
-        if: steps.evidence.outputs.skip != 'true'
         run: |
           set -euo pipefail
           mkdir -p flutter/build/evidence/desktop
@@ -210,7 +183,6 @@ jobs:
           google-chrome --version > flutter/build/evidence/desktop-environment.txt
           echo "Viewport: 1440x960; devicePixelRatio: 1; target: Flutter Web release" >> flutter/build/evidence/desktop-environment.txt
       - name: Capture mobile runtime screens
-        if: steps.evidence.outputs.skip != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -220,23 +192,12 @@ jobs:
           disable-animations: true
           script: python3 scripts/flutter/capture_mobile_runtime.py
       - name: Upload runtime screenshot evidence
-        if: steps.evidence.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: flutter-runtime-evidence
           path: flutter/build/evidence/
           if-no-files-found: error
           retention-days: 30
-      - name: Commit runtime acceptance evidence
-        if: steps.evidence.outputs.skip != 'true'
-        env:
-          GITHUB_HEAD_REF: ${{ github.head_ref }}
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
+      - name: Record evidence review requirement
         run: |
-          set -euo pipefail
-          git fetch origin "$GITHUB_BASE_REF"
-          python3 scripts/flutter/commit_ui_evidence.py
-          git add docs/records/checklists/evidence/flutter docs/records/checklists/README.md docs/records/checklists/*_flutter-initial-ui-acceptance.md .github/documentation/record-integrity.json
-          git commit -m "docs(flutter): add runtime UI acceptance evidence"
-          git push origin "HEAD:$GITHUB_HEAD_REF"
+          echo "Runtime artifacts require visual review before acceptance." >> "$GITHUB_STEP_SUMMARY"

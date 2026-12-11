@@ -31,6 +31,10 @@ def copy_screenshot(source: Path, target: Path) -> None:
         raise FileNotFoundError(f"Runtime screenshot is missing: {source}")
     if source.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError(f"Runtime screenshot is not a valid PNG: {source}")
+    if target.exists():
+        if source.read_bytes() != target.read_bytes():
+            raise ValueError(f"Evidence already exists with different bytes: {target}")
+        return
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, target)
 
@@ -54,8 +58,10 @@ def main() -> None:
     metadata = ROOT / "flutter" / "build" / "runtime-metadata"
     source_sha = (metadata / "source-sha.txt").read_text(encoding="utf-8").strip()
     base_sha = (metadata / "base-sha.txt").read_text(encoding="utf-8").strip()
-    if len(source_sha) != 40 or len(base_sha) != 40:
+    if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (source_sha, base_sha)):
         raise ValueError("Runtime evidence metadata must contain full Git commit SHAs.")
+    if git_output("rev-parse", "HEAD") != source_sha:
+        raise ValueError("Evidence must be recorded from the exact source revision.")
     now = datetime.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     date_stamp = now.strftime("%d%m%Y")
     timestamp = now.strftime("%H:%M:%S %d:%m:%Y")
@@ -94,11 +100,11 @@ def main() -> None:
 **Phiên bản:** {version}
 **Thời điểm cập nhật:** {timestamp} (UTC+07:00)
 **Loại hồ sơ:** checklist
-**Trạng thái:** completed
+**Trạng thái:** blocked
 
 ## Mục tiêu cập nhật
 
-Ghi nhận nghiệm thu runtime cho giao diện Flutter độc lập trên mobile và desktop, bao gồm Messaging, Workspace và People. Bộ ảnh được gắn với revision đã kiểm tra và lưu bất biến trong repository.
+Ghi nhận bộ ảnh runtime phục vụ nghiệm thu giao diện Flutter độc lập trên mobile và desktop, bao gồm Messaging, Workspace và People. Bộ ảnh được gắn với revision đã kiểm tra. Kết luận thị giác cần được ghi nhận sau khi người rà soát xem ảnh và kiểm tra các tiêu chí còn thiếu.
 
 ## Nguyên nhân và lý do
 
@@ -138,18 +144,18 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - [x] Ứng dụng chạy thực tế trên Android Emulator.
 - [x] Ứng dụng chạy thực tế trên Flutter Web desktop.
 - [x] Ảnh mobile và desktop được chụp từ runtime của cùng commit SHA.
-- [x] Ảnh hiển thị đầy đủ vùng giao diện thuộc phạm vi.
-- [x] Đã kiểm tra responsive layout, safe area, scroll, overflow và khả năng đọc trên hai target.
+- [ ] Người rà soát đã xác nhận ảnh hiển thị đầy đủ vùng giao diện thuộc phạm vi.
+- [ ] Người rà soát đã kiểm tra responsive layout, safe area, scroll, overflow và khả năng đọc trên hai target.
 - [x] Đã kiểm tra điều hướng, mở hội thoại và chuyển vùng nghiệp vụ.
-- [x] Đã rà soát gradient trang trí, glow, thẻ lồng không cần thiết, emoji thay icon, chữ in hoa trang trí và khoảng cách tùy tiện.
-- [x] Ảnh chỉ sử dụng dữ liệu xem trước, không chứa thông tin xác thực.
+- [ ] Người rà soát đã đối chiếu các nguyên tắc thiết kế giao diện Flutter.
+- [ ] Người rà soát đã kiểm tra ảnh không chứa thông tin xác thực hoặc dữ liệu cá nhân.
 - [x] Flutter analyze, widget tests, Web build và Android APK build đạt.
-- [x] Flutter CI đã đạt trên source revision.
-- [x] Manifest entry được tạo từ Git blob SHA; Documentation CI được kích hoạt để xác minh hồ sơ và liên kết sau khi commit.
+- [ ] Toàn bộ workflow và hồ sơ đã được kiểm tra trên revision được đề nghị hợp nhất.
+- [ ] Documentation CI xác nhận hồ sơ và manifest sau khi commit.
 
 ## Phạm vi thực hiện
 
-Repository rango-udi/symmetrical-giggle, thư mục flutter/, Flutter SDK 3.50.3, Android Emulator API 35 và Flutter Web trên Chrome. Revision {source_sha} kết hợp base revision {base_sha} là mã nguồn được chụp ảnh trong PR merge context. Hồ sơ này nghiệm thu giao diện và responsive behavior, không nghiệm thu tích hợp Backend.
+Repository rango-udi/symmetrical-giggle, thư mục flutter/, Flutter SDK 3.50.3, Android Emulator API 35 và Flutter Web trên Chrome. Revision {source_sha} là mã nguồn được build; revision {base_sha} ghi nhận nhánh đích của PR tại lần chạy. Hồ sơ này ghi nhận bằng chứng phục vụ đánh giá giao diện; không xác nhận tích hợp Backend.
 
 ## Chẩn đoán và đánh giá
 
@@ -179,7 +185,7 @@ Các màn hình sử dụng dữ liệu preview có nhãn nhận biết. UI stat
 
 ## Kết quả
 
-- **Trạng thái:** completed cho phạm vi nghiệm thu giao diện đợt đầu.
+- **Trạng thái:** blocked; cần rà soát trực quan và xác minh revision trước khi kết luận nghiệm thu.
 - **Kiểm thử đã chạy:** Dart format, Flutter analyze --fatal-infos, Flutter test, Flutter Web release build và Android debug APK build.
 - **Workflow run:** [GitHub Actions run #{workflow_run}](https://github.com/rango-udi/symmetrical-giggle/actions/runs/{workflow_run}).
 - **Giới hạn:** chưa nghiệm thu tích hợp Backend hoặc các trạng thái loading, empty và error từ API thực.
@@ -189,12 +195,12 @@ Các màn hình sử dụng dữ liệu preview có nhãn nhận biết. UI stat
 - Source revision: {source_sha}.
 - Base revision: {base_sha}.
 - Pull Request: [#29](https://github.com/rango-udi/symmetrical-giggle/pull/29).
-- Ảnh runtime đã được commit tại docs/records/checklists/evidence/flutter/.
+- Ảnh runtime được lưu tại docs/records/checklists/evidence/flutter/.
 - Môi trường chụp được ghi trong metadata của hồ sơ và artifact flutter-runtime-evidence.
 
 ## Vấn đề còn tồn tại và bước tiếp theo
 
-Tích hợp REST, WebSocket, authentication, upload, membership permission, task, poll, reminder và mention theo hợp đồng Backend. Khi có thay đổi giao diện tiếp theo, tạo hồ sơ nghiệm thu mới và bộ ảnh gắn với commit SHA mới.
+Rà soát trực quan ảnh, kiểm tra các tiêu chí còn thiếu và ghi kết luận bằng hồ sơ mới. Tích hợp REST, WebSocket, authentication, upload, membership permission, task, poll, reminder và mention theo hợp đồng Backend. Khi có thay đổi giao diện tiếp theo, tạo hồ sơ nghiệm thu mới và bộ ảnh gắn với commit SHA mới.
 
 ## Tài liệu nền tảng liên quan
 
@@ -207,7 +213,7 @@ Tích hợp REST, WebSocket, authentication, upload, membership permission, task
 
     readme = README.read_text(encoding="utf-8")
     readme += (
-        f"\n- [{filename}]({filename}) — nghiệm thu runtime Flutter "
+        f"\n- [{filename}]({filename}) — bằng chứng runtime Flutter "
         "mobile và desktop.\n"
     )
     README.write_text(readme, encoding="utf-8")
