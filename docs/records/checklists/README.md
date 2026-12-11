@@ -33,3 +33,5 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.0.15_11122026_flutter-presence-indicator-cleanup-and-runtime-review.md](1.0.0.15_11122026_flutter-presence-indicator-cleanup-and-runtime-review.md) — loại bỏ chỉ báo hiện diện dư thừa, xác minh 34 Flutter tests và rà soát 19 ảnh runtime.
 
 - [1.0.0.8_12122026_flutter-initial-ui-acceptance.md](1.0.0.8_12122026_flutter-initial-ui-acceptance.md) — bằng chứng runtime Flutter mobile và desktop.
+
+- [1.0.0.9_12122026_flutter-initial-ui-acceptance.md](1.0.0.9_12122026_flutter-initial-ui-acceptance.md) — bằng chứng runtime Flutter mobile và desktop.
