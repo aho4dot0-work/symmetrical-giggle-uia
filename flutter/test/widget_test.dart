@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
+import 'package:symmetrical_giggle/core/theme/app_colors.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_view.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/inbox_page.dart';
@@ -251,7 +252,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final profileAction = find.byWidgetPredicate(
-      (widget) => widget is Semantics && widget.properties.label == 'Mở hồ sơ của Mai Anh, Product designer, 8 bạn chung, Đang hoạt động',
+      (widget) =>
+          widget is Semantics &&
+          widget.properties.label ==
+              'Mở hồ sơ của Mai Anh, Product designer, 8 bạn chung, Đang hoạt động',
     );
     expect(profileAction, findsOneWidget);
     await tester.tap(profileAction);
