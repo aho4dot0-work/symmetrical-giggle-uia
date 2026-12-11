@@ -408,6 +408,7 @@ class _MessageComposer extends StatelessWidget {
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.send,
               onSubmitted: (_) => onSend(),
               decoration: const InputDecoration(
                 hintText: 'Viết tin nhắn',
@@ -416,30 +417,33 @@ class _MessageComposer extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          SizedBox(
-            height: 48,
-            child: FilledButton(
-              onPressed: isSending || isLoading ? null : onSend,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: AppColors.surfaceSelected,
-                disabledForegroundColor: AppColors.mutedText,
-                padding: const EdgeInsets.symmetric(horizontal: 17),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+          Tooltip(
+            message: 'Gửi tin nhắn',
+            child: SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: isSending || isLoading ? null : onSend,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: AppColors.surfaceSelected,
+                  disabledForegroundColor: AppColors.mutedText,
+                  padding: const EdgeInsets.symmetric(horizontal: 17),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
+                child: isSending
+                    ? const SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.arrow_upward, size: 18),
               ),
-              child: isSending
-                  ? const SizedBox(
-                      width: 17,
-                      height: 17,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.arrow_upward, size: 18),
             ),
           ),
         ],
