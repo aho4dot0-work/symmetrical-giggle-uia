@@ -5,9 +5,14 @@ import 'app_section.dart';
 import 'app_shell.dart';
 
 class RangoApp extends StatelessWidget {
-  const RangoApp({super.key, this.initialSection = AppSection.messages});
+  const RangoApp({
+    super.key,
+    this.initialSection = AppSection.messages,
+    this.initialPersonId,
+  });
 
   final AppSection initialSection;
+  final String? initialPersonId;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +20,10 @@ class RangoApp extends StatelessWidget {
       title: 'rango-udi',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: AppShell(initialSection: initialSection),
+      home: AppShell(
+        initialSection: initialSection,
+        initialPersonId: initialPersonId,
+      ),
     );
   }
 }
