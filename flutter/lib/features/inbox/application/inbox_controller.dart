@@ -6,8 +6,7 @@ import '../domain/inbox_repository.dart';
 enum InboxStatus { initial, loading, ready, failed }
 
 class InboxController extends ChangeNotifier {
-  InboxController({required InboxRepository repository})
-    : _repository = repository;
+  InboxController({required this._repository});
 
   final InboxRepository _repository;
 
