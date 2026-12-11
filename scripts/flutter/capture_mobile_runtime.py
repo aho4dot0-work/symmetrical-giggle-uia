@@ -35,31 +35,37 @@ def find_and_tap(
     bottom_navigation: bool = False,
     screen_height: int,
 ) -> None:
-    run(
-        ["adb", "shell", "uiautomator", "dump", "/sdcard/window.xml"],
-    )
-    xml = run(
-        ["adb", "exec-out", "cat", "/sdcard/window.xml"],
-        capture_output=True,
-    )
-    root = ET.fromstring(xml)
     matches: list[tuple[int, int]] = []
-
-    for node in root.iter("node"):
-        if node.attrib.get("text") != label:
-            continue
-
-        bounds = re.search(
-            r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
-            node.attrib.get("bounds", ""),
+    try:
+        subprocess.run(
+            ["adb", "shell", "uiautomator", "dump", "/sdcard/window.xml"],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
-        if bounds is None:
-            continue
+        xml = run(
+            ["adb", "exec-out", "cat", "/sdcard/window.xml"],
+            capture_output=True,
+        )
+        root = ET.fromstring(xml)
 
-        left, top, right, bottom = map(int, bounds.groups())
-        center = ((left + right) // 2, (top + bottom) // 2)
-        if not bottom_navigation or center[1] > screen_height * 0.72:
-            matches.append(center)
+        for node in root.iter("node"):
+            if node.attrib.get("text") != label:
+                continue
+
+            bounds = re.search(
+                r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+                node.attrib.get("bounds", ""),
+            )
+            if bounds is None:
+                continue
+
+            left, top, right, bottom = map(int, bounds.groups())
+            center = ((left + right) // 2, (top + bottom) // 2)
+            if not bottom_navigation or center[1] > screen_height * 0.72:
+                matches.append(center)
+    except (OSError, subprocess.CalledProcessError, ET.ParseError):
+        matches = []
 
     x, y = matches[-1] if matches else fallback
     run(["adb", "shell", "input", "tap", str(x), str(y)])
