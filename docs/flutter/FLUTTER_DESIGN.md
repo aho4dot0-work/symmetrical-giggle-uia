@@ -23,6 +23,12 @@ Mã nguồn Flutter, dependency, cấu hình build, kiểm thử và tài nguyê
 
 Tổ chức mã theo feature và phân lớp presentation, application, domain, data khi phạm vi chức năng cần các ranh giới đó. Chỉ bổ sung tầng hoặc package khi có nhu cầu được xác nhận trong mã nguồn. Chi tiết nằm trong [Nguyên tắc chất lượng mã nguồn Flutter](FLUTTER_CODE_QUALITY.md).
 
+## Design system
+
+Material UI được sử dụng qua package standalone material_ui, không dùng package:flutter/material.dart. Flutter 3.50 đã deprecate Material library nằm trong framework; package material_ui được phát hành độc lập để có chu kỳ cập nhật và phiên bản riêng. Khi cập nhật Flutter SDK hoặc material_ui, cần kiểm tra changelog và chạy toàn bộ quality gates.
+
+Nguồn kỹ thuật: [Hướng dẫn migration Material UI](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui) và [material_ui trên pub.dev](https://pub.dev/packages/material_ui).
+
 ## Thiết kế giao diện
 
 Trước khi triển khai màn hình, khảo sát nghiệp vụ, hợp đồng API, hệ thống giao diện hiện có và các sản phẩm tham khảo cùng bài toán. Mỗi màn hình cần có bản định hướng sản phẩm, tính cách, thế giới thị giác, nội dung trọng tâm và chi tiết nhận diện. Không sao chép bố cục Android Native hoặc một mẫu giao diện chung.
