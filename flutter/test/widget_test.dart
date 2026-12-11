@@ -296,5 +296,4 @@ void main() {
     expect(find.text('Quan hệ xã hội'), findsOneWidget);
     expect(find.text('Đóng hồ sơ'), findsOneWidget);
   });
-
 }
