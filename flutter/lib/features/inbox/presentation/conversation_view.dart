@@ -232,9 +232,7 @@ class _ConversationHeader extends StatelessWidget {
             ),
           ),
           if (conversation.isGroup)
-            Text('Nhóm', style: Theme.of(context).textTheme.bodySmall)
-          else if (conversation.isOnline)
-            const Icon(Icons.circle, size: 7, color: AppColors.positive),
+            Text('Nhóm', style: Theme.of(context).textTheme.bodySmall),
         ],
       ),
     );
