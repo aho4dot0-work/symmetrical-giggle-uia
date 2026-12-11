@@ -135,6 +135,9 @@ void main() {
     final checkbox = find
         .descendant(of: detail, matching: find.byType(Checkbox))
         .first;
+    await tester.ensureVisible(checkbox);
+    await tester.pumpAndSettle();
+    expect(checkbox.hitTestable(), findsOneWidget);
     await tester.tap(checkbox);
     await tester.pumpAndSettle();
     expect(tester.widget<Checkbox>(checkbox).value, isTrue);
@@ -143,7 +146,9 @@ void main() {
     await tester.tap(tab('Thành viên'));
     await tester.pumpAndSettle();
 
-    expect(content('Mai Anh'), findsOneWidget);
+    await tester.ensureVisible(content('Mai Anh'));
+    await tester.pumpAndSettle();
+    expect(content('Mai Anh').hitTestable(), findsOneWidget);
   });
 
   testWidgets('opens the requested preview section', (tester) async {
