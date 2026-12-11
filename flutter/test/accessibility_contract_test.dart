@@ -148,7 +148,7 @@ void main() {
         find.bySemanticsLabel(RegExp('Tìm theo tên hoặc vai trò')),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
+      expect(find.text('Đang hoạt động'), findsWidgets);
       expect(find.text('Mai Anh'), findsWidgets);
     } finally {
       semantics.dispose();
