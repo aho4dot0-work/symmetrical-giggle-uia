@@ -58,6 +58,22 @@ jobs:
         run: flutter pub get
       - name: Migrate standalone design widgets
         run: dart fix --apply --code=migrate_design_widgets
+      - name: Enforce standalone Material UI imports
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          forbidden = 'package:flutter/material.dart'
+          violations = [
+              f'{path}:{line_number}'
+              for root in (Path('lib'), Path('test'))
+              if root.exists()
+              for path in root.rglob('*.dart')
+              for line_number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1)
+              if forbidden in line
+          ]
+          if violations:
+              raise SystemExit('Framework Material imports are prohibited: ' + ', '.join(violations))
+          PY
       - name: Apply supported Dart fixes
         run: dart fix --apply
       - name: Format Dart source
