@@ -187,6 +187,19 @@ jobs:
           google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-directory.png 'http://127.0.0.1:8765/?preview=people'
           google-chrome --version > flutter/build/evidence/desktop-environment.txt
           echo "Viewport: 1440x960; devicePixelRatio: 1; target: Flutter Web release" >> flutter/build/evidence/desktop-environment.txt
+      - name: Enable KVM group permissions
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::This runner does not expose /dev/kvm; Android Emulator runtime acceptance requires a KVM-capable runner."
+            exit 1
+          fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 0666 /dev/kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
       - name: Capture mobile runtime screens
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -194,9 +207,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           disable-animations: true
           script: python3 scripts/flutter/capture_mobile_runtime.py
       - name: Upload runtime screenshot evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: flutter-runtime-evidence
@@ -204,5 +221,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Record evidence review requirement
+        if: always()
         run: |
-          echo "Runtime artifacts require visual review before acceptance." >> "$GITHUB_STEP_SUMMARY"
+          if [ -f flutter/build/evidence/mobile/messaging-inbox.png ]; then
+            echo "Mobile and desktop runtime captures are available; visual review is still required." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Android runtime capture did not complete; any desktop screenshots are partial evidence only."
+            echo "Desktop runtime screenshots are partial evidence. Android runtime capture did not complete." >> "$GITHUB_STEP_SUMMARY"
+          fi
