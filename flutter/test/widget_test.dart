@@ -299,6 +299,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsOneWidget);
+    final dialog = tester.widget<Dialog>(find.byType(Dialog));
+    expect(dialog.backgroundColor, AppColors.surface);
+    expect(dialog.surfaceTintColor, Colors.transparent);
     expect(find.byType(PersonProfilePanel), findsOneWidget);
     expect(find.text('Quan hệ xã hội'), findsOneWidget);
     expect(find.text('Đóng hồ sơ'), findsOneWidget);
