@@ -12,9 +12,11 @@ class PreviewNotice extends StatelessWidget {
       children: [
         Icon(Icons.visibility_outlined, size: 14, color: AppColors.mutedText),
         SizedBox(width: 6),
-        Text(
-          'Dữ liệu xem trước',
-          style: TextStyle(color: AppColors.mutedText, fontSize: 11),
+        Flexible(
+          child: Text(
+            'Dữ liệu xem trước',
+            style: TextStyle(color: AppColors.mutedText, fontSize: 11),
+          ),
         ),
       ],
     );
