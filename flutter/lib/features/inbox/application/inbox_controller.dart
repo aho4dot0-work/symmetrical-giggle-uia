@@ -15,7 +15,7 @@ class InboxController extends ChangeNotifier {
   String? _selectedConversationId;
   InboxStatus _status = InboxStatus.initial;
   bool _isLoadingMessages = false;
-  bool _isSending = false;
+  final Set<String> _sendingConversationIds = {};
   String? _errorMessage;
   final Map<String, String> _drafts = {};
   int _requestGeneration = 0;
@@ -40,7 +40,9 @@ class InboxController extends ChangeNotifier {
   String? get selectedConversationId => _selectedConversationId;
   InboxStatus get status => _status;
   bool get isLoadingMessages => _isLoadingMessages;
-  bool get isSending => _isSending;
+  bool get isSending =>
+      _selectedConversationId != null &&
+      _sendingConversationIds.contains(_selectedConversationId);
   String? get errorMessage => _errorMessage;
 
   Conversation? get selectedConversation {
@@ -128,14 +130,14 @@ class InboxController extends ChangeNotifier {
     if (_disposed ||
         text.isEmpty ||
         conversationId == null ||
-        _isSending ||
+        _sendingConversationIds.contains(conversationId) ||
         _isLoadingMessages) {
       return false;
     }
 
     final generation = _requestGeneration;
     final submittedDraft = draftFor(conversationId);
-    _isSending = true;
+    _sendingConversationIds.add(conversationId);
     _errorMessage = null;
     notifyListeners();
 
@@ -161,10 +163,8 @@ class InboxController extends ChangeNotifier {
       }
       return false;
     } finally {
-      if (!_disposed) {
-        _isSending = false;
-        notifyListeners();
-      }
+      _sendingConversationIds.remove(conversationId);
+      if (!_disposed) notifyListeners();
     }
   }
 
