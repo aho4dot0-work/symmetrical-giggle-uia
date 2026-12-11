@@ -125,16 +125,129 @@ def tap_label(label: str, *, bottom_navigation: bool = False) -> None:
     adb("shell", "input", "tap", str(x), str(y))
 
 
-def capture(name: str, expected_label: str) -> None:
+def capture(
+    name: str,
+    expected_label: str,
+    *,
+    output_directory: Path = OUTPUT,
+) -> None:
     wait_for_nodes(expected_label)
     foreground = adb("shell", "dumpsys", "activity", "activities")
-    if not any(PACKAGE in line for line in foreground.splitlines()
-               if "mResumedActivity" in line or "topResumedActivity" in line):
+    if not any(
+        PACKAGE in line
+        for line in foreground.splitlines()
+        if "mResumedActivity" in line or "topResumedActivity" in line
+    ):
         raise RuntimeError("Flutter activity is not in the foreground")
     image = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
     if not image.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError(f"Invalid screenshot: {name}")
-    (OUTPUT / name).write_bytes(image)
+    output_directory.mkdir(parents=True, exist_ok=True)
+    (output_directory / name).write_bytes(image)
+
+
+def configure_viewport(
+    width: int,
+    height: int,
+    density: int,
+    rotation: int,
+) -> None:
+    if width <= 0 or height <= 0 or density <= 0 or rotation not in range(4):
+        raise ValueError("Viewport dimensions, density and rotation are invalid")
+
+    adb("shell", "wm", "size", f"{width}x{height}")
+    adb("shell", "wm", "density", str(density))
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    adb("shell", "settings", "put", "system", "user_rotation", str(rotation))
+    time.sleep(3)
+
+
+def reset_viewport() -> None:
+    adb("shell", "wm", "size", "reset")
+    adb("shell", "wm", "density", "reset")
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "1")
+    time.sleep(2)
+
+
+def restart_application() -> None:
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    wait_for_nodes("Tin nhắn")
+
+
+def write_viewport_metadata(
+    name: str,
+    rotation: int,
+) -> None:
+    metadata = [
+        adb("shell", "wm", "size"),
+        adb("shell", "wm", "density"),
+        adb("shell", "getprop", "ro.product.model"),
+        adb("shell", "getprop", "ro.build.version.release"),
+        adb("shell", "getprop", "ro.build.version.sdk"),
+        f"Display rotation: {rotation}",
+        "Viewport is an Android Emulator display override, not a separate device.",
+        datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    ]
+    (OUTPUT.parent / f"{name}-environment.txt").write_text(
+        "\n".join(metadata) + "\n",
+        encoding="utf-8",
+    )
+
+
+def capture_responsive_variant(
+    name: str,
+    *,
+    width: int,
+    height: int,
+    density: int,
+    rotation: int,
+    compact: bool,
+) -> None:
+    configure_viewport(width, height, density, rotation)
+    write_viewport_metadata(name, rotation)
+    restart_application()
+    variant_output = OUTPUT / name
+
+    capture("messaging-inbox.png", "Tin nhắn", output_directory=variant_output)
+    if compact:
+        tap_label("Mai Anh")
+        capture(
+            "messaging-conversation.png",
+            "Mình đã rà lại luồng tạo Workspace",
+            output_directory=variant_output,
+        )
+        adb("shell", "input", "keyevent", "4")
+        wait_for_nodes("Tin nhắn")
+        tap_label("Workspace", bottom_navigation=True)
+        capture(
+            "workspace-overview.png",
+            "Không gian cộng tác của bạn",
+            output_directory=variant_output,
+        )
+        tap_label("Sản phẩm")
+        capture(
+            "workspace-detail.png",
+            "Công việc gần đây",
+            output_directory=variant_output,
+        )
+        adb("shell", "input", "keyevent", "4")
+        wait_for_nodes("Không gian cộng tác của bạn")
+        tap_label("Mọi người", bottom_navigation=True)
+    else:
+        tap_label("Workspace")
+        capture(
+            "workspace-overview.png",
+            "Công việc gần đây",
+            output_directory=variant_output,
+        )
+        tap_label("Mọi người")
+    capture(
+        "people-directory.png",
+        "Những người bạn có thể kết nối",
+        output_directory=variant_output,
+    )
 
 
 def main() -> None:
@@ -153,21 +266,49 @@ def main() -> None:
         "\n".join(metadata) + "\n", encoding="utf-8"
     )
 
-    capture("messaging-inbox.png", "Tin nhắn")
-    tap_label("Mai Anh")
-    capture("messaging-conversation.png", "Mình đã rà lại luồng tạo Workspace")
+    try:
+        capture("messaging-inbox.png", "Tin nhắn")
+        tap_label("Mai Anh")
+        capture("messaging-conversation.png", "Mình đã rà lại luồng tạo Workspace")
 
-    adb("shell", "input", "keyevent", "4")
-    wait_for_nodes("Tin nhắn")
-    tap_label("Workspace", bottom_navigation=True)
-    capture("workspace-list.png", "Không gian cộng tác của bạn")
-    tap_label("Sản phẩm")
-    capture("workspace-detail.png", "Công việc gần đây")
+        adb("shell", "input", "keyevent", "4")
+        wait_for_nodes("Tin nhắn")
+        tap_label("Workspace", bottom_navigation=True)
+        capture("workspace-list.png", "Không gian cộng tác của bạn")
+        tap_label("Sản phẩm")
+        capture("workspace-detail.png", "Công việc gần đây")
 
-    adb("shell", "input", "keyevent", "4")
-    wait_for_nodes("Không gian cộng tác của bạn")
-    tap_label("Mọi người", bottom_navigation=True)
-    capture("people-directory.png", "Những người bạn có thể kết nối")
+        adb("shell", "input", "keyevent", "4")
+        wait_for_nodes("Không gian cộng tác của bạn")
+        tap_label("Mọi người", bottom_navigation=True)
+        capture("people-directory.png", "Những người bạn có thể kết nối")
+
+        capture_responsive_variant(
+            "landscape",
+            width=1080,
+            height=2400,
+            density=420,
+            rotation=1,
+            compact=False,
+        )
+        capture_responsive_variant(
+            "tablet",
+            width=960,
+            height=1600,
+            density=160,
+            rotation=1,
+            compact=False,
+        )
+        capture_responsive_variant(
+            "narrow-window",
+            width=1080,
+            height=2400,
+            density=360,
+            rotation=0,
+            compact=True,
+        )
+    finally:
+        reset_viewport()
 
 
 if __name__ == "__main__":
