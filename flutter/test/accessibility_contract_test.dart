@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:symmetrical_giggle/app/app_section.dart';
@@ -47,8 +48,11 @@ void main() {
       final selectedConversation = find.byType(ConversationTile).first;
       expect(
         tester
-            .getSemantics(selectedConversation)
-            .hasFlag(SemanticsFlag.isSelected),
+                .getSemantics(selectedConversation)
+                .getSemanticsData()
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
         isTrue,
       );
       expect(
@@ -59,6 +63,7 @@ void main() {
                 matching: find.byType(InkWell),
               ),
             )
+            .getSemanticsData()
             .hasAction(SemanticsAction.tap),
         isTrue,
       );
@@ -93,7 +98,10 @@ void main() {
       );
       expect(workspaceTile, findsOneWidget);
       expect(
-        tester.getSemantics(workspaceTile).hasAction(SemanticsAction.tap),
+        tester
+            .getSemantics(workspaceTile)
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
         isTrue,
       );
       expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
@@ -105,8 +113,14 @@ void main() {
       expect(find.text('Danh sách công việc'), findsOneWidget);
       final firstCheckbox = find.byType(Checkbox).first;
       final checkboxSemantics = tester.getSemantics(firstCheckbox);
-      expect(checkboxSemantics.hasFlag(SemanticsFlag.hasCheckedState), isTrue);
-      expect(checkboxSemantics.hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        checkboxSemantics.getSemanticsData().flagsCollection.isChecked,
+        isNot(CheckedState.none),
+      );
+      expect(
+        checkboxSemantics.getSemanticsData().hasAction(SemanticsAction.tap),
+        isTrue,
+      );
       expect(tester.getSize(firstCheckbox).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(firstCheckbox).width, greaterThanOrEqualTo(48));
     } finally {
