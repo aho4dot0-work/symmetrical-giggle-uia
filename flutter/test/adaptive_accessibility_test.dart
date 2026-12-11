@@ -186,10 +186,7 @@ void main() {
 
       final checkboxes = find.byType(Checkbox);
       expect(checkboxes, findsWidgets);
-      expect(
-        tester.getSize(checkboxes.first).height,
-        greaterThanOrEqualTo(48),
-      );
+      expect(tester.getSize(checkboxes.first).height, greaterThanOrEqualTo(48));
       expect(
         find.bySemanticsLabel('Hoàn thiện luồng tạo Workspace'),
         findsOneWidget,
@@ -212,9 +209,7 @@ void main() {
     tester,
   ) async {
     setViewport(tester, const Size(390, 844));
-    final controller = InboxController(
-      repository: _FailingInboxRepository(),
-    );
+    final controller = InboxController(repository: _FailingInboxRepository());
     addTearDown(controller.dispose);
     await controller.load();
     expect(await controller.sendMessage('Tin nhắn cần báo lỗi'), isFalse);
@@ -223,10 +218,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: ConversationView(
-            controller: controller,
-            showBackButton: true,
-          ),
+          body: ConversationView(controller: controller, showBackButton: true),
         ),
       ),
     );
