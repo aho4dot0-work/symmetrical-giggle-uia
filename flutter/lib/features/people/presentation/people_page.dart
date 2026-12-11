@@ -47,12 +47,16 @@ class _PeoplePageState extends State<PeoplePage> {
           padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: 'Tìm theo tên hoặc vai trò',
-                prefixIcon: Icon(Icons.search, size: 19),
+            child: Semantics(
+              label: 'Tìm theo tên hoặc vai trò',
+              textField: true,
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: const InputDecoration(
+                  hintText: 'Tìm theo tên hoặc vai trò',
+                  prefixIcon: Icon(Icons.search, size: 19),
+                ),
               ),
             ),
           ),
