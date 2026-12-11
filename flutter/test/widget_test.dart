@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
+import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list.dart';
 
 void main() {
   testWidgets('renders the desktop messaging workspace', (tester) async {
