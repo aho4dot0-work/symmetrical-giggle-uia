@@ -51,9 +51,11 @@ def next_version() -> str:
 
 
 def main() -> None:
-    source_sha = git_output("rev-parse", "HEAD")
-    base_ref = os.environ.get("GITHUB_BASE_REF", "main")
-    base_sha = git_output("rev-parse", f"origin/{base_ref}")
+    metadata = ROOT / "flutter" / "build" / "runtime-metadata"
+    source_sha = (metadata / "source-sha.txt").read_text(encoding="utf-8").strip()
+    base_sha = (metadata / "base-sha.txt").read_text(encoding="utf-8").strip()
+    if len(source_sha) != 40 or len(base_sha) != 40:
+        raise ValueError("Runtime evidence metadata must contain full Git commit SHAs.")
     now = datetime.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     date_stamp = now.strftime("%d%m%Y")
     timestamp = now.strftime("%H:%M:%S %d:%m:%Y")
