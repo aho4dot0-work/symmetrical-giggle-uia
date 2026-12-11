@@ -6,7 +6,8 @@ import '../domain/inbox_repository.dart';
 enum InboxStatus { initial, loading, ready, failed }
 
 class InboxController extends ChangeNotifier {
-  InboxController({required this._repository});
+  InboxController({required InboxRepository repository})
+    : _repository = repository;
 
   final InboxRepository _repository;
 
@@ -17,6 +18,11 @@ class InboxController extends ChangeNotifier {
   bool _isLoadingMessages = false;
   bool _isSending = false;
   String? _errorMessage;
+  int _requestGeneration = 0;
+  bool _disposed = false;
+
+  bool _isCurrent(int generation) =>
+      !_disposed && generation == _requestGeneration;
 
   List<Conversation> get conversations => List.unmodifiable(_conversations);
   List<ChatMessage> get messages => List.unmodifiable(_messages);
@@ -36,7 +42,7 @@ class InboxController extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    if (_status == InboxStatus.loading || _status == InboxStatus.ready) {
+    if (_disposed || _status == InboxStatus.loading || _status == InboxStatus.ready) {
       return;
     }
 
@@ -45,13 +51,17 @@ class InboxController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _conversations = await _repository.loadConversations();
+      final conversations = await _repository.loadConversations();
+      if (_disposed) return;
+      _conversations = conversations;
       if (_conversations.isNotEmpty) {
         _selectedConversationId ??= _conversations.first.id;
         await _loadSelectedMessages();
       }
+      if (_disposed) return;
       _status = InboxStatus.ready;
     } catch (_) {
+      if (_disposed) return;
       _status = InboxStatus.failed;
       _errorMessage = 'Không thể tải danh sách hội thoại';
     }
@@ -60,13 +70,13 @@ class InboxController extends ChangeNotifier {
   }
 
   Future<void> selectConversation(String conversationId) async {
-    if (_selectedConversationId == conversationId) {
+    if (_disposed || _selectedConversationId == conversationId ||
+        !_conversations.any((item) => item.id == conversationId)) {
       return;
     }
 
     _selectedConversationId = conversationId;
     await _loadSelectedMessages();
-    notifyListeners();
   }
 
   Future<void> _loadSelectedMessages() async {
@@ -76,27 +86,37 @@ class InboxController extends ChangeNotifier {
       return;
     }
 
+    final generation = ++_requestGeneration;
+    _messages = const [];
     _isLoadingMessages = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      _messages = await _repository.loadMessages(conversationId);
+      final messages = await _repository.loadMessages(conversationId);
+      if (_isCurrent(generation)) _messages = messages;
     } catch (_) {
-      _messages = const [];
-      _errorMessage = 'Không thể tải nội dung hội thoại';
+      if (_isCurrent(generation)) {
+        _messages = const [];
+        _errorMessage = 'Không thể tải nội dung hội thoại';
+      }
     } finally {
-      _isLoadingMessages = false;
+      if (_isCurrent(generation)) {
+        _isLoadingMessages = false;
+        notifyListeners();
+      }
     }
   }
 
-  Future<void> sendMessage(String rawText) async {
+  Future<bool> sendMessage(String rawText) async {
     final text = rawText.trim();
     final conversationId = _selectedConversationId;
-    if (text.isEmpty || conversationId == null || _isSending) {
-      return;
+    if (_disposed || text.isEmpty || conversationId == null ||
+        _isSending || _isLoadingMessages) {
+      return false;
     }
 
+    final generation = _requestGeneration;
     _isSending = true;
     _errorMessage = null;
     notifyListeners();
@@ -106,20 +126,36 @@ class InboxController extends ChangeNotifier {
         conversationId: conversationId,
         text: text,
       );
-      _messages = [..._messages, message];
+      if (_disposed) return false;
+      if (_isCurrent(generation)) {
+        _messages = [..._messages, message];
+      } else if (_selectedConversationId == conversationId) {
+        await _loadSelectedMessages();
+      }
+      return true;
     } catch (_) {
-      _errorMessage = 'Tin nhắn chưa được gửi';
+      if (_isCurrent(generation)) {
+        _errorMessage = 'Tin nhắn chưa được gửi';
+      }
+      return false;
     } finally {
-      _isSending = false;
-      notifyListeners();
+      if (!_disposed) {
+        _isSending = false;
+        notifyListeners();
+      }
     }
   }
 
   void clearError() {
-    if (_errorMessage == null) {
+    if (_disposed || _errorMessage == null) {
       return;
     }
     _errorMessage = null;
     notifyListeners();
+  }
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

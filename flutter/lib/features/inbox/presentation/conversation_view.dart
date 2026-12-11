@@ -43,11 +43,14 @@ class _ConversationViewState extends State<ConversationView> {
       return;
     }
 
-    await widget.controller.sendMessage(text);
+    final conversationId = widget.controller.selectedConversationId;
+    final sent = await widget.controller.sendMessage(text);
     if (!mounted) {
       return;
     }
-    if (widget.controller.errorMessage == null) {
+    if (sent &&
+        widget.controller.selectedConversationId == conversationId &&
+        _composerController.text.trim() == text) {
       _composerController.clear();
     }
   }
@@ -179,7 +182,7 @@ class _ConversationHeader extends StatelessWidget {
           ),
           if (conversation.isGroup)
             Text('Nhóm', style: Theme.of(context).textTheme.bodySmall)
-          else
+          else if (conversation.isOnline)
             const Icon(Icons.circle, size: 7, color: AppColors.positive),
         ],
       ),
@@ -314,7 +317,7 @@ class _MessageBubble extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4, right: 3),
                     child: Text(
                       message.createdAt +
-                          (message.isRead ? ' · Đã đọc' : ' · Đã gửi'),
+                          (message.isRead ? ' · Đã đọc (mẫu)' : ' · Xem trước'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),

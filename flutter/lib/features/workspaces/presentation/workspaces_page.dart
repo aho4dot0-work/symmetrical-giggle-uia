@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
@@ -44,7 +45,7 @@ class _WorkspacesPageState extends State<WorkspacesPage> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 760;
+        final compact = constraints.maxWidth < AppBreakpoints.inboxSplit;
         return Row(
           children: [
             SizedBox(
@@ -279,7 +280,7 @@ class WorkspaceDetailContent extends StatelessWidget {
             child: TabBarView(
               children: [
                 _WorkspaceOverview(workspace: workspace),
-                _WorkspaceTasks(workspace: workspace),
+                _WorkspaceTasks(key: ValueKey(workspace.id), workspace: workspace),
                 _WorkspaceMembers(workspace: workspace),
               ],
             ),
@@ -394,7 +395,7 @@ class _SummaryMetric extends StatelessWidget {
 }
 
 class _WorkspaceTasks extends StatefulWidget {
-  const _WorkspaceTasks({required this.workspace});
+  const _WorkspaceTasks({super.key, required this.workspace});
 
   final Workspace workspace;
 

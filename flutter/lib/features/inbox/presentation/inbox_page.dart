@@ -87,10 +87,20 @@ class ConversationPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
-        child: ConversationView(
-          controller: controller,
-          showBackButton: true,
-          onBack: () => Navigator.of(context).pop(),
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: PreviewNotice(),
+            ),
+            Expanded(
+              child: ConversationView(
+                controller: controller,
+                showBackButton: true,
+                onBack: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -139,24 +149,9 @@ class _ConversationDetails extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               const Divider(color: AppColors.line),
-              const _DetailRow(
-                icon: Icons.notifications_none,
-                label: 'Thông báo',
-                value: 'Bật',
-              ),
-              const _DetailRow(
-                icon: Icons.search,
-                label: 'Tìm trong hội thoại',
-              ),
-              const _DetailRow(
-                icon: Icons.photo_library_outlined,
-                label: 'Tệp và hình ảnh',
-                value: '12',
-              ),
-              const _DetailRow(
-                icon: Icons.push_pin_outlined,
-                label: 'Tin đã ghim',
-                value: '2',
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Thông tin bổ sung chưa được kết nối Backend'),
               ),
             ],
           ),
@@ -166,22 +161,3 @@ class _ConversationDetails extends StatelessWidget {
   }
 }
 
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.icon, required this.label, this.value = ''});
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      leading: Icon(icon, size: 18),
-      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-      trailing: value.isEmpty
-          ? null
-          : Text(value, style: Theme.of(context).textTheme.bodySmall),
-    );
-  }
-}
