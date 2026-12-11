@@ -21,7 +21,6 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.canvas,
       dividerColor: AppColors.line,
-      splashFactory: InkSparkle.splashFactory,
       iconTheme: const IconThemeData(color: AppColors.secondaryText, size: 20),
       textTheme: const TextTheme(
         headlineSmall: TextStyle(
