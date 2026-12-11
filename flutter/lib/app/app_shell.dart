@@ -51,6 +51,8 @@ class _AppShellState extends State<AppShell> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompact = constraints.maxWidth < AppBreakpoints.compact;
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final navigationBarHeight = 80 + (textScale - 1) * 24;
         return Scaffold(
           backgroundColor: AppColors.canvas,
           body: SafeArea(
@@ -76,6 +78,7 @@ class _AppShellState extends State<AppShell> {
           ),
           bottomNavigationBar: isCompact
               ? NavigationBar(
+                  height: navigationBarHeight,
                   selectedIndex: AppSection.values.indexOf(_section),
                   onDestinationSelected: _selectSection,
                   destinations: const [

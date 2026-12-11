@@ -75,11 +75,14 @@ void main() {
   ) async {
     setViewport(tester, const Size(390, 844));
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    await openMobileConversation(tester);
+    try {
+      await openMobileConversation(tester);
 
-    expect(find.bySemanticsLabel(RegExp('Gửi tin nhắn')), findsWidgets);
-    expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
+      expect(find.bySemanticsLabel('Gửi tin nhắn'), findsOneWidget);
+      expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('keeps compact messaging usable at larger text scale', (
@@ -91,6 +94,10 @@ void main() {
     await openMobileConversation(tester);
     expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
     expect(find.text('Dữ liệu xem trước'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(NavigationBar)).height,
+      greaterThan(80),
+    );
     final layoutException = tester.takeException();
     expect(
       layoutException,
