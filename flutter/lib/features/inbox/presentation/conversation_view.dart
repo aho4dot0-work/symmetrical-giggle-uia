@@ -1,0 +1,421 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_avatar.dart';
+import '../application/inbox_controller.dart';
+import '../domain/conversation.dart';
+
+class ConversationView extends StatefulWidget {
+  const ConversationView({
+    super.key,
+    required this.controller,
+    this.showBackButton = false,
+    this.onBack,
+    this.showDetails = false,
+  });
+
+  final InboxController controller;
+  final bool showBackButton;
+  final VoidCallback? onBack;
+  final bool showDetails;
+
+  @override
+  State<ConversationView> createState() => _ConversationViewState();
+}
+
+class _ConversationViewState extends State<ConversationView> {
+  final TextEditingController _composerController = TextEditingController();
+  final ScrollController _messageScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _composerController.dispose();
+    _messageScrollController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage() {
+    final text = _composerController.text.trim();
+    if (text.isEmpty || widget.controller.isSending) {
+      return;
+    }
+
+    _composerController.clear();
+    unawaited(widget.controller.sendMessage(text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, child) {
+        final conversation = widget.controller.selectedConversation;
+        if (conversation == null) {
+          return const Center(
+            child: Text('Chọn một hội thoại để bắt đầu'),
+          );
+        }
+
+        return Column(
+          children: [
+            _ConversationHeader(
+              conversation: conversation,
+              showBackButton: widget.showBackButton,
+              onBack: widget.onBack,
+            ),
+            Expanded(
+              child: widget.controller.isLoadingMessages
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.accent,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : _MessageHistory(
+                      messages: widget.controller.messages,
+                      controller: _messageScrollController,
+                    ),
+            ),
+            if (widget.controller.errorMessage != null)
+              _InlineError(
+                message: widget.controller.errorMessage!,
+                onDismiss: widget.controller.clearError,
+              ),
+            _MessageComposer(
+              controller: _composerController,
+              isSending: widget.controller.isSending,
+              onSend: _sendMessage,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ConversationHeader extends StatelessWidget {
+  const _ConversationHeader({
+    required this.conversation,
+    required this.showBackButton,
+    this.onBack,
+  });
+
+  final Conversation conversation;
+  final bool showBackButton;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 72,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(
+        children: [
+          if (showBackButton) ...[
+            IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+              tooltip: 'Quay lại danh sách',
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          AppAvatar(
+            initials: conversation.initials,
+            color: conversation.avatarColor,
+            isOnline: conversation.isOnline,
+            size: 39,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  conversation.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  conversation.subtitle,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          if (conversation.isGroup)
+            Text(
+              'Nhóm',
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
+            const Icon(
+              Icons.circle,
+              size: 7,
+              color: AppColors.positive,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageHistory extends StatelessWidget {
+  const _MessageHistory({
+    required this.messages,
+    required this.controller,
+  });
+
+  final List<ChatMessage> messages;
+  final ScrollController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    if (messages.isEmpty) {
+      return Center(
+        child: Text(
+          'Chưa có tin nhắn trong hội thoại này',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      );
+    }
+
+    return ListView.builder(
+      controller: controller,
+      padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
+      itemCount: messages.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return const _DateSeparator(label: 'Hôm nay');
+        }
+        return _MessageBubble(message: messages[index - 1]);
+      },
+    );
+  }
+}
+
+class _DateSeparator extends StatelessWidget {
+  const _DateSeparator({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Row(
+        children: [
+          const Expanded(child: Divider(color: AppColors.line)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          const Expanded(child: Divider(color: AppColors.line)),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageBubble extends StatelessWidget {
+  const _MessageBubble({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMine = message.isMine;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Row(
+        mainAxisAlignment:
+            isMine ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!isMine) ...[
+            AppAvatar(
+              initials: message.initials,
+              color: AppColors.avatarRose,
+              size: 30,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          Flexible(
+            child: Column(
+              crossAxisAlignment:
+                  isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                if (!isMine)
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      left: 3,
+                      bottom: AppSpacing.xs,
+                    ),
+                    child: Text(
+                      message.author + ' · ' + message.createdAt,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                Container(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isMine
+                        ? AppColors.surfaceSelected
+                        : AppColors.surface,
+                    border: Border.all(color: AppColors.line),
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(13),
+                      topRight: const Radius.circular(13),
+                      bottomLeft: Radius.circular(isMine ? 13 : 4),
+                      bottomRight: Radius.circular(isMine ? 4 : 13),
+                    ),
+                  ),
+                  child: Text(
+                    message.text,
+                    style: const TextStyle(
+                      color: AppColors.text,
+                      fontSize: 13,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+                if (isMine)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, right: 3),
+                    child: Text(
+                      message.createdAt +
+                          (message.isRead ? ' · Đã đọc' : ' · Đã gửi'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MessageComposer extends StatelessWidget {
+  const _MessageComposer({
+    required this.controller,
+    required this.isSending,
+    required this.onSend,
+  });
+
+  final TextEditingController controller;
+  final bool isSending;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              minLines: 1,
+              maxLines: 4,
+              textCapitalization: TextCapitalization.sentences,
+              onSubmitted: (_) => onSend(),
+              decoration: const InputDecoration(
+                hintText: 'Viết tin nhắn',
+                fillColor: AppColors.canvas,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          SizedBox(
+            height: 48,
+            child: FilledButton(
+              onPressed: isSending ? null : onSend,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.accent,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppColors.surfaceSelected,
+                disabledForegroundColor: AppColors.mutedText,
+                padding: const EdgeInsets.symmetric(horizontal: 17),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: isSending
+                  ? const SizedBox(
+                      width: 17,
+                      height: 17,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.arrow_upward, size: 18),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({
+    required this.message,
+    required this.onDismiss,
+  });
+
+  final String message;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      color: AppColors.accentSoft,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.accent,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: onDismiss,
+            icon: const Icon(Icons.close, size: 17),
+            tooltip: 'Đóng thông báo',
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+}
