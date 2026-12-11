@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -65,12 +63,8 @@ class _ConversationViewState extends State<ConversationView> {
       if (!mounted || !_messageScrollController.hasClients) {
         return;
       }
-      unawaited(
-        _messageScrollController.animateTo(
-          _messageScrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-        ),
+      _messageScrollController.jumpTo(
+        _messageScrollController.position.maxScrollExtent,
       );
     });
   }
