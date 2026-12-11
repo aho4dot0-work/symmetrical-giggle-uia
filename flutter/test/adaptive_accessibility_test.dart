@@ -296,4 +296,78 @@ void main() {
       }
     }
   });
+
+  testWidgets('inactive feature cannot regain focus or lose its search', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(1440, 960));
+    await tester.pumpWidget(const RangoApp(initialSection: AppSection.people));
+    await tester.pumpAndSettle();
+
+    final search = find.byType(EditableText);
+    await tester.enterText(search, 'Mai');
+    final focus = tester.widget<EditableText>(search).focusNode;
+    expect(focus.hasFocus, isTrue);
+
+    await tester.tap(find.byIcon(Icons.chat_bubble_outline));
+    await tester.pumpAndSettle();
+    expect(focus.hasFocus, isFalse);
+
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(focus.hasFocus, isFalse);
+
+    await tester.tap(find.byIcon(Icons.people_outline));
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(search).controller.text, 'Mai');
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(focus.hasFocus, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('removes navigation transitions when animations are disabled', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(390, 844));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+    await tester.pumpWidget(const RangoApp());
+    await tester.pumpAndSettle();
+    final navigation = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navigation.animationDuration, Duration.zero);
+
+    await tester.tap(find.text('Mai Anh').first);
+    await tester.pumpAndSettle();
+    final conversation = find.byType(ConversationPage);
+    final conversationRoute = ModalRoute.of(tester.element(conversation))!;
+    expect(conversationRoute.transitionDuration, Duration.zero);
+    expect(conversationRoute.reverseTransitionDuration, Duration.zero);
+    expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.workspaces_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sản phẩm').first);
+    await tester.pumpAndSettle();
+
+    final workspace = find.byType(WorkspaceDetailPage);
+    final workspaceRoute = ModalRoute.of(tester.element(workspace))!;
+    expect(workspaceRoute.transitionDuration, Duration.zero);
+    expect(workspaceRoute.reverseTransitionDuration, Duration.zero);
+    final tabs = tester.widget<DefaultTabController>(
+      find.descendant(
+        of: workspace,
+        matching: find.byType(DefaultTabController),
+      ),
+    );
+    expect(tabs.animationDuration, Duration.zero);
+    await tester.tap(find.widgetWithText(Tab, 'Công việc'));
+    await tester.pumpAndSettle();
+    expect(find.text('Danh sách công việc'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
