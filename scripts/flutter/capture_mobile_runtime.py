@@ -17,9 +17,14 @@ def adb(*arguments: str) -> str:
     return subprocess.check_output(["adb", *arguments], text=True).strip()
 
 
-def screen_nodes() -> list[ET.Element]:
+def screen_hierarchy() -> tuple[str, list[ET.Element]]:
     adb("shell", "uiautomator", "dump", "/sdcard/flutter-window.xml")
-    return list(ET.fromstring(adb("exec-out", "cat", "/sdcard/flutter-window.xml")).iter("node"))
+    hierarchy = adb("exec-out", "cat", "/sdcard/flutter-window.xml")
+    return hierarchy, list(ET.fromstring(hierarchy).iter("node"))
+
+
+def screen_nodes() -> list[ET.Element]:
+    return screen_hierarchy()[1]
 
 
 def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
@@ -32,15 +37,38 @@ def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
 
 def wait_for_nodes(label: str, timeout: float = 45) -> list[ET.Element]:
     deadline = time.monotonic() + timeout
+    last_hierarchy = ""
+    last_nodes: list[ET.Element] = []
     while time.monotonic() < deadline:
         try:
-            matches = matching_nodes(screen_nodes(), label)
+            last_hierarchy, last_nodes = screen_hierarchy()
+            matches = matching_nodes(last_nodes, label)
             if matches:
                 return matches
         except (ET.ParseError, subprocess.CalledProcessError):
             pass
         time.sleep(1)
-    raise RuntimeError(f"Expected UI label was not found: {label}")
+
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    if last_hierarchy:
+        (OUTPUT / "uiautomator-window.xml").write_text(
+            last_hierarchy, encoding="utf-8"
+        )
+    screenshot = subprocess.check_output(["adb", "exec-out", "screencap", "-p"])
+    if screenshot.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        (OUTPUT / "diagnostic-screen.png").write_bytes(screenshot)
+    available_labels = sorted({
+        value
+        for node in last_nodes
+        for value in (node.get("text", ""), node.get("content-desc", ""))
+        if value
+    })
+    label_summary = "; ".join(available_labels[:60]) or "No accessible labels were exposed"
+    raise RuntimeError(
+        f"Expected UI label was not found: {label}. "
+        f"Available labels: {label_summary}. "
+        "The UI hierarchy and diagnostic screenshot were saved to the runtime artifact."
+    )
 
 
 def tap_label(label: str, *, bottom_navigation: bool = False) -> None:
@@ -88,21 +116,21 @@ def main() -> None:
         "\n".join(metadata) + "\n", encoding="utf-8"
     )
 
-    capture("messaging-inbox.png", "Tìm hội thoại")
+    capture("messaging-inbox.png", "Tin nhắn")
     tap_label("Mai Anh")
-    capture("messaging-conversation.png", "Viết tin nhắn")
+    capture("messaging-conversation.png", "Mình đã rà lại luồng tạo Workspace")
 
     adb("shell", "input", "keyevent", "4")
-    wait_for_nodes("Tìm hội thoại")
+    wait_for_nodes("Tin nhắn")
     tap_label("Workspace", bottom_navigation=True)
     capture("workspace-list.png", "Không gian cộng tác của bạn")
     tap_label("Sản phẩm")
-    capture("workspace-detail.png", "Công việc")
+    capture("workspace-detail.png", "Công việc gần đây")
 
     adb("shell", "input", "keyevent", "4")
     wait_for_nodes("Không gian cộng tác của bạn")
     tap_label("Mọi người", bottom_navigation=True)
-    capture("people-directory.png", "Tìm theo tên hoặc vai trò")
+    capture("people-directory.png", "Những người bạn có thể kết nối")
 
 
 if __name__ == "__main__":
