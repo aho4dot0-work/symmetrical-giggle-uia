@@ -91,10 +91,17 @@ void main() {
     setViewport(tester, const Size(390, 844));
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await openMobileConversation(tester);
+    await tester.pumpWidget(const RangoApp());
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(tester.getSize(find.byType(NavigationBar)).height, greaterThan(80));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Mai Anh').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationPage), findsOneWidget);
     expect(find.byTooltip('Gửi tin nhắn').hitTestable(), findsOneWidget);
     expect(find.text('Dữ liệu xem trước'), findsOneWidget);
-    expect(tester.getSize(find.byType(NavigationBar)).height, greaterThan(80));
     final layoutException = tester.takeException();
     expect(
       layoutException,
