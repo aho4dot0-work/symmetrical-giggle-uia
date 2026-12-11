@@ -332,6 +332,9 @@ def main() -> None:
         tap_label("Mọi người", bottom_navigation=True)
         capture("people-directory.png", "Những người bạn có thể kết nối")
         require_editable_field()
+        tap_label("Mở hồ sơ của Mai Anh")
+        capture("people-profile.png", "Quan hệ xã hội")
+        require_accessibility_labels(["Chặn", "Tắt tiếng", "Đóng hồ sơ"])
 
         capture_responsive_variant(
             "landscape",
