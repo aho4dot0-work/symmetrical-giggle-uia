@@ -31,13 +31,54 @@ def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
     ]
 
 
+def dismiss_launcher_anr_dialog(nodes: list[ET.Element]) -> bool:
+    launcher_is_unresponsive = any(
+        "pixel launcher isn't responding" in node.get(attribute, "").lower()
+        for node in nodes
+        for attribute in ("text", "content-desc")
+    )
+    if not launcher_is_unresponsive:
+        return False
+
+    wait_buttons = [
+        node
+        for node in nodes
+        if node.get("text", "").strip().lower() == "wait"
+        or node.get("content-desc", "").strip().lower() == "wait"
+    ]
+    for node in wait_buttons:
+        match = re.fullmatch(
+            r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",
+            node.get("bounds", ""),
+        )
+        if not match:
+            continue
+        left, top, right, bottom = map(int, match.groups())
+        if right <= left or bottom <= top:
+            continue
+
+        x = (left + right) // 2
+        y = (top + bottom) // 2
+        adb("shell", "input", "tap", str(x), str(y))
+        time.sleep(2)
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+        return True
+
+    return False
+
+
 def wait_for_nodes(label: str, timeout: float = 45) -> list[ET.Element]:
     deadline = time.monotonic() + timeout
     last_hierarchy = ""
     last_nodes: list[ET.Element] = []
+    anr_recoveries = 0
     while time.monotonic() < deadline:
         try:
             last_hierarchy, last_nodes = screen_hierarchy()
+            if anr_recoveries < 2 and dismiss_launcher_anr_dialog(last_nodes):
+                anr_recoveries += 1
+                continue
             matches = matching_nodes(last_nodes, label)
             if matches:
                 return matches
