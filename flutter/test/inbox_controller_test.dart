@@ -81,6 +81,31 @@ void main() {
     expect(inbox.messages.last.text, 'Original conversation');
   });
 
+  test('allows sends in different conversations to proceed independently', () async {
+    final repository = DelayedPreviewRepository();
+    final inbox = InboxController(repository: repository);
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    inbox.updateDraft('mai', 'Message for Mai');
+    final firstSend = inbox.sendMessage('Message for Mai');
+    expect(inbox.isSending, isTrue);
+
+    await inbox.selectConversation('minh');
+    expect(inbox.isSending, isFalse);
+    inbox.updateDraft('minh', 'Message for Minh');
+    final secondSend = inbox.sendMessage('Message for Minh');
+    expect(inbox.isSending, isTrue);
+
+    repository.sendGate.complete();
+    expect(await Future.wait([firstSend, secondSend]), everyElement(isTrue));
+    expect(inbox.selectedConversationId, 'minh');
+    expect(inbox.messages.last.text, 'Message for Minh');
+    expect(inbox.draftFor('mai'), isEmpty);
+    expect(inbox.draftFor('minh'), isEmpty);
+    expect(inbox.isSending, isFalse);
+  });
+
   test('preserves text entered while a send is pending', () async {
     final repository = DelayedPreviewRepository();
     final inbox = InboxController(repository: repository);
