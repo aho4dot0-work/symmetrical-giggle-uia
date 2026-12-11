@@ -41,10 +41,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel(RegExp('Tìm hội thoại')), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('2 tin nhắn chưa đọc'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('2 tin nhắn chưa đọc'), findsOneWidget);
       expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
 
       final selectedConversation = find.byType(ConversationTile).first;
@@ -96,9 +93,7 @@ void main() {
       );
       expect(workspaceTile, findsOneWidget);
       expect(
-        tester
-            .getSemantics(workspaceTile)
-            .hasAction(SemanticsAction.tap),
+        tester.getSemantics(workspaceTile).hasAction(SemanticsAction.tap),
         isTrue,
       );
       expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
@@ -110,10 +105,7 @@ void main() {
       expect(find.text('Danh sách công việc'), findsOneWidget);
       final firstCheckbox = find.byType(Checkbox).first;
       final checkboxSemantics = tester.getSemantics(firstCheckbox);
-      expect(
-        checkboxSemantics.hasFlag(SemanticsFlag.hasCheckedState),
-        isTrue,
-      );
+      expect(checkboxSemantics.hasFlag(SemanticsFlag.hasCheckedState), isTrue);
       expect(checkboxSemantics.hasAction(SemanticsAction.tap), isTrue);
       expect(tester.getSize(firstCheckbox).height, greaterThanOrEqualTo(48));
       expect(tester.getSize(firstCheckbox).width, greaterThanOrEqualTo(48));
@@ -160,10 +152,7 @@ void main() {
       of: find.byType(ConversationList),
       matching: find.byType(EditableText),
     );
-    expect(
-      tester.widget<EditableText>(inboxSearch).focusNode.hasFocus,
-      isTrue,
-    );
+    expect(tester.widget<EditableText>(inboxSearch).focusNode.hasFocus, isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
