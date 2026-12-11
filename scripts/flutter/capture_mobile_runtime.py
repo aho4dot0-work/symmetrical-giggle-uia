@@ -24,17 +24,26 @@ def screen_hierarchy() -> tuple[str, list[ET.Element]]:
 
 
 def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
+    expected = label.casefold()
     return [
         node
         for node in nodes
-        if any(label in node.get(attribute, "") for attribute in ("text", "content-desc"))
+        if any(
+            expected in node.get(attribute, "").casefold()
+            for attribute in ("text", "content-desc", "hint")
+        )
     ]
 
 
 def require_accessibility_labels(labels: list[str]) -> None:
-    _, nodes = screen_hierarchy()
+    hierarchy, nodes = screen_hierarchy()
     missing = [label for label in labels if not matching_nodes(nodes, label)]
     if missing:
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        (OUTPUT / "accessibility-tree.xml").write_text(
+            hierarchy,
+            encoding="utf-8",
+        )
         raise RuntimeError(
             "Accessibility labels are missing from the Android UI tree: "
             + ", ".join(missing)
