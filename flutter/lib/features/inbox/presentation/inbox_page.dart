@@ -89,10 +89,7 @@ class ConversationPage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: PreviewNotice(),
-            ),
+            const Padding(padding: EdgeInsets.all(12), child: PreviewNotice()),
             Expanded(
               child: ConversationView(
                 controller: controller,
@@ -160,4 +157,3 @@ class _ConversationDetails extends StatelessWidget {
     );
   }
 }
-

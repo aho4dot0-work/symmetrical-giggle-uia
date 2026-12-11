@@ -6,8 +6,7 @@ import '../domain/inbox_repository.dart';
 enum InboxStatus { initial, loading, ready, failed }
 
 class InboxController extends ChangeNotifier {
-  InboxController({required InboxRepository repository})
-    : _repository = repository;
+  InboxController({required this._repository});
 
   final InboxRepository _repository;
 
@@ -42,7 +41,9 @@ class InboxController extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    if (_disposed || _status == InboxStatus.loading || _status == InboxStatus.ready) {
+    if (_disposed ||
+        _status == InboxStatus.loading ||
+        _status == InboxStatus.ready) {
       return;
     }
 
@@ -70,7 +71,8 @@ class InboxController extends ChangeNotifier {
   }
 
   Future<void> selectConversation(String conversationId) async {
-    if (_disposed || _selectedConversationId == conversationId ||
+    if (_disposed ||
+        _selectedConversationId == conversationId ||
         !_conversations.any((item) => item.id == conversationId)) {
       return;
     }
@@ -111,8 +113,11 @@ class InboxController extends ChangeNotifier {
   Future<bool> sendMessage(String rawText) async {
     final text = rawText.trim();
     final conversationId = _selectedConversationId;
-    if (_disposed || text.isEmpty || conversationId == null ||
-        _isSending || _isLoadingMessages) {
+    if (_disposed ||
+        text.isEmpty ||
+        conversationId == null ||
+        _isSending ||
+        _isLoadingMessages) {
       return false;
     }
 
@@ -153,6 +158,7 @@ class InboxController extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
   }
+
   @override
   void dispose() {
     _disposed = true;

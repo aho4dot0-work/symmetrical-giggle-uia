@@ -280,7 +280,10 @@ class WorkspaceDetailContent extends StatelessWidget {
             child: TabBarView(
               children: [
                 _WorkspaceOverview(workspace: workspace),
-                _WorkspaceTasks(key: ValueKey(workspace.id), workspace: workspace),
+                _WorkspaceTasks(
+                  key: ValueKey(workspace.id),
+                  workspace: workspace,
+                ),
                 _WorkspaceMembers(workspace: workspace),
               ],
             ),
