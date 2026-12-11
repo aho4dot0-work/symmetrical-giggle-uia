@@ -59,6 +59,7 @@
     "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md": "2c641ca852b82ea2b1d963401464e7d0ad9e13e5",
     "docs/records/updates/1.0.2.3_09122026_repository-language-catalog-release-confirmation.md": "9ded480bbafc9ddf66aa26a98aa62344d56fa4b3",
     "docs/records/updates/1.0.3.0_11122026_android-block-mute-and-flutter-ui-acceptance.md": "c2c4ba03f9dae7b097981f860c66726112027ed0",
-    "docs/records/updates/1.0.4.0_11122026_workspace-backend-bounded-context.md": "57e90ca652b4b57b3b27f0e7bb6d64aab1e829dd"
+    "docs/records/updates/1.0.4.0_11122026_workspace-backend-bounded-context.md": "57e90ca652b4b57b3b27f0e7bb6d64aab1e829dd",
+    "docs/records/checklists/1.0.0.0_11122026_flutter-initial-ui-acceptance.md": "2c4aec9d2930289233009f9a33429cbd90e2bd5f"
   }
 }
