@@ -14,10 +14,7 @@ import '../features/workspaces/presentation/workspaces_page.dart';
 import 'app_section.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({
-    super.key,
-    this.initialSection = AppSection.messages,
-  });
+  const AppShell({super.key, this.initialSection = AppSection.messages});
 
   final AppSection initialSection;
 

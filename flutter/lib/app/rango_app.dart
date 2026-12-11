@@ -5,10 +5,7 @@ import 'app_section.dart';
 import 'app_shell.dart';
 
 class RangoApp extends StatelessWidget {
-  const RangoApp({
-    super.key,
-    this.initialSection = AppSection.messages,
-  });
+  const RangoApp({super.key, this.initialSection = AppSection.messages});
 
   final AppSection initialSection;
 
