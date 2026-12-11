@@ -14,7 +14,12 @@ import '../features/workspaces/presentation/workspaces_page.dart';
 import 'app_section.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({
+    super.key,
+    this.initialSection = AppSection.messages,
+  });
+
+  final AppSection initialSection;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -22,11 +27,12 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   late final InboxController _inboxController;
-  AppSection _section = AppSection.messages;
+  late AppSection _section;
 
   @override
   void initState() {
     super.initState();
+    _section = widget.initialSection;
     _inboxController = InboxController(repository: PreviewInboxRepository());
     unawaited(_inboxController.load());
   }
