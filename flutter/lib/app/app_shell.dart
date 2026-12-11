@@ -67,9 +67,18 @@ class _AppShellState extends State<AppShell> {
                   child: IndexedStack(
                     index: AppSection.values.indexOf(_section),
                     children: [
-                      InboxPage(controller: _inboxController),
-                      const WorkspacesPage(),
-                      const PeoplePage(),
+                      ExcludeFocus(
+                        excluding: _section != AppSection.messages,
+                        child: InboxPage(controller: _inboxController),
+                      ),
+                      ExcludeFocus(
+                        excluding: _section != AppSection.workspaces,
+                        child: const WorkspacesPage(),
+                      ),
+                      ExcludeFocus(
+                        excluding: _section != AppSection.people,
+                        child: const PeoplePage(),
+                      ),
                     ],
                   ),
                 ),
@@ -79,6 +88,9 @@ class _AppShellState extends State<AppShell> {
           bottomNavigationBar: isCompact
               ? NavigationBar(
                   height: navigationBarHeight,
+                  animationDuration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : null,
                   selectedIndex: AppSection.values.indexOf(_section),
                   onDestinationSelected: _selectSection,
                   destinations: const [
