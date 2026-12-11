@@ -90,6 +90,8 @@ def main() -> None:
         ("people", "directory", "landscape.png"): BUILD_EVIDENCE / "mobile" / "landscape" / "people-directory.png",
         ("people", "directory", "tablet.png"): BUILD_EVIDENCE / "mobile" / "tablet" / "people-directory.png",
         ("people", "directory", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "people-directory.png",
+        ("people", "profile", "mobile.png"): BUILD_EVIDENCE / "mobile" / "people-profile.png",
+        ("people", "profile", "desktop.png"): BUILD_EVIDENCE / "desktop" / "people-profile.png",
     }
 
     for (feature, screen, name), source in destinations.items():
@@ -138,7 +140,7 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 ### Thông tin phạm vi
 
 - **Feature:** Flutter application shell, Messaging, Workspace, People.
-- **Màn hình:** Inbox, conversation, Workspace overview/list/detail, People directory.
+- **Màn hình:** Inbox, conversation, Workspace overview/list/detail, People directory và People profile.
 - **Pull Request:** [#29](https://github.com/rango-udi/symmetrical-giggle/pull/29).
 - **Commit SHA được nghiệm thu:** {source_sha}.
 - **Base branch revision:** {base_sha}.
@@ -223,6 +225,10 @@ Các màn hình sử dụng dữ liệu preview có nhãn nhận biết. UI stat
 - Messaging conversation in narrow window: [narrow-window.png](evidence/flutter/messaging/conversation/{source_sha}/narrow-window.png).
 - Workspace overview: [landscape](evidence/flutter/workspace/overview/{source_sha}/landscape.png) · [tablet](evidence/flutter/workspace/overview/{source_sha}/tablet.png) · [narrow window](evidence/flutter/workspace/overview/{source_sha}/narrow-window.png).
 - Workspace detail in narrow window: [narrow-window.png](evidence/flutter/workspace/detail/{source_sha}/narrow-window.png).
+
+**People — Profile**
+- Mobile: [mobile.png](evidence/flutter/people/profile/{source_sha}/mobile.png)
+- Desktop: [desktop.png](evidence/flutter/people/profile/{source_sha}/desktop.png)
 
 ## Kết quả
 
