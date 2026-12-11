@@ -49,10 +49,7 @@ void main() {
     await tester.pump();
 
     debugPrint(
-      'mobile conversation tiles: ' +
-          find.byType(ConversationTile).evaluate().length.toString() +
-          ', loading indicators: ' +
-          find.byType(CircularProgressIndicator).evaluate().length.toString(),
+      'mobile conversation tiles: ${find.byType(ConversationTile).evaluate().length}, loading indicators: ${find.byType(CircularProgressIndicator).evaluate().length}',
     );
     expect(find.byType(ConversationTile), findsNWidgets(4));
     await tester.tap(find.text('Mai Anh').first);
