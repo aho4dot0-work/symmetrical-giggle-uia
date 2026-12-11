@@ -253,7 +253,11 @@ void main() {
     await tester.pumpWidget(const RangoApp(initialSection: AppSection.people));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Mở hồ sơ của Mai Anh'));
+    await tester.tap(
+      find.bySemanticsLabel(
+        'Mở hồ sơ của Mai Anh, Product designer, 8 bạn chung, Đang hoạt động',
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(PersonProfilePanel), findsOneWidget);
