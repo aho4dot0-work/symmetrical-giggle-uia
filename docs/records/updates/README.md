@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
+
 - [Đồng bộ nghiệp vụ chặn/tắt tiếng Android và quy chuẩn nghiệm thu Flutter 1.0.3.0](1.0.3.0_11122026_android-block-mute-and-flutter-ui-acceptance.md): hoàn thiện P1 Android Block/Mute, kiểm thử mute-aware notification, bổ sung desktop target prerequisites và quy chuẩn ảnh nghiệm thu Flutter mobile/desktop; PR#26 đã hợp nhất.
 
 - [Xác nhận phát hành danh mục ngôn ngữ repository 1.0.2.2](1.0.2.3_09122026_repository-language-catalog-release-confirmation.md): PR#23 đã hợp nhất, tag và GitHub Release v1.0.2.2 cùng trỏ đến merge commit; Documentation CI, Flutter CI và Publish GitHub Release đều thành công.
