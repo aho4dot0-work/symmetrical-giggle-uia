@@ -209,8 +209,14 @@ Mỗi màn hình cần được rà soát theo các câu hỏi sau:
 
 Nếu câu trả lời cho một tiêu chí quan trọng là chưa, ghi rõ vấn đề và trạng thái blocked trong checklist; không đánh dấu màn hình hoàn tất.
 
+## Rà soát thay đổi trước khi hợp nhất
+
+Đối chiếu ảnh runtime trước và sau thay đổi ở cùng viewport khi sửa màn hình hiện có. Người rà soát ghi rõ vị trí, biểu hiện, tác động đến tác vụ và cách xử lý của từng vấn đề. Sau khi loại bỏ các dấu hiệu rập khuôn, kiểm tra lại liệu giao diện còn thể hiện đặc trưng của sản phẩm giao tiếp hay có thể thay tên thành một sản phẩm bất kỳ mà vẫn phù hợp.
+
+Mọi điều khiển nhìn như có thể thao tác phải có hành vi thực tế hoặc trạng thái không khả dụng được giải thích. Không đưa số lượng tệp, trạng thái hiện diện, thông báo hoặc kết quả gửi chưa có nguồn dữ liệu vào giao diện như dữ kiện đã xác nhận. Khi dùng dữ liệu xem trước, nhãn nhận diện phải xuất hiện cả ở màn hình được mở qua điều hướng cấp trang.
+
 ## Tham khảo và ghi nhận nguồn
 
 Quy trình rà soát thị giác trong tài liệu này có tham khảo phương pháp và bộ tiêu chí của [unslop](https://github.com/heydamir/unslop), bao gồm các dấu hiệu giao diện sinh tự động thường gặp, thứ tự rà soát spacing, color, icons, copy, type, layout, details, visuals và motion, cùng cách đánh giá màn hình sau khi render. Nội dung trong repository được biên soạn lại để phù hợp Flutter, Dart, sản phẩm giao tiếp và yêu cầu nghiệm thu của dự án.
 
-Nguồn tham khảo: [unslop repository](https://github.com/heydamir/unslop), [SKILL.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/SKILL.md), [signs.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/signs.md), [visuals.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/visuals.md) và [tokens.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/tokens.md). Tài liệu nguồn được công bố theo giấy phép CC BY 4.0; phần tham khảo và ghi nhận nguồn được giữ để tôn trọng điều kiện ghi công của nguồn.
+Nguồn tham khảo: [unslop repository](https://github.com/heydamir/unslop), [SKILL.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/SKILL.md), [signs.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/signs.md), [visuals.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/visuals.md) và [tokens.md](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/tokens.md). Tác giả nguồn unslop là Damir Sokolovsky ([@heydamir](https://github.com/heydamir)); tài liệu nguồn được công bố theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); phần tham khảo và ghi nhận nguồn được giữ để tôn trọng điều kiện ghi công của nguồn.

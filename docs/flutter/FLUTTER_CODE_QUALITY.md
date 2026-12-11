@@ -34,6 +34,14 @@ Các module cần phụ thuộc vào hợp đồng ổn định, không phụ th
 
 Không truy cập trực tiếp BuildContext, widget state hoặc controller giao diện từ domain. Không đặt quy tắc nghiệp vụ trong build(), callback UI hoặc model JSON. Không cho repository phụ thuộc vào widget.
 
+## Hợp đồng hành vi và cách tổ chức hàm
+
+Tách truy vấn đọc dữ liệu khỏi lệnh thay đổi trạng thái khi có thể. Hàm thực hiện lệnh cần thể hiện kết quả thành công hoặc thất bại bằng kiểu trả về rõ ràng. Hạn chế tham số boolean làm thay đổi toàn bộ ý nghĩa của một hàm; ưu tiên các thao tác có tên cụ thể. Giữ cùng mức trừu tượng trong một hàm và ưu tiên luồng đọc từ mục tiêu đến chi tiết.
+
+Chú thích giải thích lý do, ràng buộc hoặc quyết định khó nhận biết từ mã. Không dùng chú thích để bù cho tên thiếu rõ ràng, lưu mã đã bỏ hoặc lặp lại câu lệnh. Khi sửa lỗi, viết kiểm thử tái hiện hành vi sai, sửa nguyên nhân và tái cấu trúc trong phạm vi kiểm thử bảo vệ. Kiểm thử cần nhanh, độc lập, lặp lại được, có kết quả xác định và được viết cùng thay đổi.
+
+Mỗi yêu cầu bất đồng bộ cần giữ định danh tài nguyên và thế hệ yêu cầu. Kết quả tải hội thoại cũ không được ghi vào hội thoại mới, kể cả khi người dùng chuyển qua lại nhanh. Kết quả gửi chỉ cập nhật hội thoại đích; bản nháp không bị xóa nếu người dùng đã chuyển hội thoại hoặc nhập nội dung mới. Sau khi dispose, bỏ qua kết quả và không phát thông báo trạng thái. Kiểm thử hồi quy cần chủ động đảo thứ tự hoàn tất của các Future.
+
 ## SOLID trong ứng dụng Flutter
 
 | Nguyên tắc | Cách áp dụng |

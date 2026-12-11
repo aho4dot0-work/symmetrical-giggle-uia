@@ -64,6 +64,9 @@ Nếu trạng thái khác là tiêu chí nghiệm thu, thêm một cặp ảnh m
 - [ ] Màu sắc, tương phản, vùng chạm, text scaling, keyboard focus và semantics đã được kiểm tra.
 - [ ] Bố cục mobile và desktop được thiết kế theo tác vụ, không chỉ phóng to hoặc thu nhỏ.
 
+- [ ] Điều khiển có hành vi thực tế hoặc giải thích trạng thái không khả dụng; dữ liệu xem trước được nhận diện trên mọi trang thuộc phạm vi.
+- [ ] Đã đối chiếu ảnh trước và sau khi thay đổi màn hình hiện có; đã ghi các vấn đề thị giác theo vị trí và tác động.
+
 ## Danh sách kiểm tra runtime và mã nguồn
 
 - [ ] Ứng dụng chạy thực tế trên mobile device hoặc emulator.
@@ -78,7 +81,8 @@ Nếu trạng thái khác là tiêu chí nghiệm thu, thêm một cặp ảnh m
 - [ ] flutter analyze không có lỗi hoặc warning.
 - [ ] Unit test, widget test và integration test phù hợp đã đạt.
 - [ ] Flutter Web release build và workflow liên quan đã đạt.
-- [ ] Đã đối chiếu nguyên tắc chất lượng mã nguồn Flutter.
+- [ ] Đã đối chiếu [nguyên tắc chất lượng mã nguồn Flutter](FLUTTER_CODE_QUALITY.md).
+- [ ] Đã kiểm tra kết quả bất đồng bộ đến sai thứ tự, chuyển tài nguyên và dispose khi chức năng có yêu cầu bất đồng bộ.
 
 ## Kết quả
 
