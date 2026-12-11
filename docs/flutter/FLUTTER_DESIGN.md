@@ -58,9 +58,9 @@ Chạy từ thư mục flutter/:
 
 GitHub Actions kiểm tra dependency resolution, định dạng, phân tích Dart, kiểm thử Flutter và build Web khi có thay đổi trong flutter/** hoặc workflow Flutter CI. Kiểm thử trên thiết bị, tích hợp Backend, ký ứng dụng và phát hành lên cửa hàng cần được xác nhận trong quy trình tương ứng.
 
-## Tự động hóa bằng chứng runtime
+## Thu thập bằng chứng runtime
 
-Flutter CI tạo Android platform runner khi chưa có, kiểm tra build Android APK và build Flutter Web. Runtime acceptance job chạy APK trên Android Emulator và Web build trong Chrome, chụp ảnh thực tế cho các màn hình thuộc phạm vi và lưu ảnh cùng Hồ sơ diễn tiến. Công cụ nằm trong scripts/flutter/: capture_mobile_runtime.py điều khiển emulator và chụp màn hình; commit_ui_evidence.py tạo checklist, cập nhật manifest toàn vẹn và liên kết ảnh. Các công cụ này không thay thế việc rà soát ảnh, kiểm tra trạng thái và xác nhận chất lượng giao diện.
+Flutter CI tạo Android platform runner khi chưa có, kiểm tra build Android APK và build Flutter Web. Runtime acceptance job chạy APK trên Android Emulator và Web build trong Chrome, chụp ảnh cho các màn hình thuộc phạm vi và lưu vào artifact gắn với revision. Workflow dùng quyền đọc repository; người thực hiện kiểm tra ảnh và đưa bộ ảnh hợp lệ vào Hồ sơ diễn tiến qua PR. Công cụ nằm trong scripts/flutter/: capture_mobile_runtime.py điều khiển emulator và chụp màn hình; commit_ui_evidence.py tạo checklist, cập nhật manifest toàn vẹn và liên kết ảnh. Công cụ ghi nhận ảnh giữ hồ sơ ở trạng thái blocked cho đến khi các tiêu chí còn thiếu được kiểm chứng. Việc tạo ảnh hoặc vượt qua kiểm thử mã nguồn không thay thế việc rà soát thị giác. Không chỉnh sửa mã nguồn trong CI để vượt qua kiểm tra định dạng; diff từ formatter được dùng để sửa mã trong commit tiếp theo.
 
 ## Quy trình phát triển giao diện và nghiệm thu
 

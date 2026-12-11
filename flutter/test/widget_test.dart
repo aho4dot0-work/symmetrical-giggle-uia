@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list.dart';
+import 'package:symmetrical_giggle/features/inbox/presentation/inbox_page.dart';
+import 'package:symmetrical_giggle/features/workspaces/presentation/workspaces_page.dart';
 
 void main() {
   testWidgets('renders the desktop messaging workspace', (tester) async {
@@ -53,7 +55,13 @@ void main() {
 
     expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
     expect(find.text('Viết tin nhắn'), findsOneWidget);
-    expect(find.text('Dữ liệu xem trước'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ConversationPage),
+        matching: find.text('Dữ liệu xem trước'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sends a message in preview mode', (tester) async {
@@ -110,21 +118,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
 
-    expect(find.text('Tổng quan'), findsOneWidget);
-    await tester.tap(find.text('Công việc'));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    final detail = find.byType(WorkspaceDetailPage);
+    expect(detail, findsOneWidget);
+    Finder tab(String label) => find.descendant(
+      of: detail,
+      matching: find.widgetWithText(Tab, label),
+    );
+    Finder content(String label) =>
+        find.descendant(of: detail, matching: find.text(label));
 
-    expect(find.text('Danh sách công việc'), findsOneWidget);
-    expect(find.byType(Checkbox), findsWidgets);
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pump();
+    expect(tab('Tổng quan'), findsOneWidget);
+    await tester.ensureVisible(tab('Công việc'));
+    await tester.tap(tab('Công việc'));
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Thành viên').first);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    expect(content('Danh sách công việc'), findsOneWidget);
+    final checkbox = find.descendant(
+      of: detail,
+      matching: find.byType(Checkbox),
+    ).first;
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(checkbox).value, isTrue);
 
-    expect(find.text('Mai Anh'), findsOneWidget);
+    await tester.ensureVisible(tab('Thành viên'));
+    await tester.tap(tab('Thành viên'));
+    await tester.pumpAndSettle();
+
+    expect(content('Mai Anh'), findsOneWidget);
   });
 
   testWidgets('opens the requested preview section', (tester) async {

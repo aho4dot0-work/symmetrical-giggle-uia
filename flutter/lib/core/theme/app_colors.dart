@@ -11,15 +11,15 @@ abstract final class AppColors {
   static const Color railSelected = Color(0xFF3A3B35);
 
   static const Color text = Color(0xFF272824);
-  static const Color secondaryText = Color(0xFF66675F);
-  static const Color mutedText = Color(0xFF85867D);
+  static const Color secondaryText = Color(0xFF56584F);
+  static const Color mutedText = Color(0xFF686960);
   static const Color line = Color(0xFFE3E1DA);
 
   static const Color accent = Color(0xFF9F4335);
   static const Color accentSoft = Color(0xFFF3E7E3);
-  static const Color positive = Color(0xFF36795A);
-  static const Color warning = Color(0xFF95652F);
-  static const Color negative = Color(0xFFB54743);
+  static const Color positive = Color(0xFF31704F);
+  static const Color warning = Color(0xFF8A5B29);
+  static const Color negative = Color(0xFFAA403C);
 
   static const Color avatarRose = Color(0xFFE6C9B9);
   static const Color avatarSage = Color(0xFFC8D4C7);
