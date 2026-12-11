@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list.dart';
 import 'package:symmetrical_giggle/features/workspaces/presentation/workspaces_page.dart';
