@@ -19,7 +19,7 @@ void main() {
 
     expect(find.text('Tin nhắn'), findsWidgets);
     expect(find.text('Mai Anh'), findsWidgets);
-    expect(find.text('Viết tin nhắn'), findsOneWidget);
+    expect(find.text('Nhập nội dung tin nhắn'), findsOneWidget);
     expect(find.byType(NavigationRail), findsOneWidget);
   });
 
@@ -54,7 +54,7 @@ void main() {
     await tester.pump();
 
     expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
-    expect(find.text('Viết tin nhắn'), findsOneWidget);
+    expect(find.text('Nhập nội dung tin nhắn'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(ConversationPage),
