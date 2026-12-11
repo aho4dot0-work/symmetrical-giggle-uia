@@ -15,7 +15,7 @@ on:
       - "docs/flutter/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: flutter-ci-${{ github.workflow }}-${{ github.ref }}
@@ -35,15 +35,31 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: 3.50.3
           cache: true
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Migrate standalone design widgets
+        run: dart fix --apply --code=migrate_design_widgets
+      - name: Apply supported Dart fixes
+        run: dart fix --apply
       - name: Format Dart source
         run: dart format .
       - name: Verify Dart formatting
         run: dart format --output=none --set-exit-if-changed .
-      - name: Upload formatted Dart source
+      - name: Commit migration and formatting changes
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add flutter
+            git commit -m "style(flutter): apply SDK migration and Dart formatting"
+            git push origin "HEAD:\${GITHUB_HEAD_REF}"
+          fi
+      - name: Upload formatted Dart source and lockfile
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -51,10 +67,12 @@ jobs:
           path: |
             flutter/lib/
             flutter/test/
+            flutter/pubspec.yaml
+            flutter/pubspec.lock
           if-no-files-found: error
           retention-days: 7
       - name: Analyze Dart source
-        run: flutter analyze
+        run: flutter analyze --fatal-infos
       - name: Run Flutter tests
         run: flutter test
       - name: Build desktop Web
