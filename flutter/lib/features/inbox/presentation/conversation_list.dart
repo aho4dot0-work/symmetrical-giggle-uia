@@ -50,92 +50,94 @@ class _ConversationListState extends State<ConversationList> {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, child) {
-        final conversations =
-            _filterConversations(widget.controller.conversations);
+        final conversations = _filterConversations(
+          widget.controller.conversations,
+        );
         final selectedId = widget.controller.selectedConversationId;
 
         return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(right: BorderSide(color: AppColors.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.showPageTitle)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 25, 18, 18),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Tin nhắn',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(right: BorderSide(color: AppColors.line)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.showPageTitle)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 25, 18, 18),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Tin nhắn',
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                      Text(
+                        conversations.length.toString(),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                  Text(
-                    conversations.length.toString(),
-                    style: Theme.of(context).textTheme.bodySmall,
+                )
+              else
+                const SizedBox(height: AppSpacing.md),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: const InputDecoration(
+                    hintText: 'Tìm hội thoại',
+                    prefixIcon: Icon(Icons.search, size: 19),
+                    isDense: true,
                   ),
-                ],
+                ),
               ),
-            )
-          else
-            const SizedBox(height: AppSpacing.md),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: 'Tìm hội thoại',
-                prefixIcon: Icon(Icons.search, size: 19),
-                isDense: true,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                child: Text(
+                  'Gần đây',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
               ),
-            ),
+              Expanded(
+                child: widget.controller.status == InboxStatus.loading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.accent,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : widget.controller.status == InboxStatus.failed
+                    ? _ListMessage(
+                        message:
+                            widget.controller.errorMessage ??
+                            'Không thể tải hội thoại',
+                        actionLabel: 'Thử lại',
+                        onAction: widget.controller.load,
+                      )
+                    : conversations.isEmpty
+                    ? const _ListMessage(
+                        message: 'Không tìm thấy hội thoại phù hợp',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                        itemCount: conversations.length,
+                        itemBuilder: (context, index) {
+                          final conversation = conversations[index];
+                          return ConversationTile(
+                            conversation: conversation,
+                            isSelected: conversation.id == selectedId,
+                            onTap: () =>
+                                widget.onOpenConversation(conversation.id),
+                          );
+                        },
+                      ),
+              ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Text(
-              'Gần đây',
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-          ),
-          Expanded(
-            child: widget.controller.status == InboxStatus.loading
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.accent,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : widget.controller.status == InboxStatus.failed
-                ? _ListMessage(
-                    message:
-                        widget.controller.errorMessage ??
-                        'Không thể tải hội thoại',
-                    actionLabel: 'Thử lại',
-                    onAction: widget.controller.load,
-                  )
-                : conversations.isEmpty
-                ? const _ListMessage(
-                    message: 'Không tìm thấy hội thoại phù hợp',
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                    itemCount: conversations.length,
-                    itemBuilder: (context, index) {
-                      final conversation = conversations[index];
-                      return ConversationTile(
-                        conversation: conversation,
-                        isSelected: conversation.id == selectedId,
-                        onTap: () => widget.onOpenConversation(conversation.id),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
         );
       },
     );
