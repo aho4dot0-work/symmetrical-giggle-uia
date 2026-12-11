@@ -541,8 +541,7 @@ class _TaskRow extends StatelessWidget {
           builder: (context, constraints) {
             final textScale = MediaQuery.textScalerOf(context).scale(1);
             final useStackedLayout =
-                constraints.maxWidth < AppBreakpoints.inboxSplit ||
-                textScale > 1.3;
+                constraints.maxWidth < 280 || textScale > 1.3;
 
             if (useStackedLayout) {
               return Column(
