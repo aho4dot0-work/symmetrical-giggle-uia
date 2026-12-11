@@ -170,73 +170,73 @@ class ConversationTile extends StatelessWidget {
           color: isSelected ? AppColors.surfaceSelected : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-            child: Row(
-              children: [
-                AppAvatar(
-                  initials: conversation.initials,
-                  color: AppColors.avatar(conversation.avatarTone),
-                  isOnline: conversation.isOnline,
-                  semanticStatusLabel: conversation.isOnline
-                      ? 'Đang hoạt động'
-                      : null,
-                  size: 43,
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              conversation.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppColors.text,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+              child: Row(
+                children: [
+                  AppAvatar(
+                    initials: conversation.initials,
+                    color: AppColors.avatar(conversation.avatarTone),
+                    isOnline: conversation.isOnline,
+                    semanticStatusLabel: conversation.isOnline
+                        ? 'Đang hoạt động'
+                        : null,
+                    size: 43,
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                conversation.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.text,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            conversation.updatedAt,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        conversation.preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-                if (conversation.unreadCount > 0) ...[
-                  const SizedBox(width: 8),
-                  Semantics(
-                    label: '${conversation.unreadCount} tin nhắn chưa đọc',
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
+                            const SizedBox(width: 6),
+                            Text(
+                              conversation.updatedAt,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          conversation.preview,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
+                  if (conversation.unreadCount > 0) ...[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      label: '${conversation.unreadCount} tin nhắn chưa đọc',
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: AppColors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
             ),
           ),
         ),
