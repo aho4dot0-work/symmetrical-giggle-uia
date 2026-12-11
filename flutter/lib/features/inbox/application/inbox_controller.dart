@@ -7,7 +7,7 @@ enum InboxStatus { initial, loading, ready, failed }
 
 class InboxController extends ChangeNotifier {
   InboxController({required InboxRepository repository})
-    : _repository = repository;
+      : _repository = repository;
 
   final InboxRepository _repository;
 
@@ -19,6 +19,8 @@ class InboxController extends ChangeNotifier {
   bool _isSending = false;
   String? _errorMessage;
   final Map<String, String> _drafts = {};
+  int _requestGeneration = 0;
+  bool _disposed = false;
 
   String draftFor(String conversationId) => _drafts[conversationId] ?? '';
 
@@ -30,8 +32,7 @@ class InboxController extends ChangeNotifier {
       _drafts[conversationId] = text;
     }
   }
-  int _requestGeneration = 0;
-  bool _disposed = false;
+
 
   bool _isCurrent(int generation) =>
       !_disposed && generation == _requestGeneration;

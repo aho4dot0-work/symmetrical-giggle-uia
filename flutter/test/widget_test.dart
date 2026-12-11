@@ -36,9 +36,7 @@ void main() {
     expect(find.text('Tin nhắn'), findsWidgets);
   });
 
-  testWidgets('opens a conversation as a focused mobile screen', (
-    tester,
-  ) async {
+  testWidgets('opens a focused mobile conversation', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -94,8 +92,7 @@ void main() {
     expect(find.text('Engineering'), findsOneWidget);
   });
 
-
-  testWidgets('opens workspace details and switches tabs', (tester) async {
+  testWidgets('switches workspace detail tabs', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);

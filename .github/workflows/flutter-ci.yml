@@ -73,7 +73,12 @@ jobs:
               raise SystemExit('Framework Material imports are prohibited: ' + ', '.join(violations))
           PY
       - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed .
+        run: |
+          if ! dart format --output=none --set-exit-if-changed .; then
+            dart format .
+            git diff -- '*.dart'
+            exit 1
+          fi
       - name: Record exact runtime source revision
         if: github.event_name == 'pull_request'
         env:

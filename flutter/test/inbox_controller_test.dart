@@ -45,7 +45,7 @@ void main() {
     expect(controller.messages.length, initialCount);
   });
 
-  test('ignores a delayed history response after switching conversations', () async {
+  test('ignores history from the previous conversation', () async {
     final repository = DelayedPreviewRepository();
     final inbox = InboxController(repository: repository);
     addTearDown(inbox.dispose);
@@ -53,14 +53,15 @@ void main() {
 
     final pending = inbox.selectConversation('product');
     await inbox.selectConversation('minh');
-    repository.productHistory.complete(await repository.originalProductHistory());
+    final originalHistory = await repository.originalProductHistory();
+    repository.productHistory.complete(originalHistory);
     await pending;
 
     expect(inbox.selectedConversationId, 'minh');
     expect(inbox.messages.single.author, 'Minh Nguyễn');
   });
 
-  test('isolates a delayed send and preserves the other draft', () async {
+  test('isolates delayed sends and drafts', () async {
     final repository = DelayedPreviewRepository();
     final inbox = InboxController(repository: repository);
     addTearDown(inbox.dispose);
@@ -102,7 +103,8 @@ void main() {
 
     final pending = inbox.selectConversation('product');
     inbox.dispose();
-    repository.productHistory.complete(await repository.originalProductHistory());
+    final originalHistory = await repository.originalProductHistory();
+    repository.productHistory.complete(originalHistory);
     await pending;
   });
 }
