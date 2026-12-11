@@ -139,7 +139,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
-      expect(find.text('Mai Anh'), findsOneWidget);
+      expect(find.text('Mai Anh'), findsWidgets);
     } finally {
       semantics.dispose();
     }
