@@ -127,10 +127,12 @@ class _WorkspaceListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.surfaceSelected : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
+    return Semantics(
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.surfaceSelected : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
@@ -180,6 +182,7 @@ class _WorkspaceListTile extends StatelessWidget {
                   ),
                 ),
             ],
+            ),
           ),
         ),
       ),
@@ -374,6 +377,9 @@ class _WorkspaceOverview extends StatelessWidget {
                     initials: member.initials,
                     color: AppColors.avatar(member.avatarTone),
                     isOnline: member.isOnline,
+                    semanticStatusLabel: member.isOnline
+                        ? 'Đang hoạt động'
+                        : null,
                     size: 42,
                   ),
                   const SizedBox(height: 6),
@@ -618,6 +624,9 @@ class _WorkspaceMembers extends StatelessWidget {
               initials: member.initials,
               color: AppColors.avatar(member.avatarTone),
               isOnline: member.isOnline,
+              semanticStatusLabel: member.isOnline
+                  ? 'Đang hoạt động'
+                  : null,
             ),
             title: Text(
               member.name,
