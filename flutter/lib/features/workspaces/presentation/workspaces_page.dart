@@ -219,6 +219,9 @@ class WorkspaceDetailContent extends StatelessWidget {
         final compact = constraints.maxWidth < AppBreakpoints.inboxSplit;
         return DefaultTabController(
           length: 3,
+          animationDuration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
