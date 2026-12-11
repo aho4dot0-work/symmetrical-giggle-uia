@@ -142,12 +142,22 @@ jobs:
     needs: flutter
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      commit_evidence: ${{ steps.evidence_marker.outputs.enabled }}
     steps:
       - name: Check out pull request source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      - name: Detect evidence commit request
+        id: evidence_marker
+        run: |
+          if [ -f scripts/flutter/COMMIT_UI_EVIDENCE ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Download runtime source metadata
         uses: actions/download-artifact@v4
         with:
@@ -229,3 +239,39 @@ jobs:
             echo "::warning::Android runtime capture did not complete; any desktop screenshots are partial evidence only."
             echo "Desktop runtime screenshots are partial evidence. Android runtime capture did not complete." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  commit-ui-evidence:
+    name: Commit Flutter UI evidence
+    needs: runtime-acceptance
+    if: needs.runtime-acceptance.outputs.commit_evidence == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Download runtime source metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-runtime-source-metadata
+          path: flutter/build/runtime-metadata
+      - name: Download runtime screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-runtime-evidence
+          path: flutter/build/evidence
+      - name: Commit immutable runtime evidence
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          python3 scripts/flutter/commit_ui_evidence.py
+          git rm scripts/flutter/COMMIT_UI_EVIDENCE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/records/checklists docs/records/checklists/evidence/flutter .github/documentation/record-integrity.json
+          git commit -m "docs(flutter): record runtime UI acceptance evidence"
+          git push origin "HEAD:${TARGET_BRANCH}"
