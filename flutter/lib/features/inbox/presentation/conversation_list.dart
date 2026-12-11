@@ -269,9 +269,7 @@ class _ListMessage extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               TextButton(
                 onPressed: onAction,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                 child: Text(actionLabel!),
               ),
             ],
