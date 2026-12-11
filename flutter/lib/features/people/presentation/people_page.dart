@@ -58,22 +58,28 @@ class _PeoplePageState extends State<PeoplePage> {
           ),
         ),
         Expanded(
-          child: _filteredPeople.isEmpty
-              ? Center(
-                  child: Text(
-                    'Không tìm thấy thành viên phù hợp',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
-                  itemCount: _filteredPeople.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: AppSpacing.xs),
-                  itemBuilder: (context, index) {
-                    return _PersonRow(person: _filteredPeople[index]);
-                  },
-                ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: _filteredPeople.isEmpty
+                  ? Center(
+                      child: Text(
+                        'Không tìm thấy thành viên phù hợp',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
+                      itemCount: _filteredPeople.length,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: AppSpacing.xs),
+                      itemBuilder: (context, index) {
+                        return _PersonRow(person: _filteredPeople[index]);
+                      },
+                    ),
+            ),
+          ),
         ),
       ],
     );

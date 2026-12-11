@@ -194,6 +194,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
 
+    final peopleList = find.byType(ListView);
+    expect(peopleList, findsOneWidget);
+    expect(tester.getSize(peopleList).width, lessThanOrEqualTo(760));
+
     await tester.enterText(find.byType(TextField), 'Thảo');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
