@@ -102,10 +102,7 @@ class _PersonRow extends StatelessWidget {
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          person.name,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text(person.name, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
         Text(person.role, style: Theme.of(context).textTheme.bodySmall),
         if (person.mutualConnections > 0) ...[
