@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
+import '../../../core/widgets/preview_notice.dart';
 import '../application/inbox_controller.dart';
 import '../domain/conversation.dart';
 
@@ -91,6 +92,14 @@ class _ConversationViewState extends State<ConversationView> {
 
         return Column(
           children: [
+            if (widget.showBackButton)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: PreviewNotice(),
+                ),
+              ),
             _ConversationHeader(
               conversation: conversation,
               showBackButton: widget.showBackButton,
