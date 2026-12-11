@@ -48,7 +48,7 @@ def dismiss_launcher_anr_dialog(nodes: list[ET.Element]) -> bool:
     ]
     for node in wait_buttons:
         match = re.fullmatch(
-            r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",
+            r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
             node.get("bounds", ""),
         )
         if not match:
