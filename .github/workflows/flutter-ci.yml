@@ -98,7 +98,18 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           git fetch origin "$BASE_REF"
+          mkdir -p build/runtime-metadata
+          git rev-parse HEAD > build/runtime-metadata/source-sha.txt
+          git rev-parse "origin/$BASE_REF" > build/runtime-metadata/base-sha.txt
           git merge --no-commit --no-ff "origin/$BASE_REF"
+      - name: Upload runtime source metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-runtime-source-metadata
+          path: flutter/build/runtime-metadata/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload formatted Dart source and lockfile
         if: always()
         uses: actions/upload-artifact@v4
@@ -158,6 +169,12 @@ jobs:
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Download runtime source metadata
+        if: steps.evidence.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-runtime-source-metadata
+          path: flutter/build/runtime-metadata
       - name: Download desktop Web build
         if: steps.evidence.outputs.skip != 'true'
         uses: actions/download-artifact@v4
