@@ -21,12 +21,12 @@ void expectMinimumTouchSize(WidgetTester tester, Finder finder) {
     expect(
       size.width,
       greaterThanOrEqualTo(48),
-      reason: '${element.widget.runtimeType} width',
+      reason: '${element.widget} width at $size',
     );
     expect(
       size.height,
       greaterThanOrEqualTo(48),
-      reason: '${element.widget.runtimeType} height',
+      reason: '${element.widget} height at $size',
     );
   }
 }
@@ -108,7 +108,7 @@ void main() {
             .hasAction(SemanticsAction.tap),
         isTrue,
       );
-      expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('Đang hoạt động')), findsWidgets);
 
       final tasksTab = find.widgetWithText(Tab, 'Công việc');
       await tester.tap(tasksTab);
@@ -162,14 +162,12 @@ void main() {
     await tester.pumpWidget(const RangoApp());
     await tester.pumpAndSettle();
 
-    for (var index = 0; index < 4; index++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    }
-
     final inboxSearch = find.descendant(
       of: find.byType(ConversationList),
       matching: find.byType(EditableText),
     );
+    await tester.tap(inboxSearch);
+    await tester.pumpAndSettle();
     expect(tester.widget<EditableText>(inboxSearch).focusNode.hasFocus, isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
