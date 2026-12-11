@@ -10,7 +10,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.text('Tin nhắn'), findsWidgets);
     expect(find.text('Mai Anh'), findsWidgets);
@@ -25,7 +26,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
@@ -41,10 +43,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     await tester.tap(find.text('Mai Anh').first);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
     expect(find.text('Viết tin nhắn'), findsOneWidget);
@@ -57,11 +61,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     await tester.enterText(find.byType(TextField).last, 'Tin nhắn kiểm thử');
     await tester.tap(find.byIcon(Icons.arrow_upward));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.text('Tin nhắn kiểm thử'), findsOneWidget);
   });
@@ -73,10 +79,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     await tester.tap(find.byIcon(Icons.workspaces_outline));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
     expect(find.text('Engineering'), findsOneWidget);
@@ -89,13 +97,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     await tester.tap(find.byIcon(Icons.people_outline));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     await tester.enterText(find.byType(TextField), 'Thảo');
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
 
     expect(find.text('Thảo Nguyễn'), findsOneWidget);
     expect(find.text('Minh Nguyễn'), findsNothing);
