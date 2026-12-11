@@ -56,7 +56,7 @@ class _PeoplePageState extends State<PeoplePage> {
     }
 
     return PreviewPeople.all.where((person) {
-      return ('\${person.name} \${person.role}').toLowerCase().contains(query);
+      return ('${person.name} ${person.role}').toLowerCase().contains(query);
     }).toList();
   }
 
@@ -176,7 +176,7 @@ class _PersonRow extends StatelessWidget {
         if (person.mutualConnections > 0) ...[
           const SizedBox(height: 3),
           Text(
-            '\${person.mutualConnections} bạn chung',
+            '${person.mutualConnections} bạn chung',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -188,7 +188,7 @@ class _PersonRow extends StatelessWidget {
     );
 
     return Semantics(
-      label: 'Mở hồ sơ của \${person.name}',
+      label: 'Mở hồ sơ của ${person.name}',
       button: true,
       child: Material(
         color: AppColors.surface,
