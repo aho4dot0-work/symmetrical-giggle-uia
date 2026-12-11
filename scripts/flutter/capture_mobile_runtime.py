@@ -44,7 +44,7 @@ def require_editable_field() -> None:
         and node.get("enabled") == "true"
         and node.get("focusable") == "true"
         and re.fullmatch(
-            r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",
+            r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
             node.get("bounds", ""),
         )
     ]
