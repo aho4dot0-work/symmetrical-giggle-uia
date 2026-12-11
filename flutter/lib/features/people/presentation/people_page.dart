@@ -61,8 +61,7 @@ class _PeoplePageState extends State<PeoplePage> {
   }
 
   void _openProfile(Person person) {
-    final isCompact =
-        MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
+    final isCompact = MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
     if (isCompact) {
       unawaited(
         showModalBottomSheet<void>(
