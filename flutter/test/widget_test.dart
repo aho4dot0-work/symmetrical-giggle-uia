@@ -6,6 +6,7 @@ import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_view.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/inbox_page.dart';
 import 'package:symmetrical_giggle/features/workspaces/presentation/workspaces_page.dart';
+import 'package:symmetrical_giggle/features/people/presentation/person_profile_panel.dart';
 
 void main() {
   testWidgets('renders the desktop messaging workspace', (tester) async {
@@ -238,4 +239,67 @@ void main() {
     expect(find.text('Thảo Nguyễn'), findsOneWidget);
     expect(find.text('Minh Nguyễn'), findsNothing);
   });
+
+  testWidgets('opens a mobile preview profile with local moderation actions', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const RangoApp(initialSection: AppSection.people),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Mở hồ sơ của Mai Anh'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PersonProfilePanel), findsOneWidget);
+    expect(
+      find.text(
+        'Các thao tác bên dưới chỉ thay đổi bản xem trước trong phiên này. '
+        'Chưa có yêu cầu nào được gửi đến Backend.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Tắt tiếng'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('8 giờ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã tắt tiếng: 8 giờ (bản xem trước)'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Chặn'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xác nhận chặn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã chặn (bản xem trước)'), findsOneWidget);
+  });
+
+  testWidgets('opens a desktop preview profile from the preview route', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const RangoApp(
+        initialSection: AppSection.people,
+        initialPersonId: 'mai',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(PersonProfilePanel), findsOneWidget);
+    expect(find.text('Quan hệ xã hội'), findsOneWidget);
+    expect(find.text('Đóng hồ sơ'), findsOneWidget);
+  });
+
 }
