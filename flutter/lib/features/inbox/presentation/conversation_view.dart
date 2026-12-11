@@ -491,7 +491,6 @@ class _InlineError extends StatelessWidget {
             onPressed: onDismiss,
             icon: const Icon(Icons.close, size: 17),
             tooltip: 'Đóng thông báo',
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
