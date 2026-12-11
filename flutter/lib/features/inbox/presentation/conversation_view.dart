@@ -427,29 +427,30 @@ class _MessageComposer extends StatelessWidget {
               child: Tooltip(
                 message: 'Gửi tin nhắn',
                 child: SizedBox(
-              height: 48,
-              child: FilledButton(
-                onPressed: isSending || isLoading ? null : onSend,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: AppColors.surfaceSelected,
-                  disabledForegroundColor: AppColors.mutedText,
-                  padding: const EdgeInsets.symmetric(horizontal: 17),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: isSending || isLoading ? null : onSend,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.surfaceSelected,
+                      disabledForegroundColor: AppColors.mutedText,
+                      padding: const EdgeInsets.symmetric(horizontal: 17),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: isSending
+                        ? const SizedBox(
+                            width: 17,
+                            height: 17,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.arrow_upward, size: 18),
                   ),
-                ),
-                child: isSending
-                    ? const SizedBox(
-                        width: 17,
-                        height: 17,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.arrow_upward, size: 18),
                 ),
               ),
             ),
