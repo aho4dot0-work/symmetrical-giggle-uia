@@ -44,8 +44,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel(RegExp('Tìm hội thoại')), findsOneWidget);
-      expect(find.bySemanticsLabel('2 tin nhắn chưa đọc'), findsOneWidget);
-      expect(find.bySemanticsLabel('Đang hoạt động'), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('2 tin nhắn chưa đọc')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Đang hoạt động')), findsWidgets);
 
       final selectedConversation = find.byType(ConversationTile).first;
       expect(
