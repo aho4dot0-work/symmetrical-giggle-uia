@@ -197,6 +197,7 @@ jobs:
           google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/messaging-inbox.png http://127.0.0.1:8765/
           google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/workspace-overview.png 'http://127.0.0.1:8765/?preview=workspaces'
           google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-directory.png 'http://127.0.0.1:8765/?preview=people'
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-profile.png 'http://127.0.0.1:8765/?preview=people&profile=mai'
           google-chrome --version > flutter/build/evidence/desktop-environment.txt
           echo "Viewport: 1440x960; devicePixelRatio: 1; target: Flutter Web release" >> flutter/build/evidence/desktop-environment.txt
       - name: Enable KVM group permissions
