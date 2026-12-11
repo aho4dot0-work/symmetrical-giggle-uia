@@ -181,12 +181,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(WorkspaceDetailPage), findsOneWidget);
 
-      final tasksTab = find.text('Công việc').first;
+      final tasksTab = find.widgetWithText(Tab, 'Công việc');
       await tester.ensureVisible(tasksTab);
       await tester.pumpAndSettle();
       await tester.tap(tasksTab);
       await tester.pumpAndSettle();
 
+      expect(find.text('Danh sách công việc'), findsOneWidget);
       final checkboxes = find.byType(Checkbox);
       expect(checkboxes, findsWidgets);
       expect(tester.getSize(checkboxes.first).height, greaterThanOrEqualTo(48));
