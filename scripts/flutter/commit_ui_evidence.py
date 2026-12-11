@@ -73,12 +73,23 @@ def main() -> None:
     destinations = {
         ("messaging", "inbox", "mobile.png"): BUILD_EVIDENCE / "mobile" / "messaging-inbox.png",
         ("messaging", "inbox", "desktop.png"): BUILD_EVIDENCE / "desktop" / "messaging-inbox.png",
+        ("messaging", "inbox", "landscape.png"): BUILD_EVIDENCE / "mobile" / "landscape" / "messaging-inbox.png",
+        ("messaging", "inbox", "tablet.png"): BUILD_EVIDENCE / "mobile" / "tablet" / "messaging-inbox.png",
+        ("messaging", "inbox", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "messaging-inbox.png",
         ("messaging", "conversation", "mobile.png"): BUILD_EVIDENCE / "mobile" / "messaging-conversation.png",
+        ("messaging", "conversation", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "messaging-conversation.png",
         ("workspace", "overview", "mobile.png"): BUILD_EVIDENCE / "mobile" / "workspace-list.png",
         ("workspace", "overview", "desktop.png"): BUILD_EVIDENCE / "desktop" / "workspace-overview.png",
+        ("workspace", "overview", "landscape.png"): BUILD_EVIDENCE / "mobile" / "landscape" / "workspace-overview.png",
+        ("workspace", "overview", "tablet.png"): BUILD_EVIDENCE / "mobile" / "tablet" / "workspace-overview.png",
+        ("workspace", "overview", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "workspace-overview.png",
         ("workspace", "detail", "mobile.png"): BUILD_EVIDENCE / "mobile" / "workspace-detail.png",
+        ("workspace", "detail", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "workspace-detail.png",
         ("people", "directory", "mobile.png"): BUILD_EVIDENCE / "mobile" / "people-directory.png",
         ("people", "directory", "desktop.png"): BUILD_EVIDENCE / "desktop" / "people-directory.png",
+        ("people", "directory", "landscape.png"): BUILD_EVIDENCE / "mobile" / "landscape" / "people-directory.png",
+        ("people", "directory", "tablet.png"): BUILD_EVIDENCE / "mobile" / "tablet" / "people-directory.png",
+        ("people", "directory", "narrow-window.png"): BUILD_EVIDENCE / "mobile" / "narrow-window" / "people-directory.png",
     }
 
     for (feature, screen, name), source in destinations.items():
@@ -91,8 +102,20 @@ def main() -> None:
     desktop_environment = (
         BUILD_EVIDENCE / "desktop-environment.txt"
     ).read_text(encoding="utf-8").strip().splitlines()
+    landscape_environment = (
+        BUILD_EVIDENCE / "landscape-environment.txt"
+    ).read_text(encoding="utf-8").strip().splitlines()
+    tablet_environment = (
+        BUILD_EVIDENCE / "tablet-environment.txt"
+    ).read_text(encoding="utf-8").strip().splitlines()
+    narrow_window_environment = (
+        BUILD_EVIDENCE / "narrow-window-environment.txt"
+    ).read_text(encoding="utf-8").strip().splitlines()
     mobile_details = "; ".join(mobile_environment)
     desktop_details = "; ".join(desktop_environment)
+    landscape_details = "; ".join(landscape_environment)
+    tablet_details = "; ".join(tablet_environment)
+    narrow_window_details = "; ".join(narrow_window_environment)
     workflow_run = os.environ.get("GITHUB_RUN_ID", "unknown")
 
     record = f"""# Nghiệm thu giao diện Flutter — đợt đầu
@@ -139,6 +162,12 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - **DPI / device pixel ratio:** 1.
 - **Build variant:** Flutter Web release.
 
+### Responsive runtime bổ sung
+
+- **Landscape phone:** {landscape_details}.
+- **Tablet-sized viewport:** {tablet_details}. Đây là kích thước hiển thị mô phỏng trên Pixel 6 Emulator, không phải thiết bị tablet vật lý.
+- **Narrow-window viewport:** {narrow_window_details}. Cấu hình này kiểm tra bố cục compact ở chiều rộng khoảng 480 logical pixels; không được xem là phiên chạy Android multi-window/split-screen.
+
 ### Danh sách kiểm tra
 
 - [x] Ứng dụng chạy thực tế trên Android Emulator.
@@ -150,6 +179,9 @@ Giao diện Flutter được xây dựng với hệ thống điều hướng, ph
 - [ ] Người rà soát đã đối chiếu các nguyên tắc thiết kế giao diện Flutter.
 - [ ] Người rà soát đã kiểm tra ảnh không chứa thông tin xác thực hoặc dữ liệu cá nhân.
 - [x] Flutter analyze, widget tests, Web build và Android APK build đạt.
+- [x] Đã chụp runtime landscape phone, tablet-sized viewport và narrow-window viewport trên Android Emulator.
+- [ ] Android multi-window/split-screen thực tế và thiết bị tablet vật lý đã được nghiệm thu.
+- [ ] TalkBack trên thiết bị và điều hướng focus bằng bàn phím trên mọi feature đã được kiểm tra trực tiếp.
 - [ ] Toàn bộ workflow và hồ sơ đã được kiểm tra trên revision được đề nghị hợp nhất.
 - [ ] Documentation CI xác nhận hồ sơ và manifest sau khi commit.
 
@@ -182,6 +214,15 @@ Các màn hình sử dụng dữ liệu preview có nhãn nhận biết. UI stat
 **People — Directory**
 - Mobile: [mobile.png](evidence/flutter/people/directory/{source_sha}/mobile.png)
 - Desktop: [desktop.png](evidence/flutter/people/directory/{source_sha}/desktop.png)
+- Landscape phone: [landscape.png](evidence/flutter/people/directory/{source_sha}/landscape.png)
+- Tablet-sized viewport: [tablet.png](evidence/flutter/people/directory/{source_sha}/tablet.png)
+- Narrow window: [narrow-window.png](evidence/flutter/people/directory/{source_sha}/narrow-window.png)
+
+**Responsive variants**
+- Messaging inbox: [landscape](evidence/flutter/messaging/inbox/{source_sha}/landscape.png) · [tablet](evidence/flutter/messaging/inbox/{source_sha}/tablet.png) · [narrow window](evidence/flutter/messaging/inbox/{source_sha}/narrow-window.png).
+- Messaging conversation in narrow window: [narrow-window.png](evidence/flutter/messaging/conversation/{source_sha}/narrow-window.png).
+- Workspace overview: [landscape](evidence/flutter/workspace/overview/{source_sha}/landscape.png) · [tablet](evidence/flutter/workspace/overview/{source_sha}/tablet.png) · [narrow window](evidence/flutter/workspace/overview/{source_sha}/narrow-window.png).
+- Workspace detail in narrow window: [narrow-window.png](evidence/flutter/workspace/detail/{source_sha}/narrow-window.png).
 
 ## Kết quả
 
