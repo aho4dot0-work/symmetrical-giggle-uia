@@ -486,18 +486,18 @@ class _InlineError extends StatelessWidget {
         ),
         color: AppColors.accentSoft,
         child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(color: AppColors.accent, fontSize: 12),
+          children: [
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(color: AppColors.accent, fontSize: 12),
+              ),
             ),
-          ),
-          IconButton(
-            onPressed: onDismiss,
-            icon: const Icon(Icons.close, size: 17),
-            tooltip: 'Đóng thông báo',
-          ),
+            IconButton(
+              onPressed: onDismiss,
+              icon: const Icon(Icons.close, size: 17),
+              tooltip: 'Đóng thông báo',
+            ),
           ],
         ),
       ),
