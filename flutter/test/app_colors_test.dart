@@ -38,4 +38,31 @@ void main() {
       }
     }
   });
+
+  test('action, navigation and avatar colors meet contrast thresholds', () {
+    const textPairs = [
+      (Colors.white, AppColors.accent),
+      (Colors.white, AppColors.negative),
+      (AppColors.accent, AppColors.accentSoft),
+      (AppColors.text, AppColors.avatarRose),
+      (AppColors.text, AppColors.avatarSage),
+      (AppColors.text, AppColors.avatarBlue),
+      (AppColors.text, AppColors.avatarSand),
+      (AppColors.text, AppColors.avatarLilac),
+      (AppColors.text, Color(0xFFD9D0C2)),
+    ];
+    const iconPairs = [
+      (Colors.white, AppColors.railSelected),
+      (Color(0xFFB9BAB1), AppColors.rail),
+      (AppColors.accent, AppColors.surfaceRaised),
+      (AppColors.positive, AppColors.surface),
+    ];
+
+    for (final (foreground, background) in textPairs) {
+      expect(contrastRatio(foreground, background), greaterThanOrEqualTo(4.5));
+    }
+    for (final (foreground, background) in iconPairs) {
+      expect(contrastRatio(foreground, background), greaterThanOrEqualTo(3));
+    }
+  });
 }
