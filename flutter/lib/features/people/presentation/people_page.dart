@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_avatar.dart';
+import '../../../core/widgets/page_heading.dart';
+import '../data/preview_people.dart';
+import '../domain/person.dart';
+
+class PeoplePage extends StatefulWidget {
+  const PeoplePage({super.key});
+
+  @override
+  State<PeoplePage> createState() => _PeoplePageState();
+}
+
+class _PeoplePageState extends State<PeoplePage> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Person> get _filteredPeople {
+    final query = _query.trim().toLowerCase();
+    if (query.isEmpty) {
+      return PreviewPeople.all;
+    }
+
+    return PreviewPeople.all.where((person) {
+      return (person.name + ' ' + person.role).toLowerCase().contains(query);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const PageHeading(
+          title: 'Mọi người',
+          description: 'Những người bạn có thể kết nối',
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: const InputDecoration(
+                hintText: 'Tìm theo tên hoặc vai trò',
+                prefixIcon: Icon(Icons.search, size: 19),
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: _filteredPeople.isEmpty
+              ? Center(
+                  child: Text(
+                    'Không tìm thấy thành viên phù hợp',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
+                  itemCount: _filteredPeople.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: AppSpacing.xs),
+                  itemBuilder: (context, index) {
+                    return _PersonRow(person: _filteredPeople[index]);
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({required this.person});
+
+  final Person person;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          AppAvatar(
+            initials: person.initials,
+            color: person.avatarColor,
+            isOnline: person.isOnline,
+            size: 44,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  person.name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  person.role,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (person.mutualConnections > 0) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    person.mutualConnections.toString() + ' bạn chung',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (person.isOnline)
+            const Text(
+              'Đang hoạt động',
+              style: TextStyle(
+                color: AppColors.positive,
+                fontSize: 11,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
