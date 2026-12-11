@@ -48,6 +48,22 @@ void main() {
     expect(find.text('Viết tin nhắn'), findsOneWidget);
   });
 
+  testWidgets('sends a message in preview mode', (tester) async {
+    tester.view.physicalSize = const Size(1440, 960);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const RangoApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).last, 'Tin nhắn kiểm thử');
+    await tester.tap(find.byIcon(Icons.arrow_upward));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tin nhắn kiểm thử'), findsOneWidget);
+  });
+
   testWidgets('switches to the workspace feature', (tester) async {
     tester.view.physicalSize = const Size(1440, 960);
     tester.view.devicePixelRatio = 1;

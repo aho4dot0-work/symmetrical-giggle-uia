@@ -14,13 +14,11 @@ class ConversationView extends StatefulWidget {
     required this.controller,
     this.showBackButton = false,
     this.onBack,
-    this.showDetails = false,
   });
 
   final InboxController controller;
   final bool showBackButton;
   final VoidCallback? onBack;
-  final bool showDetails;
 
   @override
   State<ConversationView> createState() => _ConversationViewState();
@@ -29,6 +27,8 @@ class ConversationView extends StatefulWidget {
 class _ConversationViewState extends State<ConversationView> {
   final TextEditingController _composerController = TextEditingController();
   final ScrollController _messageScrollController = ScrollController();
+  String? _lastConversationId;
+  int _lastMessageCount = -1;
 
   @override
   void dispose() {
@@ -37,14 +37,42 @@ class _ConversationViewState extends State<ConversationView> {
     super.dispose();
   }
 
-  void _sendMessage() {
+  Future<void> _sendMessage() async {
     final text = _composerController.text.trim();
     if (text.isEmpty || widget.controller.isSending) {
       return;
     }
 
-    _composerController.clear();
-    unawaited(widget.controller.sendMessage(text));
+    await widget.controller.sendMessage(text);
+    if (!mounted) {
+      return;
+    }
+    if (widget.controller.errorMessage == null) {
+      _composerController.clear();
+    }
+  }
+
+  void _scrollToLatestMessage(String? conversationId, int messageCount) {
+    if (_lastConversationId == conversationId &&
+        _lastMessageCount == messageCount) {
+      return;
+    }
+
+    _lastConversationId = conversationId;
+    _lastMessageCount = messageCount;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_messageScrollController.hasClients) {
+        return;
+      }
+      unawaited(
+        _messageScrollController.animateTo(
+          _messageScrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+        ),
+      );
+    });
   }
 
   @override
@@ -53,6 +81,11 @@ class _ConversationViewState extends State<ConversationView> {
       listenable: widget.controller,
       builder: (context, child) {
         final conversation = widget.controller.selectedConversation;
+        _scrollToLatestMessage(
+          widget.controller.selectedConversationId,
+          widget.controller.messages.length,
+        );
+
         if (conversation == null) {
           return const Center(
             child: Text('Chọn một hội thoại để bắt đầu'),
@@ -87,7 +120,7 @@ class _ConversationViewState extends State<ConversationView> {
             _MessageComposer(
               controller: _composerController,
               isSending: widget.controller.isSending,
-              onSend: _sendMessage,
+              onSend: () => unawaited(_sendMessage()),
             ),
           ],
         );
