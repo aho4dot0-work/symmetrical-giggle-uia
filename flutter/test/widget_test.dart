@@ -44,9 +44,16 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const RangoApp());
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pump();
 
+    debugPrint(
+      'mobile conversation tiles: ' +
+          find.byType(ConversationTile).evaluate().length.toString() +
+          ', loading indicators: ' +
+          find.byType(CircularProgressIndicator).evaluate().length.toString(),
+    );
+    expect(find.byType(ConversationTile), findsNWidgets(4));
     await tester.tap(find.text('Mai Anh').first);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
