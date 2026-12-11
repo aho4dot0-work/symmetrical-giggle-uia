@@ -121,10 +121,8 @@ void main() {
     await tester.pumpAndSettle();
     final detail = find.byType(WorkspaceDetailPage);
     expect(detail, findsOneWidget);
-    Finder tab(String label) => find.descendant(
-      of: detail,
-      matching: find.widgetWithText(Tab, label),
-    );
+    Finder tab(String label) =>
+        find.descendant(of: detail, matching: find.widgetWithText(Tab, label));
     Finder content(String label) =>
         find.descendant(of: detail, matching: find.text(label));
 
@@ -134,10 +132,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(content('Danh sách công việc'), findsOneWidget);
-    final checkbox = find.descendant(
-      of: detail,
-      matching: find.byType(Checkbox),
-    ).first;
+    final checkbox = find
+        .descendant(of: detail, matching: find.byType(Checkbox))
+        .first;
     await tester.tap(checkbox);
     await tester.pumpAndSettle();
     expect(tester.widget<Checkbox>(checkbox).value, isTrue);
