@@ -82,6 +82,8 @@ class _PeoplePageState extends State<PeoplePage> {
       showDialog<void>(
         context: context,
         builder: (_) => Dialog(
+          backgroundColor: AppColors.surface,
+          surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
