@@ -70,6 +70,7 @@ class AccessibilityTreeTests(unittest.TestCase):
         nodes = [
             ET.Element("node", text="Tìm hội thoại"),
             ET.Element("node", **{"content-desc": "2 tin nhắn chưa đọc"}),
+            ET.Element("node", hint="Nhập tên hoặc nội dung"),
         ]
 
         with patch.object(
@@ -78,7 +79,11 @@ class AccessibilityTreeTests(unittest.TestCase):
             return_value=("<hierarchy />", nodes),
         ):
             capture_mobile_runtime.require_accessibility_labels(
-                ["Tìm hội thoại", "2 tin nhắn chưa đọc"]
+                [
+                    "Tìm hội thoại",
+                    "2 tin nhắn chưa đọc",
+                    "Nhập tên hoặc nội dung",
+                ]
             )
 
     def test_reports_missing_accessibility_labels(self) -> None:
