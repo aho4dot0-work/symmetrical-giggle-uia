@@ -8,7 +8,6 @@ import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/page_heading.dart';
 import '../data/preview_workspaces.dart';
 import '../domain/workspace.dart';
-import 'workspace_detail_page.dart';
 
 class WorkspacesPage extends StatefulWidget {
   const WorkspacesPage({super.key});
