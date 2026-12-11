@@ -252,10 +252,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final profileAction = find.byWidgetPredicate(
-      (widget) =>
-          widget is Semantics &&
-          widget.properties.label ==
-              'Mở hồ sơ của Mai Anh, Product designer, 8 bạn chung, Đang hoạt động',
+      (widget) => widget is Semantics && widget.properties.label == 'Mở hồ sơ của Mai Anh, Product designer, 8 bạn chung, Đang hoạt động',
     );
     expect(profileAction, findsOneWidget);
     await tester.tap(profileAction);
