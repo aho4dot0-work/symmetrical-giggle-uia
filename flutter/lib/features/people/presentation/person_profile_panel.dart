@@ -35,8 +35,8 @@ class _PersonProfilePanelState extends State<PersonProfilePanel> {
         title: Text(shouldBlock ? 'Chặn người này?' : 'Bỏ chặn người này?'),
         content: Text(
           shouldBlock
-              ? 'Chặn \${widget.person.name}? Hai tài khoản sẽ không thể tạo hoặc chấp nhận lời mời kết bạn mới.'
-              : 'Bỏ chặn \${widget.person.name}? Hai tài khoản có thể gửi hoặc chấp nhận lời mời kết bạn trở lại.',
+              ? 'Chặn ${widget.person.name}? Hai tài khoản sẽ không thể tạo hoặc chấp nhận lời mời kết bạn mới.'
+              : 'Bỏ chặn ${widget.person.name}? Hai tài khoản có thể gửi hoặc chấp nhận lời mời kết bạn trở lại.',
         ),
         actions: [
           TextButton(
@@ -64,7 +64,7 @@ class _PersonProfilePanelState extends State<PersonProfilePanel> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Bỏ tắt tiếng?'),
-          content: Text('Bỏ tắt tiếng \${widget.person.name}?'),
+          content: Text('Bỏ tắt tiếng ${widget.person.name}?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -158,7 +158,7 @@ class _PersonProfilePanelState extends State<PersonProfilePanel> {
                       if (person.mutualConnections > 0) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          '\${person.mutualConnections} bạn chung',
+                          '${person.mutualConnections} bạn chung',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ],
@@ -214,7 +214,7 @@ class _PersonProfilePanelState extends State<PersonProfilePanel> {
             if (_mutedFor != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'Đã tắt tiếng: \$_mutedFor (bản xem trước)',
+                'Đã tắt tiếng: $_mutedFor (bản xem trước)',
                 style: const TextStyle(color: AppColors.secondaryText),
               ),
             ],
