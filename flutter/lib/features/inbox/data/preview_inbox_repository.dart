@@ -169,23 +169,20 @@ class PreviewInboxRepository implements InboxRepository {
     required String text,
   }) async {
     _messageSequence++;
+    final now = DateTime.now();
+    final timestamp = now.hour.toString().padLeft(2, '0') +
+        ':' +
+        now.minute.toString().padLeft(2, '0');
     final message = ChatMessage(
       id: 'preview-' + _messageSequence.toString(),
       author: 'Bạn',
       initials: 'B',
       text: text,
-      createdAt: TimeOfDay.now().format(const _TimeContext()),
+      createdAt: timestamp,
       isMine: true,
     );
     final thread = _messages.putIfAbsent(conversationId, () => []);
     thread.add(message);
     return message;
   }
-}
-
-class _TimeContext implements BuildContext {
-  const _TimeContext();
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
