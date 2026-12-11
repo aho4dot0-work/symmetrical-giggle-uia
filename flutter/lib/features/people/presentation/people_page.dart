@@ -188,8 +188,7 @@ class _PersonRow extends StatelessWidget {
     final semanticLabel = [
       'Mở hồ sơ của ${person.name}',
       person.role,
-      if (person.mutualConnections > 0)
-        '${person.mutualConnections} bạn chung',
+      if (person.mutualConnections > 0) '${person.mutualConnections} bạn chung',
       if (person.isOnline) 'Đang hoạt động',
     ].join(', ');
 
