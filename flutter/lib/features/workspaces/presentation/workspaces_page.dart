@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/page_heading.dart';
+import '../../../core/widgets/preview_notice.dart';
 import '../data/preview_workspaces.dart';
 import '../domain/workspace.dart';
 
@@ -213,86 +214,96 @@ class WorkspaceDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(28, 28, 28, 20),
-            child: Row(
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: AppColors.avatar(workspace.avatarTone),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    workspace.initials,
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        workspace.name,
-                        style: Theme.of(context).textTheme.headlineSmall,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < AppBreakpoints.inboxSplit;
+        return DefaultTabController(
+          length: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 28, 28, 20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        color: AppColors.avatar(workspace.avatarTone),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      const SizedBox(height: 4),
+                      alignment: Alignment.center,
+                      child: Text(
+                        workspace.initials,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            workspace.name,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            workspace.description,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          if (compact) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            const PreviewNotice(),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (!compact) ...[
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
-                        workspace.description,
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        'Dữ liệu xem trước',
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'Dữ liệu xem trước',
-                  style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: AppColors.accent,
+                unselectedLabelColor: AppColors.secondaryText,
+                indicatorColor: AppColors.accent,
+                tabs: [
+                  Tab(text: 'Tổng quan'),
+                  Tab(text: 'Công việc'),
+                  Tab(text: 'Thành viên'),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _WorkspaceOverview(workspace: workspace),
+                    _WorkspaceTasks(
+                      key: ValueKey(workspace.id),
+                      workspace: workspace,
+                    ),
+                    _WorkspaceMembers(workspace: workspace),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          const TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            labelColor: AppColors.accent,
-            unselectedLabelColor: AppColors.secondaryText,
-            indicatorColor: AppColors.accent,
-            tabs: [
-              Tab(text: 'Tổng quan'),
-              Tab(text: 'Công việc'),
-              Tab(text: 'Thành viên'),
+              ),
             ],
           ),
-          Expanded(
-            child: TabBarView(
-              children: [
-                _WorkspaceOverview(workspace: workspace),
-                _WorkspaceTasks(
-                  key: ValueKey(workspace.id),
-                  workspace: workspace,
-                ),
-                _WorkspaceMembers(workspace: workspace),
-              ],
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
-}
 
 class _WorkspaceOverview extends StatelessWidget {
   const _WorkspaceOverview({required this.workspace});
@@ -305,29 +316,32 @@ class _WorkspaceOverview extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Thành viên',
-                value: workspace.members.length.toString(),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _SummaryMetric(
+                  label: 'Thành viên',
+                  value: workspace.members.length.toString(),
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Công việc đang mở',
-                value: workspace.openTaskCount.toString(),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _SummaryMetric(
+                  label: 'Công việc đang mở',
+                  value: workspace.openTaskCount.toString(),
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _SummaryMetric(
-                label: 'Đã hoàn thành',
-                value: completed.toString(),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _SummaryMetric(
+                  label: 'Đã hoàn thành',
+                  value: completed.toString(),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.xxl),
         Text(

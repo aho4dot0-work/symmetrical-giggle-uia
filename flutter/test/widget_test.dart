@@ -121,6 +121,20 @@ void main() {
     await tester.pumpAndSettle();
     final detail = find.byType(WorkspaceDetailPage);
     expect(detail, findsOneWidget);
+    final description = find.descendant(
+      of: detail,
+      matching: find.text('Thiết kế, nghiên cứu và phát triển sản phẩm'),
+    );
+    final previewNotice = find.descendant(
+      of: detail,
+      matching: find.text('Dữ liệu xem trước'),
+    );
+    expect(description, findsOneWidget);
+    expect(previewNotice, findsOneWidget);
+    expect(
+      tester.getRect(previewNotice).top,
+      greaterThanOrEqualTo(tester.getRect(description).bottom),
+    );
     Finder tab(String label) =>
         find.descendant(of: detail, matching: find.widgetWithText(Tab, label));
     Finder content(String label) =>
