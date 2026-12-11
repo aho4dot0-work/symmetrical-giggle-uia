@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/app/app_section.dart';
 import 'package:symmetrical_giggle/app/rango_app.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/conversation_list.dart';
+import 'package:symmetrical_giggle/features/inbox/presentation/conversation_view.dart';
 import 'package:symmetrical_giggle/features/inbox/presentation/inbox_page.dart';
 import 'package:symmetrical_giggle/features/workspaces/presentation/workspaces_page.dart';
 
@@ -59,6 +60,40 @@ void main() {
       find.descendant(
         of: find.byType(ConversationPage),
         matching: find.text('Dữ liệu xem trước'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows conversation presence only on the avatar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const RangoApp());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+
+    await tester.tap(find.text('Mai Anh').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    final conversationView = find.byType(ConversationView);
+    expect(conversationView, findsOneWidget);
+    expect(
+      find.descendant(
+        of: conversationView,
+        matching: find.byIcon(Icons.circle),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: conversationView,
+        matching: find.text('Đang hoạt động'),
       ),
       findsOneWidget,
     );
