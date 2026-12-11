@@ -85,13 +85,17 @@ class _ConversationListState extends State<ConversationList> {
                 const SizedBox(height: AppSpacing.md),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Tìm hội thoại',
-                    prefixIcon: Icon(Icons.search, size: 19),
-                    isDense: true,
+                child: Semantics(
+                  label: 'Tìm hội thoại',
+                  textField: true,
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: const InputDecoration(
+                      hintText: 'Tìm hội thoại',
+                      prefixIcon: Icon(Icons.search, size: 19),
+                      isDense: true,
+                    ),
                   ),
                 ),
               ),
@@ -160,10 +164,12 @@ class ConversationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
-      child: Material(
-        color: isSelected ? AppColors.surfaceSelected : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
+      child: Semantics(
+        selected: isSelected,
+        child: Material(
+          color: isSelected ? AppColors.surfaceSelected : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
           child: Padding(
@@ -174,6 +180,9 @@ class ConversationTile extends StatelessWidget {
                   initials: conversation.initials,
                   color: AppColors.avatar(conversation.avatarTone),
                   isOnline: conversation.isOnline,
+                  semanticStatusLabel: conversation.isOnline
+                      ? 'Đang hoạt động'
+                      : null,
                   size: 43,
                 ),
                 const SizedBox(width: 11),
@@ -214,16 +223,20 @@ class ConversationTile extends StatelessWidget {
                 ),
                 if (conversation.unreadCount > 0) ...[
                   const SizedBox(width: 8),
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: AppColors.accent,
-                      shape: BoxShape.circle,
+                  Semantics(
+                    label: '${conversation.unreadCount} tin nhắn chưa đọc',
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: AppColors.accent,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ],
               ],
+            ),
             ),
           ),
         ),
@@ -254,7 +267,13 @@ class _ListMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              TextButton(onPressed: onAction, child: Text(actionLabel!)),
+              TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(actionLabel!),
+              ),
             ],
           ],
         ),
