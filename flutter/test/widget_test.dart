@@ -48,9 +48,6 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
 
-    debugPrint(
-      'mobile conversation tiles: ${find.byType(ConversationTile).evaluate().length}, loading indicators: ${find.byType(CircularProgressIndicator).evaluate().length}',
-    );
     expect(find.byType(ConversationTile), findsNWidgets(4));
     await tester.tap(find.text('Mai Anh').first);
     await tester.pump(const Duration(milliseconds: 400));
@@ -58,6 +55,7 @@ void main() {
 
     expect(find.byTooltip('Quay lại danh sách'), findsOneWidget);
     expect(find.text('Viết tin nhắn'), findsOneWidget);
+    expect(find.text('Dữ liệu xem trước'), findsOneWidget);
   });
 
   testWidgets('sends a message in preview mode', (tester) async {
@@ -94,6 +92,42 @@ void main() {
 
     expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
     expect(find.text('Engineering'), findsOneWidget);
+  });
+
+
+  testWidgets('opens workspace details and switches tabs', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const RangoApp());
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.workspaces_outline));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    await tester.tap(find.text('Sản phẩm').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.text('Tổng quan'), findsOneWidget);
+    await tester.tap(find.text('Công việc'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.text('Danh sách công việc'), findsOneWidget);
+    expect(find.byType(Checkbox), findsWidgets);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+
+    await tester.tap(find.text('Thành viên').first);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.text('Mai Anh'), findsOneWidget);
   });
 
   testWidgets('opens the requested preview section', (tester) async {
