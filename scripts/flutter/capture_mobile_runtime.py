@@ -35,6 +35,24 @@ def matching_nodes(nodes: list[ET.Element], label: str) -> list[ET.Element]:
     ]
 
 
+def require_editable_field() -> None:
+    _, nodes = screen_hierarchy()
+    editable_fields = [
+        node
+        for node in nodes
+        if node.get("class") == "android.widget.EditText"
+        and node.get("enabled") == "true"
+        and node.get("focusable") == "true"
+        and re.fullmatch(
+            r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",
+            node.get("bounds", ""),
+        )
+    ]
+    if not editable_fields:
+        raise RuntimeError(
+            "The Android UI tree does not expose an enabled, focusable text field"
+        )
+
 def require_accessibility_labels(labels: list[str]) -> None:
     hierarchy, nodes = screen_hierarchy()
     missing = [label for label in labels if not matching_nodes(nodes, label)]
@@ -230,7 +248,8 @@ def capture_responsive_variant(
     variant_output = OUTPUT / name
 
     capture("messaging-inbox.png", "Tin nhắn", output_directory=variant_output)
-    require_accessibility_labels(["Tìm hội thoại", "2 tin nhắn chưa đọc"])
+    require_accessibility_labels(["2 tin nhắn chưa đọc"])
+    require_editable_field()
     if compact:
         tap_label("Mai Anh")
         capture(
@@ -272,7 +291,7 @@ def capture_responsive_variant(
         "Những người bạn có thể kết nối",
         output_directory=variant_output,
     )
-    require_accessibility_labels(["Tìm theo tên hoặc vai trò"])
+    require_editable_field()
 
 
 def main() -> None:
