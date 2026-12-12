@@ -43,7 +43,7 @@ Các thành phần giao diện dùng lại cần có mục đích rõ ràng và 
 
 ## Kết nối Backend
 
-Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường thông qua Gradle properties, biến môi trường hoặc `local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy phát triển.
+Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường qua biến `CHATAPP_API_BASE_URL` (ưu tiên cao nhất), sau đó mới đến Gradle properties. Mặc định Debug dùng `http://10.0.2.2:8081/` trên Android Emulator. Thiết bị thật có thể dùng HTTPS endpoint do ngrok cấp; hostname không được hard-code trong mã nguồn hoặc Network Security Config.
 
 Các yêu cầu cần mang access token theo cơ chế xác thực mà Backend cung cấp. Việc làm mới token và xử lý phiên hết hạn cần được tập trung để các màn hình dùng chung một quy trình xác thực.
 
