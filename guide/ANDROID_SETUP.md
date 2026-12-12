@@ -44,12 +44,15 @@ $env:CHATAPP_API_BASE_URL = "https://YOUR_NGROK_HOST/"
 .\gradlew.bat installDebug
 ~~~
 
-Không đặt hostname ngrok cố định trong Gradle hoặc Network Security Config. URL thay đổi cần build và cài lại ứng dụng. Xem [Hướng dẫn ngrok](NGROK_SETUP.md).
+Release build yêu cầu `CHATAPP_API_BASE_URL` là endpoint HTTPS; `validateReleaseApiBaseUrl` được chạy trước `preReleaseBuild` và từ chối thiếu endpoint hoặc HTTP. Ví dụ build Release: `CHATAPP_API_BASE_URL=https://YOUR_NGROK_HOST/ ./gradlew assembleRelease`. Không đặt hostname ngrok cố định trong Gradle hoặc Network Security Config. URL thay đổi cần build và cài lại ứng dụng. Xem [Hướng dẫn ngrok](NGROK_SETUP.md).
 
 ## Build và test
 
 ~~~bash
 ./gradlew testDebugUnitTest assembleDebug
+
+# Release yêu cầu CHATAPP_API_BASE_URL là HTTPS
+CHATAPP_API_BASE_URL=https://YOUR_NGROK_HOST/ ./gradlew assembleRelease
 ~~~
 
 Để cài lên thiết bị đang kết nối, dùng ./gradlew installDebug. Hướng dẫn tạo máy ảo ở [Android Emulator](ANDROID_EMULATOR.md); hướng dẫn thiết bị thật ở [Cài đặt APK](ANDROID_DEVICE_INSTALL.md).

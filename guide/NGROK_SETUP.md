@@ -35,7 +35,7 @@ $env:CHATAPP_API_BASE_URL = "https://YOUR_NGROK_HOST/"
 .\gradlew.bat installDebug
 ~~~
 
-Để chỉ build APK thay vì cài trực tiếp, thay `installDebug` bằng `assembleDebug`. URL được đóng gói vào `BuildConfig.API_BASE_URL`; sau khi endpoint thay đổi, cần build và cài lại ứng dụng. Biến môi trường có độ ưu tiên cao hơn Gradle properties. Khi không khai báo biến này, Debug mặc định dùng `http://10.0.2.2:8081/` cho Android Emulator.
+Để chỉ build APK Debug thay vì cài trực tiếp, thay `installDebug` bằng `assembleDebug`. URL được đóng gói vào `BuildConfig.API_BASE_URL`; sau khi endpoint thay đổi, cần build và cài lại ứng dụng. Biến môi trường có độ ưu tiên cao hơn Gradle properties. Khi không khai báo biến này, Debug mặc định dùng `http://10.0.2.2:8081/` cho Android Emulator. Release không dùng fallback localhost: `preReleaseBuild` chạy `validateReleaseApiBaseUrl` và từ chối endpoint thiếu hoặc không phải HTTPS. Build Release bằng `CHATAPP_API_BASE_URL=https://YOUR_NGROK_HOST/ ./gradlew assembleRelease`.
 
 ## Cấu hình Backend và CORS
 

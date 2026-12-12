@@ -11,6 +11,37 @@ if (file("google-services.json").isFile) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+val configuredApiBaseUrlProvider = providers.environmentVariable("CHATAPP_API_BASE_URL")
+    .orElse(providers.gradleProperty("chatappApiBaseUrl"))
+    .orElse(providers.gradleProperty("chatAppApiBaseUrl"))
+
+val apiBaseUrlProvider = configuredApiBaseUrlProvider
+    .orElse("http://10.0.2.2:8081/")
+
+val validateReleaseApiBaseUrl = tasks.register("validateReleaseApiBaseUrl") {
+    group = "verification"
+    description = "Requires an HTTPS API endpoint for Android Release builds."
+
+    doLast {
+        val configuredApiBaseUrl = configuredApiBaseUrlProvider.orNull?.trim()
+            ?: throw GradleException(
+                "CHATAPP_API_BASE_URL must be set to an HTTPS endpoint for Release builds."
+            )
+
+        if (!configuredApiBaseUrl.startsWith("https://", ignoreCase = true)) {
+            throw GradleException(
+                "Release builds require CHATAPP_API_BASE_URL to use HTTPS."
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "preReleaseBuild") {
+        dependsOn(validateReleaseApiBaseUrl)
+    }
+}
+
 android {
     namespace = "com.app.chatapp"
     compileSdk = 36
@@ -23,11 +54,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        val apiBaseUrlProvider = providers.environmentVariable("CHATAPP_API_BASE_URL")
-            .orElse(providers.gradleProperty("chatappApiBaseUrl"))
-            .orElse(providers.gradleProperty("chatAppApiBaseUrl"))
-            .orElse("http://10.0.2.2:8081/")
 
         val apiBaseUrl = apiBaseUrlProvider.get().trim().let { value ->
             if (value.endsWith("/")) value else "$value/"

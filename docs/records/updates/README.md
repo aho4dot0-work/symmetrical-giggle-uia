@@ -2,13 +2,13 @@
 
 Lưu bản ghi về thay đổi trạng thái, tiến độ, nội dung triển khai hoặc cập nhật theo từng thời điểm. Mỗi hồ sơ phải xác định phần thay đổi, revision liên quan, phạm vi và bằng chứng. Trang này không phải bản trạng thái hiện hành; hãy xem hồ sơ mới nhất trong chuỗi tương ứng.
 
-Mỗi đợt công việc phải có một hồ sơ update làm bản ghi gốc. Checklist và các hồ sơ thành phần dùng cùng phiên bản, liên kết hai chiều và nằm trong cùng Pull Request. Xem [Quy tắc quan hệ hồ sơ cập nhật và tài liệu thành phần](../../../maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md).
-
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi hồ sơ cập nhật phải giữ đầy đủ các mục trong [Mẫu hồ sơ](../RECORD_TEMPLATE.md), bao gồm thời điểm có múi giờ, phạm vi, kết quả, bằng chứng và công việc còn lại. Trước khi công bố, đối chiếu [Danh sách kiểm tra chất lượng tài liệu](../../../maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md).
 
 ## Hồ sơ cập nhật gần đây
 
-- [Chuẩn hóa lịch sử Flutter, hướng dẫn Android và quan hệ hồ sơ cập nhật 1.0.4.1](1.0.4.1_12122026_flutter-and-android-guides.md): hợp nhất lịch sử PR #29/#30, chuẩn hóa 22 checklist về phiên bản update cha, bổ sung guide Android và validator kiểm tra quan hệ hồ sơ.
+- [Chuẩn hóa lịch sử Flutter, hướng dẫn Android và quan hệ hồ sơ cập nhật 1.0.4.2](1.0.4.2_12122026_flutter-and-android-guides.md): tiếp tục PR #29 sau khi PR #31 đã làm sạch endpoint cá nhân; chuẩn hóa 22 checklist Flutter, 15 hướng dẫn phát triển và quan hệ update-cha.
+
+- [Loại bỏ endpoint ngrok cá nhân khỏi cấu hình Android 1.0.4.1](1.0.4.1_12122026_ngrok-endpoint-security-remediation.md): bỏ hostname cá nhân khỏi Gradle và Network Security Config, chuyển cấu hình Android sang environment-first; rà soát Ngrok Authtoken và ghi nhận giới hạn xử lý Git history.
 
 - [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
 
