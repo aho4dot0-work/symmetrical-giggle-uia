@@ -31,11 +31,20 @@ Có thể dùng Gradle property -Pgoogle.web_client_id=... hoặc biến môi tr
 
 ## API base URL
 
-API URL được đóng gói vào BuildConfig.API_BASE_URL. Build script ưu tiên Gradle property chatappApiBaseUrl (bao gồm giá trị project-level trong android/gradle.properties), sau đó là property tương thích chatAppApiBaseUrl, biến môi trường CHATAPP_API_BASE_URL và fallback trong mã build. Vì project-level property đã được khai báo, biến môi trường không ghi đè giá trị đó. Dùng tham số -PchatappApiBaseUrl=... để chọn endpoint cho từng lần build:
+API URL được đóng gói vào BuildConfig.API_BASE_URL. Build script ưu tiên biến môi trường CHATAPP_API_BASE_URL, sau đó mới đến Gradle properties chatappApiBaseUrl/chatAppApiBaseUrl. Khi không khai báo, Debug mặc định dùng http://10.0.2.2:8081/ cho Android Emulator. Để dùng ngrok hoặc endpoint HTTPS trên thiết bị thật, chỉ cần truyền endpoint qua biến môi trường:
 
 ~~~bash
-./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
+CHATAPP_API_BASE_URL=https://YOUR_NGROK_HOST/ ./gradlew installDebug
 ~~~
+
+Trên Windows PowerShell:
+
+~~~powershell
+$env:CHATAPP_API_BASE_URL = "https://YOUR_NGROK_HOST/"
+.\gradlew.bat installDebug
+~~~
+
+Không đặt hostname ngrok cố định trong Gradle hoặc Network Security Config. URL thay đổi cần build và cài lại ứng dụng. Xem [Hướng dẫn ngrok](NGROK_SETUP.md).
 
 ## Build và test
 
