@@ -13,7 +13,7 @@ Trạng thái thiết bị cần là device. Trên Windows, cài USB driver củ
 Tạo debug APK từ thư mục android/:
 
 ~~~bash
-./gradlew assembleDebug -PchatappApiBaseUrl=https://YOUR_HTTPS_API_HOST/
+CHATAPP_API_BASE_URL=https://YOUR_HTTPS_API_HOST/ ./gradlew assembleDebug
 ~~~
 
 APK nằm tại android/app/build/outputs/apk/debug/app-debug.apk. Cài hoặc cập nhật:
