@@ -5,10 +5,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../application/auth_controller.dart';
 
 class SignInPage extends StatefulWidget {
-  const SignInPage({
-    super.key,
-    required this.controller,
-  });
+  const SignInPage({super.key, required this.controller});
 
   final AuthController controller;
 
@@ -92,8 +89,8 @@ class _SignInPageState extends State<SignInPage> {
                           ),
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                                  ? 'Nhập email hoặc tên người dùng'
-                                  : null,
+                              ? 'Nhập email hoặc tên người dùng'
+                              : null,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
