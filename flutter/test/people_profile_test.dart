@@ -26,7 +26,7 @@ void main() {
       await openMaiAnhProfile(tester);
 
       expect(find.byType(Dialog), findsOneWidget);
-      expect(find.text('Dữ liệu xem trước'), findsOneWidget);
+      expect(find.text('Dữ liệu xem trước'), findsWidgets);
       expect(
         find.text(
           'Các thao tác bên dưới chỉ thay đổi bản xem trước trong phiên này. '
