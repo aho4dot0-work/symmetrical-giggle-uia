@@ -50,8 +50,8 @@ Các biến dưới đây được đọc trong cấu hình Spring Boot. Giá tr
 | `SPRING_MAIL_STARTTLS_ENABLE` | `true` | Bật STARTTLS |
 | `SPRING_MAIL_STARTTLS_REQUIRED` | `true` | Yêu cầu máy chủ hỗ trợ STARTTLS |
 | `APP_MAIL_FROM` | `noreply@example.com` | Địa chỉ người gửi hiển thị |
-| `APP_PUBLIC_BASE_URL` | `http://localhost:8081` | Địa chỉ công khai dùng trong liên kết do Backend tạo |
-| `APP_CORS_ALLOWED_ORIGINS` | Rỗng | Danh sách origin được phép truy cập từ trình duyệt |
+| `APP_PUBLIC_BASE_URL` | `http://localhost:8081` | Địa chỉ Backend dùng trong liên kết tuyệt đối do Backend tạo; khi dùng ngrok, có thể đặt bằng HTTPS forwarding endpoint |
+| `APP_CORS_ALLOWED_ORIGINS` | Rỗng | Danh sách origin của frontend trình duyệt được phép gọi REST/WebSocket; không cần cho Android Native |
 
 ## Lưu trữ tệp và thời hạn dữ liệu
 
@@ -87,7 +87,7 @@ API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token
 
 ## Dịch vụ tích hợp
 
-Ứng dụng Android nhận Google Web Client ID và khóa nhà cung cấp nội dung qua Gradle properties, biến môi trường hoặc `android/local.properties`. Riêng API base URL được đọc từ Gradle property `chatappApiBaseUrl` (bao gồm giá trị project-level trong `android/gradle.properties`), property tương thích `chatAppApiBaseUrl` hoặc biến môi trường `CHATAPP_API_BASE_URL`; build script không đọc API URL từ `android/local.properties`. Dùng `-PchatappApiBaseUrl=...` để ghi đè rõ ràng. Backend có thể nhận đường dẫn Firebase service account qua `FIREBASE_SERVICE_ACCOUNT_JSON`. Các giá trị cần được quản lý riêng theo môi trường và ngoài Git.
+Ứng dụng Android nhận Google Web Client ID và khóa nhà cung cấp nội dung qua Gradle properties, biến môi trường hoặc `android/local.properties`. API base URL được đọc ưu tiên từ biến môi trường `CHATAPP_API_BASE_URL`, sau đó mới đến Gradle properties `chatappApiBaseUrl` hoặc `chatAppApiBaseUrl`. Mặc định Debug là `http://10.0.2.2:8081/` cho Android Emulator. Endpoint ngrok/HTTPS được truyền qua `CHATAPP_API_BASE_URL`; không lưu hostname cá nhân trong Git hoặc Network Security Config. Build script không đọc API URL từ `android/local.properties`. Backend có thể nhận đường dẫn Firebase service account qua `FIREBASE_SERVICE_ACCOUNT_JSON`. Các giá trị cần được quản lý riêng theo môi trường và ngoài Git.
 
 ## Nguyên tắc quản lý
 
