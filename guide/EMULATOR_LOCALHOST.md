@@ -11,16 +11,16 @@ curl http://localhost:8081/actuator/health
 Từ thư mục android/, build và cài ứng dụng:
 
 ~~~bash
-./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
+./gradlew installDebug
 ~~~
 
 Windows PowerShell:
 
 ~~~powershell
-.\gradlew.bat installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
+.\gradlew.bat installDebug
 ~~~
 
-API URL được đóng gói tại build time vào BuildConfig.API_BASE_URL. Tham số -PchatappApiBaseUrl có độ ưu tiên cao hơn giá trị trong android/gradle.properties.
+API URL được đóng gói tại build time vào BuildConfig.API_BASE_URL. Khi không đặt CHATAPP_API_BASE_URL, build Debug dùng mặc định http://10.0.2.2:8081/. Nếu cần đổi endpoint, truyền CHATAPP_API_BASE_URL qua môi trường; biến này có độ ưu tiên cao hơn Gradle properties.
 
 Android 9 trở lên chặn HTTP cleartext theo mặc định. Ứng dụng có Network Security Config; do đó thuộc tính usesCleartextTraffic không thay thế cấu hình mạng. Build Debug được cấu hình riêng để cho phép HTTP phục vụ local emulator. Release vẫn yêu cầu HTTPS.
 
