@@ -1,6 +1,6 @@
 # Hồ sơ danh sách kiểm tra
 
-Mỗi checklist là hồ sơ thành phần của một đợt cập nhật và phải liên kết đến update cha. Phiên bản của checklist luôn kế thừa phiên bản update; không có chuỗi phiên bản checklist độc lập. Một update có thể có nhiều checklist snapshot. Xem [Quy tắc quan hệ hồ sơ cập nhật và tài liệu thành phần](../../../maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md) và [Hồ sơ cập nhật 1.0.4.1](../updates/1.0.4.2_12122026_flutter-and-android-guides.md).
+Mỗi checklist là hồ sơ thành phần của một đợt cập nhật và phải liên kết đến update cha. Phiên bản của checklist luôn kế thừa phiên bản update; không có chuỗi phiên bản checklist độc lập. Một update có thể có nhiều checklist snapshot. Xem [Quy tắc quan hệ hồ sơ cập nhật và tài liệu thành phần](../../../maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md) và [Hồ sơ cập nhật 1.0.4.2](../updates/1.0.4.2_12122026_flutter-and-android-guides.md).
 
 Lưu checklist cho một lần kiểm tra hoặc một phạm vi nghiệm thu cụ thể. Mỗi mục cần có kết quả, người hoặc thành phần thực hiện nếu biết, bằng chứng và thời điểm. Checklist tái sử dụng lâu dài thuộc tài liệu nền tảng; kết quả của từng lần chạy thuộc hồ sơ theo thời gian.
 
@@ -15,7 +15,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu
 
 Sử dụng [Mẫu nghiệm thu giao diện Flutter](../../flutter/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md) cho từng màn hình hoặc thay đổi bố cục thuộc phạm vi nghiệm thu.
 
-Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop dưới `evidence/flutter/`, theo feature, màn hình và commit SHA. Hồ sơ checklist cần liên kết trực tiếp đến ảnh và ghi môi trường, kích thước viewport, trạng thái giao diện cùng revision được nghiệm thu. Mỗi revision có bộ ảnh bất biến và đường dẫn riêng. Để ghi bộ ảnh runtime vào Git, thêm marker `scripts/flutter/COMMIT_UI_EVIDENCE` vào revision cần nghiệm thu; runtime CI tạo checklist, cập nhật manifest, commit ảnh lên nhánh PR và xóa marker. Hồ sơ bắt đầu ở trạng thái blocked cho đến khi rà soát trực quan hoàn tất. Quy định chi tiết nằm trong [Thiết kế kỹ thuật ứng dụng Flutter](../../flutter/FLUTTER_DESIGN.md).
+Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop dưới `evidence/flutter/`, theo feature, màn hình và commit SHA. Hồ sơ checklist cần liên kết trực tiếp đến ảnh và ghi môi trường, kích thước viewport, trạng thái giao diện cùng revision được nghiệm thu. Mỗi revision có bộ ảnh bất biến và đường dẫn riêng. CI chỉ tải artifact lên; contributor tải artifact, xác minh source SHA, rà soát ảnh và tự commit ảnh, checklist cùng manifest bằng tài khoản đã xác thực. Checklist phải là hồ sơ thành phần của update cha và kế thừa cùng phiên bản; workflow không được push hoặc tạo commit dưới danh tính bot. Hồ sơ bắt đầu ở trạng thái blocked cho đến khi rà soát trực quan hoàn tất. Quy định chi tiết nằm trong [Thiết kế kỹ thuật ứng dụng Flutter](../../flutter/FLUTTER_DESIGN.md).
 
 - [1.0.4.2_11122026_flutter-initial-ui-acceptance-01.md](1.0.4.2_11122026_flutter-initial-ui-acceptance-01.md) — bằng chứng runtime Flutter mobile và desktop.
 - [1.0.4.2_11122026_flutter-initial-ui-acceptance-02.md](1.0.4.2_11122026_flutter-initial-ui-acceptance-02.md) — kết quả rà soát ảnh và điều kiện nghiệm thu còn thiếu.
@@ -51,3 +51,8 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.4.2_12122026_flutter-inbox-workspace-keyboard-accessibility.md](1.0.4.2_12122026_flutter-inbox-workspace-keyboard-accessibility.md) — bổ sung keyboard focus và semantics cho Inbox/Workspace; xác minh 43 Flutter tests, 3/3 CI và 21 ảnh runtime pixel-identical trên PR head a967b4f.
 
 - [1.0.4.2_12122026_android-guide-and-record-governance-review.md](1.0.4.2_12122026_android-guide-and-record-governance-review.md) — kiểm tra guide Android và quy tắc update-cha, phiên bản kế thừa, validator CI.
+
+
+## GitHub history và CI contributor
+
+- [1.0.4.3_12122026_ngrok-history-and-contributor-ci.md](1.0.4.3_12122026_ngrok-history-and-contributor-ci.md) — kiểm tra branch/tag, pull-request refs và Actions logs còn tồn tại; ghi nhận quy tắc CI chỉ đọc và commit bằng tài khoản contributor.

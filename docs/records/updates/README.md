@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Xác minh lịch sử GitHub và chuẩn hóa quyền ghi CI 1.0.4.3](1.0.4.3_12122026_github-history-and-ci-contributor.md): xác nhận branch/tag đã sạch, ghi nhận pull-request refs và Actions logs còn lộ hostname, loại bỏ cơ chế bot commit bằng chứng Flutter.
+
 - [Chuẩn hóa lịch sử Flutter, hướng dẫn Android và quan hệ hồ sơ cập nhật 1.0.4.2](1.0.4.2_12122026_flutter-and-android-guides.md): tiếp tục PR #29 sau khi PR #31 đã làm sạch endpoint cá nhân; chuẩn hóa 22 checklist Flutter, 15 hướng dẫn phát triển và quan hệ update-cha.
 
 - [Loại bỏ endpoint ngrok cá nhân khỏi cấu hình Android 1.0.4.1](1.0.4.1_12122026_ngrok-endpoint-security-remediation.md): bỏ hostname cá nhân khỏi Gradle và Network Security Config, chuyển cấu hình Android sang environment-first; rà soát Ngrok Authtoken và ghi nhận giới hạn xử lý Git history.

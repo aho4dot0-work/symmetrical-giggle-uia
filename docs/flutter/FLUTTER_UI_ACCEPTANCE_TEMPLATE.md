@@ -7,6 +7,8 @@ Sao chép mẫu này thành một hồ sơ trong docs/records/checklists/ cho t�
 - **Feature:**
 - **Màn hình:**
 - **Pull Request:**
+- **Hồ sơ update cha:** liên kết đến hồ sơ tương ứng trong [Danh mục cập nhật](../records/updates/README.md).
+- **Phiên bản checklist:** kế thừa phiên bản của update cha; không tạo chuỗi phiên bản độc lập.
 - **Commit SHA được nghiệm thu:**
 - **Thời điểm chụp:** hh:mm:ss dd:mm:yyyy (UTC+07:00)
 - **Trạng thái giao diện:** <initial | loading | empty | populated | error | permission-denied | offline | interaction>
