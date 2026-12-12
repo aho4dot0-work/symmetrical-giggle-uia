@@ -10,6 +10,7 @@ Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viế
 | `android/` | Ứng dụng Android Native |
 | `flutter/` | Ứng dụng Flutter độc lập |
 | `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
+| `guide/` | Hướng dẫn cài đặt, chạy, kiểm thử và tích hợp |
 | [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
@@ -48,7 +49,7 @@ Chức năng nhắn tin thời gian thực đã được tích hợp giữa Back
 
 ## Tài liệu dự án
 
-[Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
+[Hướng dẫn phát triển và sử dụng ứng dụng](guide/README.md) tập hợp quy trình thiết lập môi trường, Android Studio, Emulator, localhost, cài APK, ngrok, Firebase, Flutter và kiểm thử. [Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
 
 Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng Hồ sơ diễn tiến.
 
