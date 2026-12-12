@@ -1,3 +1,5 @@
+- [Tập trung hướng dẫn Android và môi trường phát triển 1.0.4.1](1.0.4.1_12122026_android-development-guides.md): tạo thư mục guide/, chuyển các tài liệu hướng dẫn với đường dẫn tương thích, bổ sung Android Studio/Emulator/localhost/APK/ngrok/Firebase và chuẩn hóa API base URL Android dựa trên main 1.0.4.0.
+
 # Hồ sơ cập nhật
 
 Lưu bản ghi về thay đổi trạng thái, tiến độ, nội dung triển khai hoặc cập nhật theo từng thời điểm. Mỗi hồ sơ phải xác định phần thay đổi, revision liên quan, phạm vi và bằng chứng. Trang này không phải bản trạng thái hiện hành; hãy xem hồ sơ mới nhất trong chuỗi tương ứng.
