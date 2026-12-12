@@ -63,7 +63,7 @@ Backend cung cấp API tại `http://localhost:8081`. Swagger UI nằm tại `ht
 
 ## Chạy Android
 
-Mở thư mục `android/` trong Android Studio. Cấu hình API base URL và Google Web Client ID bằng Gradle properties, biến môi trường hoặc tệp `android/local.properties` theo môi trường phát triển. Khi Android Emulator kết nối đến Backend chạy trên máy tính, sử dụng địa chỉ `10.0.2.2`.
+Mở thư mục `android/` trong Android Studio. Cấu hình Google Web Client ID trong Gradle properties, biến môi trường hoặc `android/local.properties`. API base URL được cấu hình bằng Gradle property `chatappApiBaseUrl` hoặc `CHATAPP_API_BASE_URL`; không đặt giá trị này trong `android/local.properties`. Dùng `-PchatappApiBaseUrl=...` để chọn endpoint cho một lần build. Khi Android Emulator kết nối Backend trên máy tính, dùng `10.0.2.2`. Xem [Hướng dẫn Android](ANDROID_SETUP.md).
 
 Chi tiết cấu trúc và cấu hình Android nằm trong [Tài liệu kỹ thuật Android](../docs/android/DESIGN.md).
 

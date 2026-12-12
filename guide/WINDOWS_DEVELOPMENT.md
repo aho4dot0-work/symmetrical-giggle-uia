@@ -47,7 +47,7 @@ Tập lệnh PowerShell chuyển tiếp kịch bản đến Bash của Git for W
 
 ## Cấu hình Android
 
-Mở `android/` trong Android Studio. Đặt `chatappApiBaseUrl`, `google.web_client_id` và khóa của các nhà cung cấp bên ngoài qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Android Emulator thường truy cập máy chủ trên máy tính qua địa chỉ `10.0.2.2`.
+Mở `android/` trong Android Studio. Đặt `google.web_client_id` và khóa nhà cung cấp bên ngoài qua Gradle properties, biến môi trường hoặc `android/local.properties`. API base URL dùng Gradle property `chatappApiBaseUrl` hoặc `CHATAPP_API_BASE_URL`, không dùng `android/local.properties`; tham số `-PchatappApiBaseUrl=...` ghi đè endpoint theo lần build. Android Emulator truy cập Backend trên máy tính qua `10.0.2.2`.
 
 ## Xử lý sự cố thường gặp
 

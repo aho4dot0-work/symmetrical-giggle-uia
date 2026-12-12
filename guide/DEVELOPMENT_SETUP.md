@@ -27,7 +27,7 @@ Mở thư mục android/ trong Android Studio. Bổ sung google.web_client_id v�
 ./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
 ~~~
 
-Trên Windows dùng .\gradlew.bat với cùng tham số. API URL được đóng gói vào BuildConfig tại thời điểm build; thay đổi URL cần build và cài lại. Không cấu hình API URL trong local.properties vì build script không đọc khóa đó từ tệp này.
+Trên Windows dùng .\gradlew.bat với cùng tham số. API URL được đóng gói vào BuildConfig tại thời điểm build; thay đổi URL cần build và cài lại. Project-level Gradle property chatappApiBaseUrl trong android/gradle.properties được ưu tiên hơn biến môi trường CHATAPP_API_BASE_URL. Dùng -PchatappApiBaseUrl=... để ghi đè giá trị project-level. Không cấu hình API URL trong local.properties vì build script không đọc khóa đó từ tệp này.
 
 Tiếp tục theo [Thiết lập Android](ANDROID_SETUP.md), [Android Emulator](ANDROID_EMULATOR.md) và [Kết nối localhost](EMULATOR_LOCALHOST.md).
 

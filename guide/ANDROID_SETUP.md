@@ -31,7 +31,7 @@ Có thể dùng Gradle property -Pgoogle.web_client_id=... hoặc biến môi tr
 
 ## API base URL
 
-API URL được đóng gói vào BuildConfig.API_BASE_URL. Gradle đọc chatappApiBaseUrl, chatAppApiBaseUrl, CHATAPP_API_BASE_URL rồi đến giá trị project-level trong android/gradle.properties. Dùng tham số -P để ghi đè:
+API URL được đóng gói vào BuildConfig.API_BASE_URL. Build script ưu tiên Gradle property chatappApiBaseUrl (bao gồm giá trị project-level trong android/gradle.properties), sau đó là property tương thích chatAppApiBaseUrl, biến môi trường CHATAPP_API_BASE_URL và fallback trong mã build. Vì project-level property đã được khai báo, biến môi trường không ghi đè giá trị đó. Dùng tham số -PchatappApiBaseUrl=... để chọn endpoint cho từng lần build:
 
 ~~~bash
 ./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/

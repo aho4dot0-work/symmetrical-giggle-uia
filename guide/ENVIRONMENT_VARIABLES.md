@@ -87,7 +87,7 @@ API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token
 
 ## Dịch vụ tích hợp
 
-Ứng dụng Android có thể nhận Google Web Client ID và khóa của nhà cung cấp nội dung qua Gradle properties, biến môi trường hoặc `android/local.properties`. Backend có thể nhận đường dẫn tệp thông tin dịch vụ Firebase qua `FIREBASE_SERVICE_ACCOUNT_JSON` khi chức năng tương ứng được cấu hình. Các giá trị này cần được lưu riêng theo môi trường và quản lý ngoài Git.
+Ứng dụng Android nhận Google Web Client ID và khóa nhà cung cấp nội dung qua Gradle properties, biến môi trường hoặc `android/local.properties`. Riêng API base URL được đọc từ Gradle property `chatappApiBaseUrl` (bao gồm giá trị project-level trong `android/gradle.properties`), property tương thích `chatAppApiBaseUrl` hoặc biến môi trường `CHATAPP_API_BASE_URL`; build script không đọc API URL từ `android/local.properties`. Dùng `-PchatappApiBaseUrl=...` để ghi đè rõ ràng. Backend có thể nhận đường dẫn Firebase service account qua `FIREBASE_SERVICE_ACCOUNT_JSON`. Các giá trị cần được quản lý riêng theo môi trường và ngoài Git.
 
 ## Nguyên tắc quản lý
 
