@@ -1,0 +1,15 @@
+On branch review/initial-assessment
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   docs/architecture/OVERVIEW.md
+	modified:   docs/development/SCRIPTS.md
+	modified:   docs/development/TESTING.md
+	modified:   docs/getting-started/REQUIREMENTS.md
+	modified:   docs/getting-started/SETUP.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	review/
+
+no changes added to commit (use "git add" and/or "git commit -a")
