@@ -37,7 +37,7 @@ Mọi giao diện phải tuân theo [Nguyên tắc thiết kế giao diện Flut
 
 ## Cấu hình môi trường
 
-Địa chỉ Backend phải được cung cấp theo cấu hình build hoặc cấu hình môi trường phát triển. Bí mật, token và khóa dịch vụ được lưu ngoài Git. Không ghi giá trị xác thực vào mã nguồn, tài liệu ví dụ hoặc tệp cấu hình được commit.
+Địa chỉ Backend phải được cung cấp theo cấu hình build hoặc cấu hình môi trường phát triển. `CHATAPP_API_BASE_URL` phải là URL tuyệt đối HTTP hoặc HTTPS có host hợp lệ; không chứa query string hoặc fragment vì client tự tạo các đường dẫn API. Bí mật, token và khóa dịch vụ được lưu ngoài Git. Không ghi giá trị xác thực vào mã nguồn, tài liệu ví dụ hoặc tệp cấu hình được commit.
 
 ## Desktop target
 

@@ -38,6 +38,6 @@ Với thiết bị Android thật hoặc môi trường tunnel, truyền đúng 
 flutter run --dart-define=CHATAPP_API_BASE_URL=https://<backend-public-endpoint>
 ~~~
 
-Không commit endpoint cá nhân hoặc credential. Không đưa Ngrok Authtoken vào Flutter; ứng dụng chỉ cần public base URL. Môi trường public phải dùng HTTPS. Flutter Web secure storage chỉ hoạt động trên HTTPS hoặc localhost; CORS của Backend phải cho phép đúng origin Web đang chạy.
+Không commit endpoint cá nhân hoặc credential. Không đưa Ngrok Authtoken vào Flutter; ứng dụng chỉ cần public base URL. `CHATAPP_API_BASE_URL` phải là URL HTTP(S) tuyệt đối và không được kèm query string hoặc fragment; client tự ghép đường dẫn endpoint. Môi trường public phải dùng HTTPS. Flutter Web secure storage chỉ hoạt động trên HTTPS hoặc localhost; CORS của Backend phải cho phép đúng origin Web đang chạy.
 
 Khi có base URL, ứng dụng hiển thị màn hình đăng nhập local account. Tài khoản phải xác minh email trước khi đăng nhập. Khi không có base URL, ứng dụng tiếp tục chạy preview mode. Sau đăng nhập, Inbox/People/Workspace vẫn là preview cho đến khi REST/WebSocket integration được hoàn tất.
