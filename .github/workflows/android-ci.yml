@@ -45,4 +45,4 @@ jobs:
           GOOGLE_WEB_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
           GIPHY_API_KEY: ci-placeholder
           KLIPY_API_KEY: ci-placeholder
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug validateReleaseApiBaseUrl

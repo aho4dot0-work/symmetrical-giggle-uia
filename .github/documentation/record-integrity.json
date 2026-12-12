@@ -60,7 +60,7 @@
     "docs/records/updates/1.0.2.3_09122026_repository-language-catalog-release-confirmation.md": "9ded480bbafc9ddf66aa26a98aa62344d56fa4b3",
     "docs/records/updates/1.0.3.0_11122026_android-block-mute-and-flutter-ui-acceptance.md": "c2c4ba03f9dae7b097981f860c66726112027ed0",
     "docs/records/updates/1.0.4.0_11122026_workspace-backend-bounded-context.md": "57e90ca652b4b57b3b27f0e7bb6d64aab1e829dd",
-    "docs/records/updates/1.0.0.0_12122026_ngrok-endpoint-security-remediation.md": "5200819e2c071203370e52c44eb4336383ff5ae5",
-    "docs/records/checklists/1.0.0.0_12122026_ngrok-endpoint-security-scan.md": "42afe0341ebbcbb7c7c193cd06b03e8d57302fc7"
+    "docs/records/updates/1.0.4.1_12122026_ngrok-endpoint-security-remediation.md": "a0d8901498c6f286a893ff895380449198535cc8",
+    "docs/records/checklists/1.0.4.1_12122026_ngrok-endpoint-security-scan.md": "d515c1ed5d72dcdb4f88474d155adc546ffd3849"
   }
 }

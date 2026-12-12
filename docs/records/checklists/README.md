@@ -7,7 +7,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu
 
 ## Rà soát bảo mật endpoint
 
-- [1.0.0.0_12122026_ngrok-endpoint-security-scan.md](1.0.0.0_12122026_ngrok-endpoint-security-scan.md) — ghi nhận quét cấu hình trên branch/tag refs, rà soát Ngrok Authtoken và trạng thái xử lý Git history.
+- [1.0.4.1_12122026_ngrok-endpoint-security-scan.md](1.0.4.1_12122026_ngrok-endpoint-security-scan.md) — ghi nhận quét cấu hình trên branch/tag refs, rà soát Ngrok Authtoken và trạng thái xử lý Git history.
 
 ## Bằng chứng giao diện Flutter
 
