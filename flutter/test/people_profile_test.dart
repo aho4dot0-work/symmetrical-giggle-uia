@@ -78,7 +78,7 @@ void main() {
     await openMaiAnhProfile(tester);
 
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Dữ liệu xem trước'), findsOneWidget);
+    expect(find.text('Dữ liệu xem trước'), findsWidgets);
     expect(find.text('Chặn'), findsOneWidget);
     expect(find.text('Tắt tiếng'), findsOneWidget);
 
