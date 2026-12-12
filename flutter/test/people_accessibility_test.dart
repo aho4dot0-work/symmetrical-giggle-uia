@@ -61,11 +61,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
-      expect(
-        find.byType(Dialog),
-        findsOneWidget,
-        reason: focusDescription,
-      );
+      expect(find.byType(Dialog), findsOneWidget, reason: focusDescription);
       expect(find.text('Mai Anh'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
