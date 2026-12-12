@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Markdown links, record structure, legacy aliases, and immutable record integrity."""
+"""Validate Markdown links, record structure, parent update links, legacy aliases, and immutable record integrity."""
 from __future__ import annotations
 
 import argparse
@@ -235,6 +235,96 @@ def validate_record(path: Path) -> list[str]:
     return errors
 
 
+def record_type(content: str) -> str | None:
+    match = re.search(r"^\*\*Loại hồ sơ:\*\* ([a-z]+)[ \t]*$", content, re.MULTILINE)
+    return match.group(1) if match else None
+
+
+def record_version(path: Path, content: str) -> str | None:
+    filename = RECORD_NAME.fullmatch(path.name)
+    field = VERSION_FIELD.search(content)
+    if not filename or not field:
+        return None
+    return field.group(1)
+
+
+def section_text(content: str, heading: str) -> str | None:
+    pattern = rf"^## {re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)"
+    match = re.search(pattern, content, re.MULTILINE | re.DOTALL)
+    return match.group(1) if match else None
+
+
+def resolve_markdown_target(source: Path, target: str) -> Path | None:
+    parsed = urlsplit(target.strip())
+    if parsed.scheme or target.startswith("//") or not parsed.path:
+        return None
+    destination = (ROOT / source.parent / unquote(parsed.path)).resolve()
+    try:
+        destination.relative_to(ROOT)
+    except ValueError:
+        return None
+    return destination.relative_to(ROOT)
+
+
+def markdown_targets(content: str) -> list[str]:
+    return [
+        match.group(1).strip().split(maxsplit=1)[0].strip("<>")
+        for match in re.finditer(r"(?<!!)\[[^\]]*\]\(([^)]+)\)", content)
+    ]
+
+
+def validate_record_parent(path: Path, changed: dict[Path, str]) -> list[str]:
+    absolute = ROOT / path
+    content = absolute.read_text(encoding="utf-8")
+    kind = record_type(content)
+    if kind == "update" or kind is None:
+        return []
+
+    errors: list[str] = []
+    parent_section = section_text(content, "Hồ sơ cập nhật cha")
+    if parent_section is None:
+        return [f"{path}: hồ sơ thành phần mới phải có mục '## Hồ sơ cập nhật cha'"]
+
+    parent_targets = markdown_targets(parent_section)
+    if len(parent_targets) != 1:
+        return [f"{path}: mục 'Hồ sơ cập nhật cha' phải chứa đúng một liên kết update"]
+
+    parent_path = resolve_markdown_target(path, parent_targets[0])
+    if parent_path is None:
+        return [f"{path}: liên kết hồ sơ cập nhật cha phải là đường dẫn nội bộ hợp lệ"]
+    if parent_path.parts[:3] != ("docs", "records", "updates"):
+        errors.append(f"{path}: hồ sơ cha phải nằm trong docs/records/updates")
+        return errors
+    if not (ROOT / parent_path).is_file():
+        return errors + [f"{path}: hồ sơ cập nhật cha không tồn tại: {parent_path}"]
+
+    if changed.get(parent_path, "").startswith("A") is False:
+        errors.append(f"{path}: hồ sơ cập nhật cha phải được thêm trong cùng Pull Request")
+    parent_content = (ROOT / parent_path).read_text(encoding="utf-8")
+    if record_type(parent_content) != "update":
+        errors.append(f"{parent_path}: hồ sơ cha phải có loại hồ sơ update")
+
+    child_version = record_version(path, content)
+    parent_version = record_version(parent_path, parent_content)
+    if child_version is None or parent_version is None or child_version != parent_version:
+        errors.append(
+            f"{path}: phiên bản hồ sơ thành phần phải trùng phiên bản update cha "
+            f"({child_version or 'không hợp lệ'} != {parent_version or 'không hợp lệ'})"
+        )
+
+    component_section = section_text(parent_content, "Hồ sơ thành phần")
+    if component_section is None:
+        errors.append(f"{parent_path}: hồ sơ update phải có mục '## Hồ sơ thành phần'")
+    else:
+        linked_children = {
+            resolve_markdown_target(parent_path, target)
+            for target in markdown_targets(component_section)
+        }
+        if path not in linked_children:
+            errors.append(f"{parent_path}: thiếu liên kết ngược đến hồ sơ thành phần {path}")
+    return errors
+
+
 def validate_record_integrity(base: str | None) -> list[str]:
     manifest, errors = read_json(RECORD_MANIFEST)
     if manifest is None:
@@ -319,6 +409,8 @@ def main() -> int:
         )
         if status.startswith("A") or current_format:
             errors.extend(validate_record(path))
+        if status.startswith("A"):
+            errors.extend(validate_record_parent(path, changed))
 
     if args.release_version:
         errors.extend(validate_release_scope(args.release_version))

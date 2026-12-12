@@ -7,6 +7,10 @@
 
 Sau khi hồ sơ được hợp nhất vào `main`, không sửa nội dung hoặc tên file. Mọi diễn biến mới và đính chính phải được ghi bằng hồ sơ mới có liên kết đến hồ sơ trước đó.
 
+## Hồ sơ cập nhật cha
+
+Với loại hồ sơ khác update, liên kết đúng một hồ sơ update cha. Phiên bản trong tên file và trường Phiên bản phải trùng phiên bản của hồ sơ cha. Với loại update, ghi “Không áp dụng — đây là hồ sơ cập nhật gốc”.
+
 ## Mục tiêu cập nhật
 
 Nêu mục tiêu cụ thể của hồ sơ và kết quả cần đạt trong phạm vi ghi nhận.
@@ -38,6 +42,10 @@ Liên kết commit, Pull Request, workflow run, log, lệnh và kết quả th�
 ## Vấn đề còn tồn tại và bước tiếp theo
 
 Liệt kê công việc còn lại, phụ thuộc, người hoặc thành phần cần phối hợp nếu đã xác định, cùng điều kiện để tiếp tục. Nếu phạm vi đã hoàn tất và không còn việc tiếp theo, ghi “Không có”.
+
+## Hồ sơ thành phần
+
+Chỉ áp dụng cho hồ sơ loại update. Liệt kê mọi checklist, plan, note, error, report hoặc release thuộc cùng đợt bằng liên kết trực tiếp. Nếu không có hồ sơ thành phần, ghi “Không có”. Với các loại hồ sơ khác, ghi “Không áp dụng”.
 
 ## Tài liệu nền tảng liên quan
 

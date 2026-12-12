@@ -14,6 +14,10 @@ Thư mục này lưu các nguyên tắc áp dụng khi biên soạn và duy trì
 - [Tài liệu nền tảng và Hồ sơ diễn tiến](STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md): phân biệt nội dung ổn định với nội dung gắn thời điểm, cùng quy tắc đặt tên và ghi nhận.
 - [Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md): quy định cách tạo hyperlink cho các cụm từ, câu và từ khóa nhắc đến tài liệu.
 
+## Quản lý quan hệ hồ sơ cập nhật
+
+[Quan hệ hồ sơ cập nhật và tài liệu thành phần](RECORD_ASSOCIATION_AND_VERSIONING.md) quy định update là bản ghi gốc của mỗi đợt, phiên bản kế thừa cho checklist và tài liệu thành phần, liên kết hai chiều và cách chuẩn hóa lịch sử Git mà không viết lại commit.
+
 ## Quy trình và kiểm tra chất lượng
 
 [Quy trình quản lý vòng đời tài liệu](DOCUMENTATION_LIFECYCLE.md) mô tả các bước xác định phạm vi, biên soạn, biên tập, kiểm chứng, công bố và bảo trì. [Danh sách kiểm tra chất lượng tài liệu](DOCUMENTATION_REVIEW_CHECKLIST.md) cung cấp các tiêu chí rà soát có thể tái sử dụng cho từng lần thực hiện.

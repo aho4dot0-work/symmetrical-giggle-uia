@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng tập lệnh
 
-Các lệnh trong tài liệu được chạy từ thư mục gốc của repository. Tập lệnh hỗ trợ khởi chạy Backend và các dịch vụ Docker Compose. Ứng dụng Android được build và chạy thông qua Android Studio hoặc Gradle wrapper trong thư mục `android/`.
+Các lệnh trong tài liệu được chạy từ thư mục gốc repository. Hướng dẫn thao tác đầy đủ nằm trong [guide/DEVELOPMENT_SCRIPTS.md](../guide/DEVELOPMENT_SCRIPTS.md). Trang này giữ thông tin tham chiếu nhanh cho tập lệnh.
 
 ## Công cụ cần chuẩn bị
 

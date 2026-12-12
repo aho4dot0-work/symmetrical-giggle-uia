@@ -38,6 +38,15 @@
     "maintenance/documentation/document-structure-and-scope.md": "maintenance/documentation/DOCUMENT_STRUCTURE_AND_SCOPE.md",
     "maintenance/documentation/language-and-writing.md": "maintenance/documentation/LANGUAGE_AND_WRITING.md",
     "maintenance/documentation/stable-documents-and-evolution-records.md": "maintenance/documentation/STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md",
-    "maintenance/documentation/technical-and-functional-documents.md": "maintenance/documentation/TECHNICAL_AND_FUNCTIONAL_DOCUMENTS.md"
+    "maintenance/documentation/technical-and-functional-documents.md": "maintenance/documentation/TECHNICAL_AND_FUNCTIONAL_DOCUMENTS.md",
+    "GETTING_STARTED.md": "guide/DEVELOPMENT_SETUP.md",
+    "docs/getting-started/NEWCOMER_GUIDE.md": "guide/NEWCOMER_GUIDE.md",
+    "docs/getting-started/REQUIREMENTS.md": "guide/ENVIRONMENT_REQUIREMENTS.md",
+    "docs/getting-started/SETUP.md": "guide/DEVELOPMENT_SETUP.md",
+    "docs/development/ANDROID_SETUP.md": "guide/ANDROID_SETUP.md",
+    "docs/development/ENVIRONMENT_VARIABLES.md": "guide/ENVIRONMENT_VARIABLES.md",
+    "docs/development/TESTING.md": "guide/TESTING.md",
+    "docs/development/SCRIPTS.md": "guide/DEVELOPMENT_SCRIPTS.md",
+    "docs/platform-guides/windows/INTEGRATION_GUIDE.md": "guide/WINDOWS_DEVELOPMENT.md"
   }
 }

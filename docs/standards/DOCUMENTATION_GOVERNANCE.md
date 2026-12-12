@@ -64,7 +64,7 @@ Tên hồ sơ tuân theo cấu trúc:
 
 Bốn thành phần phiên bản là số nguyên không âm và được phân tách bằng dấu chấm. Thành phần thứ nhất biểu thị thay đổi ở quy mô lớn hoặc mốc tái cấu trúc tổng thể. Thành phần thứ hai biểu thị thay đổi lớn ở cấp hệ thống hoặc phân hệ. Thành phần thứ ba biểu thị cập nhật chức năng hoặc mô-đun. Thành phần thứ tư biểu thị thay đổi nhỏ, sửa lỗi, cập nhật tài liệu hoặc bảo trì. Mỗi thành phần có thể tăng vượt quá 9; việc đạt đến 9 hoặc 10 không tự làm thay đổi cấp phiên bản. Người thực hiện chọn thành phần cần tăng theo bản chất và phạm vi thay đổi, không dựa trên số lượng hồ sơ, số file, số commit hoặc số lần cập nhật. Khi tăng một thành phần, các thành phần phía sau được đặt lại về 0.
 
-Ngày dùng định dạng `ddmmyyyy`, ví dụ `08122026`. Phần `document-name` dùng tiếng Anh, chữ thường và dấu gạch ngang. Phiên bản được quản lý theo từng chuỗi hồ sơ cùng chủ đề, không tăng chung cho mọi tài liệu trong repository. Một hồ sơ mới phải có phiên bản cao hơn hồ sơ trước trong cùng chuỗi. Ngày trong tên file phải khớp ngày cập nhật được ghi trong nội dung.
+Ngày dùng định dạng `ddmmyyyy`, ví dụ `08122026`. Phần `document-name` dùng tiếng Anh, chữ thường và dấu gạch ngang. Phiên bản được cấp tại hồ sơ update cha của mỗi đợt công việc. Checklist, plan, note, error, report và release thuộc đợt đó phải kế thừa cùng phiên bản, liên kết trực tiếp đến update cha và được update liệt kê ngược; không được tự tạo chuỗi phiên bản riêng. Một đợt có thể có nhiều hồ sơ thành phần cùng phiên bản, phân biệt bằng ngày và document-name. Ngày trong tên file phải khớp ngày cập nhật trong nội dung. Quy tắc chi tiết nằm trong [Quan hệ hồ sơ cập nhật và tài liệu thành phần](../../maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md).
 
 Ví dụ về cập nhật nhỏ: thành phần thứ tư tiếp tục tăng khi đạt đến 9. Ví dụ, `1.0.0.9` được tăng thành `1.0.0.10`. Ví dụ về cập nhật chức năng hoặc mô-đun: tăng thành phần thứ ba và đặt thành phần thứ tư về 0. Ví dụ, `1.0.0.14` được tăng thành `1.0.1.0`.
 
@@ -76,6 +76,10 @@ Ví dụ về cập nhật nhỏ: thành phần thứ tư tiếp tục tăng khi
 1.1.0.0_10122026_backend-module-plan.md
 2.0.0.0_15122026_repository-restructure-report.md
 ```
+
+## Quan hệ giữa hồ sơ update và tài liệu thành phần
+
+Mỗi đợt công việc có tiến độ, kết quả hoặc bằng chứng cần truy vết phải có một hồ sơ update làm bản ghi gốc. Checklist hoặc báo cáo đơn lẻ không thay thế được hồ sơ update. Tất cả hồ sơ thành phần phải liên kết đến update cha, dùng đúng phiên bản của cha và được liệt kê trong update. Update và các hồ sơ thành phần được đưa vào cùng Pull Request. Validator CI kiểm tra liên kết hai chiều và phiên bản. Hồ sơ đã hợp nhất trước khi quy tắc có hiệu lực không bị sửa hồi tố; nhánh chưa hợp nhất được chuẩn hóa bằng commit mới giữ nguyên Git ancestors.
 
 ## Nội dung bắt buộc của Hồ sơ diễn tiến
 

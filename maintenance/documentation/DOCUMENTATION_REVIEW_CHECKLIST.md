@@ -68,6 +68,18 @@ Danh sách này được dùng khi tạo mới, biên tập hoặc bảo trì t�
 - [ ] Manifest tính toàn vẹn chỉ bổ sung dấu vân tay cho hồ sơ mới, không thay đổi hoặc xóa mục đã có.
 - [ ] Tag và GitHub Release đã công bố được giữ nguyên; bản phát hành sửa sai sử dụng phiên bản kế tiếp.
 
+## Quan hệ update và hồ sơ thành phần
+
+- [ ] Mỗi đợt công việc có đúng một hồ sơ update làm bản ghi gốc; không dùng checklist hoặc report thay cho update.
+- [ ] Mọi checklist, plan, note, error, report và release mới đều liên kết trực tiếp đến update cha.
+- [ ] Phiên bản trong tên file và nội dung của hồ sơ thành phần khớp chính xác phiên bản update cha; không có chuỗi checklist độc lập.
+- [ ] Hồ sơ update liệt kê ngược toàn bộ hồ sơ thành phần; liên kết cha-con hoạt động theo cả hai chiều.
+- [ ] Update và tất cả hồ sơ thành phần được đưa vào cùng nhánh và Pull Request.
+- [ ] Mọi tài liệu nền tảng bị thay đổi được cập nhật cùng đợt và liên kết trong update.
+- [ ] Revision, CI run, artifact và kết quả được gắn với đúng source SHA; không sao chép kết quả từ revision khác.
+- [ ] Manifest ghi blob SHA mới, giữ nguyên toàn bộ mục lịch sử đã có.
+- [ ] Nếu chuẩn hóa nhánh chưa hợp nhất, commit mới giữ nguyên ancestor; không reset, rebase hoặc force-push.
+
 ## Ghi nhận kết quả
 
 Khi dùng danh sách này trong một đợt rà soát, ghi trạng thái từng mục là đạt, chưa đạt, không áp dụng hoặc chưa kiểm chứng. Với mục chưa đạt, nêu file và vị trí liên quan, nguyên nhân, hướng xử lý và hồ sơ theo dõi. Với mục chưa kiểm chứng, ghi môi trường hoặc điều kiện còn thiếu.
