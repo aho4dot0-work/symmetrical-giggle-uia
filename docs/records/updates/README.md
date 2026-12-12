@@ -1,5 +1,3 @@
-- [Tập trung hướng dẫn Android và môi trường phát triển 1.0.4.1](1.0.4.1_12122026_android-development-guides.md): tạo thư mục guide/, chuyển các tài liệu hướng dẫn với đường dẫn tương thích, bổ sung Android Studio/Emulator/localhost/APK/ngrok/Firebase và chuẩn hóa API base URL Android dựa trên main 1.0.4.0.
-
 # Hồ sơ cập nhật
 
 Lưu bản ghi về thay đổi trạng thái, tiến độ, nội dung triển khai hoặc cập nhật theo từng thời điểm. Mỗi hồ sơ phải xác định phần thay đổi, revision liên quan, phạm vi và bằng chứng. Trang này không phải bản trạng thái hiện hành; hãy xem hồ sơ mới nhất trong chuỗi tương ứng.
@@ -7,6 +5,8 @@ Lưu bản ghi về thay đổi trạng thái, tiến độ, nội dung triển 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi hồ sơ cập nhật phải giữ đầy đủ các mục trong [Mẫu hồ sơ](../RECORD_TEMPLATE.md), bao gồm thời điểm có múi giờ, phạm vi, kết quả, bằng chứng và công việc còn lại. Trước khi công bố, đối chiếu [Danh sách kiểm tra chất lượng tài liệu](../../../maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md).
 
 ## Hồ sơ cập nhật gần đây
+
+- [Tập trung hướng dẫn Android và môi trường phát triển 1.0.4.1](1.0.4.1_12122026_android-development-guides.md): tạo thư mục guide/, chuyển các tài liệu hướng dẫn với đường dẫn tương thích, bổ sung Android Studio/Emulator/localhost/APK/ngrok/Firebase và chuẩn hóa API base URL Android dựa trên main 1.0.4.0.
 
 - [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
 

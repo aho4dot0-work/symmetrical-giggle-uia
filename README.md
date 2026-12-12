@@ -16,7 +16,7 @@ Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viế
 
 ## Ngôn ngữ mã nguồn
 
-Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem trực tiếp qua [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). API trả về JSON gồm tên ngôn ngữ và số byte mã nguồn được phân loại cho từng ngôn ngữ. Đây là thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà các ứng dụng tuyên bố hỗ trợ. Cách đọc và truy vấn dữ liệu được trình bày trong [Hướng dẫn dành cho thành viên mới](docs/getting-started/NEWCOMER_GUIDE.md).
+Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem trực tiếp qua [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). API trả về JSON gồm tên ngôn ngữ và số byte mã nguồn được phân loại cho từng ngôn ngữ. Đây là thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà các ứng dụng tuyên bố hỗ trợ. Cách đọc và truy vấn dữ liệu được trình bày trong [Hướng dẫn dành cho thành viên mới](guide/NEWCOMER_GUIDE.md).
 
 ## Môi trường phát triển
 
@@ -24,11 +24,11 @@ Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các 
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Thiết lập môi trường phát triển](guide/DEVELOPMENT_SETUP.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
 
 ## Chạy ứng dụng Android
 
-Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để kết nối đến dịch vụ đang chạy trên máy chủ phát triển.
+Mở thư mục `android/` bằng Android Studio. Cấu hình Google Web Client ID trong `android/local.properties`; API base URL dùng Gradle property `chatappApiBaseUrl` hoặc `CHATAPP_API_BASE_URL`. Android Emulator mặc định kết nối Backend local qua `10.0.2.2`. Xem [Hướng dẫn Android](guide/ANDROID_SETUP.md).
 
 ## Chạy ứng dụng Flutter
 
