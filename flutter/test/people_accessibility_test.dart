@@ -20,6 +20,19 @@ void expectMinimumTouchSize(WidgetTester tester, Finder finder) {
   }
 }
 
+String focusedWidgetDescription() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) {
+    return 'No primary focus context.';
+  }
+  final ancestors = <String>[];
+  context.visitAncestorElements((element) {
+    ancestors.add(element.widget.runtimeType.toString());
+    return true;
+  });
+  return 'Focused widget: ${context.widget.runtimeType}; ancestors: ${ancestors.join(' > ')}';
+}
+
 void main() {
   testWidgets(
     'People directory opens a profile through desktop keyboard traversal',
@@ -44,10 +57,15 @@ void main() {
         isFalse,
         reason: 'Tab should move focus away from the People search field.',
       );
+      final focusDescription = focusedWidgetDescription();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
-      expect(find.byType(Dialog), findsOneWidget);
+      expect(
+        find.byType(Dialog),
+        findsOneWidget,
+        reason: focusDescription,
+      );
       expect(find.text('Mai Anh'), findsWidgets);
       expect(tester.takeException(), isNull);
     },
