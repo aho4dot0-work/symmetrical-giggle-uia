@@ -41,3 +41,5 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 - [1.0.0.16_12122026_flutter-current-head-ci-runtime-review.md](1.0.0.16_12122026_flutter-current-head-ci-runtime-review.md) — xác minh 3/3 CI, 39 Flutter tests và 21 ảnh runtime pixel-identical trên PR head e1dff1d.
 - [1.0.0.17_12122026_flutter-people-keyboard-accessibility-and-runtime-review.md](1.0.0.17_12122026_flutter-people-keyboard-accessibility-and-runtime-review.md) — sửa keyboard focus và semantics của People, xác minh 42 Flutter tests, 3/3 CI và 21 ảnh runtime pixel-identical trên PR head b32c1f0.
+
+- [1.0.0.18_12122026_flutter-inbox-workspace-keyboard-accessibility.md](1.0.0.18_12122026_flutter-inbox-workspace-keyboard-accessibility.md) — bổ sung keyboard focus và semantics cho Inbox/Workspace; xác minh 43 Flutter tests, 3/3 CI và 21 ảnh runtime pixel-identical trên PR head a967b4f.
