@@ -33,10 +33,7 @@ void main() {
       final search = find.byType(EditableText);
       await tester.tap(search);
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<EditableText>(search).focusNode.hasFocus,
-        isTrue,
-      );
+      expect(tester.widget<EditableText>(search).focusNode.hasFocus, isTrue);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
@@ -46,7 +43,8 @@ void main() {
       expect(
         focusedContext!.findAncestorWidgetOfExactType<InkWell>(),
         isNotNull,
-        reason: 'The first People profile entry should follow search in tab order.',
+        reason:
+            'The first People profile entry should follow search in tab order.',
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
