@@ -15,7 +15,7 @@ Cài ứng dụng cùng Backend local:
 
 ~~~bash
 cd android
-./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
+./gradlew installDebug
 ~~~
 
 Windows dùng .\gradlew.bat. Khởi chạy Backend từ repository root bằng scripts/start-dev.sh hoặc scripts/start-dev.ps1. Xem [Kết nối Emulator với localhost](EMULATOR_LOCALHOST.md).
