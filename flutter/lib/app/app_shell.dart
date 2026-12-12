@@ -18,10 +18,12 @@ class AppShell extends StatefulWidget {
     super.key,
     this.initialSection = AppSection.messages,
     this.initialPersonId,
+    this.onSignOut,
   });
 
   final AppSection initialSection;
   final String? initialPersonId;
+  final VoidCallback? onSignOut;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -67,6 +69,7 @@ class _AppShellState extends State<AppShell> {
                   _AppNavigationRail(
                     selectedSection: _section,
                     onSelected: _selectSection,
+                    onSignOut: widget.onSignOut,
                   ),
                 Expanded(
                   child: IndexedStack(
@@ -93,29 +96,45 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
           bottomNavigationBar: isCompact
-              ? NavigationBar(
-                  height: navigationBarHeight,
-                  animationDuration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : null,
-                  selectedIndex: AppSection.values.indexOf(_section),
-                  onDestinationSelected: _selectSection,
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.chat_bubble_outline),
-                      selectedIcon: Icon(Icons.chat_bubble),
-                      label: 'Tin nhắn',
+              ? Row(
+                  children: [
+                    Expanded(
+                      child: NavigationBar(
+                        height: navigationBarHeight,
+                        animationDuration:
+                            MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : null,
+                        selectedIndex: AppSection.values.indexOf(_section),
+                        onDestinationSelected: _selectSection,
+                        destinations: const [
+                          NavigationDestination(
+                            icon: Icon(Icons.chat_bubble_outline),
+                            selectedIcon: Icon(Icons.chat_bubble),
+                            label: 'Tin nhắn',
+                          ),
+                          NavigationDestination(
+                            icon: Icon(Icons.workspaces_outline),
+                            selectedIcon: Icon(Icons.workspaces),
+                            label: 'Workspace',
+                          ),
+                          NavigationDestination(
+                            icon: Icon(Icons.people_outline),
+                            selectedIcon: Icon(Icons.people),
+                            label: 'Mọi người',
+                          ),
+                        ],
+                      ),
                     ),
-                    NavigationDestination(
-                      icon: Icon(Icons.workspaces_outline),
-                      selectedIcon: Icon(Icons.workspaces),
-                      label: 'Workspace',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.people_outline),
-                      selectedIcon: Icon(Icons.people),
-                      label: 'Mọi người',
-                    ),
+                    if (widget.onSignOut != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: IconButton(
+                          tooltip: 'Đăng xuất',
+                          onPressed: widget.onSignOut,
+                          icon: const Icon(Icons.logout_outlined),
+                        ),
+                      ),
                   ],
                 )
               : null,
@@ -129,10 +148,12 @@ class _AppNavigationRail extends StatelessWidget {
   const _AppNavigationRail({
     required this.selectedSection,
     required this.onSelected,
+    this.onSignOut,
   });
 
   final AppSection selectedSection;
   final ValueChanged<int> onSelected;
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +200,16 @@ class _AppNavigationRail extends StatelessWidget {
               ],
             ),
           ),
+          if (onSignOut != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: IconButton(
+                tooltip: 'Đăng xuất',
+                color: const Color(0xFFB9BAB1),
+                onPressed: onSignOut,
+                icon: const Icon(Icons.logout_outlined),
+              ),
+            ),
           const Padding(
             padding: EdgeInsets.only(bottom: AppSpacing.md),
             child: AppAvatar(
