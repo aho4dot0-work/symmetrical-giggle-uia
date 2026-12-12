@@ -24,10 +24,10 @@ Từ repository root, chạy ./scripts/start-dev.sh trên Linux/macOS hoặc .\s
 Mở thư mục android/ trong Android Studio. Bổ sung google.web_client_id vào android/local.properties; giữ lại sdk.dir do Android Studio tạo. Để cài lên Emulator và kết nối Backend local, từ android/ chạy:
 
 ~~~bash
-./gradlew installDebug -PchatappApiBaseUrl=http://10.0.2.2:8081/
+./gradlew installDebug
 ~~~
 
-Trên Windows dùng .\gradlew.bat với cùng tham số. API URL được đóng gói vào BuildConfig tại thời điểm build; thay đổi URL cần build và cài lại. Project-level Gradle property chatappApiBaseUrl trong android/gradle.properties được ưu tiên hơn biến môi trường CHATAPP_API_BASE_URL. Dùng -PchatappApiBaseUrl=... để ghi đè giá trị project-level. Không cấu hình API URL trong local.properties vì build script không đọc khóa đó từ tệp này.
+Trên Windows dùng .\gradlew.bat installDebug. API URL được đóng gói vào BuildConfig tại thời điểm build; thay đổi URL cần build và cài lại. Khi dùng Android Emulator, mặc định là http://10.0.2.2:8081/. Với thiết bị thật hoặc ngrok, đặt CHATAPP_API_BASE_URL trong môi trường của terminal trước khi chạy Gradle; biến môi trường được ưu tiên hơn Gradle properties. Không cần sửa mã nguồn hoặc android/gradle.properties.
 
 Tiếp tục theo [Thiết lập Android](ANDROID_SETUP.md), [Android Emulator](ANDROID_EMULATOR.md) và [Kết nối localhost](EMULATOR_LOCALHOST.md).
 
