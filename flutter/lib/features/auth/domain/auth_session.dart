@@ -28,7 +28,8 @@ class AuthSession {
     return AuthSession(
       userAccountId: json['userAccountId'] as String,
       primaryEmail: json['primaryEmail'] as String,
-      displayName: (json['displayName'] as String?) ?? (json['primaryEmail'] as String),
+      displayName:
+          (json['displayName'] as String?) ?? (json['primaryEmail'] as String),
       sessionId: json['sessionId'] as String,
       accessToken: json['accessToken'] as String,
       refreshToken: json['refreshToken'] as String,
