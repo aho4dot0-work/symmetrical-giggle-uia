@@ -214,10 +214,14 @@ void main() {
     final semantics = tester.ensureSemantics();
 
     try {
-      await tester.pumpWidget(
-        const RangoApp(initialSection: AppSection.workspaces),
-      );
+      await tester.pumpWidget(const RangoApp());
       await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Không gian cộng tác của bạn'), findsOneWidget);
 
       final firstWorkspace = find.bySemanticsLabel(
         'Sản phẩm, 4 thành viên, 2 việc đang mở, 2 lời mời đang chờ',
@@ -228,8 +232,8 @@ void main() {
       expect(firstWorkspace, findsOneWidget);
       expect(secondWorkspace, findsOneWidget);
 
-      await tester.tap(find.text('Sản phẩm').first);
-      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       expect(
         tester
             .getSemantics(firstWorkspace)
