@@ -401,7 +401,7 @@ packages:
     dependency: transitive
     description:
       name: pub_semver
-      sha256: "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f3389d4d65d5734fb24"
+      sha256: "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f338d4d65d5734fb24"
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
