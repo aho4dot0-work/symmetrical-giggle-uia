@@ -111,9 +111,12 @@ void main() {
         baseUrl: 'http://127.0.0.1:8081',
         sessionStore: store,
         client: MockClient(
-          (_) async => http.Response(
-            jsonEncode({'message': 'Email hoặc mật khẩu chưa chính xác'}),
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({'message': 'Email hoặc mật khẩu chưa chính xác'}),
+            ),
             401,
+            headers: {'content-type': 'application/json; charset=utf-8'},
           ),
         ),
       );
