@@ -20,7 +20,7 @@ Future<void> openMaiAnhProfile(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'desktop profile confirms block and mute while identifying preview state',
+    'desktop profile confirms and reverses block and mute preview actions',
     (tester) async {
       setViewport(tester, const Size(1440, 960));
       await openMaiAnhProfile(tester);
@@ -49,21 +49,54 @@ void main() {
       await tester.tap(blockButton);
       await tester.pumpAndSettle();
       expect(find.text('Chặn người này?'), findsOneWidget);
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton, 'Chặn'), findsOneWidget);
+      expect(find.text('Đã chặn (bản xem trước)'), findsNothing);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Chặn'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Xác nhận chặn'));
       await tester.pumpAndSettle();
       expect(find.text('Đã chặn (bản xem trước)'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Bỏ chặn'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Bỏ chặn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ chặn người này?'), findsOneWidget);
+      await tester.tap(find.text('Xác nhận bỏ chặn'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton, 'Chặn'), findsOneWidget);
+      expect(find.text('Đã chặn (bản xem trước)'), findsNothing);
 
       await tester.tap(find.widgetWithText(OutlinedButton, 'Tắt tiếng'));
       await tester.pumpAndSettle();
       expect(find.text('Chọn thời hạn tắt tiếng'), findsOneWidget);
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton, 'Tắt tiếng'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Tắt tiếng'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('1 giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Đã tắt tiếng: 1 giờ (bản xem trước)'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Bỏ tắt tiếng'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ tắt tiếng?'), findsOneWidget);
+      await tester.tap(find.text('Hủy'));
+      await tester.pumpAndSettle();
       expect(
         find.widgetWithText(OutlinedButton, 'Bỏ tắt tiếng'),
         findsOneWidget,
       );
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Bỏ tắt tiếng'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xác nhận bỏ tắt tiếng'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(OutlinedButton, 'Tắt tiếng'), findsOneWidget);
+      expect(find.text('Đã tắt tiếng: 1 giờ (bản xem trước)'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -94,7 +127,7 @@ void main() {
   });
 
   testWidgets(
-    'People profile entry exposes a labelled keyboard-accessible action',
+    'People profile entry exposes a labelled semantic button action',
     (tester) async {
       setViewport(tester, const Size(1440, 960));
       final semantics = tester.ensureSemantics();
