@@ -194,61 +194,63 @@ class _PersonRow extends StatelessWidget {
       if (person.isOnline) 'Đang hoạt động',
     ].join(', ');
 
-    return Semantics(
-      label: semanticLabel,
-      button: true,
-      onTap: onTap,
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.line),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          excludeFromSemantics: true,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final textScale = MediaQuery.textScalerOf(context).scale(1);
-                final useStackedLayout =
-                    constraints.maxWidth < 260 || textScale > 1.3;
+    return MergeSemantics(
+      child: Semantics(
+        label: semanticLabel,
+        button: true,
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppColors.line),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale = MediaQuery.textScalerOf(context).scale(1);
+                    final useStackedLayout =
+                        constraints.maxWidth < 260 || textScale > 1.3;
 
-                if (useStackedLayout) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                    if (useStackedLayout) {
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          avatar,
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(child: details),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              avatar,
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(child: details),
+                            ],
+                          ),
+                          if (person.isOnline)
+                            const Padding(
+                              padding: EdgeInsets.only(left: 60),
+                              child: status,
+                            ),
                         ],
-                      ),
-                      if (person.isOnline)
-                        const Padding(
-                          padding: EdgeInsets.only(left: 60),
-                          child: status,
-                        ),
-                    ],
-                  );
-                }
+                      );
+                    }
 
-                return Row(
-                  children: [
-                    avatar,
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(child: details),
-                    if (person.isOnline) status,
-                  ],
-                );
-              },
+                    return Row(
+                      children: [
+                        avatar,
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(child: details),
+                        if (person.isOnline) status,
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),

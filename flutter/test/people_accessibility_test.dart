@@ -56,7 +56,8 @@ void main() {
               .flagsCollection
               .isFocused,
           Tristate.isTrue,
-          reason: 'Tab should focus the first profile entry after the search field.',
+          reason:
+              'Tab should focus the first profile entry after the search field.',
         );
 
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
