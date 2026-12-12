@@ -95,61 +95,69 @@ class _PeoplePageState extends State<PeoplePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const PageHeading(
-          title: 'Mọi người',
-          description: 'Những người bạn có thể kết nối',
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: MergeSemantics(
-              child: Semantics(
-                label: 'Tìm theo tên hoặc vai trò',
-                textField: true,
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
-                    hintText: 'Nhập tên hoặc vai trò',
-                    prefixIcon: Icon(Icons.search, size: 19),
+    return FocusTraversalGroup(
+      child: Column(
+        children: [
+          const PageHeading(
+            title: 'Mọi người',
+            description: 'Những người bạn có thể kết nối',
+          ),
+          FocusTraversalOrder(
+            order: const NumericFocusOrder(0),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 0, 28, 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: 'Tìm theo tên hoặc vai trò',
+                    textField: true,
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (value) => setState(() => _query = value),
+                      decoration: const InputDecoration(
+                        hintText: 'Nhập tên hoặc vai trò',
+                        prefixIcon: Icon(Icons.search, size: 19),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-        Expanded(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: _filteredPeople.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Không tìm thấy thành viên phù hợp',
-                        style: Theme.of(context).textTheme.bodyMedium,
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: _filteredPeople.isEmpty
+                    ? Center(
+                        child: Text(
+                          'Không tìm thấy thành viên phù hợp',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
+                        itemCount: _filteredPeople.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: AppSpacing.xs),
+                        itemBuilder: (context, index) {
+                          final person = _filteredPeople[index];
+                          return FocusTraversalOrder(
+                            order: NumericFocusOrder(index + 1),
+                            child: _PersonRow(
+                              person: person,
+                              onTap: () => _openProfile(person),
+                            ),
+                          );
+                        },
                       ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
-                      itemCount: _filteredPeople.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: AppSpacing.xs),
-                      itemBuilder: (context, index) {
-                        final person = _filteredPeople[index];
-                        return _PersonRow(
-                          person: person,
-                          onTap: () => _openProfile(person),
-                        );
-                      },
-                    ),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
