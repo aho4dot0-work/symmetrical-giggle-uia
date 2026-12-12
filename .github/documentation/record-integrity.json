@@ -62,7 +62,7 @@
     "docs/records/updates/1.0.4.0_11122026_workspace-backend-bounded-context.md": "57e90ca652b4b57b3b27f0e7bb6d64aab1e829dd",
     "docs/records/updates/1.0.4.1_12122026_ngrok-endpoint-security-remediation.md": "a7043704c28b556495b2dda5445361e1b623df26",
     "docs/records/checklists/1.0.4.1_12122026_ngrok-endpoint-security-scan.md": "7c46cdc7750a8998cfab791e0b8cd384879f0f34",
-    "docs/records/updates/1.0.4.2_12122026_flutter-and-android-guides.md": "3a0cd31bc2723a03a2ff21d03ed01b79719b1c9b",
+    "docs/records/updates/1.0.4.2_12122026_flutter-and-android-guides.md": "db5885cd701e1d6bbf0cfdf00267c0e4d1edf290",
     "docs/records/checklists/1.0.4.2_11122026_flutter-ci-and-runtime-revalidation.md": "027dd02761fee2a43ce9cf013510ac569daadadb",
     "docs/records/checklists/1.0.4.2_11122026_flutter-current-head-ci-runtime-review.md": "47d1f5c85ae5995a9f1030755781c33ab8962667",
     "docs/records/checklists/1.0.4.2_11122026_flutter-final-ci-runtime-evidence-review.md": "e5eb3177a30bcc0203b907b93f4b46c4bdb04e14",
@@ -86,7 +86,9 @@
     "docs/records/checklists/1.0.4.2_12122026_flutter-initial-ui-acceptance-10.md": "4000fd71ad8bdd45a027b6746fdd0ec7c948f50d",
     "docs/records/checklists/1.0.4.2_12122026_flutter-initial-ui-acceptance-11.md": "b66bebc754f1ed8ea9d2af09f8ecd1a78d794c68",
     "docs/records/checklists/1.0.4.2_12122026_flutter-people-keyboard-accessibility-and-runtime-review.md": "a3d20bf0240b74665b840dad6e20af2a300380a3",
-    "docs/records/updates/1.0.4.3_12122026_github-history-and-ci-contributor.md": "09269422130b3ae4e10debe4a81c5856f29c9ca3",
-    "docs/records/checklists/1.0.4.3_12122026_ngrok-history-and-contributor-ci.md": "bdf1d069caa4fbfc309a4d5e1f47ce73d912e71f"
+    "docs/records/updates/1.0.4.3_12122026_github-history-and-ci-contributor.md": "d20a17942bc2c9d1a6d0919563853bc1696c3158",
+    "docs/records/checklists/1.0.4.3_12122026_ngrok-history-and-contributor-ci.md": "b8457b056eafd383dc1fc0c12429e45d512c6a03",
+    "docs/records/updates/README.md": "71b8c9bdf119cc65f772b0b1448fe63cf6b3a0e4",
+    "docs/records/checklists/README.md": "cee8543a4c585088fd6ac925cb2992bfe85ff59a"
   }
 }

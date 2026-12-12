@@ -55,4 +55,4 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 ## GitHub history và CI contributor
 
-- [1.0.4.3_12122026_ngrok-history-and-contributor-ci.md](1.0.4.3_12122026_ngrok-history-and-contributor-ci.md) — kiểm tra branch/tag, pull-request refs và Actions logs còn tồn tại; ghi nhận quy tắc CI chỉ đọc và commit bằng tài khoản contributor.
+- [1.0.4.3_12122026_ngrok-history-and-contributor-ci.md](1.0.4.3_12122026_ngrok-history-and-contributor-ci.md) — xác nhận branch/tag snapshots sạch, chấp nhận residual GitHub-managed và xác minh 6/6 CI chạy dưới contributor `rango-udi`.
