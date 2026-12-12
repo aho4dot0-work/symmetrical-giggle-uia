@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,50 +22,52 @@ void expectMinimumTouchSize(WidgetTester tester, Finder finder) {
   }
 }
 
-String focusedWidgetDescription() {
-  final context = FocusManager.instance.primaryFocus?.context;
-  if (context == null) {
-    return 'No primary focus context.';
-  }
-  final ancestors = <String>[];
-  context.visitAncestorElements((element) {
-    ancestors.add(element.widget.runtimeType.toString());
-    return true;
-  });
-  return 'Focused widget: ${context.widget.runtimeType}; ancestors: ${ancestors.join(' > ')}';
-}
-
 void main() {
   testWidgets(
     'People directory opens a profile through desktop keyboard traversal',
     (tester) async {
       setViewport(tester, const Size(1440, 960));
-      await tester.pumpWidget(
-        const RangoApp(initialSection: AppSection.people),
-      );
-      await tester.pumpAndSettle();
+      final semantics = tester.ensureSemantics();
 
-      final search = find.byType(EditableText);
-      await tester.tap(search);
-      await tester.pumpAndSettle();
-      final searchFocus = tester.widget<EditableText>(search).focusNode;
-      expect(searchFocus.hasFocus, isTrue);
+      try {
+        await tester.pumpWidget(
+          const RangoApp(initialSection: AppSection.people),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
+        final search = find.byType(EditableText);
+        await tester.tap(search);
+        await tester.pumpAndSettle();
+        final searchFocus = tester.widget<EditableText>(search).focusNode;
+        expect(searchFocus.hasFocus, isTrue);
 
-      expect(
-        searchFocus.hasFocus,
-        isFalse,
-        reason: 'Tab should move focus away from the People search field.',
-      );
-      final focusDescription = focusedWidgetDescription();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
 
-      expect(find.byType(Dialog), findsOneWidget, reason: focusDescription);
-      expect(find.text('Mai Anh'), findsWidgets);
-      expect(tester.takeException(), isNull);
+        expect(searchFocus.hasFocus, isFalse);
+        final profileEntry = find.bySemanticsLabel(
+          RegExp('Mở hồ sơ của Mai Anh'),
+        );
+        expect(profileEntry, findsOneWidget);
+        expect(
+          tester
+              .getSemantics(profileEntry)
+              .getSemanticsData()
+              .flagsCollection
+              .isFocused,
+          Tristate.isTrue,
+          reason: 'Tab should focus the first profile entry after the search field.',
+        );
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Dialog), findsOneWidget);
+        expect(find.text('Mai Anh'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
     },
   );
 
