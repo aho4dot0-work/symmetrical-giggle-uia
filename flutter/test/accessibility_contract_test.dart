@@ -185,16 +185,20 @@ void main() {
     var focusedContext = FocusManager.instance.primaryFocus?.context;
     expect(focusedContext, isNotNull);
     expect(
-      focusedContext!.findAncestorWidgetOfExactType<ConversationTile>()
-          ?.conversation.name,
+      focusedContext!
+          .findAncestorWidgetOfExactType<ConversationTile>()
+          ?.conversation
+          .name,
       'Mai Anh',
     );
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     focusedContext = FocusManager.instance.primaryFocus?.context;
     expect(
-      focusedContext!.findAncestorWidgetOfExactType<ConversationTile>()
-          ?.conversation.name,
+      focusedContext!
+          .findAncestorWidgetOfExactType<ConversationTile>()
+          ?.conversation
+          .name,
       'Nhóm sản phẩm',
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

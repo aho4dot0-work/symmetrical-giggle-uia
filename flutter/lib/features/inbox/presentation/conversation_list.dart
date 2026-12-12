@@ -142,9 +142,7 @@ class _ConversationListState extends State<ConversationList> {
                               child: ConversationTile(
                                 conversation: conversation,
                                 isSelected: conversation.id == selectedId,
-                                onTap: () => widget.onOpenConversation(
-                                  conversation.id,
-                                ),
+                                onTap: () => widget.onOpenConversation(conversation.id),
                               ),
                             );
                           },
