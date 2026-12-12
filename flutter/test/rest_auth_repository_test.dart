@@ -14,6 +14,30 @@ void main() {
     store = FakeSessionStore();
   });
 
+  test('rejects API base URLs containing query or fragment', () {
+    final queryClient = MockClient((_) async => http.Response('', 500));
+    expect(
+      () => RestAuthRepository(
+        baseUrl: 'https://api.example.test?tenant=demo',
+        sessionStore: store,
+        client: queryClient,
+      ),
+      throwsArgumentError,
+    );
+    queryClient.close();
+
+    final fragmentClient = MockClient((_) async => http.Response('', 500));
+    expect(
+      () => RestAuthRepository(
+        baseUrl: 'https://api.example.test#auth',
+        sessionStore: store,
+        client: fragmentClient,
+      ),
+      throwsArgumentError,
+    );
+    fragmentClient.close();
+  });
+
   test('sends local credentials and stores the issued session', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');

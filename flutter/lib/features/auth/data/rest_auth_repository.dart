@@ -24,18 +24,20 @@ class RestAuthRepository implements AuthRepository {
     final uri = Uri.tryParse(value.trim());
     if (uri == null ||
         !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
         (uri.scheme != 'http' && uri.scheme != 'https')) {
       throw ArgumentError.value(
         value,
         'baseUrl',
-        'Phải là địa chỉ HTTP hoặc HTTPS tuyệt đối',
+        'Phải là địa chỉ HTTP hoặc HTTPS tuyệt đối, không chứa query hoặc fragment',
       );
     }
     return uri;
   }
 
-  Uri _endpoint(String path) =>
-      _baseUri.replace(path: path, query: null, fragment: null);
+  Uri _endpoint(String path) => _baseUri.replace(path: path);
 
   Map<String, String> get _jsonHeaders => const {
     'Accept': 'application/json',
