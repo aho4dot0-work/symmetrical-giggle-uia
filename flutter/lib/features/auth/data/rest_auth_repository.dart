@@ -34,11 +34,8 @@ class RestAuthRepository implements AuthRepository {
     return uri;
   }
 
-  Uri _endpoint(String path) => _baseUri.replace(
-    path: path,
-    query: null,
-    fragment: null,
-  );
+  Uri _endpoint(String path) =>
+      _baseUri.replace(path: path, query: null, fragment: null);
 
   Map<String, String> get _jsonHeaders => const {
     'Accept': 'application/json',
