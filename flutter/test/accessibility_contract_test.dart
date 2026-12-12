@@ -234,23 +234,28 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+
+      final firstWorkspaceTile = find.ancestor(
+        of: find.text('Sản phẩm').first,
+        matching: find.byType(InkWell),
+      );
+      final focusedContext = FocusManager.instance.primaryFocus?.context;
+      expect(focusedContext, isNotNull);
       expect(
-        tester
-            .getSemantics(firstWorkspace)
-            .getSemanticsData()
-            .flagsCollection
-            .isFocused,
-        Tristate.isTrue,
+        focusedContext!.findAncestorWidgetOfExactType<InkWell>(),
+        same(tester.widget<InkWell>(firstWorkspaceTile)),
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      final secondFocusedContext = FocusManager.instance.primaryFocus?.context;
+      final secondWorkspaceTile = find.ancestor(
+        of: find.text('Engineering').first,
+        matching: find.byType(InkWell),
+      );
+      expect(secondFocusedContext, isNotNull);
       expect(
-        tester
-            .getSemantics(secondWorkspace)
-            .getSemanticsData()
-            .flagsCollection
-            .isFocused,
-        Tristate.isTrue,
+        secondFocusedContext!.findAncestorWidgetOfExactType<InkWell>(),
+        same(tester.widget<InkWell>(secondWorkspaceTile)),
       );
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
