@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_12122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; Inbox vẫn giữ preview mode.
+
 - [Xác minh lịch sử GitHub và chuẩn hóa quyền ghi CI 1.0.4.3](1.0.4.3_12122026_github-history-and-ci-contributor.md): xác nhận 35 branch heads và 3 tags sạch trong các tệp cấu hình, chấp nhận residual do GitHub quản lý, xác minh 6/6 CI dưới contributor `rango-udi` và loại bỏ bot commit trong Flutter CI.
 
 - [Chuẩn hóa lịch sử Flutter, hướng dẫn Android và quan hệ hồ sơ cập nhật 1.0.4.2](1.0.4.2_12122026_flutter-and-android-guides.md): tiếp tục PR #29 sau khi PR #31 đã làm sạch endpoint cá nhân; chuẩn hóa 22 checklist Flutter, 15 hướng dẫn phát triển và quan hệ update-cha.

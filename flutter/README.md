@@ -40,6 +40,6 @@ Mỗi màn hình hoàn thành cần có ảnh chụp runtime trên mobile và de
 
 ## Tích hợp Backend
 
-Địa chỉ Backend được cung cấp qua cấu hình build theo môi trường; không lưu token, mật khẩu hoặc khóa dịch vụ trong Git. Hợp đồng API và quy tắc nghiệp vụ được dùng chung với Backend, không sao chép logic nghiệp vụ máy chủ vào ứng dụng.
+Địa chỉ Backend được cung cấp qua `--dart-define=CHATAPP_API_BASE_URL=<base-url>`; không lưu endpoint cá nhân, token, mật khẩu hoặc khóa dịch vụ trong Git. Khi biến này rỗng, app mở preview mode. Khi có base URL, app yêu cầu đăng nhập local account và lưu session bằng secure storage. Hợp đồng API và quy tắc nghiệp vụ được dùng chung với Backend, không sao chép logic nghiệp vụ máy chủ vào ứng dụng.
 
-Bản giao diện đầu tiên dùng repository dữ liệu xem trước để kiểm tra bố cục và tương tác cục bộ. Dữ liệu này không kết nối Backend; trạng thái gửi tin nhắn, membership, permission và đồng bộ chỉ được thể hiện là dữ liệu thật sau khi có phản hồi hoặc sự kiện hợp lệ từ Backend.
+Sau khi đăng nhập, Inbox/People/Workspace vẫn dùng repository dữ liệu xem trước cho đến khi các REST/WebSocket adapter được triển khai và nghiệm thu riêng. Đăng nhập không được hiểu là dữ liệu nghiệp vụ đã đồng bộ. Dữ liệu này không kết nối Backend; trạng thái gửi tin nhắn, membership, permission và đồng bộ chỉ được thể hiện là dữ liệu thật sau khi có phản hồi hoặc sự kiện hợp lệ từ Backend.

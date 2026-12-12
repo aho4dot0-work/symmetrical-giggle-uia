@@ -56,3 +56,8 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 ## GitHub history và CI contributor
 
 - [1.0.4.3_12122026_ngrok-history-and-contributor-ci.md](1.0.4.3_12122026_ngrok-history-and-contributor-ci.md) — xác nhận branch/tag snapshots sạch, chấp nhận residual GitHub-managed và xác minh 6/6 CI chạy dưới contributor `rango-udi`.
+
+
+## Xác thực và phiên Flutter
+
+- [1.0.5.0_12122026_flutter-auth-session-foundation.md](1.0.5.0_12122026_flutter-auth-session-foundation.md) — checklist thành phần của update 1.0.5.0; kiểm tra hợp đồng Auth REST, secure storage, refresh-token rotation, login UI và các gate CI/runtime còn mở.

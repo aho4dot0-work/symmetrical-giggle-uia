@@ -77,3 +77,14 @@ Khi hoàn thành một màn hình hoặc bất kỳ thay đổi giao diện nào
 Mỗi lần nghiệm thu giao diện phải tạo một Hồ sơ danh sách kiểm tra trong docs/records/checklists/ theo [Mẫu nghiệm thu giao diện Flutter](FLUTTER_UI_ACCEPTANCE_TEMPLATE.md). Hồ sơ đó liên kết trực tiếp đến từng ảnh và ghi commit SHA, thời điểm chụp kèm múi giờ, target runtime, hệ điều hành, thiết bị hoặc emulator, kích thước viewport và trạng thái giao diện được chụp. Chỉ sử dụng dữ liệu kiểm thử; loại trừ token, thông tin xác thực và dữ liệu cá nhân không cần thiết khỏi ảnh.
 
 Một giao diện chỉ được xem là hoàn tất khi ảnh mobile và desktop đã được lưu, cả hai bố cục được kiểm tra không tràn hoặc che khuất nội dung, các trạng thái tương tác thuộc phạm vi đã được kiểm tra, và unit test, widget test hoặc integration test phù hợp đã đạt. Chỉ đánh dấu nghiệm thu giao diện hoàn tất sau khi cả hai target chạy được; mọi điều kiện còn thiếu phải được ghi rõ trong Hồ sơ diễn tiến.
+
+
+## Xác thực và phiên đăng nhập Flutter
+
+Khi `CHATAPP_API_BASE_URL` không được thiết lập, ứng dụng khởi chạy ở preview mode và không thực hiện yêu cầu xác thực. Khi biến này có giá trị là một HTTP(S) base URL, `AuthGate` khởi tạo luồng xác thực local account trước khi mở app shell. API URL là cấu hình môi trường; không lưu endpoint riêng của contributor hoặc token trong Git. Môi trường public phải dùng HTTPS.
+
+Lát cắt hiện tại hỗ trợ đăng nhập bằng email/username và mật khẩu qua `POST /api/v1/auth/login`, khôi phục phiên qua `POST /api/v1/auth/refresh`, và thu hồi phiên hiện tại qua `DELETE /api/v1/auth/sessions/{id}`. Access token và refresh token được lưu cùng một bản ghi bằng `flutter_secure_storage`. Backend xoay vòng refresh token theo cơ chế single-use; client chỉ ghi token mới sau phản hồi refresh thành công. Khi lỗi mạng xảy ra trong lúc khôi phục, client giữ bản ghi phiên để người dùng có thể thử lại; phản hồi 400/401 làm sạch phiên không còn hợp lệ.
+
+Android Auto Backup bị tắt cho ứng dụng Flutter để tránh khôi phục encrypted preferences bằng khóa Android Keystore không tương ứng. Flutter Web secure storage chỉ được sử dụng trên HTTPS hoặc localhost. Không đưa token vào URL, query parameter, log, analytics hoặc artifact metadata.
+
+Khi đăng nhập thành công, app shell hiện tại vẫn dùng preview repository cho Inbox, People và Workspace. Đăng nhập chỉ xác nhận danh tính/session; không có nghĩa dữ liệu nghiệp vụ đã kết nối Backend. Lát cắt kế tiếp cần thay preview Inbox bằng REST repository có bearer-token, pagination và idempotency; WebSocket chỉ được tích hợp sau khi REST reconciliation được kiểm thử.
