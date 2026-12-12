@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Loại bỏ endpoint ngrok cá nhân khỏi cấu hình Android 1.0.0.0](1.0.0.0_12122026_ngrok-endpoint-security-remediation.md): bỏ hostname cá nhân khỏi Gradle và Network Security Config, chuyển cấu hình Android sang environment-first; rà soát Ngrok Authtoken và ghi nhận giới hạn xử lý Git history.
+
 - [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
 
 - [Đồng bộ nghiệp vụ chặn/tắt tiếng Android và quy chuẩn nghiệm thu Flutter 1.0.3.0](1.0.3.0_11122026_android-block-mute-and-flutter-ui-acceptance.md): hoàn thiện P1 Android Block/Mute, kiểm thử mute-aware notification, bổ sung desktop target prerequisites và quy chuẩn ảnh nghiệm thu Flutter mobile/desktop; PR#26 đã hợp nhất.

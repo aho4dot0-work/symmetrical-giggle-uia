@@ -24,10 +24,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val apiBaseUrlProvider = providers.gradleProperty("chatappApiBaseUrl")
+        val apiBaseUrlProvider = providers.environmentVariable("CHATAPP_API_BASE_URL")
+            .orElse(providers.gradleProperty("chatappApiBaseUrl"))
             .orElse(providers.gradleProperty("chatAppApiBaseUrl"))
-            .orElse(providers.environmentVariable("CHATAPP_API_BASE_URL"))
-            .orElse("https://***REMOVED_NGROK_ENDPOINT***/")
+            .orElse("http://10.0.2.2:8081/")
 
         val apiBaseUrl = apiBaseUrlProvider.get().trim().let { value ->
             if (value.endsWith("/")) value else "$value/"

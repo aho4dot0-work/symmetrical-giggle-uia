@@ -5,6 +5,10 @@ Lưu checklist cho một lần kiểm tra hoặc một phạm vi nghiệm thu c�
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
 
+## Rà soát bảo mật endpoint
+
+- [1.0.0.0_12122026_ngrok-endpoint-security-scan.md](1.0.0.0_12122026_ngrok-endpoint-security-scan.md) — ghi nhận quét cấu hình trên branch/tag refs, rà soát Ngrok Authtoken và trạng thái xử lý Git history.
+
 ## Bằng chứng giao diện Flutter
 
 Sử dụng [Mẫu nghiệm thu giao diện Flutter](../../flutter/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md) cho từng màn hình hoặc thay đổi bố cục thuộc phạm vi nghiệm thu.
