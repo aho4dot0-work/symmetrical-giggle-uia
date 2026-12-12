@@ -37,3 +37,5 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.0.9_12122026_flutter-initial-ui-acceptance.md](1.0.0.9_12122026_flutter-initial-ui-acceptance.md) — bằng chứng runtime Flutter mobile và desktop.
 
 - [1.0.0.10_12122026_flutter-initial-ui-acceptance.md](1.0.0.10_12122026_flutter-initial-ui-acceptance.md) — bằng chứng runtime Flutter mobile và desktop.
+
+- [1.0.0.11_12122026_flutter-initial-ui-acceptance-visual-review.md](1.0.0.11_12122026_flutter-initial-ui-acceptance-visual-review.md) — rà soát tính toàn vẹn và trực quan 21 ảnh runtime trên source revision 395a3ee; các điều kiện thiết bị vật lý và accessibility còn mở.
