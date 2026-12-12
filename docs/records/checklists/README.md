@@ -61,4 +61,4 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 ## Xác thực và phiên Flutter
 
 - [1.0.5.0_12122026_flutter-auth-session-foundation.md](1.0.5.0_12122026_flutter-auth-session-foundation.md) — checklist thành phần của update 1.0.5.0; kiểm tra hợp đồng Auth REST, secure storage, refresh-token rotation, login UI và các gate CI/runtime còn mở.
-- [1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md](1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md) — snapshot tái xác minh 6/6 CI trên source HEAD e90d43f, 52 Flutter tests, Web/APK build, 21 ảnh runtime đã kiểm tra; các gate login/device-level vẫn blocked.
+- [1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md](1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md) — snapshot tái xác minh 6/6 CI trên PR HEAD f9b54342, 52 Flutter tests, Web/APK build, 21 ảnh runtime đã kiểm tra; các gate login/device-level vẫn blocked.

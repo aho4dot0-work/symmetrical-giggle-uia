@@ -27,7 +27,7 @@
     "docs/records/checklists/1.0.4.2_12122026_flutter-people-keyboard-accessibility-and-runtime-review.md": "a3d20bf0240b74665b840dad6e20af2a300380a3",
     "docs/records/checklists/1.0.4.3_12122026_ngrok-history-and-contributor-ci.md": "0785047f4691248071d74bd3aa614ce5208c0e91",
     "docs/records/checklists/1.0.5.0_12122026_flutter-auth-session-foundation.md": "4784476d29ed74ee1c37f49c35a9ff957ae7de8d",
-    "docs/records/checklists/1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md": "1c4ed5b17a430f21ac896d71855ab7cc567c1572",
+    "docs/records/checklists/1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md": "7eccf335667c0bc843b3627fca6bc302cb3a7fd0",
     "docs/records/plans/1.0.0.0_08122026_environment-remediation-plan.md": "31827bb49513b1ae7d6afcf6f87019eabd78ebd1",
     "docs/records/releases/1.0.1.0_09122026_flutter-platform-release.md": "57f007eb85eb49d4a9f4d0ac6f37784adbd2acc9",
     "docs/records/releases/1.0.2.0_09122026_flutter-platform-correction-release.md": "69ac76941b51edbcd047edd84a29b24020bb8b2e",
@@ -90,6 +90,6 @@
     "docs/records/updates/1.0.4.1_12122026_ngrok-endpoint-security-remediation.md": "a7043704c28b556495b2dda5445361e1b623df26",
     "docs/records/updates/1.0.4.2_12122026_flutter-and-android-guides.md": "db5885cd701e1d6bbf0cfdf00267c0e4d1edf290",
     "docs/records/updates/1.0.4.3_12122026_github-history-and-ci-contributor.md": "50038029c0534fbe509535339426beaed8faeb36",
-    "docs/records/updates/1.0.5.0_13122026_flutter-auth-session-foundation.md": "5f187e0e2bb434ab97e079a471bc48066cff3959"
+    "docs/records/updates/1.0.5.0_13122026_flutter-auth-session-foundation.md": "ccdd123aa403e831fac08dee8aa2e601403c81fc"
   }
 }

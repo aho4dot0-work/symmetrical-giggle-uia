@@ -6,7 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
-- [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên source HEAD e90d43f xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
+- [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên PR HEAD f9b54342 xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
 
 - [Xác minh lịch sử GitHub và chuẩn hóa quyền ghi CI 1.0.4.3](1.0.4.3_12122026_github-history-and-ci-contributor.md): xác nhận 35 branch heads và 3 tags sạch trong các tệp cấu hình, chấp nhận residual do GitHub quản lý, xác minh 6/6 CI dưới contributor `rango-udi` và loại bỏ bot commit trong Flutter CI.
 
