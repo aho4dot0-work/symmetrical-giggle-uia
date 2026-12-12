@@ -110,6 +110,17 @@ void main() {
       );
       expect(find.bySemanticsLabel(RegExp('Đang hoạt động')), findsWidgets);
 
+      final workspaceSemantics = find.bySemanticsLabel(
+        'Sản phẩm, 4 thành viên, 2 việc đang mở, 2 lời mời đang chờ',
+      );
+      expect(workspaceSemantics, findsOneWidget);
+      final workspaceData = tester
+          .getSemantics(workspaceSemantics)
+          .getSemanticsData();
+      expect(workspaceData.flagsCollection.isButton, isTrue);
+      expect(workspaceData.flagsCollection.isSelected, Tristate.isTrue);
+      expect(workspaceData.hasAction(SemanticsAction.tap), isTrue);
+
       final tasksTab = find.widgetWithText(Tab, 'Công việc');
       await tester.tap(tasksTab);
       await tester.pumpAndSettle();
@@ -171,19 +182,76 @@ void main() {
     expect(tester.widget<EditableText>(inboxSearch).focusNode.hasFocus, isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-
-    final focusedContext = FocusManager.instance.primaryFocus?.context;
+    var focusedContext = FocusManager.instance.primaryFocus?.context;
     expect(focusedContext, isNotNull);
     expect(
-      focusedContext!.findAncestorWidgetOfExactType<ConversationTile>(),
-      isNotNull,
+      focusedContext!.findAncestorWidgetOfExactType<ConversationTile>()
+          ?.conversation.name,
+      'Mai Anh',
     );
 
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    focusedContext = FocusManager.instance.primaryFocus?.context;
+    expect(
+      focusedContext!.findAncestorWidgetOfExactType<ConversationTile>()
+          ?.conversation.name,
+      'Nhóm sản phẩm',
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(find.text('Nhóm sản phẩm'), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps workspace entries reachable in keyboard order', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(1440, 960));
+    final semantics = tester.ensureSemantics();
+
+    try {
+      await tester.pumpWidget(
+        const RangoApp(initialSection: AppSection.workspaces),
+      );
+      await tester.pumpAndSettle();
+
+      final firstWorkspace = find.bySemanticsLabel(
+        'Sản phẩm, 4 thành viên, 2 việc đang mở, 2 lời mời đang chờ',
+      );
+      final secondWorkspace = find.bySemanticsLabel(
+        'Engineering, 3 thành viên, 2 việc đang mở',
+      );
+      expect(firstWorkspace, findsOneWidget);
+      expect(secondWorkspace, findsOneWidget);
+
+      await tester.tap(find.text('Sản phẩm').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .getSemantics(firstWorkspace)
+            .getSemanticsData()
+            .flagsCollection
+            .isFocused,
+        Tristate.isTrue,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      expect(
+        tester
+            .getSemantics(secondWorkspace)
+            .getSemanticsData()
+            .flagsCollection
+            .isFocused,
+        Tristate.isTrue,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Kỹ thuật nền tảng và ứng dụng'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('keeps interactive controls at least 48 logical pixels', (

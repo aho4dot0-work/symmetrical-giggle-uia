@@ -85,30 +85,35 @@ class _WorkspaceList extends StatelessWidget {
         color: AppColors.surface,
         border: Border(right: BorderSide(color: AppColors.line)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const PageHeading(
-            title: 'Workspace',
-            description: 'Không gian cộng tác của bạn',
-          ),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-              itemCount: PreviewWorkspaces.all.length,
-              separatorBuilder: (context, index) =>
-                  const SizedBox(height: AppSpacing.xs),
-              itemBuilder: (context, index) {
-                final workspace = PreviewWorkspaces.all[index];
-                return _WorkspaceListTile(
-                  workspace: workspace,
-                  selected: workspace.id == selectedId,
-                  onTap: () => onSelected(workspace),
-                );
-              },
+      child: FocusTraversalGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const PageHeading(
+              title: 'Workspace',
+              description: 'Không gian cộng tác của bạn',
             ),
-          ),
-        ],
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+                itemCount: PreviewWorkspaces.all.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: AppSpacing.xs),
+                itemBuilder: (context, index) {
+                  final workspace = PreviewWorkspaces.all[index];
+                  return FocusTraversalOrder(
+                    order: NumericFocusOrder(index + 1),
+                    child: _WorkspaceListTile(
+                      workspace: workspace,
+                      selected: workspace.id == selectedId,
+                      onTap: () => onSelected(workspace),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -127,61 +132,75 @@ class _WorkspaceListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      selected: selected,
-      child: Material(
-        color: selected ? AppColors.surfaceSelected : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: onTap,
+    final semanticLabel = [
+      workspace.name,
+      '${workspace.members.length} thành viên',
+      '${workspace.openTaskCount} việc đang mở',
+      if (workspace.pendingMembers > 0)
+        '${workspace.pendingMembers} lời mời đang chờ',
+    ].join(', ');
+
+    return MergeSemantics(
+      child: Semantics(
+        label: semanticLabel,
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? AppColors.surfaceSelected : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.avatar(workspace.avatarTone),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    workspace.initials,
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        workspace.name,
-                        style: Theme.of(context).textTheme.titleMedium,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(10),
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.avatar(workspace.avatarTone),
+                        borderRadius: BorderRadius.circular(11),
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${workspace.members.length} thành viên · ${workspace.openTaskCount} việc đang mở',
-                        style: Theme.of(context).textTheme.bodySmall,
+                      alignment: Alignment.center,
+                      child: Text(
+                        workspace.initials,
+                        style: const TextStyle(
+                          color: AppColors.text,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-                if (workspace.pendingMembers > 0)
-                  Text(
-                    workspace.pendingMembers.toString(),
-                    style: const TextStyle(
-                      color: AppColors.warning,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-              ],
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            workspace.name,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${workspace.members.length} thành viên · ${workspace.openTaskCount} việc đang mở',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (workspace.pendingMembers > 0)
+                      Text(
+                        workspace.pendingMembers.toString(),
+                        style: const TextStyle(
+                          color: AppColors.warning,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
