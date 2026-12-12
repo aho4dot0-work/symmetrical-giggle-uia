@@ -63,7 +63,10 @@ void main() {
       await tester.tap(find.text('1 giờ'));
       await tester.pumpAndSettle();
       expect(find.text('Đã tắt tiếng: 1 giờ (bản xem trước)'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Bỏ tắt tiếng'), findsOneWidget);
+      expect(
+        find.widgetWithText(OutlinedButton, 'Bỏ tắt tiếng'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -94,27 +97,28 @@ void main() {
     },
   );
 
-  testWidgets('People profile entry exposes a labelled keyboard-accessible action', (
-    tester,
-  ) async {
-    setViewport(tester, const Size(1440, 960));
-    final semantics = tester.ensureSemantics();
+  testWidgets(
+    'People profile entry exposes a labelled keyboard-accessible action',
+    (tester) async {
+      setViewport(tester, const Size(1440, 960));
+      final semantics = tester.ensureSemantics();
 
-    try {
-      await tester.pumpWidget(
-        const RangoApp(initialSection: AppSection.people),
-      );
-      await tester.pumpAndSettle();
+      try {
+        await tester.pumpWidget(
+          const RangoApp(initialSection: AppSection.people),
+        );
+        await tester.pumpAndSettle();
 
-      final profileEntry = find.bySemanticsLabel(
-        RegExp('Mở hồ sơ của Mai Anh'),
-      );
-      expect(profileEntry, findsOneWidget);
-      final data = tester.getSemantics(profileEntry).getSemanticsData();
-      expect(data.hasAction(SemanticsAction.tap), isTrue);
-      expect(data.flagsCollection.isButton, isTrue);
-    } finally {
-      semantics.dispose();
-    }
-  });
+        final profileEntry = find.bySemanticsLabel(
+          RegExp('Mở hồ sơ của Mai Anh'),
+        );
+        expect(profileEntry, findsOneWidget);
+        final data = tester.getSemantics(profileEntry).getSemanticsData();
+        expect(data.hasAction(SemanticsAction.tap), isTrue);
+        expect(data.flagsCollection.isButton, isTrue);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
 }
