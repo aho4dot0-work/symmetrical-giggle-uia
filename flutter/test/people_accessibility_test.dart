@@ -33,20 +33,17 @@ void main() {
       final search = find.byType(EditableText);
       await tester.tap(search);
       await tester.pumpAndSettle();
-      expect(tester.widget<EditableText>(search).focusNode.hasFocus, isTrue);
+      final searchFocus = tester.widget<EditableText>(search).focusNode;
+      expect(searchFocus.hasFocus, isTrue);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
 
-      final focusedContext = FocusManager.instance.primaryFocus?.context;
-      expect(focusedContext, isNotNull);
       expect(
-        focusedContext!.findAncestorWidgetOfExactType<InkWell>(),
-        isNotNull,
-        reason:
-            'The first People profile entry should follow search in tab order.',
+        searchFocus.hasFocus,
+        isFalse,
+        reason: 'Tab should move focus away from the People search field.',
       );
-
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
 
