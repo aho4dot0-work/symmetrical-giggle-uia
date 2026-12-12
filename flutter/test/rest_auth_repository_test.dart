@@ -22,7 +22,10 @@ void main() {
       expect(body['email'], 'member@example.com');
       expect(body['password'], 'correct-password');
       expect(body['deviceInfo'], isNotEmpty);
-      return http.Response(jsonEncode(_authResponse('access-1', 'refresh-1')), 200);
+      return http.Response(
+        jsonEncode(_authResponse('access-1', 'refresh-1')),
+        200,
+      );
     });
     final repository = RestAuthRepository(
       baseUrl: 'https://api.example.test',
@@ -77,33 +80,36 @@ void main() {
     repository.dispose();
   });
 
-  test('maps rejected credentials without exposing response payloads', () async {
-    final repository = RestAuthRepository(
-      baseUrl: 'http://127.0.0.1:8081',
-      sessionStore: store,
-      client: MockClient(
-        (_) async => http.Response(
-          jsonEncode({'message': 'Email hoặc mật khẩu chưa chính xác'}),
-          401,
+  test(
+    'maps rejected credentials without exposing response payloads',
+    () async {
+      final repository = RestAuthRepository(
+        baseUrl: 'http://127.0.0.1:8081',
+        sessionStore: store,
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({'message': 'Email hoặc mật khẩu chưa chính xác'}),
+            401,
+          ),
         ),
-      ),
-    );
+      );
 
-    await expectLater(
-      repository.signIn(
-        identifier: 'member@example.com',
-        password: 'wrong-password',
-      ),
-      throwsA(
-        isA<AuthApiException>().having(
-          (error) => error.statusCode,
-          'statusCode',
-          401,
+      await expectLater(
+        repository.signIn(
+          identifier: 'member@example.com',
+          password: 'wrong-password',
         ),
-      ),
-    );
-    repository.dispose();
-  });
+        throwsA(
+          isA<AuthApiException>().having(
+            (error) => error.statusCode,
+            'statusCode',
+            401,
+          ),
+        ),
+      );
+      repository.dispose();
+    },
+  );
 }
 
 Map<String, Object?> _authResponse(String accessToken, String refreshToken) => {
