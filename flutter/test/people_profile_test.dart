@@ -13,9 +13,7 @@ void setViewport(WidgetTester tester, Size size) {
 }
 
 Future<void> openMaiAnhProfile(WidgetTester tester) async {
-  await tester.pumpWidget(
-    const RangoApp(initialSection: AppSection.people),
-  );
+  await tester.pumpWidget(const RangoApp(initialSection: AppSection.people));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Mai Anh').first);
   await tester.pumpAndSettle();
@@ -71,31 +69,30 @@ void main() {
     },
   );
 
-  testWidgets(
-    'compact profile remains scrollable at 200 percent text scale',
-    (tester) async {
-      setViewport(tester, const Size(390, 844));
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  testWidgets('compact profile remains scrollable at 200 percent text scale', (
+    tester,
+  ) async {
+    setViewport(tester, const Size(390, 844));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      await openMaiAnhProfile(tester);
+    await openMaiAnhProfile(tester);
 
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.text('Dữ liệu xem trước'), findsOneWidget);
-      expect(find.text('Chặn'), findsOneWidget);
-      expect(find.text('Tắt tiếng'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Dữ liệu xem trước'), findsOneWidget);
+    expect(find.text('Chặn'), findsOneWidget);
+    expect(find.text('Tắt tiếng'), findsOneWidget);
 
-      final closeProfile = find.text('Đóng hồ sơ');
-      await tester.ensureVisible(closeProfile);
-      await tester.pumpAndSettle();
-      expect(closeProfile.hitTestable(), findsOneWidget);
-      await tester.tap(closeProfile);
-      await tester.pumpAndSettle();
+    final closeProfile = find.text('Đóng hồ sơ');
+    await tester.ensureVisible(closeProfile);
+    await tester.pumpAndSettle();
+    expect(closeProfile.hitTestable(), findsOneWidget);
+    await tester.tap(closeProfile);
+    await tester.pumpAndSettle();
 
-      expect(find.byType(BottomSheet), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'People profile entry exposes a labelled keyboard-accessible action',
