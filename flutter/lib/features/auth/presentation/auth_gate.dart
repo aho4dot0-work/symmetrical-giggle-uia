@@ -9,10 +9,7 @@ import '../domain/auth_repository.dart';
 import 'sign_in_page.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({
-    super.key,
-    required this.baseUrl,
-  });
+  const AuthGate({super.key, required this.baseUrl});
 
   final String baseUrl;
 
@@ -51,9 +48,8 @@ class _AuthGateState extends State<AuthGate> {
           AuthStatus.signedIn => AppShell(
             onSignOut: () => unawaited(_controller.signOut()),
           ),
-          AuthStatus.signedOut || AuthStatus.submitting => SignInPage(
-            controller: _controller,
-          ),
+          AuthStatus.signedOut ||
+          AuthStatus.submitting => SignInPage(controller: _controller),
         };
       },
     );
