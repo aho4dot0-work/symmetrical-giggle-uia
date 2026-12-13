@@ -6,7 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
-- [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_13122026_flutter-inbox-rest-integration.md): xác minh wiring AuthGate–AppShell–RestInboxRepository, pagination, Bearer token, refresh/retry và idempotency; exact HEAD `fff7b24b` có 6/6 CI passed dưới contributor `rango-udi`; 21 runtime captures đã rà soát, còn chờ commit evidence vào repository và nghiệm thu login/device-level.
+- [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_13122026_flutter-inbox-rest-integration.md): xác minh wiring AuthGate–AppShell–RestInboxRepository, pagination, Bearer token, refresh/retry và idempotency; exact HEAD `7dd300c8` có 6/6 CI passed dưới contributor `rango-udi`; runtime artifact đã upload, còn chờ source metadata review, visual acceptance, commit evidence và nghiệm thu login/device-level.
 
 - [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên PR HEAD f9b54342 xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
 
