@@ -136,7 +136,10 @@ class _ConversationViewState extends State<ConversationView> {
       final updatedPosition = _messageScrollController.position;
       final addedExtent = updatedPosition.maxScrollExtent - previousMaxExtent;
       final target = (previousPixels + addedExtent)
-          .clamp(updatedPosition.minScrollExtent, updatedPosition.maxScrollExtent)
+          .clamp(
+            updatedPosition.minScrollExtent,
+            updatedPosition.maxScrollExtent,
+          )
           .toDouble();
       updatedPosition.jumpTo(target);
       _loadingOlderHistory = false;

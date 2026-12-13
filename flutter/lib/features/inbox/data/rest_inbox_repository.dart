@@ -58,21 +58,21 @@ class RestInboxRepository implements InboxRepository {
     final encodedBody = body == null ? null : jsonEncode(body);
 
     return switch (method) {
-      'GET' => _client
-          .get(uri, headers: headers)
-          .timeout(const Duration(seconds: 20)),
-      'POST' => _client
-          .post(uri, headers: headers, body: encodedBody)
-          .timeout(const Duration(seconds: 20)),
-      _ => throw ArgumentError.value(method, 'method', 'HTTP method chưa hỗ trợ'),
+      'GET' =>
+        _client.get(uri, headers: headers).timeout(const Duration(seconds: 20)),
+      'POST' =>
+        _client
+            .post(uri, headers: headers, body: encodedBody)
+            .timeout(const Duration(seconds: 20)),
+      _ => throw ArgumentError.value(
+        method,
+        'method',
+        'HTTP method chưa hỗ trợ',
+      ),
     };
   }
 
-  Future<http.Response> _request(
-    String method,
-    Uri uri, {
-    Object? body,
-  }) async {
+  Future<http.Response> _request(String method, Uri uri, {Object? body}) async {
     final session = _sessionProvider();
     if (session == null) {
       throw const InboxApiException(401, 'Phiên đăng nhập không còn hợp lệ');
@@ -102,7 +102,8 @@ class RestInboxRepository implements InboxRepository {
     final decoded = _decodeObject(response);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final message = decoded?['message'] as String? ??
+      final message =
+          decoded?['message'] as String? ??
           decoded?['detail'] as String? ??
           _fallbackMessage(response.statusCode);
       throw InboxApiException(response.statusCode, message);
@@ -205,7 +206,10 @@ class RestInboxRepository implements InboxRepository {
         : null;
     final preview = _messagePreview(lastMessage, names);
     final updatedAt = _formatTimestamp(json['updatedAt'] as String?);
-    final participantCount = _integer(json['participantCount'], participants.length);
+    final participantCount = _integer(
+      json['participantCount'],
+      participants.length,
+    );
     final online = otherParticipant?['online'] == true;
 
     return Conversation(
@@ -254,10 +258,10 @@ class RestInboxRepository implements InboxRepository {
     final encodedId = Uri.encodeComponent(conversationId);
     final response = await _requestObject(
       'GET',
-      _endpoint(
-        '/api/v1/communication/conversations/$encodedId/messages',
-        {'page': page.toString(), 'size': size.toString()},
-      ),
+      _endpoint('/api/v1/communication/conversations/$encodedId/messages', {
+        'page': page.toString(),
+        'size': size.toString(),
+      }),
     );
     final currentUserId = _sessionProvider()?.userAccountId;
     final names = _participantNames[conversationId] ?? const <String, String>{};
@@ -325,10 +329,7 @@ class RestInboxRepository implements InboxRepository {
     final response = await _requestObject(
       'POST',
       _endpoint('/api/v1/communication/conversations/$encodedId/messages'),
-      body: {
-        'content': text,
-        'clientMessageId': clientMessageId,
-      },
+      body: {'content': text, 'clientMessageId': clientMessageId},
     );
     final currentUserId = _sessionProvider()?.userAccountId;
     return _mapMessage(
@@ -350,8 +351,11 @@ class RestInboxRepository implements InboxRepository {
         local.day == now.day) {
       return time;
     }
-    final yesterday = DateTime(now.year, now.month, now.day)
-        .subtract(const Duration(days: 1));
+    final yesterday = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).subtract(const Duration(days: 1));
     if (local.year == yesterday.year &&
         local.month == yesterday.month &&
         local.day == yesterday.day) {
@@ -361,7 +365,10 @@ class RestInboxRepository implements InboxRepository {
   }
 
   String _initials(String value) {
-    final words = value.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty);
+    final words = value
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty);
     if (words.isEmpty) return '?';
     final parts = words.toList(growable: false);
     final first = String.fromCharCode(parts.first.runes.first);
@@ -371,7 +378,8 @@ class RestInboxRepository implements InboxRepository {
   }
 
   AvatarTone _avatarTone(String id) {
-    final index = id.codeUnits.fold<int>(0, (sum, value) => sum + value) %
+    final index =
+        id.codeUnits.fold<int>(0, (sum, value) => sum + value) %
         AvatarTone.values.length;
     return AvatarTone.values[index];
   }

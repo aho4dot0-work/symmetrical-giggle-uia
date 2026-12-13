@@ -25,33 +25,39 @@ void main() {
     expect(controller.messages, isNotEmpty);
   });
 
-  test('prepends older messages while preserving chronological order', () async {
-    final inbox = InboxController(repository: PagedInboxRepository());
-    addTearDown(inbox.dispose);
-    await inbox.load();
+  test(
+    'prepends older messages while preserving chronological order',
+    () async {
+      final inbox = InboxController(repository: PagedInboxRepository());
+      addTearDown(inbox.dispose);
+      await inbox.load();
 
-    expect(inbox.messages.map((message) => message.id), ['newer']);
-    expect(inbox.hasMoreMessages, isTrue);
+      expect(inbox.messages.map((message) => message.id), ['newer']);
+      expect(inbox.hasMoreMessages, isTrue);
 
-    await inbox.loadOlderMessages();
+      await inbox.loadOlderMessages();
 
-    expect(inbox.messages.map((message) => message.id), ['older', 'newer']);
-    expect(inbox.hasMoreMessages, isFalse);
-  });
+      expect(inbox.messages.map((message) => message.id), ['older', 'newer']);
+      expect(inbox.hasMoreMessages, isFalse);
+    },
+  );;
 
-  test('appends the next conversation page without duplicating existing items', () async {
-    final inbox = InboxController(repository: PagedInboxRepository());
-    addTearDown(inbox.dispose);
-    await inbox.load();
+  test(
+    'appends the next conversation page without duplicating existing items',
+    () async {
+      final inbox = InboxController(repository: PagedInboxRepository());
+      addTearDown(inbox.dispose);
+      await inbox.load();
 
-    expect(inbox.conversations.map((item) => item.id), ['mai']);
-    expect(inbox.hasMoreConversations, isTrue);
+      expect(inbox.conversations.map((item) => item.id), ['mai']);
+      expect(inbox.hasMoreConversations, isTrue);
 
-    await inbox.loadMoreConversations();
+      await inbox.loadMoreConversations();
 
-    expect(inbox.conversations.map((item) => item.id), ['mai', 'minh']);
-    expect(inbox.hasMoreConversations, isFalse);
-  });
+      expect(inbox.conversations.map((item) => item.id), ['mai', 'minh']);
+      expect(inbox.hasMoreConversations, isFalse);
+    },
+  );;
 
   test('appends a locally previewed message', () async {
     await controller.load();
@@ -274,12 +280,7 @@ class PagedInboxRepository extends PreviewInboxRepository {
       createdAt: page == 0 ? '10:00' : '09:00',
       isMine: false,
     );
-    return MessagePage(
-      items: [message],
-      page: page,
-      size: 1,
-      totalElements: 2,
-    );
+    return MessagePage(items: [message], page: page, size: 1, totalElements: 2);
   }
 }
 

@@ -163,14 +163,17 @@ class _ConversationListState extends State<ConversationList> {
                       : ListView.builder(
                           controller: _scrollController,
                           padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                          itemCount: conversations.length +
+                          itemCount:
+                              conversations.length +
                               (widget.controller.isLoadingMoreConversations ||
                                       widget.controller.errorMessage != null
                                   ? 1
                                   : 0),
                           itemBuilder: (context, index) {
                             if (index >= conversations.length) {
-                              if (widget.controller.isLoadingMoreConversations) {
+                              if (widget
+                                  .controller
+                                  .isLoadingMoreConversations) {
                                 return const Padding(
                                   padding: EdgeInsets.all(AppSpacing.md),
                                   child: Center(

@@ -32,8 +32,7 @@ class AuthController extends ChangeNotifier {
     } on Object {
       _session = null;
       _status = AuthStatus.signedOut;
-      _errorMessage =
-          'Không thể kiểm tra phiên đăng nhập. Hãy kiểm tra kết nối Backend rồi thử lại.';
+      _errorMessage = 'Không thể kiểm tra phiên đăng nhập. Hãy kiểm tra kết nối Backend rồi thử lại.';
     }
     _notifyIfActive();
   }

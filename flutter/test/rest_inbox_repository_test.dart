@@ -36,119 +36,129 @@ void main() {
     repository.dispose();
   });
 
-  test('reverses newest-first messages and derives pagination from totals', () async {
-    var requestCount = 0;
-    final repository = RestInboxRepository(
-      baseUrl: 'http://127.0.0.1:8081',
-      sessionProvider: () => _session('access-1'),
-      refreshSession: () async => _session('access-2'),
-      client: MockClient((request) async {
-        requestCount++;
-        if (request.url.path.endsWith('/messages')) {
-          expect(request.url.queryParameters, {'page': '0', 'size': '2'});
+  test(
+    'reverses newest-first messages and derives pagination from totals',
+    () async {
+      var requestCount = 0;
+      final repository = RestInboxRepository(
+        baseUrl: 'http://127.0.0.1:8081',
+        sessionProvider: () => _session('access-1'),
+        refreshSession: () async => _session('access-2'),
+        client: MockClient((request) async {
+          requestCount++;
+          if (request.url.path.endsWith('/messages')) {
+            expect(request.url.queryParameters, {'page': '0', 'size': '2'});
+            return http.Response.bytes(
+              utf8.encode(
+                jsonEncode({
+                  'items': [
+                    _message('message-2', 'user-2', 'Mới hơn'),
+                    _message('message-1', 'user-1', 'Cũ hơn'),
+                  ],
+                  'page': 0,
+                  'size': 2,
+                  'totalElements': 4,
+                  'hasMore': false,
+                }),
+              ),
+              200,
+              headers: {'content-type': 'application/json; charset=utf-8'},
+            );
+          }
           return http.Response.bytes(
-            utf8.encode(jsonEncode({
-              'items': [
-                _message('message-2', 'user-2', 'Mới hơn'),
-                _message('message-1', 'user-1', 'Cũ hơn'),
-              ],
-              'page': 0,
-              'size': 2,
-              'totalElements': 4,
-              'hasMore': false,
-            })),
+            utf8.encode(jsonEncode(_conversationPage())),
             200,
             headers: {'content-type': 'application/json; charset=utf-8'},
           );
-        }
-        return http.Response.bytes(
-          utf8.encode(jsonEncode(_conversationPage())),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }),
-    );
+        }),
+      );
 
-    await repository.loadConversations();
-    final page = await repository.loadMessages('conversation-1', size: 2);
+      await repository.loadConversations();
+      final page = await repository.loadMessages('conversation-1', size: 2);
 
-    expect(requestCount, 2);
-    expect(page.items.map((item) => item.id), ['message-1', 'message-2']);
-    expect(page.items.first.author, 'Bạn');
-    expect(page.items.last.author, 'Mai Anh');
-    expect(page.items.every((item) => !item.isPreview), isTrue);
-    expect(page.hasMore, isTrue);
-    repository.dispose();
-  });
+      expect(requestCount, 2);
+      expect(page.items.map((item) => item.id), ['message-1', 'message-2']);
+      expect(page.items.first.author, 'Bạn');
+      expect(page.items.last.author, 'Mai Anh');
+      expect(page.items.every((item) => !item.isPreview), isTrue);
+      expect(page.hasMore, isTrue);
+      repository.dispose();
+    },
+  );
 
-  test('refreshes once after 401 and retries with the rotated access token', () async {
-    var requestCount = 0;
-    var refreshCount = 0;
-    final authorizationHeaders = <String?>[];
-    final repository = RestInboxRepository(
-      baseUrl: 'http://127.0.0.1:8081',
-      sessionProvider: () => _session('access-old'),
-      refreshSession: () async {
-        refreshCount++;
-        return _session('access-rotated');
-      },
-      client: MockClient((request) async {
-        requestCount++;
-        authorizationHeaders.add(request.headers['Authorization']);
-        if (requestCount == 1) return http.Response('{}', 401);
-        return http.Response.bytes(
-          utf8.encode(jsonEncode(_conversationPage())),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }),
-    );
+  test(
+    'refreshes once after 401 and retries with the rotated access token',
+    () async {
+      var requestCount = 0;
+      var refreshCount = 0;
+      final authorizationHeaders = <String?>[];
+      final repository = RestInboxRepository(
+        baseUrl: 'http://127.0.0.1:8081',
+        sessionProvider: () => _session('access-old'),
+        refreshSession: () async {
+          refreshCount++;
+          return _session('access-rotated');
+        },
+        client: MockClient((request) async {
+          requestCount++;
+          authorizationHeaders.add(request.headers['Authorization']);
+          if (requestCount == 1) return http.Response('{}', 401);
+          return http.Response.bytes(
+            utf8.encode(jsonEncode(_conversationPage())),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
 
-    final page = await repository.loadConversations();
+      final page = await repository.loadConversations();
 
-    expect(page.items, hasLength(1));
-    expect(requestCount, 2);
-    expect(refreshCount, 1);
-    expect(
-      authorizationHeaders,
-      ['Bearer access-old', 'Bearer access-rotated'],
-    );
-    repository.dispose();
-  });
+      expect(page.items, hasLength(1));
+      expect(requestCount, 2);
+      expect(refreshCount, 1);
+      expect(authorizationHeaders, [
+        'Bearer access-old',
+        'Bearer access-rotated',
+      ]);
+      repository.dispose();
+    },
+  );
 
-  test('sends the caller-provided idempotency key without changing it', () async {
-    final repository = RestInboxRepository(
-      baseUrl: 'http://127.0.0.1:8081',
-      sessionProvider: () => _session('access-1'),
-      refreshSession: () async => _session('access-2'),
-      client: MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(
-          jsonDecode(request.body),
-          {
+  test(
+    'sends the caller-provided idempotency key without changing it',
+    () async {
+      final repository = RestInboxRepository(
+        baseUrl: 'http://127.0.0.1:8081',
+        sessionProvider: () => _session('access-1'),
+        refreshSession: () async => _session('access-2'),
+        client: MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(jsonDecode(request.body), {
             'content': 'Nội dung gửi',
             'clientMessageId': 'flutter-stable-key',
-          },
-        );
-        return http.Response.bytes(
-          utf8.encode(jsonEncode(_message('message-3', 'user-1', 'Nội dung gửi'))),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }),
-    );
+          });
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode(_message('message-3', 'user-1', 'Nội dung gửi')),
+            ),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
 
-    final message = await repository.sendMessage(
-      conversationId: 'conversation-1',
-      text: 'Nội dung gửi',
-      clientMessageId: 'flutter-stable-key',
-    );
+      final message = await repository.sendMessage(
+        conversationId: 'conversation-1',
+        text: 'Nội dung gửi',
+        clientMessageId: 'flutter-stable-key',
+      );
 
-    expect(message.id, 'message-3');
-    expect(message.isMine, isTrue);
-    expect(message.isPreview, isFalse);
-    repository.dispose();
-  });
+      expect(message.id, 'message-3');
+      expect(message.isMine, isTrue);
+      expect(message.isPreview, isFalse);
+      repository.dispose();
+    },
+  );
 }
 
 Map<String, Object?> _conversationPage() => {
@@ -173,11 +183,7 @@ Map<String, Object?> _conversationPage() => {
           'displayName': 'Tài khoản hiện tại',
           'online': false,
         },
-        {
-          'userId': 'user-2',
-          'displayName': 'Mai Anh',
-          'online': false,
-        },
+        {'userId': 'user-2', 'displayName': 'Mai Anh', 'online': false},
       ],
     },
   ],

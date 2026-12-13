@@ -1,10 +1,7 @@
 import 'conversation.dart';
 
 abstract interface class InboxRepository {
-  Future<ConversationPage> loadConversations({
-    int page = 0,
-    int size = 20,
-  });
+  Future<ConversationPage> loadConversations({int page = 0, int size = 20});
 
   Future<MessagePage> loadMessages(
     String conversationId, {
