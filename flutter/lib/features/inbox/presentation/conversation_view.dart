@@ -79,6 +79,9 @@ class _ConversationViewState extends State<ConversationView> {
         selection: TextSelection.collapsed(offset: draft.length),
       );
     }
+    if (id != _lastConversationId) {
+      _loadingOlderHistory = false;
+    }
     if (_loadingOlderHistory && id == _lastConversationId) {
       _lastMessageCount = widget.controller.messages.length;
       return;
@@ -121,7 +124,12 @@ class _ConversationViewState extends State<ConversationView> {
   }
 
   Future<void> _loadOlderMessages() async {
-    if (!_messageScrollController.hasClients || _loadingOlderHistory) return;
+    final conversationId = widget.controller.selectedConversationId;
+    if (conversationId == null ||
+        !_messageScrollController.hasClients ||
+        _loadingOlderHistory) {
+      return;
+    }
     _loadingOlderHistory = true;
     final position = _messageScrollController.position;
     final previousPixels = position.pixels;
@@ -129,7 +137,9 @@ class _ConversationViewState extends State<ConversationView> {
     await widget.controller.loadOlderMessages();
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_messageScrollController.hasClients) {
+      if (!mounted ||
+          widget.controller.selectedConversationId != conversationId ||
+          !_messageScrollController.hasClients) {
         _loadingOlderHistory = false;
         return;
       }

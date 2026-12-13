@@ -15,20 +15,19 @@ class RestInboxRepository implements InboxRepository {
     http.Client? client,
   }) {
     return RestInboxRepository._(
-      baseUri: _parseBaseUri(baseUrl),
-      _sessionProvider: sessionProvider,
-      _refreshSession: refreshSession,
-      client: client ?? http.Client(),
+      _parseBaseUri(baseUrl),
+      sessionProvider,
+      refreshSession,
+      client ?? http.Client(),
     );
   }
 
-  RestInboxRepository._({
-    required Uri baseUri,
-    required this._sessionProvider,
-    required this._refreshSession,
-    required http.Client client,
-  }) : _baseUri = baseUri,
-       _client = client;
+  RestInboxRepository._(
+    this._baseUri,
+    this._sessionProvider,
+    this._refreshSession,
+    this._client,
+  );
 
   final AuthSession? Function() _sessionProvider;
   final Future<AuthSession?> Function() _refreshSession;
