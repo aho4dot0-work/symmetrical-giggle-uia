@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:symmetrical_giggle/features/auth/domain/auth_session.dart';
 import 'package:symmetrical_giggle/features/inbox/data/rest_inbox_repository.dart';
+import 'package:symmetrical_giggle/features/inbox/domain/inbox_repository.dart';
 
 void main() {
   test('maps conversation metadata from the authenticated REST page', () async {
