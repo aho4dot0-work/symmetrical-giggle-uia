@@ -113,8 +113,7 @@ class PreviewInboxRepository implements InboxRepository {
         id: 'product-3',
         author: 'Linh',
         initials: 'L',
-        text:
-            'Phần công việc và bình chọn đã có dữ liệu mẫu để kiểm tra bố cục.',
+        text: 'Phần công việc và bình chọn đã có dữ liệu mẫu để kiểm tra bố cục.',
         createdAt: '09:18',
         isMine: false,
       ),
@@ -153,19 +152,47 @@ class PreviewInboxRepository implements InboxRepository {
   int _messageSequence = 0;
 
   @override
-  Future<List<Conversation>> loadConversations() async {
-    return List.unmodifiable(_conversations);
+  Future<ConversationPage> loadConversations({
+    int page = 0,
+    int size = 20,
+  }) async {
+    final start = page * size;
+    final end = (start + size).clamp(0, _conversations.length).toInt();
+    final items = start >= _conversations.length
+        ? const <Conversation>[]
+        : _conversations.sublist(start, end);
+    return ConversationPage(
+      items: List.unmodifiable(items),
+      page: page,
+      size: size,
+      totalElements: _conversations.length,
+    );
   }
 
   @override
-  Future<List<ChatMessage>> loadMessages(String conversationId) async {
-    return List.unmodifiable(_messages[conversationId] ?? const []);
+  Future<MessagePage> loadMessages(
+    String conversationId, {
+    int page = 0,
+    int size = 50,
+  }) async {
+    final thread = _messages[conversationId] ?? const <ChatMessage>[];
+    final end = (thread.length - page * size).clamp(0, thread.length).toInt();
+    final start = (end - size).clamp(0, thread.length).toInt();
+    final items =
+        end <= start ? const <ChatMessage>[] : thread.sublist(start, end);
+    return MessagePage(
+      items: List.unmodifiable(items),
+      page: page,
+      size: size,
+      totalElements: thread.length,
+    );
   }
 
   @override
   Future<ChatMessage> sendMessage({
     required String conversationId,
     required String text,
+    required String clientMessageId,
   }) async {
     _messageSequence++;
     final now = DateTime.now();
@@ -183,4 +210,7 @@ class PreviewInboxRepository implements InboxRepository {
     thread.add(message);
     return message;
   }
+
+  @override
+  void dispose() {}
 }

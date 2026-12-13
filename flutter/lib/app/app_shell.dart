@@ -8,6 +8,7 @@ import '../core/theme/app_spacing.dart';
 import '../core/widgets/app_avatar.dart';
 import '../features/inbox/application/inbox_controller.dart';
 import '../features/inbox/data/preview_inbox_repository.dart';
+import '../features/inbox/domain/inbox_repository.dart';
 import '../features/inbox/presentation/inbox_page.dart';
 import '../features/people/presentation/people_page.dart';
 import '../features/workspaces/presentation/workspaces_page.dart';
@@ -19,11 +20,15 @@ class AppShell extends StatefulWidget {
     this.initialSection = AppSection.messages,
     this.initialPersonId,
     this.onSignOut,
+    this.inboxRepository,
+    this.showPreviewNotice = true,
   });
 
   final AppSection initialSection;
   final String? initialPersonId;
   final VoidCallback? onSignOut;
+  final InboxRepository? inboxRepository;
+  final bool showPreviewNotice;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -37,7 +42,9 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _section = widget.initialSection;
-    _inboxController = InboxController(repository: PreviewInboxRepository());
+    _inboxController = InboxController(
+      repository: widget.inboxRepository ?? PreviewInboxRepository(),
+    );
     unawaited(_inboxController.load());
   }
 
@@ -77,7 +84,10 @@ class _AppShellState extends State<AppShell> {
                     children: [
                       ExcludeFocus(
                         excluding: _section != AppSection.messages,
-                        child: InboxPage(controller: _inboxController),
+                        child: InboxPage(
+                          controller: _inboxController,
+                          showPreviewNotice: widget.showPreviewNotice,
+                        ),
                       ),
                       ExcludeFocus(
                         excluding: _section != AppSection.workspaces,

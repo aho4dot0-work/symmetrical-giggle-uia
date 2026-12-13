@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../domain/conversation.dart';
@@ -15,7 +17,14 @@ class InboxController extends ChangeNotifier {
   String? _selectedConversationId;
   InboxStatus _status = InboxStatus.initial;
   bool _isLoadingMessages = false;
+  bool _isLoadingMoreConversations = false;
+  bool _isLoadingOlderMessages = false;
+  bool _hasMoreConversations = false;
+  bool _hasMoreMessages = false;
+  int _conversationPage = 0;
+  int _messagePage = 0;
   final Set<String> _sendingConversationIds = {};
+  final Map<String, String> _pendingClientMessageIds = {};
   String? _errorMessage;
   final Map<String, String> _drafts = {};
   int _requestGeneration = 0;
@@ -40,6 +49,10 @@ class InboxController extends ChangeNotifier {
   String? get selectedConversationId => _selectedConversationId;
   InboxStatus get status => _status;
   bool get isLoadingMessages => _isLoadingMessages;
+  bool get isLoadingMoreConversations => _isLoadingMoreConversations;
+  bool get isLoadingOlderMessages => _isLoadingOlderMessages;
+  bool get hasMoreConversations => _hasMoreConversations;
+  bool get hasMoreMessages => _hasMoreMessages;
   bool get isSending =>
       _selectedConversationId != null &&
       _sendingConversationIds.contains(_selectedConversationId);
@@ -66,22 +79,59 @@ class InboxController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final conversations = await _repository.loadConversations();
+      final page = await _repository.loadConversations();
       if (_disposed) return;
-      _conversations = conversations;
+      _conversations = page.items;
+      _conversationPage = page.page;
+      _hasMoreConversations = page.hasMore;
       if (_conversations.isNotEmpty) {
         _selectedConversationId ??= _conversations.first.id;
         await _loadSelectedMessages();
       }
       if (_disposed) return;
       _status = InboxStatus.ready;
-    } catch (_) {
+    } on Object {
       if (_disposed) return;
       _status = InboxStatus.failed;
       _errorMessage = 'Không thể tải danh sách hội thoại';
     }
 
+    if (!_disposed) notifyListeners();
+  }
+
+  Future<void> loadMoreConversations() async {
+    if (_disposed ||
+        _status != InboxStatus.ready ||
+        !_hasMoreConversations ||
+        _isLoadingMoreConversations) {
+      return;
+    }
+
+    _isLoadingMoreConversations = true;
+    _errorMessage = null;
     notifyListeners();
+    try {
+      final page = await _repository.loadConversations(
+        page: _conversationPage + 1,
+      );
+      if (_disposed) return;
+      final knownIds = _conversations.map((item) => item.id).toSet();
+      final additions = page.items
+          .where((item) => knownIds.add(item.id))
+          .toList(growable: false);
+      _conversations = [..._conversations, ...additions];
+      _conversationPage = page.page;
+      _hasMoreConversations = page.hasMore && additions.isNotEmpty;
+    } on Object {
+      if (!_disposed) {
+        _errorMessage = 'Không thể tải thêm hội thoại';
+      }
+    } finally {
+      if (!_disposed) {
+        _isLoadingMoreConversations = false;
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> selectConversation(String conversationId) async {
@@ -99,19 +149,27 @@ class InboxController extends ChangeNotifier {
     final conversationId = _selectedConversationId;
     if (conversationId == null) {
       _messages = const [];
+      _hasMoreMessages = false;
       return;
     }
 
     final generation = ++_requestGeneration;
     _messages = const [];
+    _messagePage = 0;
+    _hasMoreMessages = false;
     _isLoadingMessages = true;
+    _isLoadingOlderMessages = false;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final messages = await _repository.loadMessages(conversationId);
-      if (_isCurrent(generation)) _messages = messages;
-    } catch (_) {
+      final page = await _repository.loadMessages(conversationId);
+      if (_isCurrent(generation)) {
+        _messages = page.items;
+        _messagePage = page.page;
+        _hasMoreMessages = page.hasMore;
+      }
+    } on Object {
       if (_isCurrent(generation)) {
         _messages = const [];
         _errorMessage = 'Không thể tải nội dung hội thoại';
@@ -122,6 +180,59 @@ class InboxController extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  Future<void> loadOlderMessages() async {
+    final conversationId = _selectedConversationId;
+    if (_disposed ||
+        conversationId == null ||
+        !_hasMoreMessages ||
+        _isLoadingMessages ||
+        _isLoadingOlderMessages) {
+      return;
+    }
+
+    final generation = _requestGeneration;
+    _isLoadingOlderMessages = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final page = await _repository.loadMessages(
+        conversationId,
+        page: _messagePage + 1,
+      );
+      if (_isCurrent(generation)) {
+        final knownIds = _messages.map((message) => message.id).toSet();
+        final older = page.items
+            .where((message) => knownIds.add(message.id))
+            .toList(growable: false);
+        _messages = [...older, ..._messages];
+        _messagePage = page.page;
+        _hasMoreMessages = page.hasMore && older.isNotEmpty;
+      }
+    } on Object {
+      if (_isCurrent(generation)) {
+        _errorMessage = 'Không thể tải thêm tin nhắn cũ';
+      }
+    } finally {
+      if (_isCurrent(generation)) {
+        _isLoadingOlderMessages = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  String _clientMessageIdFor(String conversationId, String text) {
+    final key = '$conversationId\u0000$text';
+    return _pendingClientMessageIds.putIfAbsent(key, () {
+      final random = Random.secure();
+      final nonce = List.generate(
+        4,
+        (_) => random.nextInt(1 << 32).toRadixString(16).padLeft(8, '0'),
+      ).join();
+      return 'flutter-${DateTime.now().microsecondsSinceEpoch}-$nonce';
+    });
   }
 
   Future<bool> sendMessage(String rawText) async {
@@ -137,6 +248,7 @@ class InboxController extends ChangeNotifier {
 
     final generation = _requestGeneration;
     final submittedDraft = draftFor(conversationId);
+    final clientMessageId = _clientMessageIdFor(conversationId, text);
     _sendingConversationIds.add(conversationId);
     _errorMessage = null;
     notifyListeners();
@@ -145,8 +257,10 @@ class InboxController extends ChangeNotifier {
       final message = await _repository.sendMessage(
         conversationId: conversationId,
         text: text,
+        clientMessageId: clientMessageId,
       );
       if (_disposed) return false;
+      _pendingClientMessageIds.remove('$conversationId\u0000$text');
       if (submittedDraft.trim() == text &&
           draftFor(conversationId) == submittedDraft) {
         _drafts.remove(conversationId);
@@ -157,9 +271,10 @@ class InboxController extends ChangeNotifier {
         await _loadSelectedMessages();
       }
       return true;
-    } catch (_) {
+    } on Object {
       if (_isCurrent(generation)) {
-        _errorMessage = 'Tin nhắn chưa được gửi';
+        _errorMessage =
+            'Tin nhắn chưa được xác nhận. Gửi lại sẽ dùng cùng mã chống trùng.';
       }
       return false;
     } finally {

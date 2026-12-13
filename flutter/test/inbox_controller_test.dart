@@ -25,6 +25,34 @@ void main() {
     expect(controller.messages, isNotEmpty);
   });
 
+  test('prepends older messages while preserving chronological order', () async {
+    final inbox = InboxController(repository: PagedInboxRepository());
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    expect(inbox.messages.map((message) => message.id), ['newer']);
+    expect(inbox.hasMoreMessages, isTrue);
+
+    await inbox.loadOlderMessages();
+
+    expect(inbox.messages.map((message) => message.id), ['older', 'newer']);
+    expect(inbox.hasMoreMessages, isFalse);
+  });
+
+  test('appends the next conversation page without duplicating existing items', () async {
+    final inbox = InboxController(repository: PagedInboxRepository());
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    expect(inbox.conversations.map((item) => item.id), ['mai']);
+    expect(inbox.hasMoreConversations, isTrue);
+
+    await inbox.loadMoreConversations();
+
+    expect(inbox.conversations.map((item) => item.id), ['mai', 'minh']);
+    expect(inbox.hasMoreConversations, isFalse);
+  });
+
   test('appends a locally previewed message', () async {
     await controller.load();
     final initialCount = controller.messages.length;
@@ -109,6 +137,21 @@ void main() {
     },
   );
 
+  test('reuses the idempotency key after an ambiguous send failure', () async {
+    final repository = RetryablePreviewRepository();
+    final inbox = InboxController(repository: repository);
+    addTearDown(inbox.dispose);
+    await inbox.load();
+
+    inbox.updateDraft('mai', 'Retry this message');
+    expect(await inbox.sendMessage('Retry this message'), isFalse);
+    expect(inbox.draftFor('mai'), 'Retry this message');
+    expect(await inbox.sendMessage('Retry this message'), isTrue);
+
+    expect(repository.clientMessageIds, hasLength(2));
+    expect(repository.clientMessageIds.first, repository.clientMessageIds.last);
+  });
+
   test('preserves text entered while a send is pending', () async {
     final repository = DelayedPreviewRepository();
     final inbox = InboxController(repository: repository);
@@ -141,21 +184,102 @@ class DelayedPreviewRepository extends PreviewInboxRepository {
   final productHistory = Completer<List<ChatMessage>>();
   final sendGate = Completer<void>();
 
-  Future<List<ChatMessage>> originalProductHistory() =>
-      super.loadMessages('product');
+  Future<List<ChatMessage>> originalProductHistory() async =>
+      (await super.loadMessages('product')).items;
 
   @override
-  Future<List<ChatMessage>> loadMessages(String conversationId) {
-    if (conversationId == 'product') return productHistory.future;
-    return super.loadMessages(conversationId);
+  Future<MessagePage> loadMessages(
+    String conversationId, {
+    int page = 0,
+    int size = 50,
+  }) {
+    if (conversationId == 'product' && page == 0) {
+      return productHistory.future.then(
+        (items) => MessagePage(
+          items: items,
+          page: page,
+          size: size,
+          totalElements: items.length,
+        ),
+      );
+    }
+    return super.loadMessages(conversationId, page: page, size: size);
   }
 
   @override
   Future<ChatMessage> sendMessage({
     required String conversationId,
     required String text,
+    required String clientMessageId,
   }) async {
     await sendGate.future;
-    return super.sendMessage(conversationId: conversationId, text: text);
+    return super.sendMessage(
+      conversationId: conversationId,
+      text: text,
+      clientMessageId: clientMessageId,
+    );
   }
 }
+
+class RetryablePreviewRepository extends PreviewInboxRepository {
+  final List<String> clientMessageIds = [];
+  bool _failFirstSend = true;
+
+  @override
+  Future<ChatMessage> sendMessage({
+    required String conversationId,
+    required String text,
+    required String clientMessageId,
+  }) async {
+    clientMessageIds.add(clientMessageId);
+    if (_failFirstSend) {
+      _failFirstSend = false;
+      throw StateError('Simulated response loss');
+    }
+    return super.sendMessage(
+      conversationId: conversationId,
+      text: text,
+      clientMessageId: clientMessageId,
+    );
+  }
+}
+
+class PagedInboxRepository extends PreviewInboxRepository {
+  @override
+  Future<ConversationPage> loadConversations({
+    int page = 0,
+    int size = 20,
+  }) async {
+    final all = await super.loadConversations(size: 20);
+    final items = page == 0 ? [all.items.first] : [all.items.last];
+    return ConversationPage(
+      items: items,
+      page: page,
+      size: 1,
+      totalElements: 2,
+    );
+  }
+
+  @override
+  Future<MessagePage> loadMessages(
+    String conversationId, {
+    int page = 0,
+    int size = 50,
+  }) async {
+    final message = ChatMessage(
+      id: page == 0 ? 'newer' : 'older',
+      author: 'Mai Anh',
+      initials: 'MA',
+      text: page == 0 ? 'Tin mới hơn' : 'Tin cũ hơn',
+      createdAt: page == 0 ? '10:00' : '09:00',
+      isMine: false,
+    );
+    return MessagePage(
+      items: [message],
+      page: page,
+      size: 1,
+      totalElements: 2,
+    );
+  }
+}
+

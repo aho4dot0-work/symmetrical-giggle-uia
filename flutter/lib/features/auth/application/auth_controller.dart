@@ -15,6 +15,8 @@ class AuthController extends ChangeNotifier {
   AuthStatus _status = AuthStatus.checking;
   AuthSession? _session;
   String? _errorMessage;
+  Future<AuthSession?>? _refreshOperation;
+  int _operationGeneration = 0;
   bool _disposed = false;
 
   AuthStatus get status => _status;
@@ -30,9 +32,49 @@ class AuthController extends ChangeNotifier {
     } on Object {
       _session = null;
       _status = AuthStatus.signedOut;
-      _errorMessage = 'Không thể kiểm tra phiên đăng nhập. Hãy kiểm tra kết nối Backend rồi thử lại.';
+      _errorMessage =
+          'Không thể kiểm tra phiên đăng nhập. Hãy kiểm tra kết nối Backend rồi thử lại.';
     }
     _notifyIfActive();
+  }
+
+  Future<AuthSession?> refreshSession() {
+    if (_disposed || _session == null) {
+      return Future<AuthSession?>.value(null);
+    }
+    final pending = _refreshOperation;
+    if (pending != null) return pending;
+
+    final generation = _operationGeneration;
+    final operation = _performRefresh(generation);
+    _refreshOperation = operation;
+    return operation.whenComplete(() {
+      if (identical(_refreshOperation, operation)) {
+        _refreshOperation = null;
+      }
+    });
+  }
+
+  Future<AuthSession?> _performRefresh(int generation) async {
+    try {
+      final refreshed = await _repository.restoreSession();
+      if (_disposed || generation != _operationGeneration) return null;
+
+      _session = refreshed;
+      _status = refreshed == null ? AuthStatus.signedOut : AuthStatus.signedIn;
+      _errorMessage = refreshed == null
+          ? 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.'
+          : null;
+      _notifyIfActive();
+      return refreshed;
+    } on Object {
+      if (!_disposed && generation == _operationGeneration) {
+        _errorMessage =
+            'Không thể làm mới phiên đăng nhập do lỗi kết nối. Hãy thử lại.';
+        _notifyIfActive();
+      }
+      rethrow;
+    }
   }
 
   Future<bool> signIn({
@@ -41,6 +83,7 @@ class AuthController extends ChangeNotifier {
   }) async {
     if (_disposed || _status == AuthStatus.submitting) return false;
 
+    _operationGeneration++;
     _status = AuthStatus.submitting;
     _errorMessage = null;
     _notifyIfActive();
@@ -69,6 +112,15 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() async {
     if (_disposed) return;
+    _operationGeneration++;
+    final pendingRefresh = _refreshOperation;
+    if (pendingRefresh != null) {
+      try {
+        await pendingRefresh;
+      } on Object {
+        // Local credential clearing remains mandatory when refresh fails.
+      }
+    }
     try {
       await _repository.signOut();
     } on Object {

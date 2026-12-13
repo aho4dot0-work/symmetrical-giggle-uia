@@ -12,9 +12,14 @@ import 'conversation_list.dart';
 import 'conversation_view.dart';
 
 class InboxPage extends StatelessWidget {
-  const InboxPage({super.key, required this.controller});
+  const InboxPage({
+    super.key,
+    required this.controller,
+    this.showPreviewNotice = true,
+  });
 
   final InboxController controller;
+  final bool showPreviewNotice;
 
   void _openConversation(
     BuildContext context,
@@ -30,7 +35,10 @@ class InboxPage extends StatelessWidget {
       Navigator.of(context).push(
         adaptivePageRoute<void>(
           context,
-          (context) => ConversationPage(controller: controller),
+          (context) => ConversationPage(
+            controller: controller,
+            showPreviewNotice: showPreviewNotice,
+          ),
         ),
       ),
     );
@@ -50,13 +58,14 @@ class InboxPage extends StatelessWidget {
               width: isCompact ? width : 320,
               child: Column(
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: PreviewNotice(),
+                  if (showPreviewNotice)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 14, 20, 0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: PreviewNotice(),
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: ConversationList(
                       controller: controller,
@@ -80,9 +89,14 @@ class InboxPage extends StatelessWidget {
 }
 
 class ConversationPage extends StatelessWidget {
-  const ConversationPage({super.key, required this.controller});
+  const ConversationPage({
+    super.key,
+    required this.controller,
+    this.showPreviewNotice = true,
+  });
 
   final InboxController controller;
+  final bool showPreviewNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +106,7 @@ class ConversationPage extends StatelessWidget {
         child: ConversationView(
           controller: controller,
           showBackButton: true,
+          showPreviewNotice: showPreviewNotice,
           onBack: () => Navigator.of(context).pop(),
         ),
       ),

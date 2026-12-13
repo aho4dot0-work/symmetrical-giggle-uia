@@ -24,6 +24,19 @@ void main() {
     expect(repository.restoreCalls, 1);
   });
 
+  test('coalesces concurrent access-token refresh requests', () async {
+    await controller.restoreSession();
+
+    final refreshed = await Future.wait([
+      controller.refreshSession(),
+      controller.refreshSession(),
+    ]);
+
+    expect(repository.restoreCalls, 2);
+    expect(refreshed, everyElement(isNotNull));
+    expect(controller.status, AuthStatus.signedIn);
+  });
+
   test('signs in and exposes the authenticated account', () async {
     await controller.restoreSession();
     final succeeded = await controller.signIn(

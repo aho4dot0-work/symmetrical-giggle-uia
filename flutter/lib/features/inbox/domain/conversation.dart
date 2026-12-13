@@ -12,6 +12,7 @@ class Conversation {
     this.unreadCount = 0,
     this.isGroup = false,
     this.isOnline = false,
+    this.participantNames = const {},
   });
 
   final String id;
@@ -24,6 +25,7 @@ class Conversation {
   final int unreadCount;
   final bool isGroup;
   final bool isOnline;
+  final Map<String, String> participantNames;
 }
 
 class ChatMessage {
@@ -35,6 +37,7 @@ class ChatMessage {
     required this.createdAt,
     required this.isMine,
     this.isRead = false,
+    this.isPreview = true,
   });
 
   final String id;
@@ -44,4 +47,39 @@ class ChatMessage {
   final String createdAt;
   final bool isMine;
   final bool isRead;
+  final bool isPreview;
+}
+
+class ConversationPage {
+  const ConversationPage({
+    required this.items,
+    required this.page,
+    required this.size,
+    required this.totalElements,
+  });
+
+  final List<Conversation> items;
+  final int page;
+  final int size;
+  final int totalElements;
+
+  bool get hasMore => (page + 1) * size < totalElements;
+}
+
+class MessagePage {
+  const MessagePage({
+    required this.items,
+    required this.page,
+    required this.size,
+    required this.totalElements,
+  });
+
+  final List<ChatMessage> items;
+  final int page;
+  final int size;
+  final int totalElements;
+
+  // Derive this from totalElements because the current Backend hasMore
+  // calculation is incorrect when totalElements is an exact page multiple.
+  bool get hasMore => (page + 1) * size < totalElements;
 }

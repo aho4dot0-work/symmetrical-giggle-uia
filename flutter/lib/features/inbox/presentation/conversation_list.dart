@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -24,10 +26,36 @@ class ConversationList extends StatefulWidget {
 
 class _ConversationListState extends State<ConversationList> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_loadMoreWhenNearEnd);
+  }
+
+  void _loadMoreWhenNearEnd() {
+    if (!_scrollController.hasClients ||
+        widget.controller.errorMessage != null ||
+        widget.controller.isLoadingMoreConversations ||
+        !widget.controller.hasMoreConversations) {
+      return;
+    }
+    if (_scrollController.position.extentAfter < 240) {
+      unawaited(widget.controller.loadMoreConversations());
+    }
+  }
+
+  void _retryLoadMore() {
+    widget.controller.clearError();
+    unawaited(widget.controller.loadMoreConversations());
+  }
+
+  @override
   void dispose() {
+    _scrollController.removeListener(_loadMoreWhenNearEnd);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -133,9 +161,32 @@ class _ConversationListState extends State<ConversationList> {
                           message: 'Không tìm thấy hội thoại phù hợp',
                         )
                       : ListView.builder(
+                          controller: _scrollController,
                           padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                          itemCount: conversations.length,
+                          itemCount: conversations.length +
+                              (widget.controller.isLoadingMoreConversations ||
+                                      widget.controller.errorMessage != null
+                                  ? 1
+                                  : 0),
                           itemBuilder: (context, index) {
+                            if (index >= conversations.length) {
+                              if (widget.controller.isLoadingMoreConversations) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(AppSpacing.md),
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.accent,
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                );
+                              }
+                              return _ListMessage(
+                                message: widget.controller.errorMessage!,
+                                actionLabel: 'Thử lại',
+                                onAction: _retryLoadMore,
+                              );
+                            }
                             final conversation = conversations[index];
                             return FocusTraversalOrder(
                               order: NumericFocusOrder(index + 1),

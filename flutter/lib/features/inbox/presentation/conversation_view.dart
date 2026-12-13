@@ -14,11 +14,13 @@ class ConversationView extends StatefulWidget {
     super.key,
     required this.controller,
     this.showBackButton = false,
+    this.showPreviewNotice = true,
     this.onBack,
   });
 
   final InboxController controller;
   final bool showBackButton;
+  final bool showPreviewNotice;
   final VoidCallback? onBack;
 
   @override
@@ -31,6 +33,7 @@ class _ConversationViewState extends State<ConversationView> {
   String? _lastConversationId;
   int _lastMessageCount = -1;
   String? _draftConversationId;
+  bool _loadingOlderHistory = false;
 
   @override
   void initState() {
@@ -41,6 +44,7 @@ class _ConversationViewState extends State<ConversationView> {
       _composerController.text = widget.controller.draftFor(id);
     }
     _composerController.addListener(_storeDraft);
+    _messageScrollController.addListener(_loadOlderWhenNearTop);
     widget.controller.addListener(_onInboxChanged);
     _onInboxChanged();
   }
@@ -75,12 +79,17 @@ class _ConversationViewState extends State<ConversationView> {
         selection: TextSelection.collapsed(offset: draft.length),
       );
     }
+    if (_loadingOlderHistory && id == _lastConversationId) {
+      _lastMessageCount = widget.controller.messages.length;
+      return;
+    }
     _scrollToLatestMessage(id, widget.controller.messages.length);
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onInboxChanged);
+    _messageScrollController.removeListener(_loadOlderWhenNearTop);
     _composerController.removeListener(_storeDraft);
     _composerController.dispose();
     _messageScrollController.dispose();
@@ -96,6 +105,42 @@ class _ConversationViewState extends State<ConversationView> {
     }
 
     await widget.controller.sendMessage(text);
+  }
+
+  void _loadOlderWhenNearTop() {
+    if (!_messageScrollController.hasClients ||
+        _loadingOlderHistory ||
+        !widget.controller.hasMoreMessages ||
+        widget.controller.isLoadingOlderMessages ||
+        widget.controller.isLoadingMessages) {
+      return;
+    }
+    if (_messageScrollController.position.pixels <= 120) {
+      unawaited(_loadOlderMessages());
+    }
+  }
+
+  Future<void> _loadOlderMessages() async {
+    if (!_messageScrollController.hasClients || _loadingOlderHistory) return;
+    _loadingOlderHistory = true;
+    final position = _messageScrollController.position;
+    final previousPixels = position.pixels;
+    final previousMaxExtent = position.maxScrollExtent;
+    await widget.controller.loadOlderMessages();
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_messageScrollController.hasClients) {
+        _loadingOlderHistory = false;
+        return;
+      }
+      final updatedPosition = _messageScrollController.position;
+      final addedExtent = updatedPosition.maxScrollExtent - previousMaxExtent;
+      final target = (previousPixels + addedExtent)
+          .clamp(updatedPosition.minScrollExtent, updatedPosition.maxScrollExtent)
+          .toDouble();
+      updatedPosition.jumpTo(target);
+      _loadingOlderHistory = false;
+    });
   }
 
   void _scrollToLatestMessage(String? conversationId, int messageCount) {
@@ -130,7 +175,7 @@ class _ConversationViewState extends State<ConversationView> {
 
         return Column(
           children: [
-            if (widget.showBackButton)
+            if (widget.showPreviewNotice && widget.showBackButton)
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Align(
@@ -154,6 +199,7 @@ class _ConversationViewState extends State<ConversationView> {
                   : _MessageHistory(
                       messages: widget.controller.messages,
                       controller: _messageScrollController,
+                      isLoadingOlder: widget.controller.isLoadingOlderMessages,
                     ),
             ),
             if (widget.controller.errorMessage != null)
@@ -240,10 +286,15 @@ class _ConversationHeader extends StatelessWidget {
 }
 
 class _MessageHistory extends StatelessWidget {
-  const _MessageHistory({required this.messages, required this.controller});
+  const _MessageHistory({
+    required this.messages,
+    required this.controller,
+    required this.isLoadingOlder,
+  });
 
   final List<ChatMessage> messages;
   final ScrollController controller;
+  final bool isLoadingOlder;
 
   @override
   Widget build(BuildContext context) {
@@ -259,12 +310,25 @@ class _MessageHistory extends StatelessWidget {
     return ListView.builder(
       controller: controller,
       padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
-      itemCount: messages.length + 1,
+      itemCount: messages.length + 1 + (isLoadingOlder ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index == 0) {
+        if (isLoadingOlder && index == 0) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: Center(
+              child: CircularProgressIndicator(
+                color: AppColors.accent,
+                strokeWidth: 2,
+              ),
+            ),
+          );
+        }
+        final dateIndex = isLoadingOlder ? 1 : 0;
+        if (index == dateIndex) {
           return const _DateSeparator(label: 'Hôm nay');
         }
-        return _MessageBubble(message: messages[index - 1]);
+        final messageIndex = index - dateIndex - 1;
+        return _MessageBubble(message: messages[messageIndex]);
       },
     );
   }
@@ -366,7 +430,11 @@ class _MessageBubble extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 4, right: 3),
                     child: Text(
                       message.createdAt +
-                          (message.isRead ? ' · Đã đọc (mẫu)' : ' · Xem trước'),
+                          (message.isPreview
+                              ? ' · Xem trước'
+                              : message.isRead
+                              ? ' · Đã đọc'
+                              : ' · Đã gửi'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
