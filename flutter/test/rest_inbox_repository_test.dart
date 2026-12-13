@@ -228,10 +228,8 @@ void main() {
       expect(refreshCount, 1);
       expect(requestBodies, hasLength(2));
       expect(requestBodies[0], requestBodies[1]);
-      expect(
-        jsonDecode(requestBodies[1])['clientMessageId'],
-        'stable-retry-key',
-      );
+      final retriedBody = jsonDecode(requestBodies[1]) as Map<String, dynamic>;
+      expect(retriedBody['clientMessageId'], 'stable-retry-key');
       expect(authorizationHeaders, [
         'Bearer access-old',
         'Bearer access-rotated',
