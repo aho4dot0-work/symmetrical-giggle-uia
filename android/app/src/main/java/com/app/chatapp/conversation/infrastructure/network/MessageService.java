@@ -44,13 +44,15 @@ public interface MessageService {
      *
      * @param conversationId conversation to synchronize
      *
-     * @param after server cursor or timestamp
+     * @param after server timestamp boundary
+     * @param afterId optional identifier boundary for messages sharing the timestamp
      * @return Retrofit call representing the HTTP request
      */
     @GET("api/v1/communication/conversations/{id}/messages/sync")
     Call<List<MessageResponseDto>> syncMessages(
             @Path("id") String conversationId,
-            @Query("after") String after
+            @Query("after") String after,
+            @Query("afterId") String afterId
     );
 
     /**
