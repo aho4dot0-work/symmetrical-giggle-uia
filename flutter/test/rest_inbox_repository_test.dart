@@ -269,7 +269,6 @@ void main() {
     expect(refreshCount, 1);
     repository.dispose();
   });
-
 }
 
 Map<String, Object?> _conversationPage() => {
