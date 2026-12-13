@@ -66,4 +66,4 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 ## Tích hợp Inbox REST Flutter
 
-- [1.0.6.0_13122026_flutter-inbox-rest-integration-review.md](1.0.6.0_13122026_flutter-inbox-rest-integration-review.md) — rà soát wiring AuthGate–AppShell–RestInboxRepository, Bearer token, refresh/retry, pagination, idempotency và các gate CI/runtime còn mở; checklist thành phần của update 1.0.6.0.
+- [1.0.6.0_13122026_flutter-inbox-rest-integration-review.md](1.0.6.0_13122026_flutter-inbox-rest-integration-review.md) — rà soát wiring AuthGate–AppShell–RestInboxRepository, Bearer token, refresh/retry, pagination, idempotency; xác minh 6/6 CI dưới contributor `rango-udi` và rà soát 21 runtime captures; còn chờ commit evidence và nghiệm thu login/device-level.
