@@ -187,52 +187,57 @@ void main() {
     repository.dispose();
   });
 
-  test('retries a send once after refresh with the same idempotency key', () async {
-    var requestCount = 0;
-    var refreshCount = 0;
-    final requestBodies = <String>[];
-    final authorizationHeaders = <String?>[];
-    final repository = RestInboxRepository(
-      baseUrl: 'http://127.0.0.1:8081',
-      sessionProvider: () => _session('access-old'),
-      refreshSession: () async {
-        refreshCount++;
-        return _session('access-rotated');
-      },
-      client: MockClient((request) async {
-        requestCount++;
-        requestBodies.add(request.body);
-        authorizationHeaders.add(request.headers['Authorization']);
-        if (requestCount == 1) return http.Response('{}', 401);
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode(_message('message-retried', 'user-1', 'Gửi lại')),
-          ),
-          200,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      }),
-    );
+  test(
+    'retries a send once after refresh with the same idempotency key',
+    () async {
+      var requestCount = 0;
+      var refreshCount = 0;
+      final requestBodies = <String>[];
+      final authorizationHeaders = <String?>[];
+      final repository = RestInboxRepository(
+        baseUrl: 'http://127.0.0.1:8081',
+        sessionProvider: () => _session('access-old'),
+        refreshSession: () async {
+          refreshCount++;
+          return _session('access-rotated');
+        },
+        client: MockClient((request) async {
+          requestCount++;
+          requestBodies.add(request.body);
+          authorizationHeaders.add(request.headers['Authorization']);
+          if (requestCount == 1) return http.Response('{}', 401);
+          return http.Response.bytes(
+            utf8.encode(
+              jsonEncode(_message('message-retried', 'user-1', 'Gửi lại')),
+            ),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          );
+        }),
+      );
 
-    final message = await repository.sendMessage(
-      conversationId: 'conversation-1',
-      text: 'Gửi lại',
-      clientMessageId: 'stable-retry-key',
-    );
+      final message = await repository.sendMessage(
+        conversationId: 'conversation-1',
+        text: 'Gửi lại',
+        clientMessageId: 'stable-retry-key',
+      );
 
-    expect(message.id, 'message-retried');
-    expect(requestCount, 2);
-    expect(refreshCount, 1);
-    expect(requestBodies, hasLength(2));
-    expect(requestBodies[0], requestBodies[1]);
-    expect(jsonDecode(requestBodies[1])['clientMessageId'], 'stable-retry-key');
-    expect(authorizationHeaders, [
-      'Bearer access-old',
-      'Bearer access-rotated',
-    ]);
-    repository.dispose();
-  });
-
+      expect(message.id, 'message-retried');
+      expect(requestCount, 2);
+      expect(refreshCount, 1);
+      expect(requestBodies, hasLength(2));
+      expect(requestBodies[0], requestBodies[1]);
+      expect(
+        jsonDecode(requestBodies[1])['clientMessageId'],
+        'stable-retry-key',
+      );
+      expect(authorizationHeaders, [
+        'Bearer access-old',
+        'Bearer access-rotated',
+      ]);
+      repository.dispose();
+    },
+  );
   test('does not refresh repeatedly when the retried request is still unauthorized', () async {
     var requestCount = 0;
     var refreshCount = 0;
