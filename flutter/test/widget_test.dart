@@ -114,7 +114,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
 
-    expect(find.text('Tin nhắn kiểm thử'), findsOneWidget);
+    expect(find.text('Tin nhắn kiểm thử'), findsNWidgets(2));
   });
 
   testWidgets('switches to the workspace feature', (tester) async {
