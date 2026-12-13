@@ -40,7 +40,7 @@ void main() {
       expect(inbox.messages.map((message) => message.id), ['older', 'newer']);
       expect(inbox.hasMoreMessages, isFalse);
     },
-  );;
+  );
 
   test(
     'appends the next conversation page without duplicating existing items',
@@ -57,7 +57,7 @@ void main() {
       expect(inbox.conversations.map((item) => item.id), ['mai', 'minh']);
       expect(inbox.hasMoreConversations, isFalse);
     },
-  );;
+  );
 
   test('appends a locally previewed message', () async {
     await controller.load();
@@ -68,6 +68,7 @@ void main() {
     expect(controller.messages.length, initialCount + 1);
     expect(controller.messages.last.text, 'Nội dung kiểm thử');
     expect(controller.messages.last.isMine, isTrue);
+    expect(controller.conversations.first.preview, 'Nội dung kiểm thử');
   });
 
   test('ignores an empty message', () async {
@@ -283,4 +284,3 @@ class PagedInboxRepository extends PreviewInboxRepository {
     return MessagePage(items: [message], page: page, size: 1, totalElements: 2);
   }
 }
-

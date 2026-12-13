@@ -261,6 +261,7 @@ class InboxController extends ChangeNotifier {
       );
       if (_disposed) return false;
       _pendingClientMessageIds.remove('$conversationId\u0000$text');
+      _updateConversationAfterSend(conversationId, message);
       if (submittedDraft.trim() == text &&
           draftFor(conversationId) == submittedDraft) {
         _drafts.remove(conversationId);
@@ -281,6 +282,30 @@ class InboxController extends ChangeNotifier {
       _sendingConversationIds.remove(conversationId);
       if (!_disposed) notifyListeners();
     }
+  }
+
+  void _updateConversationAfterSend(
+    String conversationId,
+    ChatMessage message,
+  ) {
+    final index = _conversations.indexWhere(
+      (conversation) => conversation.id == conversationId,
+    );
+    if (index < 0) return;
+
+    final conversation = _conversations[index];
+    final preview = conversation.isGroup
+        ? '${message.author}: ${message.text}'
+        : message.text;
+    final updated = conversation.copyWith(
+      preview: preview,
+      updatedAt: message.createdAt,
+    );
+    _conversations = [
+      updated,
+      ..._conversations.take(index),
+      ..._conversations.skip(index + 1),
+    ];
   }
 
   void clearError() {

@@ -26,6 +26,26 @@ class Conversation {
   final bool isGroup;
   final bool isOnline;
   final Map<String, String> participantNames;
+
+  Conversation copyWith({
+    String? preview,
+    String? updatedAt,
+    int? unreadCount,
+  }) {
+    return Conversation(
+      id: id,
+      name: name,
+      initials: initials,
+      preview: preview ?? this.preview,
+      updatedAt: updatedAt ?? this.updatedAt,
+      subtitle: subtitle,
+      avatarTone: avatarTone,
+      unreadCount: unreadCount ?? this.unreadCount,
+      isGroup: isGroup,
+      isOnline: isOnline,
+      participantNames: participantNames,
+    );
+  }
 }
 
 class ChatMessage {
