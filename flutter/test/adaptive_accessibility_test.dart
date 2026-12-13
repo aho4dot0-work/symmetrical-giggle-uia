@@ -29,29 +29,49 @@ Future<void> openMobileConversation(WidgetTester tester) async {
 
 class _FailingInboxRepository implements InboxRepository {
   @override
-  Future<List<Conversation>> loadConversations() async => const [
-    Conversation(
-      id: 'conversation',
-      name: 'Mai Anh',
-      initials: 'MA',
-      preview: 'Tin nhắn xem trước',
-      updatedAt: '09:42',
-      subtitle: 'Đang hoạt động',
-      avatarTone: AvatarTone.rose,
-    ),
-  ];
+  Future<ConversationPageData> loadConversations({
+    int page = 0,
+    int size = 20,
+  }) async => ConversationPageData(
+    items: const [
+      Conversation(
+        id: 'conversation',
+        name: 'Mai Anh',
+        initials: 'MA',
+        preview: 'Tin nhắn xem trước',
+        updatedAt: '09:42',
+        subtitle: 'Đang hoạt động',
+        avatarTone: AvatarTone.rose,
+      ),
+    ],
+    page: page,
+    size: size,
+    totalElements: 1,
+  );
 
   @override
-  Future<List<ChatMessage>> loadMessages(String conversationId) async =>
-      const [];
+  Future<MessagePage> loadMessages(
+    String conversationId, {
+    int page = 0,
+    int size = 50,
+  }) async => MessagePage(
+    items: const [],
+    page: page,
+    size: size,
+    totalElements: 0,
+  );
 
   @override
   Future<ChatMessage> sendMessage({
     required String conversationId,
     required String text,
+    required String clientMessageId,
   }) async {
     throw StateError('Preview send failure');
   }
+
+  @override
+  void dispose() {}
 }
 
 void main() {

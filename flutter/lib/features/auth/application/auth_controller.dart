@@ -39,7 +39,7 @@ class AuthController extends ChangeNotifier {
 
   Future<AuthSession?> refreshSession() {
     if (_disposed || _session == null) {
-      return Future<AuthSession?>.value(null);
+      return Future<AuthSession?>.value();
     }
     final pending = _refreshOperation;
     if (pending != null) return pending;

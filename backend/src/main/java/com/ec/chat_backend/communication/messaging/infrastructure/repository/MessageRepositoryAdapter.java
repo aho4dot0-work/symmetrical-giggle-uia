@@ -89,11 +89,15 @@ public class MessageRepositoryAdapter implements MessageRepository {
      */
     @Override
     public MessagePage findByConversationId(String conversationId, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by("createdAt").descending());
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, size);
+        PageRequest pageRequest = PageRequest.of(
+                safePage, safeSize, Sort.by("createdAt").descending());
         Page<MessageEntity> result = jpa.findByConversationIdActive(conversationId, pageRequest);
         java.util.List<Message> items = result.stream().map(this::mapToDomain).toList();
-        boolean hasMore = page < (result.getTotalElements() / Math.max(1, size));
-        return new MessagePage(items, result.getTotalElements(), page, size, hasMore);
+        boolean hasMore = ((long) safePage + 1) * safeSize < result.getTotalElements();
+        return new MessagePage(
+                items, result.getTotalElements(), safePage, safeSize, hasMore);
     }
 
     /**

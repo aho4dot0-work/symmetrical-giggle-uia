@@ -32,7 +32,7 @@ Hội thoại trực tiếp kết nối tài khoản hiện tại với tài kho
 | POST | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions` | Thêm hoặc cập nhật cảm xúc |
 | DELETE | `/api/v1/communication/conversations/{conversationId}/messages/{messageId}/reactions` | Gỡ cảm xúc của tài khoản hiện tại |
 
-Khi gửi tin nhắn, phần thân yêu cầu có nội dung, mã tin nhắn phía ứng dụng dùng để chống tạo trùng, mã tin nhắn được trả lời và danh sách tệp đính kèm tùy chọn. API đồng bộ nhận thời điểm ISO-8601 qua tham số `after`. API tải lịch sử tự ghi nhận trạng thái đã đọc cho những tin nhắn do thành viên khác gửi.
+Khi gửi tin nhắn, phần thân yêu cầu có nội dung, mã tin nhắn phía ứng dụng dùng để chống tạo trùng, mã tin nhắn được trả lời và danh sách tệp đính kèm tùy chọn. API đồng bộ nhận thời điểm ISO-8601 qua tham số `after`. API tải lịch sử trả về các trang theo thứ tự `createdAt` giảm dần (mới nhất trước), kèm `page`, `size`, `totalElements` và `hasMore`. Giá trị `hasMore` đúng khi `(page + 1) * size < totalElements`; client có thể tự suy ra từ metadata phân trang để bảo vệ luồng tải tiếp. API tải lịch sử tự ghi nhận trạng thái đã đọc cho những tin nhắn do thành viên khác gửi.
 
 Backend kiểm tra quyền thành viên và quyền sở hữu trước khi chỉnh sửa, xóa hoặc cập nhật trạng thái. Mã `clientMessageId` giúp ứng dụng gửi lại yêu cầu sau sự cố mạng mà vẫn nhận được kết quả của thao tác trước.
 

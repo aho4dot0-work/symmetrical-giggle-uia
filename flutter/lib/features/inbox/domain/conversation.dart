@@ -70,8 +70,8 @@ class ChatMessage {
   final bool isPreview;
 }
 
-class ConversationPage {
-  const ConversationPage({
+class ConversationPageData {
+  const ConversationPageData({
     required this.items,
     required this.page,
     required this.size,
@@ -99,7 +99,6 @@ class MessagePage {
   final int size;
   final int totalElements;
 
-  // Derive this from totalElements because the current Backend hasMore
-  // calculation is incorrect when totalElements is an exact page multiple.
+  // Derive this from page totals to keep pagination correct at page boundaries.
   bool get hasMore => (page + 1) * size < totalElements;
 }

@@ -253,13 +253,13 @@ class RetryablePreviewRepository extends PreviewInboxRepository {
 
 class PagedInboxRepository extends PreviewInboxRepository {
   @override
-  Future<ConversationPage> loadConversations({
+  Future<ConversationPageData> loadConversations({
     int page = 0,
     int size = 20,
   }) async {
-    final all = await super.loadConversations(size: 20);
+    final all = await super.loadConversations();
     final items = page == 0 ? [all.items.first] : [all.items.last];
-    return ConversationPage(
+    return ConversationPageData(
       items: items,
       page: page,
       size: 1,

@@ -153,7 +153,7 @@ class PreviewInboxRepository implements InboxRepository {
   int _messageSequence = 0;
 
   @override
-  Future<ConversationPage> loadConversations({
+  Future<ConversationPageData> loadConversations({
     int page = 0,
     int size = 20,
   }) async {
@@ -162,7 +162,7 @@ class PreviewInboxRepository implements InboxRepository {
     final items = start >= _conversations.length
         ? const <Conversation>[]
         : _conversations.sublist(start, end);
-    return ConversationPage(
+    return ConversationPageData(
       items: List.unmodifiable(items),
       page: page,
       size: size,

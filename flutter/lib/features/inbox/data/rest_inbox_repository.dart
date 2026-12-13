@@ -8,15 +8,27 @@ import '../domain/conversation.dart';
 import '../domain/inbox_repository.dart';
 
 class RestInboxRepository implements InboxRepository {
-  RestInboxRepository({
+  factory RestInboxRepository({
     required String baseUrl,
     required AuthSession? Function() sessionProvider,
     required Future<AuthSession?> Function() refreshSession,
     http.Client? client,
-  }) : _sessionProvider = sessionProvider,
-       _refreshSession = refreshSession,
-       _client = client ?? http.Client(),
-       _baseUri = _parseBaseUri(baseUrl);
+  }) {
+    return RestInboxRepository._(
+      baseUri: _parseBaseUri(baseUrl),
+      _sessionProvider: sessionProvider,
+      _refreshSession: refreshSession,
+      client: client ?? http.Client(),
+    );
+  }
+
+  RestInboxRepository._({
+    required Uri baseUri,
+    required this._sessionProvider,
+    required this._refreshSession,
+    required http.Client client,
+  }) : _baseUri = baseUri,
+       _client = client;
 
   final AuthSession? Function() _sessionProvider;
   final Future<AuthSession?> Function() _refreshSession;
@@ -149,7 +161,7 @@ class RestInboxRepository implements InboxRepository {
   }
 
   @override
-  Future<ConversationPage> loadConversations({
+  Future<ConversationPageData> loadConversations({
     int page = 0,
     int size = 20,
   }) async {
@@ -165,7 +177,7 @@ class RestInboxRepository implements InboxRepository {
         .map((item) => _mapConversation(item, currentUserId))
         .toList(growable: false);
 
-    return ConversationPage(
+    return ConversationPageData(
       items: List.unmodifiable(items),
       page: _integer(response['page'], page),
       size: _integer(response['size'], size),
@@ -306,7 +318,6 @@ class RestInboxRepository implements InboxRepository {
           : '',
       createdAt: _formatTimestamp(json['createdAt'] as String?),
       isMine: isMine,
-      isRead: false,
       isPreview: false,
     );
   }
