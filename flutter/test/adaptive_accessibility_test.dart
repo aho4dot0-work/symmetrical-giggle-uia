@@ -54,12 +54,8 @@ class _FailingInboxRepository implements InboxRepository {
     String conversationId, {
     int page = 0,
     int size = 50,
-  }) async => MessagePage(
-    items: const [],
-    page: page,
-    size: size,
-    totalElements: 0,
-  );
+  }) async =>
+      MessagePage(items: const [], page: page, size: size, totalElements: 0);
 
   @override
   Future<ChatMessage> sendMessage({
