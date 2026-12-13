@@ -57,7 +57,7 @@ Flutter CI chạy phân tích Dart và widget test khi thay đổi `flutter/**` 
 
 ## Kiểm thử chức năng nhắn tin thời gian thực
 
-Các thay đổi liên quan đến WebSocket cần được kiểm tra từ nhiều góc độ. Backend cần xác minh JWT tại handshake, quyền đăng ký hội thoại, việc phát sự kiện sau commit, hành vi khi giao dịch rollback và việc ngừng gửi sự kiện khi thành viên mất quyền. Android cần kiểm tra kết nối theo vòng đời màn hình, kết nối lại, đăng ký lại hội thoại, xử lý sự kiện trùng lặp và đối chiếu lịch sử qua REST.
+Các thay đổi liên quan đến WebSocket cần được kiểm tra từ nhiều góc độ. Backend cần xác minh JWT tại handshake, quyền đăng ký hội thoại, việc phát sự kiện sau commit, hành vi khi giao dịch rollback và việc ngừng gửi sự kiện khi thành viên mất quyền. Android cần kiểm tra kết nối theo vòng đời màn hình, kết nối lại, đăng ký lại hội thoại, xử lý sự kiện trùng lặp và đối chiếu lịch sử qua REST. Khi phục hồi sau kết nối lại, client nên gửi composite cursor gồm `after` (timestamp ISO-8601) và `afterId` (ID của tin nhắn cuối đã lưu) để không bỏ sót tin nhắn có cùng timestamp. Nếu chưa có cursor hoặc incremental sync thất bại, client phải có đường lui tải trang lịch sử mới nhất. Regression test Android `MessageServiceSyncCursorTest` xác nhận hai query parameter và khả năng tương thích timestamp-only; `ChatViewModelRealtimeLifecycleTest` xác nhận chọn cursor mới nhất theo timestamp/ID, loại trừ optimistic ID và không xử lý callback thuộc hội thoại cũ.
 
 Bộ kiểm thử cần phân biệt rõ kiểm thử đơn vị với kiểm thử tích hợp. Kiểm thử đơn vị xác nhận logic của từng thành phần; kiểm thử tích hợp xác nhận cách các thành phần phối hợp qua cấu hình và giao tiếp thực tế. Kết quả CI chỉ xác nhận những tác vụ được workflow thực sự chạy.
 
