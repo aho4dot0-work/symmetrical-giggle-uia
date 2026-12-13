@@ -56,4 +56,17 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
      */
     @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.createdAt > :after AND m.deletedAt IS NULL ORDER BY m.createdAt ASC, m.id ASC")
     java.util.List<MessageEntity> findByConversationIdAndCreatedAtAfter(@Param("conversationId") String conversationId, @Param("after") java.time.Instant after);
+
+    /**
+     * Retrieves active messages after a composite timestamp and identifier cursor.
+     * @param conversationId conversation identifier
+     * @param after timestamp boundary
+     * @param afterId identifier boundary for messages sharing the timestamp
+     * @return newer message entities in ascending timestamp and identifier order
+     */
+    @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.deletedAt IS NULL AND (m.createdAt > :after OR (m.createdAt = :after AND m.id > :afterId)) ORDER BY m.createdAt ASC, m.id ASC")
+    java.util.List<MessageEntity> findByConversationIdAndCreatedAtAfterOrSameTimestampWithIdAfter(
+            @Param("conversationId") String conversationId,
+            @Param("after") java.time.Instant after,
+            @Param("afterId") String afterId);
 }

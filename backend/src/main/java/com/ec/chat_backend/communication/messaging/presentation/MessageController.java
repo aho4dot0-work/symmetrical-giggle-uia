@@ -99,17 +99,21 @@ public class MessageController {
      * Retrieves messages created after the supplied timestamp for incremental synchronization.
      * @param jwt authenticated principal requesting the updates
      * @param conversationId conversation identifier
-     * @param after ISO-8601 timestamp used as the exclusive lower bound
+     * @param after ISO-8601 timestamp used as the lower bound
+     * @param afterId optional identifier of the last processed message at that timestamp
      * @return newer message DTOs
      */
     @GetMapping("/sync")
     public ResponseEntity<java.util.List<MessageDto>> syncMessages(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("conversationId") String conversationId,
-            @RequestParam("after") String after) {
+            @RequestParam("after") String after,
+            @RequestParam(name = "afterId", required = false) String afterId) {
         String userId = jwt.getSubject();
         java.time.Instant afterInstant = java.time.Instant.parse(after);
-        java.util.List<Message> messages = messageService.getMessagesAfter(conversationId, userId, afterInstant);
+        java.util.List<Message> messages = afterId == null || afterId.isBlank()
+                ? messageService.getMessagesAfter(conversationId, userId, afterInstant)
+                : messageService.getMessagesAfter(conversationId, userId, afterInstant, afterId);
         
         // Auto-mark as read for the requester
         for (Message msg : messages) {

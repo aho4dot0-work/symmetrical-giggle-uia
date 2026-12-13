@@ -67,6 +67,15 @@ public interface MessageRepository {
     List<Message> findNewerThan(String conversationId, Instant after);
 
     /**
+     * Finds messages after a composite timestamp and message identifier cursor.
+     * @param conversationId conversation identifier
+     * @param after timestamp boundary
+     * @param afterId identifier boundary for messages sharing the timestamp
+     * @return newer messages in ascending timestamp and identifier order
+     */
+    List<Message> findNewerThan(String conversationId, Instant after, String afterId);
+
+    /**
      * Deletes a message by its identifier.
      *
      * @param id message identifier

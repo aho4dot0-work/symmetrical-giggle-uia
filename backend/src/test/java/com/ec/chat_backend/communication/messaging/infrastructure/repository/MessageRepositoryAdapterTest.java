@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.mockito.ArgumentCaptor;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,6 +52,20 @@ class MessageRepositoryAdapterTest {
         assertEquals(
                 Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")),
                 pageableCaptor.getValue().getSort());
+    }
+
+    @Test
+    void incrementalSyncUsesCompositeTimestampAndMessageIdCursor() {
+        Instant after = Instant.parse("2026-12-13T10:15:30Z");
+        when(messageJpaRepository.findByConversationIdAndCreatedAtAfterOrSameTimestampWithIdAfter(
+                "conversation-1", after, "message-10"))
+                .thenReturn(List.of());
+
+        adapter.findNewerThan("conversation-1", after, "message-10");
+
+        verify(messageJpaRepository)
+                .findByConversationIdAndCreatedAtAfterOrSameTimestampWithIdAfter(
+                        "conversation-1", after, "message-10");
     }
 
     @Test

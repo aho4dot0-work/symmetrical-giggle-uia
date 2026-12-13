@@ -114,6 +114,22 @@ public class MessageRepositoryAdapter implements MessageRepository {
     }
 
     /**
+     * Retrieves active messages after a composite timestamp and identifier cursor.
+     * @param conversationId conversation identifier
+     * @param after timestamp boundary
+     * @param afterId identifier boundary for messages sharing the timestamp
+     * @return newer messages in ascending timestamp and identifier order
+     */
+    @Override
+    public java.util.List<Message> findNewerThan(
+            String conversationId, java.time.Instant after, String afterId) {
+        return jpa.findByConversationIdAndCreatedAtAfterOrSameTimestampWithIdAfter(
+                        conversationId, after, afterId).stream()
+                .map(this::mapToDomain)
+                .toList();
+    }
+
+    /**
      * Deletes the message row by identifier.
      * @param id message identifier
      */
