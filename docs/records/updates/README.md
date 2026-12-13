@@ -6,7 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
-- [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_13122026_flutter-inbox-rest-integration.md): wiring REST/refresh/retry đã được xác minh; bổ sung thứ tự phân trang `createdAt/id` và regression test; trên HEAD `d5e1212`, 5/6 CI đã passed, Flutter APK build đang chạy; runtime evidence exact-head và nghiệm thu thiết bị thật còn mở.
+- [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_13122026_flutter-inbox-rest-integration.md): history pagination có tie-breaker `createdAt/id`; API sync hỗ trợ composite cursor `after/afterId`; 6/6 CI passed trên HEAD `94b308d`; 21 runtime PNG và APK/Web artifacts đã được xác minh, PNG chưa commit và nghiệm thu thiết bị thật còn mở.
 
 - [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên PR HEAD f9b54342 xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
 
