@@ -5,13 +5,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class MessageRepositoryAdapterTest {
@@ -25,6 +30,27 @@ class MessageRepositoryAdapterTest {
         var reactionRepository = mock(
                 com.ec.chat_backend.communication.messaging.infrastructure.persistence.MessageReactionRepository.class);
         adapter = new MessageRepositoryAdapter(messageJpaRepository, reactionRepository);
+    }
+
+    @Test
+    void historyPaginationUsesStableDescendingTimestampAndIdOrder() {
+        when(messageJpaRepository.findByConversationIdActive(
+                org.mockito.ArgumentMatchers.eq("conversation-1"),
+                any(Pageable.class)))
+                .thenReturn(new PageImpl<>(
+                        List.<MessageEntity>of(),
+                        PageRequest.of(0, 20),
+                        0));
+
+        adapter.findByConversationId("conversation-1", 0, 20);
+
+        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
+        verify(messageJpaRepository).findByConversationIdActive(
+                org.mockito.ArgumentMatchers.eq("conversation-1"),
+                pageableCaptor.capture());
+        assertEquals(
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")),
+                pageableCaptor.getValue().getSort());
     }
 
     @Test

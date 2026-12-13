@@ -19,7 +19,7 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
      * @param pageable pagination and sorting configuration
      * @return page of active message entities
      */
-    @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.deletedAt IS NULL ORDER BY m.createdAt DESC")
+    @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.deletedAt IS NULL")
     Page<MessageEntity> findByConversationIdActive(@Param("conversationId") String conversationId, Pageable pageable);
 
     /**
@@ -54,6 +54,6 @@ public interface MessageJpaRepository extends JpaRepository<MessageEntity, Strin
      * @param after exclusive lower-bound timestamp
      * @return newer message entities in ascending creation order
      */
-    @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.createdAt > :after AND m.deletedAt IS NULL ORDER BY m.createdAt ASC")
+    @Query("SELECT m FROM MessageEntity m WHERE m.conversationId = :conversationId AND m.createdAt > :after AND m.deletedAt IS NULL ORDER BY m.createdAt ASC, m.id ASC")
     java.util.List<MessageEntity> findByConversationIdAndCreatedAtAfter(@Param("conversationId") String conversationId, @Param("after") java.time.Instant after);
 }
