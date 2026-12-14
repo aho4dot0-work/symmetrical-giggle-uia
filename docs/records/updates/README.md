@@ -6,7 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
-- [Rà soát runtime Flutter và CI trên exact PR HEAD 1.0.6.1](1.0.6.1_14122026_flutter-runtime-evidence-review.md): tái xác minh 6/6 CI trên exact HEAD `29bb7210`; runtime/source metadata checksum khớp, 21/21 PNG byte-identical với snapshot đã review; checklist exact-head ghi nhận hash từng ảnh và đích canonical, việc commit PNG nhị phân cùng authenticated/device-level acceptance vẫn còn mở.
+- [Rà soát runtime Flutter và CI trên exact PR HEAD 1.0.6.1](1.0.6.1_15122026_flutter-runtime-evidence-review.md): rà soát runtime và CI theo hồ sơ update 1.0.6.1; checklist exact-head ghi nhận 21 PNG, checksum và đường dẫn canonical; việc commit PNG nhị phân cùng authenticated/device-level acceptance vẫn còn mở.
 
 - [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_14122026_flutter-inbox-rest-integration.md): history pagination có tie-breaker `createdAt/id`; API và Android Native sử dụng composite cursor `after/afterId`; snapshot mới xác minh 6/6 CI trên exact HEAD `118dc028`, 63 Flutter tests, Web/APK build và runtime capture đều passed; 21 PNG/5 metadata đã tải, checksum xác minh, pixel diff với snapshot `2d0418c` chỉ 1–3 pixel trên 9 ảnh; ảnh chưa commit vào repository, login/device-level acceptance và independent approval còn mở.
 

@@ -80,4 +80,4 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 ## Rà soát runtime Flutter exact HEAD 1.0.6.1
 
-- [1.0.6.1_14122026_flutter-exact-head-evidence-archive.md](1.0.6.1_14122026_flutter-exact-head-evidence-archive.md) — xác minh PR HEAD `29bb7210`, 6/6 CI, runtime/source metadata checksum và 21/21 PNG byte-identical với snapshot đã review; ghi rõ đích lưu trữ canonical, PNG chưa commit nên checklist blocked.
+- [1.0.6.1_15122026_flutter-exact-head-evidence-archive.md](1.0.6.1_15122026_flutter-exact-head-evidence-archive.md) — xác minh PR HEAD `9867fd18`, 6/6 CI, runtime/source metadata checksum và 21/21 PNG byte-identical với snapshot đã review; ghi rõ đích lưu trữ canonical, PNG chưa commit nên checklist blocked.
