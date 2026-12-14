@@ -91,12 +91,12 @@
     "docs/records/updates/1.0.4.2_12122026_flutter-and-android-guides.md": "db5885cd701e1d6bbf0cfdf00267c0e4d1edf290",
     "docs/records/updates/1.0.4.3_12122026_github-history-and-ci-contributor.md": "50038029c0534fbe509535339426beaed8faeb36",
     "docs/records/updates/1.0.5.0_13122026_flutter-auth-session-foundation.md": "7f4b9a654ad54ba3846d1d69ecb1c9a39d491fb6",
-    "docs/records/updates/1.0.6.0_13122026_flutter-inbox-rest-integration.md": "e820777fcf166289349ec8cace3921293e732c76",
-    "docs/records/checklists/1.0.6.0_13122026_flutter-inbox-rest-integration-review.md": "16c47bd54d025e94069533fcb65b5eee7c1e0113",
-    "docs/records/checklists/1.0.6.0_13122026_flutter-current-head-ci-runtime-review.md": "849796498b9292ef0cccdc2bfee7b2abee6a0c52",
-    "docs/records/checklists/1.0.6.0_13122026_flutter-pagination-stable-order-and-current-head-ci.md": "3e23bbf25e762d1a2cb1d21b57512c6a1e6e5bc4",
-    "docs/records/checklists/1.0.6.0_13122026_flutter-composite-sync-cursor-and-current-head-runtime-review.md": "63f598186327aa0aead44d9c0dbfaa9f628e32b1",
-    "docs/records/checklists/1.0.6.0_13122026_android-composite-cursor-and-runtime-review.md": "7eb71929bf9633326ecf88a4725ab29ae38df29c",
-    "docs/records/checklists/1.0.6.0_14122026_flutter-current-head-ci-runtime-review.md": "c15fafbdce96730115c888ac920741c7f71038db"
+    "docs/records/checklists/1.0.6.0_13122026_flutter-inbox-rest-integration-review.md": "42503df5624c92435d61bf10d541785037db80e9",
+    "docs/records/checklists/1.0.6.0_13122026_flutter-current-head-ci-runtime-review.md": "dd42b04a1c4b9f2e9d16804582242ea8d6d71b0e",
+    "docs/records/checklists/1.0.6.0_13122026_flutter-pagination-stable-order-and-current-head-ci.md": "a2f3b15cbd45e076c020911500f2e6e213281cdb",
+    "docs/records/checklists/1.0.6.0_13122026_flutter-composite-sync-cursor-and-current-head-runtime-review.md": "2dc04bb826a0a27bc22b274eef7e4ee327d706a6",
+    "docs/records/checklists/1.0.6.0_13122026_android-composite-cursor-and-runtime-review.md": "5aec1639cef737c942d0b4be0068314fe08c2dce",
+    "docs/records/checklists/1.0.6.0_14122026_flutter-current-head-ci-runtime-review.md": "4eae25bd6430b1933dff14dd4d7199310e9c47c6",
+    "docs/records/updates/1.0.6.0_14122026_flutter-inbox-rest-integration.md": "e820777fcf166289349ec8cace3921293e732c76"
   }
 }
