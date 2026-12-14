@@ -1,6 +1,6 @@
 # Hồ sơ danh sách kiểm tra
 
-Mỗi checklist là hồ sơ thành phần của một đợt cập nhật và phải liên kết đến update cha. Phiên bản của checklist luôn kế thừa phiên bản update; không có chuỗi phiên bản checklist độc lập. Một update có thể có nhiều checklist snapshot. Xem [Quy tắc quan hệ hồ sơ cập nhật và tài liệu thành phần](../../../maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md) và [Hồ sơ cập nhật 1.0.4.2](../updates/1.0.4.2_12122026_flutter-and-android-guides.md).
+Mỗi checklist là hồ sơ thành phần của một đợt cập nhật và phải liên kết đến update cha. Phiên bản của checklist luôn kế thừa phiên bản update; không có chuỗi phiên bản checklist độc lập. Một update có thể có nhiều checklist snapshot. Xem [Tài liệu nền tảng và Hồ sơ diễn tiến](../../../maintenance/documentation/STABLE_DOCUMENTS_AND_EVOLUTION_RECORDS.md), [quy chuẩn biên soạn và quản lý tài liệu](../../standards/DOCUMENTATION_GOVERNANCE.md) và [Hồ sơ cập nhật 1.0.4.2](../updates/1.0.4.2_12122026_flutter-and-android-guides.md).
 
 Lưu checklist cho một lần kiểm tra hoặc một phạm vi nghiệm thu cụ thể. Mỗi mục cần có kết quả, người hoặc thành phần thực hiện nếu biết, bằng chứng và thời điểm. Checklist tái sử dụng lâu dài thuộc tài liệu nền tảng; kết quả của từng lần chạy thuộc hồ sơ theo thời gian.
 
