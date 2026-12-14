@@ -76,3 +76,8 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.6.0_13122026_flutter-composite-sync-cursor-and-current-head-runtime-review.md](1.0.6.0_13122026_flutter-composite-sync-cursor-and-current-head-runtime-review.md) — API sync hỗ trợ `afterId`; 6/6 CI passed trên exact HEAD `94b308d`; 21 PNG runtime đã rà soát, digest APK/Web khớp; commit PNG và nghiệm thu thiết bị thật còn mở.
 - [1.0.6.0_13122026_android-composite-cursor-and-runtime-review.md](1.0.6.0_13122026_android-composite-cursor-and-runtime-review.md) — Android Retrofit và ChatViewModel sử dụng composite cursor khi phục hồi Realtime; 6/6 CI passed trên exact HEAD `7b2cb6f`; 21 PNG runtime đã rà soát, lưu vào repository và nghiệm thu thiết bị thật còn mở.
 - [1.0.6.0_14122026_flutter-current-head-ci-runtime-review.md](1.0.6.0_14122026_flutter-current-head-ci-runtime-review.md) — tái xác minh 6/6 CI trên exact HEAD `b051080`, 63 Flutter tests, Web/APK build và 21 PNG byte-identical; checksum được ghi nhận, ảnh chưa commit vào repository và nghiệm thu thiết bị thật còn mở.
+
+
+## Rà soát runtime Flutter exact HEAD 1.0.6.1
+
+- [1.0.6.1_14122026_flutter-exact-head-evidence-archive.md](1.0.6.1_14122026_flutter-exact-head-evidence-archive.md) — xác minh PR HEAD `29bb7210`, 6/6 CI, runtime/source metadata checksum và 21/21 PNG byte-identical với snapshot đã review; ghi rõ đích lưu trữ canonical, PNG chưa commit nên checklist blocked.
