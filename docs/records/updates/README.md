@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Rà soát runtime Flutter và CI trên exact PR HEAD 1.0.6.1](1.0.6.1_14122026_flutter-runtime-evidence-review.md): xác minh 6/6 workflow trên exact HEAD 03a2de22 với actor/triggering actor là rango-udi; tải, hash-check và rà soát trực quan 21 runtime PNG; các kiểm thử authenticated/device-level và lưu PNG vào Git vẫn còn mở.
+
 - [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_14122026_flutter-inbox-rest-integration.md): history pagination có tie-breaker `createdAt/id`; API và Android Native sử dụng composite cursor `after/afterId`; snapshot mới xác minh 6/6 CI trên exact HEAD `118dc028`, 63 Flutter tests, Web/APK build và runtime capture đều passed; 21 PNG/5 metadata đã tải, checksum xác minh, pixel diff với snapshot `2d0418c` chỉ 1–3 pixel trên 9 ảnh; ảnh chưa commit vào repository, login/device-level acceptance và independent approval còn mở.
 
 - [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên PR HEAD f9b54342 xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
