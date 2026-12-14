@@ -65,6 +65,7 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 
 - [1.0.6.0_14122026_flutter-runtime-artifact-acceptance.md](1.0.6.0_14122026_flutter-runtime-artifact-acceptance.md) — exact HEAD `6befa18`, 6/6 CI passed, 63 Flutter tests, Web/APK build và 21 PNG/5 metadata checksum-verified; ảnh chưa commit, login/device-level acceptance và independent approval còn mở.
+- [1.0.6.0_14122026_flutter-runtime-artifact-acceptance-2d0418c.md](1.0.6.0_14122026_flutter-runtime-artifact-acceptance-2d0418c.md) — exact HEAD `2d0418c`, 6/6 CI passed, 63 Flutter tests, Web/APK build, 21 PNG/5 metadata checksum-verified; 9 ảnh byte-different so với snapshot `6befa18` đã rà soát; commit ảnh, login/device-level acceptance và independent approval còn mở.
 
 ## Tích hợp Inbox REST Flutter
 
