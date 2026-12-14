@@ -64,6 +64,8 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md](1.0.5.0_13122026_flutter-auth-ci-and-runtime-revalidation.md) — snapshot tái xác minh 6/6 CI trên PR HEAD f9b54342, 52 Flutter tests, Web/APK build, 21 ảnh runtime đã kiểm tra; các gate login/device-level vẫn blocked.
 
 
+- [1.0.6.0_14122026_flutter-runtime-artifact-acceptance.md](1.0.6.0_14122026_flutter-runtime-artifact-acceptance.md) — exact HEAD `6befa18`, 6/6 CI passed, 63 Flutter tests, Web/APK build và 21 PNG/5 metadata checksum-verified; ảnh chưa commit, login/device-level acceptance và independent approval còn mở.
+
 ## Tích hợp Inbox REST Flutter
 
 - [1.0.6.0_13122026_flutter-inbox-rest-integration-review.md](1.0.6.0_13122026_flutter-inbox-rest-integration-review.md) — rà soát wiring AuthGate–AppShell–RestInboxRepository, Bearer token, refresh/retry, pagination, idempotency; xác minh 6/6 CI dưới contributor `rango-udi` và rà soát 21 runtime captures; còn chờ commit evidence và nghiệm thu login/device-level.
