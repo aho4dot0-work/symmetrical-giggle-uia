@@ -78,10 +78,7 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  Future<bool> signIn({
-    required String identifier,
-    required String password,
-  }) {
+  Future<bool> signIn({required String identifier, required String password}) {
     if (_disposed ||
         _status == AuthStatus.submitting ||
         _signOutOperation != null) {
