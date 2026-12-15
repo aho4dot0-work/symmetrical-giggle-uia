@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:symmetrical_giggle/features/auth/application/auth_controller.dart';
 import 'package:symmetrical_giggle/features/auth/domain/auth_repository.dart';
@@ -67,6 +69,46 @@ void main() {
     expect(controller.errorMessage, contains('mật khẩu'));
   });
 
+  test('waits for an in-flight sign-in before clearing its session', () async {
+    await controller.restoreSession();
+    final pendingSignIn = Completer<AuthSession>();
+    repository.pendingSignIn = pendingSignIn;
+
+    final signIn = controller.signIn(
+      identifier: 'member@example.com',
+      password: 'correct-password',
+    );
+    final signOut = controller.signOut();
+
+    expect(repository.signOutCalls, 0);
+    expect(
+      await controller.signIn(
+        identifier: 'member@example.com',
+        password: 'another-password',
+      ),
+      isFalse,
+    );
+
+    pendingSignIn.complete(
+      AuthSession(
+        userAccountId: 'user-1',
+        primaryEmail: 'member@example.com',
+        displayName: 'Member',
+        sessionId: 'session-1',
+        accessToken: 'late-login-access',
+        refreshToken: 'late-login-refresh',
+        expiresAt: DateTime.utc(2026, 12, 12, 23),
+      ),
+    );
+
+    expect(await signIn, isFalse);
+    await signOut;
+
+    expect(repository.signOutCalls, 1);
+    expect(controller.status, AuthStatus.signedOut);
+    expect(controller.session, isNull);
+  });
+
   test('signs out after requesting session revocation', () async {
     await controller.restoreSession();
     await controller.signOut();
@@ -82,6 +124,7 @@ class FakeAuthRepository implements AuthRepository {
   int signOutCalls = 0;
   String? lastIdentifier;
   AuthApiException? loginFailure;
+  Completer<AuthSession>? pendingSignIn;
 
   AuthSession _session(String token) => AuthSession(
     userAccountId: 'user-1',
@@ -106,6 +149,8 @@ class FakeAuthRepository implements AuthRepository {
   }) async {
     lastIdentifier = identifier;
     if (loginFailure != null) throw loginFailure!;
+    final pending = pendingSignIn;
+    if (pending != null) return pending.future;
     return _session('login-access');
   }
 
