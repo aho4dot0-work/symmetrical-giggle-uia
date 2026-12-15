@@ -85,3 +85,6 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 - [1.0.6.1_15122026_flutter-runtime-evidence-da4314b2-archive.md](1.0.6.1_15122026_flutter-runtime-evidence-da4314b2-archive.md) — xác minh exact PR HEAD `da4314b2`, 6/6 CI dưới contributor `rango-udi`, runtime evidence validation success, 21 PNG/5 metadata checksum và pixel comparison; PNG chưa commit, device-level acceptance còn blocked.
 
 - [1.0.6.1_15122026_flutter-runtime-evidence-2b718881-archive.md](1.0.6.1_15122026_flutter-runtime-evidence-2b718881-archive.md) — exact HEAD `2b718881`, 6/6 CI, 63 Flutter tests, 21 PNG/5 metadata checksum-verified và byte-identical với `9867fd18`; 16/21 PNG được lưu bằng blob reuse, năm PNG còn thiếu nên checklist blocked.
+
+- [1.0.6.1_15122026_flutter-auth-signout-concurrency-regression.md](1.0.6.1_15122026_flutter-auth-signout-concurrency-regression.md) — AuthController sign-in/sign-out race regression; 64 Flutter tests and exact-head CI passed.
+- [1.0.6.1_15122026_flutter-runtime-evidence-6d3de003-archive.md](1.0.6.1_15122026_flutter-runtime-evidence-6d3de003-archive.md) — exact HEAD `6d3de003`, 6/6 CI, 21 PNG/5 metadata checksum-verified; 16/21 PNG blob-reused, five PNGs remain pending Git import.

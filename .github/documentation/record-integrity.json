@@ -101,9 +101,11 @@
     "docs/records/checklists/1.0.6.0_14122026_flutter-runtime-artifact-acceptance.md": "a0ce14c710c940e2a53ce9d035d3333681998b76",
     "docs/records/checklists/1.0.6.0_14122026_flutter-runtime-artifact-acceptance-2d0418c.md": "55e001c193346f8effdb4be48f98a8fa52f9ed66",
     "docs/records/checklists/1.0.6.0_14122026_flutter-runtime-artifact-acceptance-118dc028.md": "5791eedf0a4281035ece541f72ffb4f98f7d72c7",
-    "docs/records/updates/1.0.6.1_15122026_flutter-runtime-evidence-review.md": "94efe4bea47d659e17f97c22e603624e85a49336",
+    "docs/records/updates/1.0.6.1_15122026_flutter-runtime-evidence-review.md": "3bda3fb1d9940a9e02c29577bf470c5dfbd5d9f8",
     "docs/records/checklists/1.0.6.1_15122026_flutter-exact-head-evidence-archive.md": "2d7ef96e4a5437257eb458a9b5112f98a91f3306",
     "docs/records/checklists/1.0.6.1_15122026_flutter-runtime-evidence-da4314b2-archive.md": "655caae8518e4c8f54c8654f55402258a4a35aa5",
-    "docs/records/checklists/1.0.6.1_15122026_flutter-runtime-evidence-2b718881-archive.md": "34ef3bcf9d4837a5e211292aba6594bb15a30055"
+    "docs/records/checklists/1.0.6.1_15122026_flutter-runtime-evidence-2b718881-archive.md": "34ef3bcf9d4837a5e211292aba6594bb15a30055",
+    "docs/records/checklists/1.0.6.1_15122026_flutter-auth-signout-concurrency-regression.md": "51104741638e1ec9b9ac09c8eccd88e7d877b760",
+    "docs/records/checklists/1.0.6.1_15122026_flutter-runtime-evidence-6d3de003-archive.md": "890bbd29d36c254c02a383d11a1598f33c86e871"
   }
 }
