@@ -225,13 +225,56 @@ jobs:
           path: flutter/build/evidence/
           if-no-files-found: error
           retention-days: 30
-      - name: Record evidence review requirement
+      - name: Validate runtime evidence completeness
         if: always()
         run: |
-          if [ -f flutter/build/evidence/mobile/messaging-inbox.png ]; then
-            echo "Mobile and desktop runtime captures are available; visual review is still required." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning::Android runtime capture did not complete; any desktop screenshots are partial evidence only."
-            echo "Desktop runtime screenshots are partial evidence. Android runtime capture did not complete." >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          evidence_root="$GITHUB_WORKSPACE/flutter/build/evidence"
+          required_pngs=(
+            desktop/messaging-inbox.png
+            desktop/people-directory.png
+            desktop/people-profile.png
+            desktop/workspace-overview.png
+            mobile/landscape/messaging-inbox.png
+            mobile/landscape/people-directory.png
+            mobile/landscape/workspace-overview.png
+            mobile/messaging-conversation.png
+            mobile/messaging-inbox.png
+            mobile/narrow-window/messaging-conversation.png
+            mobile/narrow-window/messaging-inbox.png
+            mobile/narrow-window/people-directory.png
+            mobile/narrow-window/workspace-detail.png
+            mobile/narrow-window/workspace-overview.png
+            mobile/people-directory.png
+            mobile/people-profile.png
+            mobile/tablet/messaging-inbox.png
+            mobile/tablet/people-directory.png
+            mobile/tablet/workspace-overview.png
+            mobile/workspace-detail.png
+            mobile/workspace-list.png
+          )
+          required_metadata=(
+            desktop-environment.txt
+            mobile-environment.txt
+            landscape-environment.txt
+            tablet-environment.txt
+            narrow-window-environment.txt
+          )
+          missing=()
+          for path in "${required_pngs[@]}" "${required_metadata[@]}"; do
+            if [ ! -s "$evidence_root/$path" ]; then
+              missing+=("$path")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::Missing runtime evidence files: %s\n' "${missing[*]}"
+            find "$evidence_root" -maxdepth 4 -type f -print || true
+            exit 1
           fi
+          png_count=$(find "$evidence_root" -type f -name '*.png' | wc -l)
+          if [ "$png_count" -ne 21 ]; then
+            echo "::error::Expected 21 PNG captures, found $png_count."
+            exit 1
+          fi
+          echo "Validated 21 PNG captures and five environment metadata files. Visual review is still required." >> "$GITHUB_STEP_SUMMARY"
 
