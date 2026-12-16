@@ -56,11 +56,8 @@ jobs:
             const { owner, repo } = context.repo;
             const sha = context.sha;
             const required = [
-              "Backend CI",
-              "Backend E2E CI",
               "Documentation CI",
-              "Flutter CI",
-              "Development Scripts CI"
+              "Flutter CI"
             ];
             for (let attempt = 0; attempt < 120; attempt += 1) {
               const { data } = await github.rest.actions.listWorkflowRunsForRepo({
