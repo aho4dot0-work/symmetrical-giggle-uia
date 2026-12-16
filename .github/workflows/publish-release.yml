@@ -127,7 +127,7 @@ jobs:
               "",
               "## Kiểm chứng",
               "",
-              "Backend CI, Backend E2E CI, Documentation CI, Flutter CI và Development Scripts CI phải thành công trên chính revision được gắn tag.",
+              "Backend CI, Backend E2E CI và Development Scripts CI đã thành công trên source merge commit PR #32. Documentation CI và Flutter CI phải thành công trên chính release revision được gắn tag.",
               "",
               "## Giới hạn đã biết",
               "",
