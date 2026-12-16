@@ -144,6 +144,7 @@ jobs:
             const { owner, repo } = context.repo;
             const version = "${{ steps.release.outputs.version }}";
             const tagName = "v" + version;
+            const releaseName = "VDSpace " + version;
             const targetSha = "${{ steps.release.outputs.target_sha }}";
             let tagSha = null;
 
@@ -170,8 +171,16 @@ jobs:
               if (tagSha !== targetSha) {
                 throw new Error("Existing release tag does not match the immutable release revision.");
               }
+              if (existing.name !== releaseName) {
+                const { data: updated } = await github.rest.repos.updateRelease({
+                  owner, repo, release_id: existing.id, name: releaseName
+                });
+                core.info("Updated GitHub Release display name to " + updated.name + " without changing its tag, target, body, or assets.");
+              } else {
+                core.info("GitHub Release already has the expected display name: " + releaseName);
+              }
               core.setOutput("release_url", existing.html_url);
-              core.info("Release already exists on the verified revision: " + existing.html_url);
+              core.info("Verified existing release on immutable revision: " + existing.html_url);
               return;
             }
 
@@ -205,7 +214,7 @@ jobs:
 
             const { data: release } = await github.rest.repos.createRelease({
               owner, repo, tag_name: tagName, target_commitish: targetSha,
-              name: "rango-udi " + version, body,
+              name: releaseName, body,
               draft: false, prerelease: false, generate_release_notes: false
             });
             core.setOutput("release_url", release.html_url);
