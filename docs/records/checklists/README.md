@@ -13,6 +13,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu
 
 ## Bằng chứng giao diện Flutter
 
+- [1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md) — exact HEAD `3f31a768`, 6/6 CI, 9/9 checks, 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 16/21 PNG được lưu bằng Git blob reuse, năm PNG còn thiếu nên checklist blocked.
+
 Sử dụng [Mẫu nghiệm thu giao diện Flutter](../../flutter/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md) cho từng màn hình hoặc thay đổi bố cục thuộc phạm vi nghiệm thu.
 
 Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop dưới `evidence/flutter/`, theo feature, màn hình và commit SHA. Hồ sơ checklist cần liên kết trực tiếp đến ảnh và ghi môi trường, kích thước viewport, trạng thái giao diện cùng revision được nghiệm thu. Mỗi revision có bộ ảnh bất biến và đường dẫn riêng. CI chỉ tải artifact lên; contributor tải artifact, xác minh source SHA, rà soát ảnh và tự commit ảnh, checklist cùng manifest bằng tài khoản đã xác thực. Checklist phải là hồ sơ thành phần của update cha và kế thừa cùng phiên bản; workflow không được push hoặc tạo commit dưới danh tính bot. Hồ sơ bắt đầu ở trạng thái blocked cho đến khi rà soát trực quan hoàn tất. Quy định chi tiết nằm trong [Thiết kế kỹ thuật ứng dụng Flutter](../../flutter/FLUTTER_DESIGN.md).
