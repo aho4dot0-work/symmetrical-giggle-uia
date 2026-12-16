@@ -1,19 +1,9 @@
 # Hướng dẫn phát triển trên Windows
 
-Nhóm tài liệu này hướng dẫn chạy dự án trên Windows bằng PowerShell. Các tập lệnh trong repository có phiên bản PowerShell để khởi chạy Backend, kiểm tra dịch vụ và chạy kiểm thử đầu cuối.
+Các hướng dẫn thao tác trên Windows được tập trung trong [Hướng dẫn phát triển Windows](../../../guide/WINDOWS_DEVELOPMENT.md). Trang này giữ điểm tra cứu khác biệt của PowerShell và các tệp hỗ trợ.
 
-## Các hướng dẫn hiện có
+- [Hướng dẫn phát triển Windows](../../../guide/WINDOWS_DEVELOPMENT.md).
+- [Tra cứu lệnh nhanh](QUICK_REFERENCE.md).
+- [Cấu trúc tệp](FILE_STRUCTURE.md).
 
-[Tra cứu lệnh nhanh](QUICK_REFERENCE.md) tập hợp những lệnh thường dùng trong quá trình phát triển. [Hướng dẫn tích hợp PowerShell](INTEGRATION_GUIDE.md) giải thích cách cấu hình và chạy tập lệnh trên Windows. [Hướng dẫn cấu trúc tệp](FILE_STRUCTURE.md) giúp tìm các thư mục và tệp quan trọng trong repository.
-
-## Bắt đầu trên Windows
-
-Mở PowerShell tại thư mục gốc repository. Tạo `backend/.env` từ tệp mẫu, điền thông tin dành cho máy phát triển rồi chạy `./scripts/start-dev.ps1`. Có thể dùng `./scripts/health-check.ps1` để kiểm tra các dịch vụ và `./scripts/stop-dev.ps1` để dừng môi trường.
-
-## Các tiện ích hỗ trợ
-
-Repository có các tập lệnh PowerShell để khởi chạy, dừng, khởi động lại, đặt lại môi trường, kiểm tra tình trạng dịch vụ và chạy kiểm thử đầu cuối. Các tập lệnh giữ lại mã thoát của lệnh được gọi để pipeline CI hoặc công cụ gọi có thể sử dụng kết quả.
-
-## Liên kết liên quan
-
-[Hướng dẫn phát triển](../../development/), [Yêu cầu môi trường](../../getting-started/REQUIREMENTS.md), [Thiết lập môi trường](../../getting-started/SETUP.md) và [Danh mục hướng dẫn nền tảng](../README.md) cung cấp thêm thông tin.
+Mở PowerShell tại repository root. Tạo backend/.env từ mẫu, điền cấu hình rồi chạy scripts/start-dev.ps1. Dùng scripts/health-check.ps1 để kiểm tra dịch vụ và scripts/stop-dev.ps1 để dừng môi trường.

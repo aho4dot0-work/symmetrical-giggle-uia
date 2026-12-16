@@ -20,7 +20,8 @@ symmetrical-giggle/
 ├── flutter/            # Ứng dụng Flutter độc lập
 ├── docs/               # Tài liệu nền tảng và Hồ sơ diễn tiến
 ├── maintenance/        # Quy trình và hướng dẫn bảo trì
-├── scripts/            # Tập lệnh phát triển và kiểm tra
+├── scripts/            # Tập lệnh phát triển, kiểm tra và nghiệm thu runtime
+│   └── flutter/         # Chụp ảnh mobile và ghi nhận hồ sơ nghiệm thu giao diện
 ├── CONTRIBUTING.md
 ├── COPYRIGHT
 ├── LICENSE

@@ -36,6 +36,12 @@ Với thay đổi tài liệu thuần túy, thực hiện kiểm tra liên kết
 
 Kết quả chỉ được ghi là thành công khi có bằng chứng. Bằng chứng có thể là commit SHA, Pull Request, workflow run, log, lệnh và kết quả thực thi. Cần ghi rõ phạm vi kiểm chứng để tránh hiểu một lần build thành công là đã nghiệm thu toàn bộ hành trình hoặc môi trường production.
 
+## Quan hệ hồ sơ cập nhật và tài liệu thành phần
+
+Mỗi đợt công việc có tiến độ, thay đổi hoặc kết quả cần truy vết phải có một hồ sơ update làm bản ghi gốc. Trước khi tạo checklist, plan, note, error, report hoặc release, người thực hiện xác định hồ sơ update cha. Tất cả hồ sơ thành phần dùng đúng phiên bản của update cha, có mục liên kết cha và được liệt kê trong mục hồ sơ thành phần của update. Không tạo chuỗi phiên bản riêng cho checklist hoặc báo cáo. Nhiều snapshot kiểm thử trong cùng đợt được phép dùng chung phiên bản và khác nhau bằng ngày cùng document-name.
+
+Các hồ sơ thành phần và update cha phải được đưa vào cùng nhánh và Pull Request. Cập nhật manifest và danh mục trong cùng thay đổi. Validator CI kiểm tra quan hệ hai chiều, sự tồn tại của update cha và tính khớp phiên bản. Quy tắc chi tiết nằm trong [Quan hệ hồ sơ cập nhật và tài liệu thành phần](RECORD_ASSOCIATION_AND_VERSIONING.md).
+
 ## Công bố và cập nhật danh mục
 
 Sau khi rà soát, cập nhật trang danh mục của nhóm tài liệu, trang tổng quan liên quan và các liên kết từ tài liệu khác. Thay đổi tài liệu nền tảng được đưa vào cùng Pull Request với thay đổi mã nguồn hoặc cấu hình có liên quan khi nội dung cần đồng bộ.

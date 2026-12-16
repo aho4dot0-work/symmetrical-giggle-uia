@@ -16,7 +16,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 ## Ứng dụng Flutter
 
-[Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) mô tả scaffold, cấu trúc Dart, cấu hình môi trường, phân tích mã nguồn, widget test và build ứng dụng.
+[Tài liệu kỹ thuật Flutter](../flutter/FLUTTER_DESIGN.md) mô tả scaffold, cấu trúc Dart, cấu hình môi trường, phân tích mã nguồn, widget test và build ứng dụng. [Nguyên tắc thiết kế giao diện Flutter](../flutter/FLUTTER_INTERFACE_DESIGN_PRINCIPLES.md) quy định khảo sát sản phẩm, định hướng thị giác, responsive layout, accessibility và nghiệm thu. [Nguyên tắc chất lượng mã nguồn Flutter](../flutter/FLUTTER_CODE_QUALITY.md) bổ sung tiêu chuẩn phân lớp, dependency, quản lý trạng thái, bất đồng bộ và kiểm thử.
 
 ## Phát triển và kiểm thử
 

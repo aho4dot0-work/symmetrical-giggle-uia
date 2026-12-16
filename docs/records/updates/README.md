@@ -6,6 +6,23 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
+- [Tái xác minh runtime evidence Flutter trên exact PR HEAD 1.0.6.4](1.0.6.4_16122026_flutter-current-head-runtime-revalidation.md): 6/6 CI, 9/9 checks, 64 Flutter tests và 21 runtime captures trên exact HEAD `15d25ef4`; 12 PNG byte-identical đã được lưu, chín binary còn chờ nhập.
+
+- [Rà soát CI và hoàn tất runtime evidence Flutter trên PR #29 — 1.0.6.3](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md): exact source HEAD `10b0428a`, 6/6 CI, 9/9 checks, 64 Flutter tests; 21/21 PNG của source hiện hành và snapshot `3f31a768` đã được lưu, tổng cộng 42 ảnh; hạng mục ảnh hoàn tất, các gate thiết bị thật và independent review còn mở.
+
+
+- [Rà soát CI và runtime evidence Flutter trên exact PR HEAD 1.0.6.2](1.0.6.2_16122026_flutter-current-head-runtime-evidence-review.md): exact HEAD `53c980af`, 6/6 CI, 9/9 checks, 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 15/21 PNG đã lưu bằng blob reuse, sáu PNG còn thiếu và nghiệm thu thiết bị thật vẫn mở.
+
+- [Rà soát runtime Flutter và CI trên exact PR HEAD 1.0.6.1](1.0.6.1_15122026_flutter-runtime-evidence-review.md): tái xác minh 6/6 CI trên exact PR HEAD `2b718881`, 63 Flutter tests, Web/APK build, HTTP E2E và Multi-Instance Realtime E2E; runtime/source metadata checksum khớp, 21/21 PNG byte-identical với canonical `9867fd18`; 16/21 PNG đã được lưu bằng blob reuse, năm PNG còn thiếu và device-level acceptance vẫn mở.
+
+- [Tích hợp Inbox REST Flutter với phiên xác thực 1.0.6.0](1.0.6.0_14122026_flutter-inbox-rest-integration.md): history pagination có tie-breaker `createdAt/id`; API và Android Native sử dụng composite cursor `after/afterId`; snapshot mới xác minh 6/6 CI trên exact HEAD `118dc028`, 63 Flutter tests, Web/APK build và runtime capture đều passed; 21 PNG/5 metadata đã tải, checksum xác minh, pixel diff với snapshot `2d0418c` chỉ 1–3 pixel trên 9 ảnh; ảnh chưa commit vào repository, login/device-level acceptance và independent approval còn mở.
+
+- [Xây dựng nền tảng xác thực và phiên đăng nhập Flutter 1.0.5.0](1.0.5.0_13122026_flutter-auth-session-foundation.md): thêm đăng nhập local account, secure session storage, refresh-token rotation và AuthGate; revalidation trên PR HEAD f9b54342 xác nhận 6/6 CI, 52 Flutter tests, Web/APK build và 21 runtime captures; Inbox vẫn giữ preview mode.
+
+- [Xác minh lịch sử GitHub và chuẩn hóa quyền ghi CI 1.0.4.3](1.0.4.3_12122026_github-history-and-ci-contributor.md): xác nhận 35 branch heads và 3 tags sạch trong các tệp cấu hình, chấp nhận residual do GitHub quản lý, xác minh 6/6 CI dưới contributor `rango-udi` và loại bỏ bot commit trong Flutter CI.
+
+- [Chuẩn hóa lịch sử Flutter, hướng dẫn Android và quan hệ hồ sơ cập nhật 1.0.4.2](1.0.4.2_12122026_flutter-and-android-guides.md): tiếp tục PR #29 sau khi PR #31 đã làm sạch endpoint cá nhân; chuẩn hóa 22 checklist Flutter, 15 hướng dẫn phát triển và quan hệ update-cha.
+
 - [Loại bỏ endpoint ngrok cá nhân khỏi cấu hình Android 1.0.4.1](1.0.4.1_12122026_ngrok-endpoint-security-remediation.md): bỏ hostname cá nhân khỏi Gradle và Network Security Config, chuyển cấu hình Android sang environment-first; rà soát Ngrok Authtoken và ghi nhận giới hạn xử lý Git history.
 
 - [Hoàn thiện Bounded Context Workspace Backend và ranh giới persistence 1.0.4.0](1.0.4.0_11122026_workspace-backend-bounded-context.md): hợp nhất PR#25, bổ sung repository port/infrastructure adapter, xử lý BOLA/IDOR notification và kiểm chứng Backend, E2E, Documentation CI trên Public repository.
@@ -43,3 +60,5 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 - [Sửa lỗi vòng đời Realtime và chuẩn hóa JavaDoc Android](1.0.0.3_08122026_android-realtime-lifecycle-and-javadoc.md): tách định danh subscription, thêm regression test và hoàn thiện JavaDoc ChatViewModel.
 - [Transactional outbox và RabbitMQ fan-out](1.0.0.2_08122026_realtime-transactional-outbox.md): ghi nhận triển khai và kiểm chứng phân phối sự kiện thời gian thực.
 - [Tăng cường bảo mật Backend](1.0.0.1_08122026_backend-security-hardening.md): thu hẹp Actuator, kiểm tra principal WebSocket và ẩn stack trace.
+
+- [1.0.6.1_15122026_flutter-runtime-evidence-review.md](1.0.6.1_15122026_flutter-runtime-evidence-review.md) — exact PR HEAD `6d3de003`, 6/6 CI success, 64 Flutter tests, AuthController sign-in/sign-out race regression fixed; runtime evidence 21/21 verified, 16/21 PNG blob-reused, five PNGs remain pending Git import.

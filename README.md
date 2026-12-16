@@ -1,6 +1,6 @@
 # Ứng dụng trò chuyện
 
-Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viết bằng Java và ứng dụng Flutter viết bằng Dart. Hai ứng dụng di động được tổ chức song song ở project root, sử dụng chung Backend và hợp đồng giao tiếp. Phần giao diện Web không thuộc phạm vi repository.
+Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viết bằng Java và ứng dụng Flutter viết bằng Dart. Android Native và Flutter là hai client độc lập, sử dụng chung Backend và hợp đồng giao tiếp. Flutter Web được dùng làm desktop target của ứng dụng Flutter; repository không bao gồm một website độc lập.
 
 ## Cấu trúc repository
 
@@ -10,12 +10,13 @@ Dự án gồm máy chủ Backend Spring Boot, ứng dụng Android Native viế
 | `android/` | Ứng dụng Android Native |
 | `flutter/` | Ứng dụng Flutter độc lập |
 | `docs/` | Tài liệu nền tảng và Hồ sơ diễn tiến |
+| `guide/` | Hướng dẫn cài đặt, chạy, kiểm thử và tích hợp |
 | [maintenance/](maintenance/README.md) | Nguyên tắc và hướng dẫn bảo trì repository |
 | `scripts/` | Các tập lệnh hỗ trợ phát triển và kiểm tra repository |
 
 ## Ngôn ngữ mã nguồn
 
-Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem trực tiếp qua [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). API trả về JSON gồm tên ngôn ngữ và số byte mã nguồn được phân loại cho từng ngôn ngữ. Đây là thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà các ứng dụng tuyên bố hỗ trợ. Cách đọc và truy vấn dữ liệu được trình bày trong [Hướng dẫn dành cho thành viên mới](docs/getting-started/NEWCOMER_GUIDE.md).
+Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem trực tiếp qua [GitHub Languages API](https://api.github.com/repos/rango-udi/symmetrical-giggle/languages). API trả về JSON gồm tên ngôn ngữ và số byte mã nguồn được phân loại cho từng ngôn ngữ. Đây là thống kê mã nguồn của repository, không phải danh sách ngôn ngữ mà các ứng dụng tuyên bố hỗ trợ. Cách đọc và truy vấn dữ liệu được trình bày trong [Hướng dẫn dành cho thành viên mới](guide/NEWCOMER_GUIDE.md).
 
 ## Môi trường phát triển
 
@@ -23,11 +24,11 @@ Backend sử dụng Java 21. Docker Engine cùng Docker Compose cung cấp các 
 
 ## Khởi chạy Backend
 
-Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Hướng dẫn bắt đầu](GETTING_STARTED.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
+Sao chép `backend/.env.template` thành `backend/.env`, sau đó điền thông tin kết nối phù hợp với môi trường máy cá nhân. Hướng dẫn cấu hình và khởi chạy được trình bày trong [Thiết lập môi trường phát triển](guide/DEVELOPMENT_SETUP.md). Tệp môi trường lưu cấu hình dành cho từng máy phát triển và cần được giữ ngoài lịch sử Git.
 
 ## Chạy ứng dụng Android
 
-Mở thư mục `android/` bằng Android Studio. Cấu hình địa chỉ API và Google Web Client ID thông qua Gradle properties, biến môi trường hoặc tệp `android/local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để kết nối đến dịch vụ đang chạy trên máy chủ phát triển.
+Mở thư mục `android/` bằng Android Studio. Cấu hình Google Web Client ID trong `android/local.properties`; API base URL dùng Gradle property `chatappApiBaseUrl` hoặc `CHATAPP_API_BASE_URL`. Android Emulator kết nối Backend local qua `10.0.2.2`. Xem [Hướng dẫn Android](guide/ANDROID_SETUP.md).
 
 ## Chạy ứng dụng Flutter
 
@@ -48,9 +49,9 @@ Chức năng nhắn tin thời gian thực đã được tích hợp giữa Back
 
 ## Tài liệu dự án
 
-[Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
+[Hướng dẫn phát triển và sử dụng ứng dụng](guide/README.md) tập hợp quy trình thiết lập môi trường, Android Studio, Emulator, localhost, cài APK, ngrok, Firebase, Flutter và kiểm thử. [Bộ nguyên tắc biên soạn và bảo trì tài liệu](maintenance/documentation/DOCUMENTATION_PRINCIPLES.md) tập hợp các quy tắc áp dụng cho toàn bộ tài liệu Markdown. Các hướng dẫn chi tiết được lưu trong [thư mục bảo trì tài liệu](maintenance/documentation/README.md).
 
-Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng Hồ sơ diễn tiến.
+Tài liệu được chia thành hai nhóm lớn: [Tài liệu kỹ thuật](docs/technical/README.md) mô tả kiến trúc, API, dữ liệu, mã nguồn, môi trường và kiểm thử; [Tài liệu chức năng và nghiệp vụ](docs/business/README.md) mô tả mục tiêu sản phẩm, vai trò người dùng, quy trình và hành vi chức năng. [Danh mục tài liệu](docs/README.md) là điểm bắt đầu để tra cứu toàn bộ nội dung. [Quy chuẩn biên soạn và quản lý tài liệu](docs/standards/DOCUMENTATION_GOVERNANCE.md) quy định cách phân loại và duy trì tài liệu nền tảng cùng Hồ sơ diễn tiến. [Quy tắc quan hệ hồ sơ cập nhật và tài liệu thành phần](maintenance/documentation/RECORD_ASSOCIATION_AND_VERSIONING.md) yêu cầu mỗi đợt có một hồ sơ update làm bản ghi gốc và checklist kế thừa cùng phiên bản.
 
 ## Bản quyền và giấy phép
 

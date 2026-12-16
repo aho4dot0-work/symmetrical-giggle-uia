@@ -183,6 +183,21 @@ public class MessageApplicationService {
     }
 
     /**
+     * Retrieves messages after a composite timestamp and identifier cursor.
+     * @param conversationId conversation identifier
+     * @param userId authenticated account identifier requesting the updates
+     * @param after timestamp boundary
+     * @param afterId identifier boundary for messages sharing the timestamp
+     * @return newer messages in ascending timestamp and identifier order
+     */
+    @Transactional(readOnly = true)
+    public java.util.List<Message> getMessagesAfter(
+            String conversationId, String userId, java.time.Instant after, String afterId) {
+        authorizationService.requireActiveParticipant(conversationId, userId);
+        return messageRepository.findNewerThan(conversationId, after, afterId);
+    }
+
+    /**
      * Edits a message when the actor is its sender or an active conversation administrator.
      * @param conversationId conversation identifier from the request route
      * @param messageId message identifier

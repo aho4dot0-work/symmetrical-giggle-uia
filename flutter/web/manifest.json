@@ -1,0 +1,10 @@
+{
+  "name": "rango-udi",
+  "short_name": "rango-udi",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F5F4F0",
+  "theme_color": "#F5F4F0",
+  "description": "Giao tiếp và cộng tác trong cùng một không gian",
+  "orientation": "any"
+}

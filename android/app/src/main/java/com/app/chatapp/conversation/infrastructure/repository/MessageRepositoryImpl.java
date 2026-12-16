@@ -201,15 +201,18 @@ public class MessageRepositoryImpl implements MessageRepository {
     }
 
     /**
-     * Loads messages changed after the supplied synchronization cursor.
+     * Loads messages changed after the supplied composite synchronization cursor.
      *
      * @param conversationId conversation to synchronize
-     * @param after server cursor or timestamp used as the lower bound
+     * @param after timestamp boundary used as the lower bound
+     * @param afterId optional identifier boundary for messages sharing the timestamp
      * @param callback receives changed messages or request failure
      */
     @Override
-    public void syncMessages(String conversationId, String after, Callback<List<Message>> callback) {
-        Call<List<MessageResponseDto>> call = messageService.syncMessages(conversationId, after);
+    public void syncMessages(
+            String conversationId, String after, String afterId, Callback<List<Message>> callback) {
+        Call<List<MessageResponseDto>> call =
+                messageService.syncMessages(conversationId, after, afterId);
         call.enqueue(new retrofit2.Callback<List<MessageResponseDto>>() {
             @Override
             public void onResponse(Call<List<MessageResponseDto>> call, Response<List<MessageResponseDto>> response) {

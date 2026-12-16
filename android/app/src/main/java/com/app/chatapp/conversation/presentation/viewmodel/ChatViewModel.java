@@ -73,6 +73,9 @@ public class ChatViewModel extends ViewModel {
     /** Conversation currently displayed by the chat screen. */
     private String activeConversationId;
 
+    /** Conversation whose current message list was loaded successfully from REST. */
+    private String loadedMessagesConversationId;
+
     /** Conversation currently subscribed through the WebSocket transport. */
     private String realtimeConversationId;
 
@@ -204,6 +207,9 @@ public class ChatViewModel extends ViewModel {
      * @param silent whether foreground loading and error state should remain unchanged
      */
     private void loadMessages(String conversationId, boolean silent) {
+        if (!conversationId.equals(activeConversationId)) {
+            loadedMessagesConversationId = null;
+        }
         this.activeConversationId = conversationId;
         if (!silent) {
             loading.setValue(true);
@@ -212,6 +218,8 @@ public class ChatViewModel extends ViewModel {
         messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
             @Override
             public void onSuccess(List<Message> result) {
+                if (!conversationId.equals(activeConversationId)) return;
+                loadedMessagesConversationId = conversationId;
                 messages.postValue(result);
                 if (!silent) {
                     loading.postValue(false);
@@ -237,6 +245,9 @@ public class ChatViewModel extends ViewModel {
         if (conversationId == null || conversationId.trim().isEmpty()) return;
         if (isRealtimeActive && conversationId.equals(realtimeConversationId)) return;
         realtimeClient.disconnect();
+        if (!conversationId.equals(activeConversationId)) {
+            loadedMessagesConversationId = null;
+        }
         activeConversationId = conversationId;
         realtimeConversationId = conversationId;
         isRealtimeActive = true;
@@ -290,15 +301,75 @@ public class ChatViewModel extends ViewModel {
         realtimeClient.disconnect();
     }
 
-    /** Reloads the latest REST page to recover events missed while the socket was offline. */
+    /**
+     * Reconciles messages missed while the socket was offline using the latest persisted cursor.
+     * Falls back to the newest history page when no persisted cursor is available.
+     *
+     * @param conversationId active conversation identifier
+     */
     private void reconcileRecentMessages(String conversationId) {
+        Message cursor = findLatestPersistedMessage(conversationId);
+        if (cursor == null) {
+            loadRecentMessages(conversationId);
+            return;
+        }
+
+        String after = java.time.Instant.ofEpochMilli(cursor.getCreatedAt()).toString();
+        messageRepository.syncMessages(
+                conversationId, after, cursor.getId(), new MessageRepository.Callback<List<Message>>() {
+                    @Override
+                    public void onSuccess(List<Message> result) {
+                        if (isRealtimeActive && conversationId.equals(realtimeConversationId)) {
+                            loadedMessagesConversationId = conversationId;
+                            messages.postValue(mergeMessages(messages.getValue(), result));
+                        }
+                    }
+
+                    @Override
+                    public void onError(Throwable reconciliationError) {
+                        loadRecentMessages(conversationId);
+                    }
+                });
+    }
+
+    /**
+     * Finds the greatest persisted message cursor for the currently loaded conversation.
+     * Optimistic messages are excluded because they do not have a server identifier.
+     *
+     * @param conversationId conversation whose messages are currently displayed
+     * @return latest persisted message, or null when the conversation has no loaded cursor
+     */
+    private Message findLatestPersistedMessage(String conversationId) {
+        if (!conversationId.equals(loadedMessagesConversationId)) return null;
+        List<Message> current = messages.getValue();
+        if (current == null) return null;
+
+        Message latest = null;
+        for (Message candidate : current) {
+            if (candidate == null || candidate.getId() == null || candidate.getId().startsWith("temp-")) {
+                continue;
+            }
+            if (latest == null
+                    || candidate.getCreatedAt() > latest.getCreatedAt()
+                    || (candidate.getCreatedAt() == latest.getCreatedAt()
+                    && candidate.getId().compareTo(latest.getId()) > 0)) {
+                latest = candidate;
+            }
+        }
+        return latest;
+    }
+
+    /** Loads the newest history page when incremental synchronization has no usable cursor. */
+    private void loadRecentMessages(String conversationId) {
         messageRepository.getMessages(conversationId, 0, 50, new MessageRepository.Callback<List<Message>>() {
             @Override
             public void onSuccess(List<Message> result) {
                 if (isRealtimeActive && conversationId.equals(realtimeConversationId)) {
+                    loadedMessagesConversationId = conversationId;
                     messages.postValue(mergeMessages(messages.getValue(), result));
                 }
             }
+
             @Override
             public void onError(Throwable reconciliationError) {
                 // Keep the socket alive; the next reconnect performs another reconciliation.

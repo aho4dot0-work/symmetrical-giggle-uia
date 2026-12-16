@@ -89,11 +89,15 @@ public class MessageRepositoryAdapter implements MessageRepository {
      */
     @Override
     public MessagePage findByConversationId(String conversationId, int page, int size) {
-        PageRequest pageRequest = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by("createdAt").descending());
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, size);
+        PageRequest pageRequest = PageRequest.of(
+                safePage, safeSize, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
         Page<MessageEntity> result = jpa.findByConversationIdActive(conversationId, pageRequest);
         java.util.List<Message> items = result.stream().map(this::mapToDomain).toList();
-        boolean hasMore = page < (result.getTotalElements() / Math.max(1, size));
-        return new MessagePage(items, result.getTotalElements(), page, size, hasMore);
+        boolean hasMore = ((long) safePage + 1) * safeSize < result.getTotalElements();
+        return new MessagePage(
+                items, result.getTotalElements(), safePage, safeSize, hasMore);
     }
 
     /**
@@ -105,6 +109,22 @@ public class MessageRepositoryAdapter implements MessageRepository {
     @Override
     public java.util.List<Message> findNewerThan(String conversationId, java.time.Instant after) {
         return jpa.findByConversationIdAndCreatedAtAfter(conversationId, after).stream()
+                .map(this::mapToDomain)
+                .toList();
+    }
+
+    /**
+     * Retrieves active messages after a composite timestamp and identifier cursor.
+     * @param conversationId conversation identifier
+     * @param after timestamp boundary
+     * @param afterId identifier boundary for messages sharing the timestamp
+     * @return newer messages in ascending timestamp and identifier order
+     */
+    @Override
+    public java.util.List<Message> findNewerThan(
+            String conversationId, java.time.Instant after, String afterId) {
+        return jpa.findByConversationIdAndCreatedAtAfterOrSameTimestampWithIdAfter(
+                        conversationId, after, afterId).stream()
                 .map(this::mapToDomain)
                 .toList();
     }

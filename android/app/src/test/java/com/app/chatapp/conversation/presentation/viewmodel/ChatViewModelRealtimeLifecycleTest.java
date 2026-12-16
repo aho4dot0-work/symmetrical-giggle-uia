@@ -10,12 +10,16 @@ import static org.mockito.Mockito.when;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.app.chatapp.authentication.domain.repository.AuthRepository;
+import com.app.chatapp.conversation.domain.model.Message;
 import com.app.chatapp.conversation.domain.repository.ConversationRepository;
 import com.app.chatapp.conversation.domain.repository.MessageRepository;
 import com.app.chatapp.conversation.infrastructure.realtime.ConversationRealtimeClient;
 import org.mockito.ArgumentCaptor;
 import org.junit.Rule;
 import org.junit.Test;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Verifies WebSocket subscription identity independently from REST screen loading.
@@ -66,6 +70,52 @@ public class ChatViewModelRealtimeLifecycleTest {
         verify(conversationRepository).getConversation(eq("conversation-2"), any());
         verify(messageRepository, times(2)).getMessages(
                 eq("conversation-2"), eq(0), eq(50), any());
+    }
+
+    /**
+     * Uses the latest persisted message ID and timestamp when reconciling after a reconnect.
+     */
+    @Test
+    public void reconcilesWithLatestPersistedCompositeCursor() {
+        MessageRepository messageRepository = mock(MessageRepository.class);
+        ConversationRepository conversationRepository = mock(ConversationRepository.class);
+        AuthRepository authRepository = mock(AuthRepository.class);
+        ConversationRealtimeClient realtimeClient = mock(ConversationRealtimeClient.class);
+        when(authRepository.getCurrentUserId()).thenReturn("user-1");
+
+        ChatViewModel viewModel = new ChatViewModel(
+                messageRepository,
+                conversationRepository,
+                authRepository,
+                realtimeClient);
+
+        viewModel.loadMessages("conversation-1");
+        ArgumentCaptor<MessageRepository.Callback> pageCallbackCaptor =
+                ArgumentCaptor.forClass(MessageRepository.Callback.class);
+        verify(messageRepository).getMessages(
+                eq("conversation-1"), eq(0), eq(50), pageCallbackCaptor.capture());
+
+        long timestamp = Instant.parse("2026-12-13T10:15:30Z").toEpochMilli();
+        List<Message> loadedMessages = Arrays.asList(
+                new Message("message-09", "Earlier", "user-2", timestamp, "SENT"),
+                new Message("message-10", "Latest", "user-2", timestamp, "SENT"),
+                new Message("temp-local", "Pending", "user-1", timestamp + 60_000L, "SENDING"));
+        pageCallbackCaptor.getValue().onSuccess(loadedMessages);
+
+        viewModel.startRealtime("conversation-1");
+        ArgumentCaptor<ConversationRealtimeClient.Listener> listenerCaptor =
+                ArgumentCaptor.forClass(ConversationRealtimeClient.Listener.class);
+        verify(realtimeClient).connect(eq("conversation-1"), listenerCaptor.capture());
+
+        listenerCaptor.getValue().onConnected();
+
+        verify(messageRepository).syncMessages(
+                eq("conversation-1"),
+                eq("2026-12-13T10:15:30Z"),
+                eq("message-10"),
+                any());
+        verify(messageRepository, times(1)).getMessages(
+                eq("conversation-1"), eq(0), eq(50), any());
     }
 
     /**

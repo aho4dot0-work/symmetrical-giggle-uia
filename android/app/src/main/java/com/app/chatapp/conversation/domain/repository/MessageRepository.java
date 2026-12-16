@@ -52,15 +52,30 @@ public interface MessageRepository {
      */
     void getMessages(String conversationId, int page, int size, Callback<List<Message>> callback);
     /**
-     * Retrieves messages changed after a synchronization cursor.
+     * Retrieves messages changed after a composite synchronization cursor.
      *
      * @param conversationId target conversation identifier
-     *
-     * @param after synchronization cursor
-     *
+     * @param after timestamp boundary
+     * @param afterId optional identifier boundary for messages sharing the timestamp
      * @param callback receives the operation result or failure
      */
-    void syncMessages(String conversationId, String after, Callback<List<Message>> callback);
+    void syncMessages(
+            String conversationId,
+            String after,
+            String afterId,
+            Callback<List<Message>> callback);
+
+    /**
+     * Retrieves messages changed after a timestamp-only cursor for compatibility.
+     *
+     * @param conversationId target conversation identifier
+     * @param after timestamp boundary
+     * @param callback receives the operation result or failure
+     */
+    default void syncMessages(
+            String conversationId, String after, Callback<List<Message>> callback) {
+        syncMessages(conversationId, after, null, callback);
+    }
     /**
      * Validates and maps a versioned WebSocket event.
      *

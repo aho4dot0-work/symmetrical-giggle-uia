@@ -1,9 +1,11 @@
 # Tiêu chuẩn mã nguồn và kiến trúc
 
 **Trạng thái:** Định hướng kỹ thuật đang áp dụng  
-**Phạm vi:** Java Backend và Java Android
+**Phạm vi:** Backend, Android Native và Flutter
 
 Các tiêu chuẩn này định hướng quá trình cải thiện mã nguồn theo từng phần. Mọi thay đổi về hành vi quan sát được từ API hoặc giao diện cần được đánh giá cùng kiểm thử và khả năng tương thích.
+
+Đối với Dart và Flutter, áp dụng thêm [Nguyên tắc chất lượng mã nguồn Flutter](../flutter/FLUTTER_CODE_QUALITY.md) để lựa chọn quy ước tên, phân lớp, quản lý trạng thái và kiểm thử phù hợp với nền tảng.
 
 ## Ngôn ngữ mã nguồn
 
@@ -15,7 +17,7 @@ Chú thích trong mã nguồn, JavaDoc, thông báo log, thông báo lỗi dành
 
 Tên kiểu, trường và phương thức cần thể hiện rõ ý nghĩa và mục đích sử dụng. Kiểu và giá trị thường dùng danh từ hoặc cụm danh từ; phương thức dùng cụm động từ mô tả hành động. Các tên viết tắt cần có ý nghĩa quen thuộc trong phạm vi dự án. Những tên chung chung như `Manager`, `Helper` hoặc `Util` cần được thay bằng tên thể hiện trách nhiệm thực tế khi tiến hành chỉnh sửa.
 
-Lớp và giao diện sử dụng `UpperCamelCase`, phương thức và trường sử dụng `lowerCamelCase`, hằng số sử dụng `UPPER_SNAKE_CASE`. Việc đổi tên trường API, thuộc tính JSON, cột cơ sở dữ liệu, tài nguyên Android hoặc giá trị enum đã lưu cần đi cùng kế hoạch tương thích và migration.
+Trong Java, lớp và giao diện sử dụng `UpperCamelCase`, phương thức và trường sử dụng `lowerCamelCase`, hằng số sử dụng `UPPER_SNAKE_CASE`. Việc đổi tên trường API, thuộc tính JSON, cột cơ sở dữ liệu, tài nguyên Android hoặc giá trị enum đã lưu cần đi cùng kế hoạch tương thích và migration.
 
 ## Phương thức
 

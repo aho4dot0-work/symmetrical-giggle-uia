@@ -5,15 +5,18 @@ on:
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
-      - "docs/records/releases/1.0.2.0_09122026_flutter-platform-correction-release.md"
-      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
+      - "docs/flutter/**"
+      - "docs/records/checklists/**"
+      - "scripts/flutter/**"
   push:
     branches:
       - main
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
-      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
+      - "docs/flutter/**"
+      - "docs/records/checklists/**"
+      - "scripts/flutter/**"
 
 permissions:
   contents: read
@@ -24,23 +27,254 @@ concurrency:
 
 jobs:
   flutter:
-    name: Flutter analyze and test
+    name: Flutter analyze, tests and Web build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: flutter
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Validate runtime evidence tooling
+        run: python3 -m py_compile ../scripts/flutter/*.py
+      - name: Test runtime evidence tooling
+        run: python3 -m unittest discover -s ../scripts/flutter -p 'test_*.py' -v
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: 3.50.3
           cache: true
+      - name: Generate Android platform scaffold
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.app.chatapp --project-name symmetrical_giggle .
+          fi
+          if [ -f android/app/src/main/res/values/strings.xml ]; then
+            sed -i 's#<string name="app_name">.*</string>#<string name="app_name">rango-udi</string>#' android/app/src/main/res/values/strings.xml
+          fi
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Enforce standalone Material UI imports
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          forbidden = 'package:flutter/material.dart'
+          violations = [
+              f'{path}:{line_number}'
+              for root in (Path('lib'), Path('test'))
+              if root.exists()
+              for path in root.rglob('*.dart')
+              for line_number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1)
+              if forbidden in line
+          ]
+          if violations:
+              raise SystemExit('Framework Material imports are prohibited: ' + ', '.join(violations))
+          PY
+      - name: Verify Dart formatting
+        run: |
+          if ! dart format --output=none --set-exit-if-changed .; then
+            dart format .
+            git diff -- '*.dart'
+            exit 1
+          fi
+      - name: Record exact runtime source revision
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          mkdir -p build/runtime-metadata
+          git rev-parse HEAD > build/runtime-metadata/source-sha.txt
+          git rev-parse "origin/$BASE_REF" > build/runtime-metadata/base-sha.txt
+          git diff --exit-code
+          git diff --cached --exit-code
+      - name: Upload runtime source metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-runtime-source-metadata
+          path: flutter/build/runtime-metadata/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload formatted Dart source and lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-formatted-source
+          path: |
+            flutter/lib/
+            flutter/test/
+            flutter/pubspec.yaml
+            flutter/pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
       - name: Analyze Dart source
-        run: flutter analyze
+        run: flutter analyze --fatal-infos
       - name: Run Flutter tests
         run: flutter test
+      - name: Build desktop Web
+        run: flutter build web --release
+      - name: Build Android debug APK
+        run: flutter build apk --debug
+      - name: Upload desktop Web build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-web-release
+          path: flutter/build/web/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload Android debug APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-android-debug-apk
+          path: flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+
+  runtime-acceptance:
+    name: Runtime screenshots for mobile and desktop
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out pull request source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Download runtime source metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-runtime-source-metadata
+          path: flutter/build/runtime-metadata
+      - name: Verify source revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(cat flutter/build/runtime-metadata/source-sha.txt)"
+      - name: Download desktop Web build
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-web-release
+          path: flutter/build/web
+      - name: Download Android debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: flutter-android-debug-apk
+          path: flutter/build/app/outputs/flutter-apk
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@v1
+      - name: Capture desktop runtime screens
+        run: |
+          set -euo pipefail
+          mkdir -p flutter/build/evidence/desktop
+          python3 -m http.server 8765 --directory flutter/build/web >/tmp/flutter-web-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/messaging-inbox.png http://127.0.0.1:8765/
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/workspace-overview.png 'http://127.0.0.1:8765/?preview=workspaces'
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-directory.png 'http://127.0.0.1:8765/?preview=people'
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1440,960 --virtual-time-budget=12000 --screenshot=flutter/build/evidence/desktop/people-profile.png 'http://127.0.0.1:8765/?preview=people&profile=mai'
+          google-chrome --version > flutter/build/evidence/desktop-environment.txt
+          echo "Viewport: 1440x960; devicePixelRatio: 1; target: Flutter Web release" >> flutter/build/evidence/desktop-environment.txt
+      - name: Enable KVM group permissions
+        run: |
+          set -euo pipefail
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::This runner does not expose /dev/kvm; Android Emulator runtime acceptance requires a KVM-capable runner."
+            exit 1
+          fi
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo chmod 0666 /dev/kvm
+          ls -l /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Capture mobile runtime screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_atd
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 2048M
+          heap-size: 512M
+          disable-linux-hw-accel: false
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          disable-animations: true
+          script: python3 scripts/flutter/capture_mobile_runtime.py
+      - name: Upload runtime screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-runtime-evidence
+          path: flutter/build/evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Validate runtime evidence completeness
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence_root="$GITHUB_WORKSPACE/flutter/build/evidence"
+          required_pngs=(
+            desktop/messaging-inbox.png
+            desktop/people-directory.png
+            desktop/people-profile.png
+            desktop/workspace-overview.png
+            mobile/landscape/messaging-inbox.png
+            mobile/landscape/people-directory.png
+            mobile/landscape/workspace-overview.png
+            mobile/messaging-conversation.png
+            mobile/messaging-inbox.png
+            mobile/narrow-window/messaging-conversation.png
+            mobile/narrow-window/messaging-inbox.png
+            mobile/narrow-window/people-directory.png
+            mobile/narrow-window/workspace-detail.png
+            mobile/narrow-window/workspace-overview.png
+            mobile/people-directory.png
+            mobile/people-profile.png
+            mobile/tablet/messaging-inbox.png
+            mobile/tablet/people-directory.png
+            mobile/tablet/workspace-overview.png
+            mobile/workspace-detail.png
+            mobile/workspace-list.png
+          )
+          required_metadata=(
+            desktop-environment.txt
+            mobile-environment.txt
+            landscape-environment.txt
+            tablet-environment.txt
+            narrow-window-environment.txt
+          )
+          missing=()
+          for path in "${required_pngs[@]}" "${required_metadata[@]}"; do
+            if [ ! -s "$evidence_root/$path" ]; then
+              missing+=("$path")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::Missing runtime evidence files: %s\n' "${missing[*]}"
+            find "$evidence_root" -maxdepth 4 -type f -print || true
+            exit 1
+          fi
+          png_count=$(find "$evidence_root" -type f -name '*.png' | wc -l)
+          if [ "$png_count" -ne 21 ]; then
+            echo "::error::Expected 21 PNG captures, found $png_count."
+            exit 1
+          fi
+          echo "Validated 21 PNG captures and five environment metadata files. Visual review is still required." >> "$GITHUB_STEP_SUMMARY"
+

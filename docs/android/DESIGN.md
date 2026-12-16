@@ -43,7 +43,7 @@ Các thành phần giao diện dùng lại cần có mục đích rõ ràng và 
 
 ## Kết nối Backend
 
-Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường thông qua Gradle properties, biến môi trường hoặc `local.properties`. Khi chạy trên Android Emulator, địa chỉ `10.0.2.2` thường được dùng để truy cập Backend đang chạy trên máy phát triển.
+Retrofit và OkHttp thực hiện các yêu cầu REST. Địa chỉ API được cấu hình theo môi trường qua biến `CHATAPP_API_BASE_URL` (ưu tiên cao nhất), sau đó mới đến Gradle properties. Mặc định Debug dùng `http://10.0.2.2:8081/` trên Android Emulator. Thiết bị thật có thể dùng HTTPS endpoint do ngrok cấp; hostname không được hard-code trong mã nguồn hoặc Network Security Config.
 
 Các yêu cầu cần mang access token theo cơ chế xác thực mà Backend cung cấp. Việc làm mới token và xử lý phiên hết hạn cần được tập trung để các màn hình dùng chung một quy trình xác thực.
 
@@ -53,7 +53,7 @@ Miền Quan hệ xã hội sử dụng `SocialService` cho REST API và `SocialR
 
 Ứng dụng sử dụng OkHttp WebSocket để kết nối đến endpoint `/ws/conversations`. Access token được gửi trong tiêu đề Authorization của yêu cầu nâng cấp kết nối. Khi mở hội thoại, ứng dụng gửi lệnh đăng ký với mã hội thoại; Backend kiểm tra quyền thành viên dựa trên Principal đã xác thực.
 
-Sự kiện nhận được có phiên bản cấu trúc và mã hội thoại. Ứng dụng kiểm tra những trường này trước khi cập nhật trạng thái hiển thị. Khi kết nối gián đoạn, client thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và tải lịch sử gần nhất qua REST để đối chiếu dữ liệu.
+Sự kiện nhận được có phiên bản cấu trúc và mã hội thoại. Ứng dụng kiểm tra những trường này trước khi cập nhật trạng thái hiển thị. Khi kết nối gián đoạn, client thử kết nối lại với khoảng chờ tăng dần. Sau khi kết nối thành công, ứng dụng đăng ký lại hội thoại và đối chiếu dữ liệu qua REST. Nếu danh sách hiện tại có tin nhắn đã lưu, Android chọn cursor mới nhất theo thứ tự `createdAt` rồi `id`, sau đó gửi `after` dạng ISO-8601 cùng `afterId` là định danh của tin nhắn đó. Backend trả về các tin nhắn có timestamp lớn hơn, hoặc có cùng timestamp nhưng ID lớn hơn, theo thứ tự tăng dần. Tin nhắn optimistic chưa có ID máy chủ không được dùng làm cursor. Khi chưa có cursor hợp lệ hoặc yêu cầu đồng bộ tăng dần thất bại, Android tải lại trang lịch sử mới nhất qua REST. Các callback chỉ được áp dụng khi hội thoại vẫn là hội thoại đang hoạt động.
 
 Kết nối cần tuân theo vòng đời màn hình và phiên đăng nhập. Khi người dùng rời khỏi hội thoại hoặc phiên xác thực thay đổi, thành phần quản lý kết nối cần hủy đăng ký và giải phóng tài nguyên tương ứng. Các kiểm thử cần xác nhận hành vi kết nối lại, sự kiện trùng lặp và phục hồi dữ liệu khi thiết bị ngoại tuyến.
 
@@ -78,6 +78,10 @@ GitHub Actions kiểm tra unit test JVM và tạo debug APK theo workflow hiện
 ## Cấu hình môi trường
 
 Các thông tin như API base URL, Google Web Client ID và khóa dịch vụ bên ngoài được cấu hình theo từng môi trường phát triển. Tệp `local.properties` và thông tin xác thực của dự án Firebase thuộc cấu hình cục bộ. Giá trị thay thế do CI cung cấp chỉ phục vụ build và kiểm thử, không được dùng làm thông tin xác thực cho bản phát hành.
+
+## Hướng dẫn thao tác
+
+Các bước cài Android Studio, cấu hình Firebase, chạy Emulator, kết nối Backend localhost và xuất APK nằm trong [Hướng dẫn Android](../../guide/ANDROID_SETUP.md) và [Danh mục guide](../../guide/README.md).
 
 ## Tài liệu liên quan
 

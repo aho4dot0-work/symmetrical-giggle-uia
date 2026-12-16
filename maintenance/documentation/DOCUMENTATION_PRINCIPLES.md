@@ -18,6 +18,10 @@ Trang này hội tụ các nguyên tắc biên soạn và bảo trì tài liệu
 
 [Liên kết và tham chiếu tài liệu](DOCUMENT_LINKS.md) quy định mọi chỗ nhắc đến một tài liệu cụ thể cần có hyperlink trực tiếp đến tài liệu đó. Hồ sơ diễn tiến sau khi hợp nhất vào `main` là bất biến; đính chính được ghi bằng hồ sơ mới và việc đổi tên tài liệu nền tảng phải giữ đường dẫn tương thích cho liên kết lịch sử.
 
+## Nguyên tắc về hồ sơ cập nhật và tài liệu thành phần
+
+[Quan hệ hồ sơ cập nhật và tài liệu thành phần](RECORD_ASSOCIATION_AND_VERSIONING.md) quy định mỗi đợt phải có một update làm bản ghi gốc; checklist và các hồ sơ thành phần dùng cùng phiên bản, liên kết hai chiều và được kiểm tra tự động. Không tạo checklist hoặc báo cáo có phiên bản độc lập.
+
 ## Quy trình áp dụng và kiểm tra
 
 Các nguyên tắc được áp dụng theo [quy trình quản lý vòng đời tài liệu](DOCUMENTATION_LIFECYCLE.md). Trước khi công bố, người thực hiện đối chiếu [danh sách kiểm tra chất lượng tài liệu](DOCUMENTATION_REVIEW_CHECKLIST.md), ghi rõ các mục chưa đạt hoặc chưa kiểm chứng và cập nhật trang danh mục liên quan.
