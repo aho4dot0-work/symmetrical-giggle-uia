@@ -120,6 +120,7 @@
     "docs/records/updates/1.0.7.2_17122026_watchdog-java27-release-credential-blocker.md": "4aa65a862d29ec99743ba6b43fb8b512551b9684",
     "docs/records/updates/1.0.7.3_17122026_release-workflow-contributor-trigger.md": "3abcbd3544716fb1404bea0dfd83909f52ab948e",
     "docs/records/updates/1.0.7.4_17122026_vdspace-release-display-name.md": "14cd28931f5266ed685ca1fb05fd0b7799eb526b",
-    "docs/records/updates/1.0.7.5_17122026_vdspace-release-display-name-confirmation.md": "86891a3f951699fff29bc6c5e2d630ab55617fd0"
+    "docs/records/updates/1.0.7.5_17122026_vdspace-release-display-name-confirmation.md": "86891a3f951699fff29bc6c5e2d630ab55617fd0",
+    "docs/records/updates/1.0.7.6_17122026_post-merge-release-workflow-confirmation.md": "2dbd6a7eaf642fa3dbb5e98b6acf2c01c856b04b"
   }
 }
