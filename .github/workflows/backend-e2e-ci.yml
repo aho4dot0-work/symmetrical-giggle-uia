@@ -8,7 +8,6 @@ on:
       - "scripts/run-realtime-multi-instance-e2e.sh"
       - "scripts/lib-dev-scripts.sh"
       - ".github/workflows/backend-e2e-ci.yml"
-      - ".github/workflows/publish-release.yml"
   push:
     branches:
       - main
@@ -18,7 +17,6 @@ on:
       - "scripts/run-realtime-multi-instance-e2e.sh"
       - "scripts/lib-dev-scripts.sh"
       - ".github/workflows/backend-e2e-ci.yml"
-      - ".github/workflows/publish-release.yml"
 
 permissions:
   contents: read
