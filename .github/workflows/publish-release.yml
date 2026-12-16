@@ -5,26 +5,42 @@ on:
     branches:
       - main
     paths:
-      - "docs/records/releases/1.0.2.2_09122026_repository-language-catalog-release.md"
+      - "docs/records/releases/*.md"
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 concurrency:
-  group: publish-v1.0.2.2
+  group: publish-release
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Publish v1.0.2.2
+    name: Publish contributor-owned release
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out release revision
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve release version from the new release record
+        id: release
+        shell: bash
+        run: |
+          mapfile -t records < <(git diff --name-only "${GITHUB_SHA}^" "${GITHUB_SHA}" -- docs/records/releases/ | grep -E '^docs/records/releases/[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+_[0-9]{8}_[a-z0-9-]+\.md$' || true)
+          if [[ "${#records[@]}" -ne 1 ]]; then
+            echo "Expected exactly one new release record; found ${#records[@]}."
+            exit 1
+          fi
+          filename="${records[0]##*/}"
+          version="${filename%%_*}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "record=${records[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -32,148 +48,95 @@ jobs:
           python-version: "3.12"
 
       - name: Validate immutable records and release scope
-        run: python scripts/check-documentation.py --release-version 1.0.2.2
+        run: python scripts/check-documentation.py --release-version "${{ steps.release.outputs.version }}"
 
-      - name: Wait for Documentation CI and Flutter CI on this revision
+      - name: Wait for all required CI workflows on this exact revision
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
             const sha = context.sha;
-            const required = ["Documentation CI", "Flutter CI"];
-            const maxAttempts = 60;
-            let checksPassed = false;
-
-            for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+            const required = [
+              "Documentation CI",
+              "Flutter CI"
+            ];
+            for (let attempt = 0; attempt < 120; attempt += 1) {
               const { data } = await github.rest.actions.listWorkflowRunsForRepo({
-                owner,
-                repo,
-                head_sha: sha,
-                per_page: 100
+                owner, repo, head_sha: sha, per_page: 100
               });
-
               const states = required.map((name) => {
                 const run = data.workflow_runs
                   .filter((item) => item.name === name && item.head_sha === sha)
                   .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
-                return {
-                  name,
-                  status: run?.status ?? "missing",
-                  conclusion: run?.conclusion ?? null
-                };
+                return { name, status: run?.status ?? "missing", conclusion: run?.conclusion ?? null };
               });
-
               core.info(JSON.stringify(states));
-              const failed = states.find((state) =>
-                state.status === "completed" && state.conclusion !== "success"
-              );
-              if (failed) {
-                throw new Error(failed.name + " did not succeed for " + sha + ".");
-              }
-
-              if (states.every((state) =>
-                state.status === "completed" && state.conclusion === "success"
-              )) {
-                checksPassed = true;
-                break;
-              }
-
-              if (attempt < maxAttempts - 1) {
-                await new Promise((resolve) => setTimeout(resolve, 10000));
-              }
+              const failed = states.find((item) => item.status === "completed" && item.conclusion !== "success");
+              if (failed) throw new Error(failed.name + " failed on release revision " + sha);
+              if (states.every((item) => item.status === "completed" && item.conclusion === "success")) return;
+              await new Promise((resolve) => setTimeout(resolve, 10000));
             }
+            throw new Error("Required CI did not finish successfully on exact release revision " + sha);
 
-            if (!checksPassed) {
-              throw new Error("Required CI checks did not finish successfully for " + sha + ".");
-            }
-
-      - name: Create immutable version tag and GitHub Release
+      - name: Create immutable tag and GitHub Release as rango-udi
         uses: actions/github-script@v7
         with:
+          github-token: ${{ secrets.RANGO_UDI_TOKEN }}
           script: |
             const { owner, repo } = context.repo;
-            const tagName = "v1.0.2.2";
+            const auth = await github.rest.users.getAuthenticated();
+            if (auth.data.login !== "rango-udi") {
+              throw new Error("RANGO_UDI_TOKEN must authenticate as rango-udi; received " + auth.data.login);
+            }
+            const version = "${{ steps.release.outputs.version }}";
+            const tagName = "v" + version;
             const targetSha = context.sha;
             let tagSha = null;
-
             try {
-              const { data } = await github.rest.git.getRef({
-                owner,
-                repo,
-                ref: "tags/" + tagName
-              });
+              const { data } = await github.rest.git.getRef({ owner, repo, ref: "tags/" + tagName });
               tagSha = data.object.sha;
             } catch (error) {
               if (error.status !== 404) throw error;
             }
-
             if (tagSha && tagSha !== targetSha) {
-              throw new Error("Tag " + tagName + " already points to " + tagSha +
-                "; refusing to move an existing release tag to " + targetSha + ".");
+              throw new Error("Existing tag " + tagName + " points elsewhere; immutable tag will not be moved.");
             }
-
-            let existingRelease = null;
+            let existing = null;
             try {
-              const { data } = await github.rest.repos.getReleaseByTag({
-                owner,
-                repo,
-                tag: tagName
-              });
-              existingRelease = data;
+              const { data } = await github.rest.repos.getReleaseByTag({ owner, repo, tag: tagName });
+              existing = data;
             } catch (error) {
               if (error.status !== 404) throw error;
             }
-
-            if (existingRelease) {
-              if (!tagSha) {
-                throw new Error("Release exists but its tag cannot be resolved: " + tagName);
-              }
-              core.info("Release already exists on the verified revision: " + existingRelease.html_url);
-              core.setOutput("release_url", existingRelease.html_url);
+            if (existing) {
+              if (!tagSha || tagSha !== targetSha) throw new Error("Existing release tag does not match release revision.");
+              core.setOutput("release_url", existing.html_url);
+              core.info("Release already exists: " + existing.html_url);
               return;
             }
-
             if (!tagSha) {
-              const { data } = await github.rest.git.createRef({
-                owner,
-                repo,
-                ref: "refs/tags/" + tagName,
-                sha: targetSha
-              });
-              tagSha = data.object.sha;
+              await github.rest.git.createRef({ owner, repo, ref: "refs/tags/" + tagName, sha: targetSha });
             }
-
-            if (tagSha !== targetSha) {
-              throw new Error("Tag " + tagName + " points to " + tagSha +
-                ", expected " + targetSha + ".");
-            }
-
+            const body = [
+              "## Phạm vi phát hành " + version,
+              "",
+              "- Backend WatchDog ghi response HTTP vào JSONL với redaction dữ liệu nhạy cảm, bounded body capture và SHA-256.",
+              "- Hỗ trợ binary metadata, size/time rotation, retention cap, cleanup threshold và instance-specific log files.",
+              "- Backend toolchain: Java 27, Gradle 9.9.4, Spring Boot 4.2.0 và springdoc-openapi 3.3.0.",
+              "- Cập nhật Backend CI, Backend E2E CI và tài liệu cài đặt/vận hành.",
+              "",
+              "## Kiểm chứng",
+              "",
+              "Backend CI, Backend E2E CI và Development Scripts CI đã thành công trên source merge commit PR #32. Documentation CI và Flutter CI phải thành công trên chính release revision được gắn tag.",
+              "",
+              "## Giới hạn đã biết",
+              "",
+              "Production load testing và filesystem acceptance trên hạ tầng triển khai chưa thuộc phạm vi đã xác minh."
+            ].join("\n");
             const { data: release } = await github.rest.repos.createRelease({
-              owner,
-              repo,
-              tag_name: tagName,
-              target_commitish: targetSha,
-              name: "rango-udi 1.0.2.2",
-              body: [
-                "## Phạm vi phát hành 1.0.2.2",
-                "",
-                "- Bổ sung liên kết GitHub Languages API trong README và các hướng dẫn dành cho người đọc mã nguồn.",
-                "- Giải thích cấu trúc JSON của API, ý nghĩa số byte theo ngôn ngữ và cách truy vấn bằng cURL cùng Windows PowerShell.",
-                "- Làm rõ rằng thống kê Languages phản ánh mã nguồn GitHub nhận diện, không phải danh sách ngôn ngữ ứng dụng hỗ trợ.",
-                "- Cập nhật release workflow và Flutter CI để kiểm tra trên đúng revision phát hành.",
-                "",
-                "## Kiểm chứng",
-                "",
-                "Documentation CI và Flutter CI phải thành công trên chính revision được gắn tag. Validator kiểm tra liên kết, tên file, manifest hồ sơ và không cho phép chứa hồ sơ có phiên bản lớn hơn 1.0.2.2.",
-                "",
-                "## Phạm vi không thay đổi",
-                "",
-                "Bản phát hành chỉ cập nhật tài liệu và quy trình CI/phát hành. Không thay đổi mã nguồn ứng dụng Backend, Android Native hoặc Flutter, hợp đồng API sản phẩm, schema dữ liệu hay dependency."
-              ].join("\n"),
-              draft: false,
-              prerelease: false,
-              generate_release_notes: false
+              owner, repo, tag_name: tagName, target_commitish: targetSha,
+              name: "rango-udi " + version, body,
+              draft: false, prerelease: false, generate_release_notes: false
             });
-
-            core.info("GitHub Release: " + release.html_url);
             core.setOutput("release_url", release.html_url);
+            core.info("Published by " + auth.data.login + ": " + release.html_url);

@@ -5,6 +5,7 @@ on:
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
+      - ".github/workflows/publish-release.yml"
       - "docs/flutter/**"
       - "docs/records/checklists/**"
       - "scripts/flutter/**"
@@ -14,6 +15,7 @@ on:
     paths:
       - "flutter/**"
       - ".github/workflows/flutter-ci.yml"
+      - ".github/workflows/publish-release.yml"
       - "docs/flutter/**"
       - "docs/records/checklists/**"
       - "scripts/flutter/**"
