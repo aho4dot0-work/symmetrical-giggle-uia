@@ -54,6 +54,53 @@ class WatchDogResponseLoggingFilterTest {
     }
 
     @Test
+    void recordsBinaryResponseMetadataWithoutPersistingBinaryPayload() throws Exception {
+        WatchDog watchDog = new WatchDog(properties(), new ObjectMapper());
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(watchDog);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/files/1");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        byte[] payload = new byte[] {0, 1, 2, 3, 4};
+
+        FilterChain chain = (servletRequest, servletResponse) -> {
+            HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
+            typedResponse.setContentType("application/octet-stream");
+            typedResponse.getOutputStream().write(payload);
+        };
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(5, response.getContentAsByteArray().length);
+        String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
+        assertTrue(log.contains("non-textual-content-type"));
+        assertTrue(log.contains("\\"bodyBytes\\":5"));
+        assertFalse(log.contains("responseBody"));
+    }
+
+    @Test
+    void marksTextBodyTruncationWithoutTruncatingClientResponse() throws Exception {
+        WatchDogProperties properties = properties();
+        properties.setMaxBodyBytes(4);
+        WatchDog watchDog = new WatchDog(properties, new ObjectMapper());
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(watchDog);
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/status");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        FilterChain chain = (servletRequest, servletResponse) -> {
+            HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
+            typedResponse.setContentType("text/plain");
+            typedResponse.getWriter().write("abcdef");
+        };
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals("abcdef", response.getContentAsString());
+        String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
+        assertTrue(log.contains("\\"bodyBytes\\":6"));
+        assertTrue(log.contains("\\"bodyCapturedBytes\\":4"));
+        assertTrue(log.contains("\\"bodyTruncated\\":true"));
+    }
+
+    @Test
     void rotatesActiveFileWhenConfiguredSizeIsExceeded() throws Exception {
         WatchDogProperties properties = properties();
         properties.setMaxFileSizeBytes(1);

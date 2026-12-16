@@ -2,7 +2,7 @@
 
 ## Backend
 
-Backend cần JDK 27 và Gradle wrapper 9.8.1 đi kèm trong thư mục `backend/`. JDK 27 là bản phát hành non-LTS; cần theo dõi vòng đời hỗ trợ và lập kế hoạch nâng cấp tiếp theo. Docker Engine hoặc Docker Desktop cùng Docker Compose được dùng để chạy các dịch vụ hạ tầng. Git phục vụ quản lý mã nguồn. Lần build đầu tiên cần kết nối mạng để tải dependency từ Gradle và Maven repository.
+Backend cần JDK 27 và Gradle wrapper 9.8.2 đi kèm trong thư mục `backend/`. JDK 27 là bản phát hành non-LTS, dự kiến kết thúc cập nhật vào tháng 3/2027; cần lập kế hoạch nâng cấp trước thời điểm đó. Spring Boot 4.2.x là nhánh đã công bố tương thích đến Java 27. Docker Engine hoặc Docker Desktop cùng Docker Compose được dùng để chạy các dịch vụ hạ tầng. Git phục vụ quản lý mã nguồn. Lần build đầu tiên cần kết nối mạng để tải dependency từ Gradle và Maven repository.
 
 ## Android
 

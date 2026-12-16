@@ -164,11 +164,13 @@ final class WatchDogResponseCaptureWrapper extends HttpServletResponseWrapper {
                 delegate.write(value);
                 digest.update((byte) value);
                 totalBytes++;
-                long remaining = maxBodyBytes == 0 ? 1 : Math.max(0, maxBodyBytes - captured.size());
-                if (maxBodyBytes == 0 || remaining > 0) {
-                    captured.write(value);
-                } else {
-                    truncated = true;
+                if (isTextualContentType()) {
+                    long remaining = maxBodyBytes == 0 ? 1 : Math.max(0, maxBodyBytes - captured.size());
+                    if (maxBodyBytes == 0 || remaining > 0) {
+                        captured.write(value);
+                    } else {
+                        truncated = true;
+                    }
                 }
             }
 
@@ -203,6 +205,9 @@ final class WatchDogResponseCaptureWrapper extends HttpServletResponseWrapper {
     private void capture(byte[] bytes, int offset, int length) {
         digest.update(bytes, offset, length);
         totalBytes += length;
+        if (!isTextualContentType()) {
+            return;
+        }
 
         int retained = length;
         if (maxBodyBytes > 0) {
@@ -215,6 +220,20 @@ final class WatchDogResponseCaptureWrapper extends HttpServletResponseWrapper {
         if (retained < length) {
             truncated = true;
         }
+    }
+
+    private boolean isTextualContentType() {
+        String contentType = getContentType();
+        if (contentType == null) {
+            return false;
+        }
+        String normalized = contentType.toLowerCase(java.util.Locale.ROOT);
+        return normalized.startsWith("text/")
+                || normalized.contains("application/json")
+                || normalized.contains("+json")
+                || normalized.contains("application/xml")
+                || normalized.contains("+xml")
+                || normalized.contains("application/x-www-form-urlencoded");
     }
 
     private void clearCapture() {

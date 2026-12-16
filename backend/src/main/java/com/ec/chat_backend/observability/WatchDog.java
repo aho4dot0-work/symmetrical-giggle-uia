@@ -125,10 +125,10 @@ public class WatchDog {
             byte[] capturedBody = response.getCapturedBody();
             if (!properties.isLogResponseBody()) {
                 event.put("bodyOmittedReason", "disabled");
+            } else if (!isTextual(response.getContentType()) && response.getTotalBytes() > 0) {
+                event.put("bodyOmittedReason", "non-textual-content-type");
             } else if (capturedBody.length == 0) {
                 event.put("responseBody", "");
-            } else if (!isTextual(response.getContentType())) {
-                event.put("bodyOmittedReason", "non-textual-content-type");
             } else {
                 event.set("responseBody", redactBody(capturedBody, response.getCharacterEncoding()));
             }
