@@ -4,6 +4,10 @@ Lưu bản ghi về thay đổi trạng thái, tiến độ, nội dung triển 
 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi hồ sơ cập nhật phải giữ đầy đủ các mục trong [Mẫu hồ sơ](../RECORD_TEMPLATE.md), bao gồm thời điểm có múi giờ, phạm vi, kết quả, bằng chứng và công việc còn lại. Trước khi công bố, đối chiếu [Danh sách kiểm tra chất lượng tài liệu](../../../maintenance/documentation/DOCUMENTATION_REVIEW_CHECKLIST.md).
 
+## WatchDog và Java 27
+
+- [Triển khai WatchDog logging cho Backend và nâng cấp Java 27 — 1.0.7.0](1.0.7.0_17122026_backend-watchdog-file-logging-java27.md): bổ sung file response logging JSONL, redaction, rotation/retention, tài liệu vận hành và nâng cấp Backend toolchain; CI exact PR head đang chờ xác nhận.
+
 ## Hồ sơ cập nhật gần đây
 
 - [Tái xác minh runtime evidence Flutter trên exact PR HEAD 1.0.6.4](1.0.6.4_16122026_flutter-current-head-runtime-revalidation.md): 6/6 CI, 9/9 checks, 64 Flutter tests và 21 runtime captures trên exact HEAD `15d25ef4`; 12 PNG byte-identical đã được lưu, chín binary còn chờ nhập.

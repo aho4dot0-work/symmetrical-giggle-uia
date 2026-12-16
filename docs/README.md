@@ -8,6 +8,8 @@ Tài liệu của dự án được chia thành tài liệu nền tảng, hướ
 
 ## Tài liệu kỹ thuật
 
+[Đặc tả WatchDog Backend](technical/WATCHDOG_LOGGING.md) và [hướng dẫn vận hành](../guide/WATCHDOG_OPERATIONS.md) mô tả cơ chế lưu response, quản lý file log và cấu hình.
+
 Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend, Android Native, Flutter, API, dữ liệu, realtime và tiêu chuẩn mã nguồn.
 
 ## Ứng dụng Android và Flutter

@@ -7,6 +7,10 @@ Lưu checklist cho một lần kiểm tra hoặc một phạm vi nghiệm thu c�
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
 
+## WatchDog và Java 27
+
+- [1.0.7.0_17122026_backend-watchdog-file-logging-java27.md](1.0.7.0_17122026_backend-watchdog-file-logging-java27.md) — checklist triển khai WatchDog, redaction, JSONL, rotation/retention, JDK 27 và CI exact PR head.
+
 ## Rà soát bảo mật endpoint
 
 - [1.0.4.1_12122026_ngrok-endpoint-security-scan.md](1.0.4.1_12122026_ngrok-endpoint-security-scan.md) — hồ sơ bảo mật đã merge cùng PR #31, tách biệt với checklist nghiệm thu Flutter.

@@ -112,6 +112,8 @@
     "docs/records/updates/1.0.6.2_16122026_flutter-current-head-runtime-evidence-review.md": "bb60c7945be88aaa0f1d6bc6a0bee7b35fd41e3c",
     "docs/records/updates/1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md": "0328450ecd8af1327161af498f24cfd482529202",
     "docs/records/updates/1.0.6.4_16122026_flutter-current-head-runtime-revalidation.md": "147c08474cea2e036e3da6147233a7e3e6cd17f8",
-    "docs/records/checklists/1.0.6.4_16122026_flutter-current-head-runtime-revalidation.md": "8e15976c65089509c139917a7d45806ef66f70f9"
+    "docs/records/checklists/1.0.6.4_16122026_flutter-current-head-runtime-revalidation.md": "8e15976c65089509c139917a7d45806ef66f70f9",
+    "docs/records/updates/1.0.7.0_17122026_backend-watchdog-file-logging-java27.md": "8f59814e0df59bbc551fa284145c7f1ed3196f4f",
+    "docs/records/checklists/1.0.7.0_17122026_backend-watchdog-file-logging-java27.md": "1bc375e515df359ebd36f0ee310873e426dc9e68"
   }
 }

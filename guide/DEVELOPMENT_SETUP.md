@@ -2,7 +2,7 @@
 
 ## Chuẩn bị công cụ
 
-Cài Git, Java 21, Docker Engine hoặc Docker Desktop cùng Docker Compose, Android Studio và Android SDK. Android Native dùng Android Gradle Plugin 9.2.1, Gradle wrapper 9.4.1, Compile SDK 36 và Minimum SDK 24. Flutter SDK stable cần thiết khi phát triển Flutter. Xem [Yêu cầu môi trường](ENVIRONMENT_REQUIREMENTS.md).
+Cài Git, JDK 27 cho Backend, Docker Engine hoặc Docker Desktop cùng Docker Compose, Android Studio và Android SDK. Android Native tiếp tục sử dụng Gradle JDK tương thích Android Gradle Plugin, không bị nâng toolchain theo Backend. Android Native dùng Android Gradle Plugin 9.2.1, Gradle wrapper 9.4.1, Compile SDK 36 và Minimum SDK 24. Flutter SDK stable cần thiết khi phát triển Flutter. Xem [Yêu cầu môi trường](ENVIRONMENT_REQUIREMENTS.md).
 
 ## Lấy mã nguồn
 

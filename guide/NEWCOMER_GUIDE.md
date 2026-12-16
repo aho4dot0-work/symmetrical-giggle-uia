@@ -36,7 +36,7 @@ Repository công khai có thể truy vấn endpoint này mà không cần access
 
 ## Chuẩn bị môi trường
 
-Phát triển Backend cần Java 21 trở lên, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](ENVIRONMENT_REQUIREMENTS.md).
+Phát triển Backend cần JDK 27, Gradle wrapper 9.9.4, Docker có Docker Compose và Git. Phát triển Android cần thêm Android Studio cùng Android SDK. Danh sách công cụ và yêu cầu phiên bản được trình bày trong [Yêu cầu môi trường](ENVIRONMENT_REQUIREMENTS.md).
 
 ## Cấu hình và khởi chạy Backend
 

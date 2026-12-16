@@ -4,7 +4,7 @@ Tài liệu này ghi nhận các nền tảng và phiên bản công nghệ đư
 
 ## Backend
 
-Backend sử dụng Java 21, Gradle wrapper 9.5.1 và Spring Boot 4.0.6 theo cấu hình build được ghi nhận. Các nhóm thư viện được khai báo gồm Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz và WebSocket.
+Backend sử dụng Java 27, Gradle wrapper 9.9.4 và Spring Boot 4.2.0 cùng springdoc-openapi 3.3.0 theo cấu hình build được ghi nhận. RabbitMQ AMQP 0.9 sử dụng starter spring-boot-starter-rabbitmq; starter amqp chung trong Boot 4.2 dành cho AMQP 1.0. Spring Boot 4.2 hỗ trợ Java 27; springdoc 3.3.0 là nhánh tương thích Spring Boot 4.2. WatchDog là bộ ghi response HTTP của Backend, lưu JSONL theo chính sách xoay vòng và retention được cấu hình qua biến môi trường. Các nhóm thư viện được khai báo gồm Spring MVC, Spring Security, Spring Data JPA, Redis, Elasticsearch, Flyway, AMQP, Kafka, mail, Quartz và WebSocket.
 
 Việc một thư viện xuất hiện trong cấu hình build xác nhận dự án khai báo thư viện đó. Mức độ sử dụng thực tế của từng thư viện cần được xác định qua cấu hình ứng dụng, mã nguồn tích hợp và kiểm thử tương ứng.
 

@@ -2,3 +2,5 @@ app:
   realtime:
     broker:
       enabled: false
+  watchdog:
+    enabled: false
