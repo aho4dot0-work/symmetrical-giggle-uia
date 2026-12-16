@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
+- [Ghi nhận lỗi credential khi xuất bản WatchDog và Java 27 — 1.0.7.2](1.0.7.2_17122026_watchdog-java27-release-credential-blocker.md): ghi nhận Documentation CI và Flutter CI thành công trên merge commit PR #33, đồng thời xác định Publish GitHub Release bị chặn do action không nhận được đầu vào `github-token`; chờ cấu hình credential contributor `rango-udi`.
+
 - [Chuẩn bị phát hành WatchDog và Java 27 — 1.0.7.1](1.0.7.1_17122026_watchdog-java27-release-preparation.md): chuẩn bị tag và GitHub Release v1.0.7.1, xác minh Documentation CI và Flutter CI trên exact release revision, đồng thời chuyển danh tính phát hành sang rango-udi.
 
 - [Triển khai WatchDog logging cho Backend và nâng cấp Java 27 — 1.0.7.0](1.0.7.0_17122026_backend-watchdog-file-logging-java27.md): bổ sung file response logging JSONL, redaction, rotation/retention, tài liệu vận hành và nâng cấp Backend toolchain; CI exact PR head đang chờ xác nhận.
