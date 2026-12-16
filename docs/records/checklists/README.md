@@ -88,3 +88,5 @@ Hồ sơ nghiệm thu giao diện Flutter lưu ảnh runtime mobile và desktop 
 
 - [1.0.6.1_15122026_flutter-auth-signout-concurrency-regression.md](1.0.6.1_15122026_flutter-auth-signout-concurrency-regression.md) — AuthController sign-in/sign-out race regression; 64 Flutter tests and exact-head CI passed.
 - [1.0.6.1_15122026_flutter-runtime-evidence-6d3de003-archive.md](1.0.6.1_15122026_flutter-runtime-evidence-6d3de003-archive.md) — exact HEAD `6d3de003`, 6/6 CI, 21 PNG/5 metadata checksum-verified; 16/21 PNG blob-reused, five PNGs remain pending Git import.
+
+- [1.0.6.2_16122026_flutter-current-head-runtime-evidence-review.md](1.0.6.2_16122026_flutter-current-head-runtime-evidence-review.md) — exact HEAD `53c980af38c30894cf43d6f6af27b973dbe1d7dd`, 6/6 CI và 9/9 check runs success dưới contributor `rango-udi`; 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 15/21 PNG được lưu bằng blob reuse, sáu PNG còn thiếu nên checklist blocked.
