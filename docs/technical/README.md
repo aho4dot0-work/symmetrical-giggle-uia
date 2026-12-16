@@ -6,7 +6,7 @@ Nhóm tài liệu này giải thích cách hệ thống được tổ chức, c�
 
 [Tổng quan kiến trúc](../architecture/OVERVIEW.md) mô tả hình dạng hệ thống và trách nhiệm của các ứng dụng. [Các miền nghiệp vụ](../architecture/BOUNDED_CONTEXTS.md) giải thích ranh giới và trách nhiệm của từng miền. [Kiến trúc phân lớp Backend](../architecture/LAYERED_ARCHITECTURE.md) trình bày vai trò của các lớp xử lý. [Cấu trúc repository](../architecture/PROJECT_STRUCTURE.md) mô tả các thư mục và phạm vi của từng ứng dụng. [Nền tảng công nghệ](../architecture/TECHNOLOGY_STACK.md) tổng hợp phiên bản công nghệ trong cấu hình dự án. [Các quyết định kiến trúc](../architecture/decisions/README.md) lưu lại lý do lựa chọn những hướng thiết kế quan trọng.
 
-## API và giao tiếp thời gian thực
+## Quan sát và vận hành Backend\n\n[Đặc tả WatchDog](WATCHDOG_LOGGING.md) mô tả cách ghi response HTTP vào JSONL, redaction, xoay vòng, retention, quyền file và giới hạn dữ liệu. Hướng dẫn thao tác nằm trong [guide vận hành WatchDog](../../guide/WATCHDOG_OPERATIONS.md).\n\n## API và giao tiếp thời gian thực
 
 [Tài liệu API](../api/README.md) giới thiệu các hợp đồng HTTP theo miền chức năng. [Kiến trúc nhắn tin thời gian thực](../architecture/REALTIME_MESSAGING.md) giải thích kết nối WebSocket, xác thực, đăng ký hội thoại và đồng bộ lịch sử.
 

@@ -6,7 +6,7 @@ Tài liệu của dự án được chia thành tài liệu nền tảng, hướ
 
 [Thư mục guide](../guide/README.md) là điểm bắt đầu cho người mới và người phát triển. Nội dung gồm yêu cầu môi trường, thiết lập Backend, Android Studio, Android Emulator, kết nối localhost, cài ứng dụng lên điện thoại thật, ngrok, Firebase, Flutter và kiểm thử.
 
-## Tài liệu kỹ thuật
+## Tài liệu kỹ thuật\n\n[Đặc tả WatchDog Backend](technical/WATCHDOG_LOGGING.md) và [hướng dẫn vận hành](../guide/WATCHDOG_OPERATIONS.md) mô tả cơ chế lưu response, quản lý file log và cấu hình.
 
 Nhóm [Tài liệu kỹ thuật](technical/README.md) giải thích cách hệ thống được xây dựng, kết nối và vận hành. Nội dung gồm kiến trúc Backend, Android Native, Flutter, API, dữ liệu, realtime và tiêu chuẩn mã nguồn.
 

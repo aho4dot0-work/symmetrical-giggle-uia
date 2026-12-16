@@ -4,7 +4,7 @@ Các tập lệnh phát triển của repository có thể chạy trực tiếp 
 
 ## Công cụ cần chuẩn bị
 
-Máy phát triển cần Java 21 trở lên, Docker Desktop có bật Docker Compose, Git for Windows và Android Studio cùng Android SDK khi làm việc với ứng dụng Android.
+Máy phát triển Backend cần JDK 27, Docker Desktop có bật Docker Compose và Git for Windows. Android Studio cùng Android SDK chỉ cần khi làm việc với ứng dụng Android; Gradle JDK Android được cấu hình độc lập.
 
 ## Khởi chạy Backend
 

@@ -2,7 +2,7 @@
 
 ## Backend
 
-Backend cần Java 21 trở lên và Gradle wrapper đi kèm trong thư mục `backend/`. Docker Engine hoặc Docker Desktop cùng Docker Compose được dùng để chạy các dịch vụ hạ tầng. Git phục vụ quản lý mã nguồn. Lần build đầu tiên cần kết nối mạng để tải dependency từ Gradle và Maven repository.
+Backend cần JDK 27 và Gradle wrapper 9.8.1 đi kèm trong thư mục `backend/`. JDK 27 là bản phát hành non-LTS; cần theo dõi vòng đời hỗ trợ và lập kế hoạch nâng cấp tiếp theo. Docker Engine hoặc Docker Desktop cùng Docker Compose được dùng để chạy các dịch vụ hạ tầng. Git phục vụ quản lý mã nguồn. Lần build đầu tiên cần kết nối mạng để tải dependency từ Gradle và Maven repository.
 
 ## Android
 

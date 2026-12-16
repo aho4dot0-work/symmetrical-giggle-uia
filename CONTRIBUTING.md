@@ -30,7 +30,7 @@ Commit sử dụng quy ước Conventional Commits. Ví dụ: `feat(auth): add g
 
 ## Tiêu chuẩn kỹ thuật
 
-Backend sử dụng Java 21 và Spring Boot. Kiến trúc được tổ chức theo miền nghiệp vụ và các lớp trách nhiệm. Quy tắc nghiệp vụ thuộc miền nghiệp vụ; lớp ứng dụng điều phối ca sử dụng; lớp hạ tầng triển khai lưu trữ và tích hợp. Android cần giữ rõ trách nhiệm giữa giao diện, xử lý nghiệp vụ và giao tiếp dữ liệu.
+Backend sử dụng Java 27, Gradle wrapper 9.8.1 và Spring Boot. Mọi thay đổi về logging response cần duy trì redaction dữ liệu xác thực, giới hạn tài nguyên và kiểm thử vòng đời file theo [đặc tả WatchDog](docs/technical/WATCHDOG_LOGGING.md). Kiến trúc được tổ chức theo miền nghiệp vụ và các lớp trách nhiệm. Quy tắc nghiệp vụ thuộc miền nghiệp vụ; lớp ứng dụng điều phối ca sử dụng; lớp hạ tầng triển khai lưu trữ và tích hợp. Android cần giữ rõ trách nhiệm giữa giao diện, xử lý nghiệp vụ và giao tiếp dữ liệu.
 
 ## Quyền sở hữu trí tuệ
 

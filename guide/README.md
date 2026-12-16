@@ -16,7 +16,7 @@ Thư mục này tập hợp hướng dẫn cài đặt, cấu hình, chạy và 
 - [Thiết lập ngrok](NGROK_SETUP.md).
 - [Thiết lập Firebase](FIREBASE_SETUP.md).
 
-## Phát triển và kiểm thử
+## Backend và vận hành\n- [Đặc tả logging WatchDog](../docs/technical/WATCHDOG_LOGGING.md).\n- [Hướng dẫn cài đặt và vận hành WatchDog](WATCHDOG_OPERATIONS.md).\n\n## Phát triển và kiểm thử
 - [Thiết lập Flutter](FLUTTER_SETUP.md).
 - [Hướng dẫn kiểm thử](TESTING.md).
 - [Hướng dẫn tập lệnh](DEVELOPMENT_SCRIPTS.md).

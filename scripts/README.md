@@ -4,7 +4,7 @@ Các lệnh trong tài liệu được chạy từ thư mục gốc repository. 
 
 ## Công cụ cần chuẩn bị
 
-Môi trường phát triển cần Java 21, Docker Engine hoặc Docker Desktop kèm Docker Compose, curl và OpenSSL. Gradle wrapper được lưu trong thư mục `backend/`. Khi làm việc với Android, cần cài đặt Android Studio và Android SDK.
+Môi trường phát triển Backend cần Java 27, Docker Engine hoặc Docker Desktop kèm Docker Compose, curl và OpenSSL. Gradle wrapper được lưu trong thư mục `backend/`. Khi làm việc với Android, cần cài đặt Android Studio và Android SDK.
 
 ## Các lệnh thường dùng
 
@@ -46,7 +46,7 @@ Trên Linux hoặc macOS, chạy `./scripts/run-e2e.sh`; trên Windows, chạy `
 
 ## Kiểm thử Realtime nhiều tiến trình
 
-Trên Linux, macOS hoặc WSL, chạy `bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300` từ thư mục gốc repository. Trên Windows PowerShell, chạy `.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300`; tập lệnh PowerShell chuyển tiếp tham số đến Bash của Git for Windows, vì vậy máy cần cài Git for Windows và có `bash.exe` trên PATH. Tập lệnh cần Java 21, Docker Compose, curl, Gradle wrapper và `backend/.env` đã có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh khởi chạy PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit; build Backend; sau đó chạy hai JVM trên hai cổng khác nhau với hai định danh RabbitMQ riêng. Kịch bản kiểm tra fan-out đến hai WebSocket session và giới hạn phân phối theo subscription của từng tiến trình.
+Trên Linux, macOS hoặc WSL, chạy `bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300` từ thư mục gốc repository. Trên Windows PowerShell, chạy `.\scripts\run-realtime-multi-instance-e2e.ps1 -TimeoutSeconds 300`; tập lệnh PowerShell chuyển tiếp tham số đến Bash của Git for Windows, vì vậy máy cần cài Git for Windows và có `bash.exe` trên PATH. Tập lệnh cần Java 27, Docker Compose, curl, Gradle wrapper và `backend/.env` đã có PostgreSQL password cùng JWT secret hợp lệ. Tập lệnh khởi chạy PostgreSQL, RabbitMQ, Redis, Elasticsearch và Mailpit; build Backend; sau đó chạy hai JVM trên hai cổng khác nhau với hai định danh RabbitMQ riêng. Kịch bản kiểm tra fan-out đến hai WebSocket session và giới hạn phân phối theo subscription của từng tiến trình.
 
 Tập lệnh sử dụng profile `local` để giữ RabbitMQ hoạt động, chờ các dịch vụ phụ trợ sẵn sàng, lưu log tại `backend/build/multi-instance-e2e/` và báo cáo tại `backend/build/reports/tests/e2eTest/`. Khi kết thúc, hai Backend process do tập lệnh tạo được dừng. Các dịch vụ Docker Compose đã chạy từ trước được giữ nguyên; dịch vụ được khởi động trong lần kiểm thử được dừng riêng. Docker volume được bảo toàn.
 

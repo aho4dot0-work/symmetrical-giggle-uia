@@ -92,3 +92,40 @@ API vận hành dùng thêm JWT access token và tiêu đề `X-Operations-Token
 ## Nguyên tắc quản lý
 
 Tệp `backend/.env` chứa giá trị cấu hình của máy phát triển. Tệp này cần được giữ ngoài Git. Không đưa mật khẩu, token, khóa riêng hoặc thông tin tài khoản dịch vụ vào tài liệu, ví dụ commit hay nhật ký CI. Khi bổ sung biến mới, cần ghi rõ ý nghĩa, nơi sử dụng, yêu cầu bắt buộc và cách tạo giá trị an toàn.
+
+
+## WatchDog — logging response của Backend
+
+WatchDog chỉ chạy trong servlet pipeline của Backend. Nó ghi một JSON object trên mỗi dòng vào file JSONL, bao gồm method, path, HTTP status, thời gian xử lý, request ID, content type, byte count, SHA-256 và response body dạng JSON/text sau khi che trường nhạy cảm. Flutter và Android không được instrument hoặc ghi log bằng WatchDog.
+
+| Biến | Mặc định | Cú pháp và ý nghĩa |
+|---|---|---|
+| `APP_WATCHDOG_ENABLED` | `true` | Boolean. `false` tắt file logging; RequestLoggingFilter hiện có vẫn ghi metadata ra console. |
+| `APP_WATCHDOG_LOG_DIRECTORY` | `${user.dir}/logs/watchdog` | Đường dẫn thư mục; đường dẫn tương đối tính từ working directory của JVM. Nên dùng đường dẫn tuyệt đối và persistent volume trong production. |
+| `APP_WATCHDOG_LOG_FILENAME` | `backend-watchdog-{instance}.jsonl` | Tên file đơn, không chứa dấu phân cách thư mục. Token `{instance}` được thay bằng instance ID đã sanitize. |
+| `APP_WATCHDOG_INSTANCE_ID` | Realtime instance ID, HOSTNAME hoặc `local` | Chuỗi định danh duy nhất cho mỗi Backend process chạy đồng thời. Nếu bỏ trống/không khai báo, WatchDog dùng `APP_REALTIME_BROKER_INSTANCE_ID`, sau đó `HOSTNAME`, cuối cùng `local`. |
+| `APP_WATCHDOG_MAX_FILE_SIZE_BYTES` | `52428800` | Số nguyên byte. Khi file hiện hành cộng record kế tiếp vượt giới hạn, file được archive. `0` tắt xoay vòng theo kích thước. |
+| `APP_WATCHDOG_MAX_TOTAL_SIZE_BYTES` | `1073741824` | Số nguyên byte cho tổng file hiện hành và archive. `0` tắt cleanup tự động. |
+| `APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT` | `80` | Số nguyên 50–95. Khi tổng dung lượng đạt tỷ lệ này của retention cap, xóa archive cũ nhất cho đến khi dung lượng giảm ít nhất 10 điểm phần trăm. File đang ghi không bao giờ bị xóa. |
+| `APP_WATCHDOG_ROTATION` | `DAILY` | Enum: `6H`, `12H`, `24H`, `DAILY`, `WEEKLY`, `YEARLY`. Mốc thời gian tính theo UTC; tuần bắt đầu thứ Hai. `24H` dùng epoch interval 24 giờ, tương đương mốc ngày UTC. |
+| `APP_WATCHDOG_LOG_RESPONSE_BODY` | `true` | Boolean. `false` chỉ lưu metadata, kích thước và digest, không lưu body. |
+| `APP_WATCHDOG_MAX_BODY_BYTES` | `10485760` | Số nguyên byte giữ trong response body sample. `0` không giới hạn. Nếu vượt ngưỡng, log giữ prefix, đánh dấu `bodyTruncated=true`, nhưng `bodyBytes` và SHA-256 vẫn tính trên toàn bộ response. Response gửi cho client không bị cắt. |
+| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách trường bảo mật mặc định | Danh sách tên field phân cách bằng dấu phẩy; so khớp không phân biệt hoa thường và bỏ dấu gạch dưới/dấu gạch ngang. Field JSON trùng tên được thay bằng `[REDACTED]`. |
+
+Ví dụ cấu hình nhanh trong `backend/.env`:
+
+```dotenv
+APP_WATCHDOG_ENABLED=true
+APP_WATCHDOG_LOG_DIRECTORY=/var/log/chat-backend/watchdog
+APP_WATCHDOG_LOG_FILENAME=backend-watchdog-{instance}.jsonl
+APP_WATCHDOG_INSTANCE_ID=backend-prod-a
+APP_WATCHDOG_MAX_FILE_SIZE_BYTES=52428800
+APP_WATCHDOG_MAX_TOTAL_SIZE_BYTES=1073741824
+APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT=80
+APP_WATCHDOG_ROTATION=12H
+APP_WATCHDOG_LOG_RESPONSE_BODY=true
+APP_WATCHDOG_MAX_BODY_BYTES=10485760
+APP_WATCHDOG_REDACT_FIELDS=password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken
+```
+
+Giá trị mẫu chỉ minh họa cú pháp. Cần tạo instance ID khác nhau cho các process chạy đồng thời và bảo đảm tài khoản Backend có quyền ghi vào thư mục. Xem [đặc tả kỹ thuật WatchDog](../docs/technical/WATCHDOG_LOGGING.md) để hiểu định dạng record, redaction, retention và [hướng dẫn vận hành WatchDog](WATCHDOG_OPERATIONS.md) để cài đặt, cập nhật, xem và xử lý sự cố.
