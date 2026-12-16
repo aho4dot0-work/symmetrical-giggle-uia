@@ -2,7 +2,7 @@ package com.ec.chat_backend.e2e.identity;
 
 import com.ec.chat_backend.e2e.ApiTestBase;
 import com.ec.chat_backend.e2e.TestUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
