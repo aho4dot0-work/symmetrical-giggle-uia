@@ -5,14 +5,12 @@ on:
     paths:
       - "scripts/**"
       - ".github/workflows/development-scripts-ci.yml"
-      - ".github/workflows/publish-release.yml"
   push:
     branches:
       - main
     paths:
       - "scripts/**"
       - ".github/workflows/development-scripts-ci.yml"
-      - ".github/workflows/publish-release.yml"
 
 permissions:
   contents: read
