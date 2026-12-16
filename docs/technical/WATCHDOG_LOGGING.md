@@ -21,7 +21,7 @@ WatchDog chỉ áp dụng cho Backend tại `backend/src/main/java/com/ec/chat_b
 5. Mỗi event được append thành một dòng JSON độc lập. Khi đến hạn thời gian hoặc dung lượng, file hiện hành được đổi tên thành archive.
 6. Khi tổng dung lượng chạm ngưỡng retention, archive cũ nhất bị xóa trước. File hiện hành không bao giờ bị xóa trong cleanup.
 
-WatchDog không đọc request body, không ghi query string, không ghi Authorization/Cookie header và không thay đổi status hoặc body trả về cho client. Nếu file logging gặp lỗi, HTTP response vẫn tiếp tục; lỗi được ghi qua SLF4J trên console.
+WatchDog không đọc request body, không ghi query string hoặc request Authorization/Cookie header. Response headers được ghi cùng event; các header nhạy cảm như Authorization, Set-Cookie, WWW-Authenticate, X-API-Key, CSRF token và Location được che. WatchDog không thay đổi status hoặc body trả về cho client. Nếu file logging gặp lỗi, HTTP response vẫn tiếp tục; lỗi được ghi qua SLF4J trên console.
 
 ## Cấu trúc một event
 
@@ -36,7 +36,7 @@ Các trường hiện được ghi gồm:
 | `remoteAddress` | Địa chỉ remote mà servlet container quan sát |
 | `status` | HTTP response status cuối cùng |
 | `durationMs` | Thời gian xử lý request tính bằng millisecond |
-| `contentType` | Response Content-Type |
+| `contentType` | Response Content-Type |\n| `responseHeaders` | Response headers; giá trị của header nhạy cảm được thay bằng `[REDACTED]` |
 | `bodyBytes` | Tổng byte response thực tế đã ghi đến client |
 | `bodyCapturedBytes` | Số byte được giữ lại trong event |
 | `bodyTruncated` | `true` nếu body log vượt giới hạn lưu mẫu |

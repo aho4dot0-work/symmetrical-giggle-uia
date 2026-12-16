@@ -166,7 +166,7 @@ Mỗi dòng là một JSON object. Các trường thường dùng:
 - `method`, `path`: HTTP method và URI.
 - `status`: HTTP status.
 - `durationMs`: thời gian xử lý.
-- `responseBody`: JSON/text đã che field nhạy cảm.
+- `responseHeaders`: response headers; cookie, authorization, location và các header xác thực được che.\n- `responseBody`: JSON/text đã che field nhạy cảm.
 - `bodyBytes`, `bodyCapturedBytes`, `bodyTruncated`: kích thước và trạng thái capture.
 - `bodySha256`: digest của toàn bộ response.
 - `bodyOmittedReason`: lý do body không được lưu.

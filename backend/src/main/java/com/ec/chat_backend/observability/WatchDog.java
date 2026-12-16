@@ -24,6 +24,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -114,6 +115,7 @@ public class WatchDog {
             event.put("status", response.getStatus());
             event.put("durationMs", Math.max(0, durationNanos / 1_000_000L));
             event.put("contentType", response.getContentType() == null ? "" : response.getContentType());
+            event.set("responseHeaders", responseHeaders(response));
             event.put("bodyBytes", response.getTotalBytes());
             event.put("bodyCapturedBytes", response.getCapturedBody().length);
             event.put("bodyTruncated", response.isTruncated());
@@ -255,6 +257,44 @@ public class WatchDog {
             case WEEKLY -> utc.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toLocalDate().toString();
             case YEARLY -> Integer.toString(utc.getYear());
         };
+    }
+
+    private ObjectNode responseHeaders(jakarta.servlet.http.HttpServletResponse response) {
+        ObjectNode headers = objectMapper.createObjectNode();
+        for (String name : response.getHeaderNames()) {
+            if (isSensitiveHeader(name)) {
+                headers.put(name, "[REDACTED]");
+                continue;
+            }
+            Collection<String> values = response.getHeaders(name);
+            if (values.size() == 1) {
+                headers.put(name, redactPlainText(values.iterator().next()));
+            } else {
+                ArrayNode entries = objectMapper.createArrayNode();
+                for (String value : values) {
+                    entries.add(redactPlainText(value));
+                }
+                headers.set(name, entries);
+            }
+        }
+        return headers;
+    }
+
+    private boolean isSensitiveHeader(String name) {
+        String normalized = normalizeField(name);
+        return redactedFields.contains(normalized)
+                || Set.of(
+                        "authorization",
+                        "proxyauthorization",
+                        "setcookie",
+                        "setcookie2",
+                        "wwwauthenticate",
+                        "proxyauthenticate",
+                        "authenticationinfo",
+                        "xapikey",
+                        "xcsrftoken",
+                        "location")
+                        .contains(normalized);
     }
 
     private JsonNode redactBody(byte[] bytes, String characterEncoding) {

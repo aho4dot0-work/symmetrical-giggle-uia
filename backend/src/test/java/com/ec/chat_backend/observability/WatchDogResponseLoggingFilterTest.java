@@ -38,6 +38,8 @@ class WatchDogResponseLoggingFilterTest {
             HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
             typedResponse.setContentType("application/json");
             typedResponse.setCharacterEncoding("UTF-8");
+            typedResponse.setHeader("X-Trace-ID", "trace-safe-01");
+            typedResponse.setHeader("Set-Cookie", "session=private-cookie");
             typedResponse.getWriter().write(responseBody);
         };
 
@@ -48,6 +50,9 @@ class WatchDogResponseLoggingFilterTest {
         assertTrue(log.contains("\"requestId\":\"request-test-01\""));
         assertTrue(log.contains("\"status\":200"));
         assertTrue(log.contains("[REDACTED]"));
+        assertTrue(log.contains("X-Trace-ID"));
+        assertTrue(log.contains("trace-safe-01"));
+        assertFalse(log.contains("session=private-cookie"));
         assertFalse(log.contains("private-access"));
         assertFalse(log.contains("private-refresh"));
         assertTrue(log.contains("\"profile\""));
