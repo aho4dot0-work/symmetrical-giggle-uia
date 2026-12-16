@@ -57,11 +57,15 @@ public class WatchDogResponseLoggingFilter extends OncePerRequestFilter {
         WatchDogResponseCaptureWrapper wrapped =
                 new WatchDogResponseCaptureWrapper(response, watchDog.maxBodyBytes());
         long started = System.nanoTime();
+        boolean completed = false;
         try {
             filterChain.doFilter(request, wrapped);
+            completed = true;
         } finally {
             try {
-                wrapped.flushCaptured();
+                if (completed && !request.isAsyncStarted()) {
+                    wrapped.flushCaptured();
+                }
             } catch (IOException exception) {
                 log.warn("Could not flush the captured Backend response before WatchDog logging", exception);
             }

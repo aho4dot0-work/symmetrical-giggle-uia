@@ -105,6 +105,8 @@ class WatchDogResponseLoggingFilterTest {
         assertEquals(6, event.path("bodyBytes").asInt());
         assertEquals(4, event.path("bodyCapturedBytes").asInt());
         assertTrue(event.path("bodyTruncated").asBoolean());
+        assertEquals("truncated", event.path("bodyOmittedReason").asText());
+        assertFalse(event.has("responseBody"));
     }
 
     @Test
@@ -133,6 +135,69 @@ class WatchDogResponseLoggingFilterTest {
                 .startsWith("backend-watchdog-test-instance.jsonl.")));
         assertTrue(files.stream().anyMatch(path -> path.getFileName().toString()
                 .equals("backend-watchdog-test-instance.jsonl")));
+    }
+
+    @Test
+    void omitsMalformedBodiesAndKeepsMandatoryRedactionWithCustomFields() throws Exception {
+        WatchDogProperties properties = properties();
+        properties.setRedactFields("customSecret");
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(
+                new WatchDog(properties, new ObjectMapper()));
+        for (String body : List.of("{\"password\":\"never-log\",\"customSecret\":\"never-log\"}",
+                "{\"password\":\"never-log")) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            filter.doFilter(new MockHttpServletRequest("GET", "/test"), response, (req, res) -> {
+                res.setContentType("application/json");
+                res.getWriter().write(body);
+            });
+            assertEquals(body, response.getContentAsString());
+        }
+        String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
+        assertFalse(log.contains("never-log"));
+        assertTrue(log.contains("[REDACTED]"));
+        assertTrue(log.contains("unparseable-or-unstructured"));
+    }
+
+    @Test
+    void retentionDeletesOnlyOwnedArchivesOldestFirst() throws Exception {
+        WatchDogProperties properties = properties();
+        properties.setMaxTotalSizeBytes(4000);
+        String filename = "backend-watchdog-test-instance.jsonl";
+        Path oldest = temporaryDirectory.resolve(filename + ".20260101T000000000Z");
+        Path newest = temporaryDirectory.resolve(filename + ".20260102T000000000Z");
+        Path unrelated = temporaryDirectory.resolve(filename + ".backup");
+        Files.writeString(oldest, "x".repeat(2200));
+        Files.writeString(newest, "x".repeat(1400));
+        Files.writeString(unrelated, "do not delete");
+        Files.setLastModifiedTime(oldest, java.nio.file.attribute.FileTime.fromMillis(1000));
+        Files.setLastModifiedTime(newest, java.nio.file.attribute.FileTime.fromMillis(2000));
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(
+                new WatchDog(properties, new ObjectMapper()));
+        filter.doFilter(new MockHttpServletRequest("GET", "/test"), new MockHttpServletResponse(),
+                (req, res) -> { res.setContentType("application/json"); res.getWriter().write("{}"); });
+        assertFalse(Files.exists(oldest));
+        assertTrue(Files.exists(newest));
+        assertTrue(Files.exists(unrelated));
+        assertTrue(Files.exists(temporaryDirectory.resolve(filename)));
+    }
+
+    @Test
+    void rotatesOnEverySupportedTimePolicyAfterAnElapsedPeriod() throws Exception {
+        for (String rotation : List.of("6H", "12H", "24H", "DAILY", "WEEKLY", "YEARLY")) {
+            WatchDogProperties properties = properties();
+            properties.setLogDirectory(temporaryDirectory.resolve(rotation));
+            properties.setRotation(rotation);
+            WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(
+                    new WatchDog(properties, new ObjectMapper()));
+            Path active = properties.getLogDirectory().resolve("backend-watchdog-test-instance.jsonl");
+            Files.writeString(active, "{}\n");
+            Files.setLastModifiedTime(active, java.nio.file.attribute.FileTime.fromMillis(0));
+            filter.doFilter(new MockHttpServletRequest("GET", "/test"), new MockHttpServletResponse(),
+                    (req, res) -> { res.setContentType("application/json"); res.getWriter().write("{}"); });
+            try (var files = Files.list(properties.getLogDirectory())) {
+                assertEquals(2L, files.count(), rotation);
+            }
+        }
     }
 
     private WatchDogProperties properties() {

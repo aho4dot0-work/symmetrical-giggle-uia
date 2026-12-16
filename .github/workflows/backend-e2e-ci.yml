@@ -73,7 +73,7 @@ jobs:
           EOF
       - name: Run end-to-end suite
         run: bash scripts/run-e2e.sh --timeout 300 --remove-volumes
-      - name: Publish E2E test report and WatchDog logs
+      - name: Publish E2E test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -81,7 +81,6 @@ jobs:
           path: |
             backend/build/reports/tests/e2eTest/
             backend/build/bootRun.log
-            backend/logs/watchdog/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -142,7 +141,7 @@ jobs:
           EOF
       - name: Run two-process Realtime E2E suite
         run: bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
-      - name: Publish multi-instance reports, process logs and WatchDog logs
+      - name: Publish multi-instance reports, process logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -151,6 +150,5 @@ jobs:
             backend/build/reports/tests/e2eTest/
             backend/build/test-results/e2eTest/
             backend/build/multi-instance-e2e/
-            logs/watchdog/
           if-no-files-found: ignore
           retention-days: 7

@@ -4,7 +4,7 @@ Tài liệu này mô tả cách sử dụng các tập lệnh hỗ trợ môi tr
 
 ## Chuẩn bị ban đầu
 
-Cài đặt Docker Engine cùng Docker Compose, Java 21 và Git. Có thể cài thêm curl để gọi các endpoint kiểm tra dịch vụ. Trên Windows, sử dụng PowerShell. Trên Linux, macOS hoặc WSL, sử dụng các tập lệnh shell.
+Cài đặt Docker Engine cùng Docker Compose, JDK 27 cho Backend và Git. Có thể cài thêm curl để gọi các endpoint kiểm tra dịch vụ. Trên Windows, sử dụng PowerShell. Trên Linux, macOS hoặc WSL, sử dụng các tập lệnh shell.
 
 Tạo tệp môi trường từ mẫu bằng lệnh PowerShell `Copy-Item backend\.env.template backend\.env` hoặc lệnh shell `cp backend/.env.template backend/.env`. Điền giá trị phù hợp cho máy phát triển. Trên hệ điều hành Unix, có thể cần cấp quyền thực thi cho Gradle wrapper bằng `chmod +x backend/gradlew`.
 

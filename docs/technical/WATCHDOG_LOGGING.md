@@ -17,9 +17,9 @@ WatchDog chỉ áp dụng cho Backend tại `backend/src/main/java/com/ec/chat_b
 1. `WatchDogResponseLoggingFilter` chạy ở đầu servlet filter chain để quan sát cả response do Spring Security tạo ra.
 2. `WatchDogResponseCaptureWrapper` chuyển byte trực tiếp đến response gốc, đếm tổng byte, tính SHA-256 và giữ tối đa `APP_WATCHDOG_MAX_BODY_BYTES` byte đầu.
 3. Sau khi filter chain hoàn tất, WatchDog tạo một JSON event có timestamp, request ID, method, path, status, thời lượng, content type và metadata body.
-4. Nếu response là JSON hoặc text, WatchDog parse và che các field nhạy cảm trước khi ghi. Nếu response là nhị phân, WatchDog chỉ ghi kích thước, content type và SHA-256; không sao chép nội dung file vào log.
+4. Nếu response là JSON có cấu trúc hoàn chỉnh, WatchDog parse và che các field nhạy cảm trước khi ghi. Nếu response là nhị phân, text không có cấu trúc hoặc body bị cắt, WatchDog chỉ ghi metadata và SHA-256.
 5. Mỗi event được append thành một dòng JSON độc lập. Khi đến hạn thời gian hoặc dung lượng, file hiện hành được đổi tên thành archive.
-6. Khi tổng dung lượng chạm ngưỡng retention, archive cũ nhất bị xóa trước. File hiện hành không bao giờ bị xóa trong cleanup.
+6. Khi tổng dung lượng chạm ngưỡng retention, archive cũ nhất bị xóa trước. File hiện hành không bao giờ bị xóa trong cleanup. Cleanup chỉ nhận archive khớp đúng timestamp và hậu tố số do WatchDog tạo, không xóa file khác hoặc symlink.
 
 WatchDog không đọc request body, không ghi query string hoặc request Authorization/Cookie header. Response headers được ghi cùng event; các header nhạy cảm như Authorization, Set-Cookie, WWW-Authenticate, X-API-Key, CSRF token và Location được che. WatchDog không thay đổi status hoặc body trả về cho client. Nếu file logging gặp lỗi, HTTP response vẫn tiếp tục; lỗi được ghi qua SLF4J trên console.
 
@@ -36,22 +36,23 @@ Các trường hiện được ghi gồm:
 | `remoteAddress` | Địa chỉ remote mà servlet container quan sát |
 | `status` | HTTP response status cuối cùng |
 | `durationMs` | Thời gian xử lý request tính bằng millisecond |
-| `contentType` | Response Content-Type |\n| `responseHeaders` | Response headers; giá trị của header nhạy cảm được thay bằng `[REDACTED]` |
+| `contentType` | Response Content-Type |
+| `responseHeaders` | Response headers; giá trị của header nhạy cảm được thay bằng `[REDACTED]` |
 | `bodyBytes` | Tổng byte response thực tế đã ghi đến client |
 | `bodyCapturedBytes` | Số byte được giữ lại trong event |
 | `bodyTruncated` | `true` nếu body log vượt giới hạn lưu mẫu |
 | `bodySha256` | SHA-256 tính trên toàn bộ byte response, kể cả phần không lưu trong body sample |
 | `asyncStarted` | Cho biết servlet request đã chuyển sang async trước khi filter kết thúc |
-| `responseBody` | JSON/text đã được che field nhạy cảm, khi có thể ghi |
-| `bodyOmittedReason` | Lý do không lưu body: `disabled` hoặc `non-textual-content-type` |
+| `responseBody` | JSON có cấu trúc đã được che field nhạy cảm, khi có thể ghi |
+| `bodyOmittedReason` | Lý do không lưu body: `disabled`, `non-textual-content-type`, `truncated` hoặc `unparseable-or-unstructured` |
 
 Một file JSONL có một JSON object trên mỗi dòng; không bọc nhiều event trong một JSON array. Có thể đọc bằng `jq`, Python hoặc trình xem JSON Lines.
 
 ## Phạm vi dữ liệu và bảo vệ thông tin
 
-WatchDog ghi response body cho content type `text/*`, JSON, XML và form-urlencoded. Các response khác như ảnh, attachment, archive hoặc binary stream chỉ ghi metadata và SHA-256. Response body được chuyển đến client nguyên vẹn, không phụ thuộc việc log body có bị cắt hay không.
+WatchDog chỉ lưu body nếu parse thành JSON object hoặc array hoàn chỉnh. Với text, XML, form hoặc JSON không hoàn chỉnh, chỉ lưu metadata/digest để tránh ghi bí mật thô. Các response khác như ảnh, attachment, archive hoặc binary stream chỉ ghi metadata và SHA-256. Response body được chuyển đến client nguyên vẹn, không phụ thuộc việc log body có bị cắt hay không. Không xuất bản file WatchDog dưới dạng CI artifact; kiểm thử dùng dữ liệu giả lập.
 
-Các field JSON nhạy cảm được so khớp không phân biệt hoa thường sau khi bỏ dấu gạch ngang và gạch dưới; giá trị được thay bằng `[REDACTED]`. Danh sách mặc định bao gồm password, password hash, access/refresh token, token, authorization, secret, private key, OTP, verification/reset token, API key, cookie, credential và Firebase token. Có thể bổ sung field qua `APP_WATCHDOG_REDACT_FIELDS`. Plain text sử dụng một tập mẫu redaction built-in cho các cặp key/value thông dụng.
+Các field JSON nhạy cảm được so khớp không phân biệt hoa thường sau khi bỏ dấu gạch ngang và gạch dưới; giá trị được thay bằng `[REDACTED]`. Danh sách mặc định bao gồm password, password hash, access/refresh token, token, authorization, secret, private key, OTP, verification/reset token, API key, cookie, credential và Firebase token. Có thể bổ sung field qua `APP_WATCHDOG_REDACT_FIELDS`. Danh sách cấu hình chỉ bổ sung danh sách mặc định, không thể loại bỏ trường bảo mật bắt buộc. Body không phải JSON object/array hoặc JSON không parse được bị bỏ qua, thay vì lưu text thô.
 
 Redaction không thể nhận diện mọi bí mật được nhúng trong câu văn tự do, URL hoặc field chưa khai báo. Response body có thể chứa email, thông tin hồ sơ, nội dung tin nhắn và dữ liệu người dùng. Vì vậy:
 
@@ -62,7 +63,7 @@ Redaction không thể nhận diện mọi bí mật được nhúng trong câu 
 - Đặt retention phù hợp với chính sách bảo vệ dữ liệu của môi trường.
 - Không ghi thêm request body, Authorization header hoặc Cookie header nếu chưa có đánh giá bảo mật riêng.
 
-Trên filesystem POSIX, WatchDog cố gắng tạo thư mục với quyền owner-only (0700) và file với quyền owner read/write (0600). Windows và một số volume không hỗ trợ POSIX permission; khi đó cần cấu hình ACL ở cấp hệ điều hành hoặc container.
+Trên filesystem POSIX, WatchDog cố gắng đặt quyền owner-only (0700) cho thư mục mới; thư mục đã có phải được quản trị viên cấu hình quyền trước. File được tạo với quyền owner read/write (0600) khi filesystem hỗ trợ. Windows và một số volume không hỗ trợ POSIX permission; khi đó cần cấu hình ACL ở cấp hệ điều hành hoặc container.
 
 ## File, archive và retention
 
@@ -105,9 +106,13 @@ Nguồn cấu hình Spring Boot là `backend/src/main/resources/application.yaml
 | `APP_WATCHDOG_ROTATION` | `DAILY` | `6H`, `12H`, `24H`, `DAILY`, `WEEKLY`, `YEARLY` |
 | `APP_WATCHDOG_LOG_RESPONSE_BODY` | `true` | Boolean |
 | `APP_WATCHDOG_MAX_BODY_BYTES` | `10485760` | Integer bytes; 0 không giới hạn |
-| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách mặc định | Danh sách tên JSON field phân cách bằng dấu phẩy |
+| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách mặc định | Danh sách tên JSON field bổ sung phân cách bằng dấu phẩy |
 
 Giới hạn body áp dụng cho phần body được giữ trong event, không làm thay đổi response gửi cho client. Wrapper chỉ giữ tối đa số byte cấu hình trong RAM và vẫn tính SHA-256 trên toàn bộ response.
+
+## Hạ tầng và vận hành
+
+WatchDog chạy trong mỗi JVM Backend, sử dụng filesystem của host hoặc volume mount bền vững. Không cần thêm container, database hay broker. Dùng thư mục riêng thuộc tài khoản Backend, không dùng thư mục hệ thống dùng chung; phân tách instance và đặt ACL/0700 trước khi chạy. Giám sát dung lượng và lỗi SLF4J, đặc biệt khi active file vượt cap. Chính sách retention áp dụng theo tên file/instance, không phải quota toàn volume. Việc ghi file đồng bộ có thể tăng độ trễ; kiểm thử tải trước production.
 
 ## Hạn chế đã biết
 

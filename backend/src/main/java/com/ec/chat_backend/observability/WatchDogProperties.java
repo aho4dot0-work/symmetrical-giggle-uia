@@ -46,8 +46,10 @@ public class WatchDogProperties {
     private long maxBodyBytes = 10_485_760L;
 
     /** Comma-separated response field names that must be redacted before persistence. */
-    private String redactFields =
+    static final String DEFAULT_REDACT_FIELDS =
             "password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken";
+
+    private String redactFields = DEFAULT_REDACT_FIELDS;
 
     /** @return whether WatchDog file logging is enabled */
     public boolean isEnabled() {

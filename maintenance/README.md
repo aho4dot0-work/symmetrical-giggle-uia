@@ -9,6 +9,8 @@ Thư mục này tập hợp các nguyên tắc và hướng dẫn dùng chung ch
 - [Nguyên tắc thiết kế giao diện Flutter](../docs/flutter/FLUTTER_INTERFACE_DESIGN_PRINCIPLES.md): khảo sát, thiết kế, rà soát thị giác và nghiệm thu.
 - [Nguyên tắc chất lượng mã nguồn Flutter](../docs/flutter/FLUTTER_CODE_QUALITY.md): trách nhiệm, ranh giới phụ thuộc, trạng thái và kiểm thử Dart.
 
+- [Bảo trì và vận hành WatchDog Backend](../guide/WATCHDOG_OPERATIONS.md): cấu hình, cập nhật, xem log, xử lý lỗi và kiểm thử retention; đọc cùng [đặc tả kỹ thuật](../docs/technical/WATCHDOG_LOGGING.md).
+
 ## Cách sử dụng
 
 Trước khi thay đổi một nhóm nội dung, hãy đọc trang tổng hợp nguyên tắc của nhóm đó và các tài liệu nguyên tắc có liên quan. Khi phát sinh nguyên tắc mới, tạo tài liệu riêng trong đúng nhóm, cập nhật trang tổng hợp và bổ sung liên kết tại danh mục này.

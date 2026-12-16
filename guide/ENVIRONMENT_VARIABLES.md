@@ -96,7 +96,7 @@ Tệp `backend/.env` chứa giá trị cấu hình của máy phát triển. T�
 
 ## WatchDog — logging response của Backend
 
-WatchDog chỉ chạy trong servlet pipeline của Backend. Nó ghi một JSON object trên mỗi dòng vào file JSONL, bao gồm method, path, HTTP status, thời gian xử lý, request ID, content type, byte count, SHA-256 và response body dạng JSON/text sau khi che trường nhạy cảm. Flutter và Android không được instrument hoặc ghi log bằng WatchDog.
+WatchDog chỉ chạy trong servlet pipeline của Backend. Nó ghi một JSON object trên mỗi dòng vào file JSONL, bao gồm method, path, HTTP status, thời gian xử lý, request ID, content type, byte count, SHA-256 và response body dạng JSON có cấu trúc sau khi che trường nhạy cảm. Flutter và Android không được instrument hoặc ghi log bằng WatchDog.
 
 | Biến | Mặc định | Cú pháp và ý nghĩa |
 |---|---|---|
@@ -108,9 +108,9 @@ WatchDog chỉ chạy trong servlet pipeline của Backend. Nó ghi một JSON o
 | `APP_WATCHDOG_MAX_TOTAL_SIZE_BYTES` | `1073741824` | Số nguyên byte cho tổng file hiện hành và archive. `0` tắt cleanup tự động. |
 | `APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT` | `80` | Số nguyên 50–95. Khi tổng dung lượng đạt tỷ lệ này của retention cap, xóa archive cũ nhất cho đến khi dung lượng giảm ít nhất 10 điểm phần trăm. File đang ghi không bao giờ bị xóa. |
 | `APP_WATCHDOG_ROTATION` | `DAILY` | Enum: `6H`, `12H`, `24H`, `DAILY`, `WEEKLY`, `YEARLY`. Mốc thời gian tính theo UTC; tuần bắt đầu thứ Hai. `24H` dùng epoch interval 24 giờ, tương đương mốc ngày UTC. |
-| `APP_WATCHDOG_LOG_RESPONSE_BODY` | `true` | Boolean. `false` chỉ lưu metadata, kích thước và digest, không lưu body. |
-| `APP_WATCHDOG_MAX_BODY_BYTES` | `10485760` | Số nguyên byte giữ trong response body sample. `0` không giới hạn. Nếu vượt ngưỡng, log giữ prefix, đánh dấu `bodyTruncated=true`, nhưng `bodyBytes` và SHA-256 vẫn tính trên toàn bộ response. Response gửi cho client không bị cắt. |
-| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách trường bảo mật mặc định | Danh sách tên field phân cách bằng dấu phẩy; so khớp không phân biệt hoa thường và bỏ dấu gạch dưới/dấu gạch ngang. Field JSON trùng tên được thay bằng `[REDACTED]`. |
+| `APP_WATCHDOG_LOG_RESPONSE_BODY` | `true` | Boolean. `false` chỉ lưu metadata, kích thước và digest, không lưu body. `true` lưu JSON object/array đầy đủ sau redaction; body không có cấu trúc hoặc bị cắt chỉ lưu metadata. |
+| `APP_WATCHDOG_MAX_BODY_BYTES` | `10485760` | Số nguyên byte giữ trong response body sample. `0` không giới hạn. Nếu vượt ngưỡng, log bỏ body sample, đánh dấu `bodyTruncated=true`, nhưng `bodyBytes` và SHA-256 vẫn tính trên toàn bộ response. Response gửi cho client không bị cắt. |
+| `APP_WATCHDOG_REDACT_FIELDS` | Danh sách trường bảo mật mặc định | Danh sách tên field bổ sung phân cách bằng dấu phẩy; so khớp không phân biệt hoa thường và bỏ dấu gạch dưới/dấu gạch ngang. Field JSON trùng tên được thay bằng `[REDACTED]`; cấu hình bổ sung, không thay thế danh sách bảo mật mặc định. |
 
 Ví dụ cấu hình nhanh trong `backend/.env`:
 

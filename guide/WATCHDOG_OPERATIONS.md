@@ -4,7 +4,7 @@
 
 WatchDog ghi nhận HTTP response do Backend Spring Boot trả về vào file JSON Lines (JSONL). Nó không phải chương trình terminal riêng. WatchDog được khởi tạo cùng Backend và tự tạo thư mục log khi ứng dụng bật.
 
-Logging này chỉ áp dụng cho Backend. Không thay đổi Flutter, Android Native hoặc log của các client. Các dòng request summary do `RequestLoggingFilter` ghi qua SLF4J vẫn xuất hiện trên console; WatchDog bổ sung file log có response metadata và JSON/text body đã redaction.
+Logging này chỉ áp dụng cho Backend. Không thay đổi Flutter, Android Native hoặc log của các client. Các dòng request summary do `RequestLoggingFilter` ghi qua SLF4J vẫn xuất hiện trên console; WatchDog bổ sung file log có response metadata và body JSON có cấu trúc đã redaction.
 
 Đọc [Đặc tả kỹ thuật WatchDog](../docs/technical/WATCHDOG_LOGGING.md) trước khi thay đổi cấu trúc event, redaction hoặc chính sách retention.
 
@@ -102,7 +102,7 @@ Các giá trị mặc định, cú pháp và comment đầy đủ nằm trong [T
 Liệt kê file:
 
 ```bash
-find logs/watchdog -maxdepth 1 -type f -printf '%f %s bytes\n'
+ls -lh logs/watchdog
 ```
 
 Xem 100 event gần nhất:
@@ -166,12 +166,13 @@ Mỗi dòng là một JSON object. Các trường thường dùng:
 - `method`, `path`: HTTP method và URI.
 - `status`: HTTP status.
 - `durationMs`: thời gian xử lý.
-- `responseHeaders`: response headers; cookie, authorization, location và các header xác thực được che.\n- `responseBody`: JSON/text đã che field nhạy cảm.
+- `responseHeaders`: response headers; cookie, authorization, location và các header xác thực được che.
+- `responseBody`: JSON có cấu trúc đã che field nhạy cảm.
 - `bodyBytes`, `bodyCapturedBytes`, `bodyTruncated`: kích thước và trạng thái capture.
 - `bodySha256`: digest của toàn bộ response.
 - `bodyOmittedReason`: lý do body không được lưu.
 
-Response binary không có `responseBody`; chỉ có content type, số byte và digest. Khi `bodyTruncated=true`, body là prefix theo giới hạn cấu hình, không phải toàn bộ nội dung. SHA-256 vẫn tính trên tất cả byte response.
+Response binary hoặc body không có cấu trúc JSON không có `responseBody`; chỉ có content type, số byte và digest. Khi `bodyTruncated=true`, body bị bỏ qua để tránh ghi bí mật chưa được che. SHA-256 vẫn tính trên tất cả byte response.
 
 ## Cập nhật và thay đổi cấu hình
 
@@ -186,7 +187,7 @@ Thay đổi cấu hình qua environment chỉ có hiệu lực sau khi restart B
 
 ## Chỉnh sửa hoặc bổ sung WatchDog
 
-- **Thêm field cần che:** cập nhật `APP_WATCHDOG_REDACT_FIELDS` và mặc định trong `application.yaml`, `WatchDogProperties`, `backend/.env.template`, rồi bổ sung test redaction.
+- **Thêm field cần che:** bổ sung qua `APP_WATCHDOG_REDACT_FIELDS`; khi thêm trường bảo mật bắt buộc, cập nhật mặc định trong `application.yaml`, `WatchDogProperties`, `backend/.env.template`, rồi bổ sung test redaction.
 - **Thêm trường event:** sửa `WatchDog.logResponse`, cập nhật schema trong [đặc tả kỹ thuật](../docs/technical/WATCHDOG_LOGGING.md), ví dụ vận hành và test.
 - **Thêm chu kỳ xoay vòng:** bổ sung giá trị trong `WatchDog.Rotation.parse`, xử lý period key, comment ở `backend/.env.template`, bảng môi trường và test boundary UTC.
 - **Thay đổi retention:** sửa `cleanupOldArchives`, bổ sung test xác nhận xóa archive cũ nhất và không xóa active file.
@@ -214,12 +215,16 @@ Không đặt `MAX_TOTAL_SIZE_BYTES=0` trong môi trường có lưu lượng ca
 | Không có thư mục log | Kiểm tra `APP_WATCHDOG_ENABLED`, working directory, `APP_WATCHDOG_LOG_DIRECTORY` và quyền ghi |
 | Backend không khởi động | Kiểm tra filename có path separator không, rotation enum có hợp lệ không, cleanup threshold có trong 50–95 không |
 | File không chứa body | Kiểm tra `APP_WATCHDOG_LOG_RESPONSE_BODY`, content type, `MAX_BODY_BYTES` và `bodyOmittedReason` |
-| Body bị cắt | Kiểm tra `bodyTruncated`; tăng `APP_WATCHDOG_MAX_BODY_BYTES` hoặc đặt 0 nếu RAM đáp ứng |
+| Body bị bỏ vì quá dài | Kiểm tra `bodyTruncated` và `bodyOmittedReason=truncated`; tăng `APP_WATCHDOG_MAX_BODY_BYTES` khi có ngân sách RAM |
 | Không thấy nội dung attachment | Hành vi chủ đích: binary chỉ ghi byte count và SHA-256 |
 | Archive không xuất hiện | Rollover chạy khi có response kế tiếp sau boundary; kiểm tra `ROTATION` và `MAX_FILE_SIZE_BYTES` |
 | File lớn hơn retention cap | Active file không bị xóa; giảm size/response volume hoặc tăng retention cap |
 | Nhiều process ghi chung file | Đặt `APP_WATCHDOG_INSTANCE_ID` khác nhau cho từng process |
 | Không ghi được file | Kiểm tra ACL/POSIX permissions, volume mount, dung lượng đĩa và log lỗi SLF4J trên console |
+
+## Kiểm tra hạ tầng và nghiệm thu
+
+Dùng tài khoản dịch vụ riêng; tạo thư mục log chuyên dụng và cấp quyền 0700/ACL trước khi khởi động. Với container, mount volume bền vững tại đường dẫn tuyệt đối, cấp đúng UID/GID. Kiểm tra `java -version`, health endpoint `http://localhost:8081/actuator/health`, file mới, quyền đọc và dung lượng. Với mỗi replica, cấu hình instance ID riêng và xác nhận file không trùng. Không publish log thô lên CI artifact; dùng test fixture và test report khi cần bằng chứng.
 
 ## Sao lưu và bảo vệ
 

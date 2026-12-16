@@ -20,7 +20,7 @@ Danh sách ngôn ngữ mà GitHub nhận diện trong repository có thể xem t
 
 ## Môi trường phát triển
 
-Backend sử dụng Java 27, Gradle wrapper 9.8.2 và Spring Boot 4.2.0. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. WatchDog ghi response của Backend vào file JSONL trong `logs/watchdog/`; Flutter và Android không thuộc phạm vi logging này. Xem [Tài liệu kỹ thuật WatchDog](docs/technical/WATCHDOG_LOGGING.md) và [Hướng dẫn vận hành WatchDog](guide/WATCHDOG_OPERATIONS.md). Android Native được xây dựng bằng Android Studio và Android SDK. Flutter sử dụng Flutter SDK cùng Dart SDK. Git được sử dụng để quản lý mã nguồn.
+Backend sử dụng Java 27, Gradle wrapper 9.9.4 và Spring Boot 4.2.0. Docker Engine cùng Docker Compose cung cấp các dịch vụ hạ tầng phục vụ môi trường phát triển. WatchDog ghi response của Backend vào file JSONL trong `logs/watchdog/`; Flutter và Android không thuộc phạm vi logging này. Xem [Tài liệu kỹ thuật WatchDog](docs/technical/WATCHDOG_LOGGING.md) và [Hướng dẫn vận hành WatchDog](guide/WATCHDOG_OPERATIONS.md). Android Native được xây dựng bằng Android Studio và Android SDK. Flutter sử dụng Flutter SDK cùng Dart SDK. Git được sử dụng để quản lý mã nguồn.
 
 ## Khởi chạy Backend
 

@@ -13,10 +13,12 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -40,7 +42,7 @@ import org.springframework.stereotype.Component;
  * Persists Backend HTTP response observations as newline-delimited JSON files.
  *
  * <p>WatchDog is deliberately scoped to the Backend servlet pipeline. It does not
- * instrument Flutter or Android clients. Textual response bodies are redacted
+ * instrument Flutter or Android clients. Structured JSON response bodies are redacted
  * before persistence; binary responses are represented by byte count and digest.
  */
 @Component
@@ -57,6 +59,7 @@ public class WatchDog {
     private final Object writeLock = new Object();
     private final Set<String> redactedFields;
     private final String filename;
+    private final Pattern archivePattern;
     private final Path activeFile;
     private final Rotation rotation;
 
@@ -72,6 +75,7 @@ public class WatchDog {
         validateConfiguration();
         this.rotation = Rotation.parse(properties.getRotation());
         this.filename = resolveFilename(properties.getLogFilename(), properties.getInstanceId());
+        this.archivePattern = Pattern.compile(Pattern.quote(filename) + "\\.\\d{8}T\\d{9}Z(?:\\.\\d+)?");
         this.activeFile = properties.getLogDirectory().resolve(filename);
         this.redactedFields = parseRedactedFields(properties.getRedactFields());
         if (properties.isEnabled()) {
@@ -126,10 +130,17 @@ public class WatchDog {
                 event.put("bodyOmittedReason", "disabled");
             } else if (!isTextual(response.getContentType()) && response.getTotalBytes() > 0) {
                 event.put("bodyOmittedReason", "non-textual-content-type");
+            } else if (response.isTruncated()) {
+                event.put("bodyOmittedReason", "truncated");
             } else if (capturedBody.length == 0) {
                 event.put("responseBody", "");
             } else {
-                event.set("responseBody", redactBody(capturedBody, response.getCharacterEncoding()));
+                JsonNode sanitized = redactBody(capturedBody, response.getCharacterEncoding());
+                if (sanitized == null) {
+                    event.put("bodyOmittedReason", "unparseable-or-unstructured");
+                } else {
+                    event.set("responseBody", sanitized);
+                }
             }
 
             appendEvent(event);
@@ -147,21 +158,31 @@ public class WatchDog {
 
         synchronized (writeLock) {
             Instant now = Instant.now();
+            if (Files.exists(activeFile, LinkOption.NOFOLLOW_LINKS)
+                    && !Files.isRegularFile(activeFile, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("WatchDog active path must be a regular file");
+            }
             rotateIfRequired(now, line.length);
+            if (Files.notExists(activeFile, LinkOption.NOFOLLOW_LINKS)) {
+                try {
+                    Files.createFile(activeFile, PosixFilePermissions.asFileAttribute(Set.of(
+                            PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)));
+                } catch (UnsupportedOperationException exception) {
+                    Files.createFile(activeFile);
+                }
+            }
+            applyPermissions(activeFile, Set.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
             try (FileChannel channel = FileChannel.open(
                     activeFile,
-                    StandardOpenOption.CREATE,
                     StandardOpenOption.WRITE,
-                    StandardOpenOption.APPEND);
+                    StandardOpenOption.APPEND,
+                    LinkOption.NOFOLLOW_LINKS);
                     FileLock ignored = channel.lock()) {
                 ByteBuffer buffer = ByteBuffer.wrap(line);
                 while (buffer.hasRemaining()) {
                     channel.write(buffer);
                 }
             }
-            applyPermissions(activeFile, Set.of(
-                    PosixFilePermission.OWNER_READ,
-                    PosixFilePermission.OWNER_WRITE));
             cleanupOldArchives();
         }
     }
@@ -202,10 +223,10 @@ public class WatchDog {
         try (var paths = Files.list(properties.getLogDirectory())) {
             for (Path path : paths.toList()) {
                 String name = path.getFileName().toString();
-                if (!name.equals(filename) && !name.startsWith(filename + ".")) {
+                if (!name.equals(filename) && !archivePattern.matcher(name).matches()) {
                     continue;
                 }
-                if (!Files.isRegularFile(path)) {
+                if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
                     continue;
                 }
                 long size = Files.size(path);
@@ -216,13 +237,13 @@ public class WatchDog {
             }
         }
 
-        long threshold = maximum * properties.getCleanupThresholdPercent() / 100;
+        long threshold = percentage(maximum, properties.getCleanupThresholdPercent());
         if (totalBytes < threshold) {
             return;
         }
 
-        long target = maximum * (properties.getCleanupThresholdPercent() - 10L) / 100;
-        archives.sort(Comparator.comparing(this::lastModifiedSafely));
+        long target = percentage(maximum, properties.getCleanupThresholdPercent() - 10);
+        archives.sort(Comparator.comparing(this::lastModifiedSafely).thenComparing(Path::toString));
         for (Path archive : archives) {
             if (totalBytes <= target) {
                 break;
@@ -236,6 +257,10 @@ public class WatchDog {
         if (totalBytes > maximum) {
             log.warn("WatchDog retention cap is exceeded by the active file; no active log was deleted.");
         }
+    }
+
+    private static long percentage(long total, int percent) {
+        return total / 100 * percent + total % 100 * percent / 100;
     }
 
     private Instant lastModifiedSafely(Path path) {
@@ -306,9 +331,11 @@ public class WatchDog {
         String body = new String(bytes, charset);
         try {
             JsonNode parsed = objectMapper.readTree(body);
-            return redactJson(parsed);
+            // Only structured JSON is safe to redact by field name. Never persist an
+            // unparseable or unstructured body as a fallback (it may contain credentials).
+            return parsed != null && (parsed.isObject() || parsed.isArray()) ? redactJson(parsed) : null;
         } catch (Exception ignored) {
-            return objectMapper.getNodeFactory().textNode(redactPlainText(body));
+            return null;
         }
     }
 
@@ -364,6 +391,9 @@ public class WatchDog {
 
     private Set<String> parseRedactedFields(String configured) {
         Set<String> fields = new HashSet<>();
+        for (String field : WatchDogProperties.DEFAULT_REDACT_FIELDS.split(",")) {
+            fields.add(normalizeField(field));
+        }
         if (configured != null) {
             for (String field : configured.split(",")) {
                 if (!field.isBlank()) {
@@ -388,6 +418,7 @@ public class WatchDog {
         String resolved = configured.replace("{instance}", safeInstance);
         Path candidate = Path.of(resolved);
         if (candidate.getNameCount() != 1 || candidate.isAbsolute()
+                || resolved.contains("/") || resolved.contains("\\")
                 || resolved.equals(".") || resolved.equals("..")) {
             throw new IllegalArgumentException("app.watchdog.log-filename must be a plain filename");
         }
@@ -413,11 +444,14 @@ public class WatchDog {
 
     private void prepareDirectory() {
         try {
+            boolean newDirectory = Files.notExists(properties.getLogDirectory(), LinkOption.NOFOLLOW_LINKS);
             Files.createDirectories(properties.getLogDirectory());
-            applyPermissions(properties.getLogDirectory(), Set.of(
+            if (newDirectory) {
+                applyPermissions(properties.getLogDirectory(), Set.of(
                     PosixFilePermission.OWNER_READ,
                     PosixFilePermission.OWNER_WRITE,
                     PosixFilePermission.OWNER_EXECUTE));
+            }
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "Cannot create WatchDog log directory: " + properties.getLogDirectory(), exception);
