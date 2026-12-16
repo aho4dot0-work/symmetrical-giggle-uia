@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
+- [Chuẩn hóa tên hiển thị GitHub Release thành VDSpace — 1.0.7.4](1.0.7.4_17122026_vdspace-release-display-name.md): đổi tên hiển thị của release v1.0.7.1 và chuẩn hóa tên các release tiếp theo; chờ PR và workflow xác nhận metadata.
+
 - [Khôi phục phát hành bằng workflow do contributor kích hoạt — 1.0.7.3](1.0.7.3_17122026_release-workflow-contributor-trigger.md): loại bỏ phụ thuộc PAT; PR #35 có Documentation CI, Flutter CI và runtime acceptance thành công trên exact HEAD, chờ merge và phát hành v1.0.7.1.
 
 - [Ghi nhận lỗi credential khi xuất bản WatchDog và Java 27 — 1.0.7.2](1.0.7.2_17122026_watchdog-java27-release-credential-blocker.md): ghi nhận Documentation CI và Flutter CI thành công trên merge commit PR #33, đồng thời xác định Publish GitHub Release bị chặn do action không nhận được đầu vào `github-token`; chờ cấu hình credential contributor `rango-udi`.
