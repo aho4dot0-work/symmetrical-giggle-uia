@@ -6,6 +6,8 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
+- [Khôi phục phát hành bằng workflow do contributor kích hoạt — 1.0.7.3](1.0.7.3_17122026_release-workflow-contributor-trigger.md): loại bỏ phụ thuộc PAT, xác minh actor rango-udi cho workflow/CI và khôi phục kiểm tra trên exact release revision.
+
 - [Ghi nhận lỗi credential khi xuất bản WatchDog và Java 27 — 1.0.7.2](1.0.7.2_17122026_watchdog-java27-release-credential-blocker.md): ghi nhận Documentation CI và Flutter CI thành công trên merge commit PR #33, đồng thời xác định Publish GitHub Release bị chặn do action không nhận được đầu vào `github-token`; chờ cấu hình credential contributor `rango-udi`.
 
 - [Chuẩn bị phát hành WatchDog và Java 27 — 1.0.7.1](1.0.7.1_17122026_watchdog-java27-release-preparation.md): chuẩn bị tag và GitHub Release v1.0.7.1, xác minh Documentation CI và Flutter CI trên exact release revision, đồng thời chuyển danh tính phát hành sang rango-udi.
