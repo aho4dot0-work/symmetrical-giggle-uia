@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "docs/records/releases/*.md"
+      - "docs/records/releases/[0-9]*.md"
       - ".github/workflows/publish-release.yml"
 
 permissions:

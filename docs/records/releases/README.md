@@ -4,7 +4,7 @@ Lưu thông tin cho từng bản phát hành hoặc lần bàn giao, gồm phiê
 
 Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu nội dung nằm tại [Mẫu hồ sơ](../RECORD_TEMPLATE.md).
 
-- [Phát hành 1.0.7.1 – WatchDog và Java 27](1.0.7.1_17122026_watchdog-java27-release.md): đã xuất bản tại [GitHub Release v1.0.7.1](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.7.1), tag trỏ đến immutable target `a976734d2508072debefd0e5ee4606bdb5715e6c`; tên hiển thị đang được chuẩn hóa thành VDSpace theo [hồ sơ cập nhật 1.0.7.4](../updates/1.0.7.4_17122026_vdspace-release-display-name.md).
+- [Phát hành 1.0.7.1 – WatchDog và Java 27](1.0.7.1_17122026_watchdog-java27-release.md): đã xuất bản tại [GitHub Release VDSpace 1.0.7.1](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.7.1), tag trỏ đến immutable target `a976734d2508072debefd0e5ee4606bdb5715e6c`; tên hiển thị đã được xác minh sau PR #36 và Publish GitHub Release run `49925739672`, theo [hồ sơ xác nhận 1.0.7.5](../updates/1.0.7.5_17122026_vdspace-release-display-name-confirmation.md).
 
 - [Phát hành 1.0.2.2 – Tra cứu ngôn ngữ mã nguồn của repository](1.0.2.2_09122026_repository-language-catalog-release.md): đã xuất bản tại [GitHub Release v1.0.2.2](https://github.com/rango-udi/symmetrical-giggle/releases/tag/v1.0.2.2); tag trỏ đến merge commit `0b09742ceadbdfcd69e74c870aea67ee746703cf`. Bằng chứng CI và xuất bản được ghi trong [hồ sơ cập nhật 1.0.2.3](../updates/1.0.2.3_09122026_repository-language-catalog-release-confirmation.md).
 
