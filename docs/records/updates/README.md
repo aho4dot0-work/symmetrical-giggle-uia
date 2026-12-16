@@ -6,7 +6,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## Hồ sơ cập nhật gần đây
 
-- [Rà soát CI và runtime evidence Flutter trên exact PR HEAD 1.0.6.3](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md): exact HEAD `3f31a768`, 6/6 CI, 9/9 checks, 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 16/21 PNG được lưu bằng Git blob reuse, năm PNG còn thiếu và nghiệm thu thiết bị thật vẫn mở.
+- [Rà soát CI và hoàn tất runtime evidence Flutter trên PR #29 — 1.0.6.3](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md): exact source HEAD `10b0428a`, 6/6 CI, 9/9 checks, 64 Flutter tests; 21/21 PNG của source hiện hành và snapshot `3f31a768` đã được lưu, tổng cộng 42 ảnh; hạng mục ảnh hoàn tất, các gate thiết bị thật và independent review còn mở.
 
 
 - [Rà soát CI và runtime evidence Flutter trên exact PR HEAD 1.0.6.2](1.0.6.2_16122026_flutter-current-head-runtime-evidence-review.md): exact HEAD `53c980af`, 6/6 CI, 9/9 checks, 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 15/21 PNG đã lưu bằng blob reuse, sáu PNG còn thiếu và nghiệm thu thiết bị thật vẫn mở.

@@ -13,7 +13,7 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mẫu
 
 ## Bằng chứng giao diện Flutter
 
-- [1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md) — exact HEAD `3f31a768`, 6/6 CI, 9/9 checks, 64 Flutter tests, 21 PNG/5 metadata checksum-verified; 16/21 PNG được lưu bằng Git blob reuse, năm PNG còn thiếu nên checklist blocked.
+- [1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md](1.0.6.3_16122026_flutter-current-head-runtime-evidence-review.md) — exact source HEAD `10b0428a`, 6/6 CI, 9/9 checks, 64 Flutter tests; 21/21 PNG của source hiện hành và 21/21 PNG của snapshot `3f31a768` đã được lưu, tổng cộng 42 ảnh, hạng mục runtime evidence completed.
 
 Sử dụng [Mẫu nghiệm thu giao diện Flutter](../../flutter/FLUTTER_UI_ACCEPTANCE_TEMPLATE.md) cho từng màn hình hoặc thay đổi bố cục thuộc phạm vi nghiệm thu.
 
