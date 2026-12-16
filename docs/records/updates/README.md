@@ -6,7 +6,9 @@ Dùng tên theo quy tắc chung trong [Danh mục hồ sơ](../README.md). Mọi
 
 ## WatchDog và Java 27
 
-- [Xác nhận đổi tên GitHub Release VDSpace và hoàn thiện điều kiện kích hoạt workflow — 1.0.7.5](1.0.7.5_17122026_vdspace-release-display-name-confirmation.md): PR #36 đã hợp nhất, GitHub Release v1.0.7.1 đã mang tên VDSpace; đồng thời giới hạn path filter để thay đổi danh mục không kích hoạt nhầm quy trình phát hành.
+- [Xác nhận hậu hợp nhất quy trình recovery GitHub Release VDSpace — 1.0.7.6](1.0.7.6_17122026_post-merge-release-workflow-confirmation.md): PR #37 đã hợp nhất; Publish GitHub Release recovery xác minh đúng release record và immutable target, giữ nguyên metadata VDSpace 1.0.7.1.
+
+- [Xác nhận đổi tên GitHub Release VDSpace và hoàn thiện điều kiện kích hoạt workflow — 1.0.7.5](1.0.7.5_17122026_vdspace-release-display-name-confirmation.md): ghi nhận thay đổi của PR #37 trước merge; kết quả hậu hợp nhất và việc hoàn tất các bước recovery được xác nhận trong hồ sơ 1.0.7.6.
 
 - [Chuẩn hóa tên hiển thị GitHub Release thành VDSpace — 1.0.7.4](1.0.7.4_17122026_vdspace-release-display-name.md): hồ sơ gốc của PR #36; kết quả đổi tên sau merge được xác nhận trong hồ sơ 1.0.7.5.
 
