@@ -47,7 +47,7 @@ public class WatchDogProperties {
 
     /** Comma-separated response field names that must be redacted before persistence. */
     private String redactFields =
-            "password,accessToken,refreshToken,token,authorization,secret,otp,verificationCode,resetCode,apiKey,cookie,credential";
+            "password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken";
 
     /** @return whether WatchDog file logging is enabled */
     public boolean isEnabled() {

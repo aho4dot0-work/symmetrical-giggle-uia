@@ -17,8 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -149,7 +147,6 @@ public class WatchDog {
         synchronized (writeLock) {
             Instant now = Instant.now();
             rotateIfRequired(now, line.length);
-            boolean fileExisted = Files.exists(activeFile);
             try (FileChannel channel = FileChannel.open(
                     activeFile,
                     StandardOpenOption.CREATE,
@@ -161,11 +158,9 @@ public class WatchDog {
                     channel.write(buffer);
                 }
             }
-            if (!fileExisted) {
-                applyPermissions(activeFile, Set.of(
-                        PosixFilePermission.OWNER_READ,
-                        PosixFilePermission.OWNER_WRITE));
-            }
+            applyPermissions(activeFile, Set.of(
+                    PosixFilePermission.OWNER_READ,
+                    PosixFilePermission.OWNER_WRITE));
             cleanupOldArchives();
         }
     }

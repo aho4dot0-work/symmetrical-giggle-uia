@@ -11,7 +11,7 @@ Logging này chỉ áp dụng cho Backend. Không thay đổi Flutter, Android N
 ## Yêu cầu cài đặt
 
 - JDK 27 cho Backend.
-- Gradle wrapper 9.8.2 và Spring Boot 4.2.0 được cấu hình trong `backend/`; không cần cài Gradle toàn hệ thống.
+- Gradle wrapper 9.9.2 và Spring Boot 4.2.0 được cấu hình trong `backend/`; không cần cài Gradle toàn hệ thống.
 - Git và Docker Engine/Desktop cùng Docker Compose để chạy đầy đủ hạ tầng.
 - Tài khoản chạy Backend có quyền tạo và ghi file tại thư mục WatchDog.
 - Dung lượng volume phù hợp với `APP_WATCHDOG_MAX_TOTAL_SIZE_BYTES`.

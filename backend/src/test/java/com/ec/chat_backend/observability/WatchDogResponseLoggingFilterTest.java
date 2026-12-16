@@ -71,9 +71,10 @@ class WatchDogResponseLoggingFilterTest {
 
         assertEquals(5, response.getContentAsByteArray().length);
         String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
-        assertTrue(log.contains("non-textual-content-type"));
-        assertTrue(log.contains("\\"bodyBytes\\":5"));
-        assertFalse(log.contains("responseBody"));
+        var event = new ObjectMapper().readTree(log);
+        assertEquals("non-textual-content-type", event.path("bodyOmittedReason").asText());
+        assertEquals(5, event.path("bodyBytes").asInt());
+        assertFalse(event.has("responseBody"));
     }
 
     @Test
@@ -95,9 +96,10 @@ class WatchDogResponseLoggingFilterTest {
 
         assertEquals("abcdef", response.getContentAsString());
         String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
-        assertTrue(log.contains("\\"bodyBytes\\":6"));
-        assertTrue(log.contains("\\"bodyCapturedBytes\\":4"));
-        assertTrue(log.contains("\\"bodyTruncated\\":true"));
+        var event = new ObjectMapper().readTree(log);
+        assertEquals(6, event.path("bodyBytes").asInt());
+        assertEquals(4, event.path("bodyCapturedBytes").asInt());
+        assertTrue(event.path("bodyTruncated").asBoolean());
     }
 
     @Test

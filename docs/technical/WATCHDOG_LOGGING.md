@@ -119,7 +119,7 @@ Giới hạn body áp dụng cho phần body được giữ trong event, không 
 
 ## Nâng cấp và kiểm thử
 
-Backend sử dụng JDK 27, Gradle wrapper 9.8.2 và Spring Boot 4.2.0. Springdoc OpenAPI được nâng lên 3.3.0 để tương thích Spring Boot 4.2. JDK 27 là non-LTS và dự kiến hết vòng đời cập nhật vào tháng 3/2027; cần lên kế hoạch nâng cấp trước mốc này. Thay đổi WatchDog cần chạy:
+Backend sử dụng JDK 27, Gradle wrapper 9.9.2 và Spring Boot 4.2.0. Springdoc OpenAPI được nâng lên 3.3.0 để tương thích Spring Boot 4.2. JDK 27 là non-LTS, Oracle dự kiến cung cấp cập nhật đến tháng 3/2027. Spring Boot 4.2.0 công bố hỗ trợ đến Java 27; Gradle 9.9.2 hỗ trợ chạy daemon và Java toolchain 27. Tham khảo [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html), [Gradle 9.9.2 release notes](https://docs.gradle.org/9.9.2/release-notes.html), [Java release support timeline](https://ops.java/releases/) và [springdoc compatibility matrix](https://springdoc.org/index.html). JDK 27 là non-LTS và dự kiến hết vòng đời cập nhật vào tháng 3/2027; cần lên kế hoạch nâng cấp trước mốc này. Thay đổi WatchDog cần chạy:
 
 ```bash
 cd backend
