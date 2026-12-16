@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -319,9 +318,7 @@ public class WatchDog {
         }
         if (node.isObject()) {
             ObjectNode sanitized = objectMapper.createObjectNode();
-            Iterator<java.util.Map.Entry<String, JsonNode>> fields = node.fields();
-            while (fields.hasNext()) {
-                var field = fields.next();
+            for (var field : node.properties()) {
                 if (redactedFields.contains(normalizeField(field.getKey()))) {
                     sanitized.put(field.getKey(), "[REDACTED]");
                 } else {
