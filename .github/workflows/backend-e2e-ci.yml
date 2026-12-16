@@ -23,17 +23,17 @@ permissions:
 
 jobs:
   backend-e2e:
-    name: Backend HTTP end-to-end tests
+    name: Backend HTTP end-to-end tests (Java 27)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Java 21
+      - name: Set up Java 27
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "27"
           cache: gradle
       - name: Configure Elasticsearch host requirements
         run: sudo sysctl -w vm.max_map_count=262144
@@ -53,6 +53,8 @@ jobs:
           APP_REALTIME_BROKER_ENABLED=false
           APP_REALTIME_OUTBOX_POLL_INTERVAL=PT1S
           APP_REALTIME_OUTBOX_ROUTING_KEY=message.lifecycle
+          APP_WATCHDOG_INSTANCE_ID=backend-e2e
+          APP_WATCHDOG_LOG_DIRECTORY=logs/watchdog
           RABBITMQ_DEFAULT_USER=ci-user
           RABBITMQ_DEFAULT_PASS=ci-only-rabbit-password
           RABBITMQ_AMQP_PORT=5672
@@ -71,7 +73,7 @@ jobs:
           EOF
       - name: Run end-to-end suite
         run: bash scripts/run-e2e.sh --timeout 300 --remove-volumes
-      - name: Publish E2E test report
+      - name: Publish E2E test report and WatchDog logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -79,21 +81,22 @@ jobs:
           path: |
             backend/build/reports/tests/e2eTest/
             backend/build/bootRun.log
+            backend/logs/watchdog/
           if-no-files-found: ignore
           retention-days: 7
 
   backend-multi-instance-realtime:
-    name: Backend Multi-Instance Realtime E2E
+    name: Backend Multi-Instance Realtime E2E (Java 27)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Java 21
+      - name: Set up Java 27
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "27"
           cache: gradle
       - name: Configure Elasticsearch host requirements
         run: sudo sysctl -w vm.max_map_count=262144
@@ -119,6 +122,7 @@ jobs:
           APP_REALTIME_BROKER_INSTANCE_ID=realtime-e2e-a
           APP_REALTIME_OUTBOX_POLL_INTERVAL=PT1S
           APP_REALTIME_OUTBOX_ROUTING_KEY=message.lifecycle
+          APP_WATCHDOG_LOG_DIRECTORY=logs/watchdog
           RABBITMQ_DEFAULT_USER=ci-user
           RABBITMQ_DEFAULT_PASS=ci-only-rabbit-password
           RABBITMQ_AMQP_PORT=5672
@@ -138,7 +142,7 @@ jobs:
           EOF
       - name: Run two-process Realtime E2E suite
         run: bash scripts/run-realtime-multi-instance-e2e.sh --timeout 300
-      - name: Publish multi-instance reports and process logs
+      - name: Publish multi-instance reports, process logs and WatchDog logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -147,5 +151,6 @@ jobs:
             backend/build/reports/tests/e2eTest/
             backend/build/test-results/e2eTest/
             backend/build/multi-instance-e2e/
+            logs/watchdog/
           if-no-files-found: ignore
           retention-days: 7

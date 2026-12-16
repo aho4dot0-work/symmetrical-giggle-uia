@@ -76,6 +76,18 @@ app:
     dlq:
       operations-enabled: ${APP_REALTIME_DLQ_OPERATIONS_ENABLED:false}
       operations-token: ${APP_REALTIME_DLQ_OPERATIONS_TOKEN:}
+  watchdog:
+    enabled: ${APP_WATCHDOG_ENABLED:true}
+    log-directory: ${APP_WATCHDOG_LOG_DIRECTORY:${user.dir}/logs/watchdog}
+    log-filename: ${APP_WATCHDOG_LOG_FILENAME:backend-watchdog-{instance}.jsonl}
+    instance-id: ${APP_WATCHDOG_INSTANCE_ID:${APP_REALTIME_BROKER_INSTANCE_ID:${HOSTNAME:local}}}
+    max-file-size-bytes: ${APP_WATCHDOG_MAX_FILE_SIZE_BYTES:52428800}
+    max-total-size-bytes: ${APP_WATCHDOG_MAX_TOTAL_SIZE_BYTES:1073741824}
+    cleanup-threshold-percent: ${APP_WATCHDOG_CLEANUP_THRESHOLD_PERCENT:80}
+    rotation: ${APP_WATCHDOG_ROTATION:DAILY}
+    log-response-body: ${APP_WATCHDOG_LOG_RESPONSE_BODY:true}
+    max-body-bytes: ${APP_WATCHDOG_MAX_BODY_BYTES:10485760}
+    redact-fields: ${APP_WATCHDOG_REDACT_FIELDS:password,passwordHash,accessToken,refreshToken,refreshTokenHash,token,authorization,secret,secretKey,privateKey,otp,otpCode,verificationCode,verificationToken,resetCode,apiKey,cookie,credential,firebaseToken}
   security:
     jwt:
       secret-key: ${JWT_SECRET}

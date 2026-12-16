@@ -1,0 +1,99 @@
+package com.ec.chat_backend.observability;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpServletResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+/** Tests response preservation, sensitive-field redaction and file rotation. */
+class WatchDogResponseLoggingFilterTest {
+
+    @TempDir
+    Path temporaryDirectory;
+
+    @Test
+    void logsTextResponseAndRedactsCredentialsWithoutChangingClientBody() throws Exception {
+        WatchDogProperties properties = properties();
+        WatchDog watchDog = new WatchDog(properties, new ObjectMapper());
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(watchDog);
+
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/auth/status");
+        request.addHeader("X-Request-ID", "request-test-01");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        String responseBody = """
+                {"status":"ok","accessToken":"private-access","refreshToken":"private-refresh","profile":{"name":"Test"}}
+                """;
+
+        FilterChain chain = (servletRequest, servletResponse) -> {
+            HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
+            typedResponse.setContentType("application/json");
+            typedResponse.setCharacterEncoding("UTF-8");
+            typedResponse.getWriter().write(responseBody);
+        };
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(responseBody, response.getContentAsString());
+        String log = Files.readString(temporaryDirectory.resolve("backend-watchdog-test-instance.jsonl"));
+        assertTrue(log.contains("\"requestId\":\"request-test-01\""));
+        assertTrue(log.contains("\"status\":200"));
+        assertTrue(log.contains("[REDACTED]"));
+        assertFalse(log.contains("private-access"));
+        assertFalse(log.contains("private-refresh"));
+        assertTrue(log.contains("\"profile\""));
+    }
+
+    @Test
+    void rotatesActiveFileWhenConfiguredSizeIsExceeded() throws Exception {
+        WatchDogProperties properties = properties();
+        properties.setMaxFileSizeBytes(1);
+        WatchDog watchDog = new WatchDog(properties, new ObjectMapper());
+        WatchDogResponseLoggingFilter filter = new WatchDogResponseLoggingFilter(watchDog);
+
+        for (int index = 0; index < 2; index++) {
+            MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/health");
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            FilterChain chain = (servletRequest, servletResponse) -> {
+                HttpServletResponse typedResponse = (HttpServletResponse) servletResponse;
+                typedResponse.setContentType("application/json");
+                typedResponse.getWriter().write("{\"status\":\"UP\"}");
+            };
+            filter.doFilter(request, response, chain);
+        }
+
+        List<Path> files;
+        try (var stream = Files.list(temporaryDirectory)) {
+            files = stream.toList();
+        }
+        assertTrue(files.stream().anyMatch(path -> path.getFileName().toString()
+                .startsWith("backend-watchdog-test-instance.jsonl.")));
+        assertTrue(files.stream().anyMatch(path -> path.getFileName().toString()
+                .equals("backend-watchdog-test-instance.jsonl")));
+    }
+
+    private WatchDogProperties properties() {
+        WatchDogProperties properties = new WatchDogProperties();
+        properties.setEnabled(true);
+        properties.setLogDirectory(temporaryDirectory);
+        properties.setLogFilename("backend-watchdog-{instance}.jsonl");
+        properties.setInstanceId("test-instance");
+        properties.setMaxFileSizeBytes(52_428_800L);
+        properties.setMaxTotalSizeBytes(1_073_741_824L);
+        properties.setCleanupThresholdPercent(80);
+        properties.setRotation("DAILY");
+        properties.setLogResponseBody(true);
+        properties.setMaxBodyBytes(10_485_760L);
+        properties.setRedactFields("password,accessToken,refreshToken,token,authorization,secret,otp");
+        return properties;
+    }
+}
